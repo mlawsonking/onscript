@@ -3431,13 +3431,18 @@
       "index": 0.8116
     },
     "2026-11-25": {
-      "statements": 28,
-      "on_message_units": 23,
-      "index": 0.8214
+      "statements": 29,
+      "on_message_units": 24,
+      "index": 0.8276
     },
     "2026-11-26": {
       "statements": 1,
       "on_message_units": 1,
+      "index": 1.0
+    },
+    "2026-11-27": {
+      "statements": 5,
+      "on_message_units": 5,
       "index": 1.0
     }
   },
@@ -8388,6 +8393,11 @@
       "statements": 1,
       "on_message_units": 1,
       "index": 1.0
+    },
+    "2026-11-27": {
+      "statements": 3,
+      "on_message_units": 3,
+      "index": 1.0
     }
   },
   "schema_version": 1,
@@ -8396,13 +8406,13 @@
   "min_statements": 10,
   "min_statements_note": "A party-day with fewer statements than this cannot carry an interpretable share: the ratio saturates at 1.0 on thin days, and most of the 1.0 readings below come from days in single digits. The floor is stamped, not applied: the values below are the raw per-day measurements and are not rewritten. The authority is config.CONCORDANCE_MIN_STATEMENTS.",
   "days_below_min_statements": {
-    "D": 154,
+    "D": 155,
     "I": 308,
-    "R": 185
+    "R": 186
   },
   "window": {
     "start": "2025-01-03",
-    "end": "2026-11-26",
+    "end": "2026-11-27",
     "epoch_authority": "config.STAGE1_EPOCH"
   }
 }
