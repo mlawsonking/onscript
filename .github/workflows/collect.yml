@@ -11,7 +11,18 @@ on:
     # waiting 24h — the readiness gate in RUN B then finalizes it (a late day is recovered, never
     # skipped). Two rather than four: this repo is still PRIVATE (metered Actions minutes) and RUN A
     # runs the phrase engine; it becomes free to add more passes when the repo flips public at S3.
-    - cron: "30 9,19 * * *"
+    #
+    # 03:30 added 2026-11-30 (S74-20, R-74.34), now that the repo is public. Measured over the 119
+    # scheduled RUN A runs since 2026-09-29, GitHub created each run a median 5.1h after its cron
+    # time (p90 8.1h, max 10.0h); from 11-25 the 09:30 pass arrived at 17:40-19:30Z, so the day
+    # finalized in the US afternoon instead of the morning. A 03:30 event delayed that much lands
+    # where the morning pass was meant to. On a punctual scheduler it runs before the mirror
+    # publishes and is a cheap repeat pass (the extraction cache never distills twice). It is a
+    # hedge with a review date: re-measure after 2026-12-14 and remove it if it has not moved the
+    # morning finalization earlier. Keep passes at least 6h apart: a third run queued behind a
+    # pending one in the concurrency group cancels the pending one, and the watchdog reads a
+    # cancelled latest run as an alarm.
+    - cron: "30 3,9,19 * * *"
   workflow_dispatch: {}
 
 concurrency:

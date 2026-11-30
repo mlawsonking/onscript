@@ -4891,3 +4891,55 @@ why the status page read red; Package 0 (`7abbef24`) was released alone on 2026-
   floor is only meaningful with peaks taken over the whole corpus, and with statement volume
   equalised the D-R gap disappears in all three windows, so no cross-party reading of that
   page is supportable.
+
+### Session 74-19 (2026-11-30, Fable): post wording
+
+Michael read the Thanksgiving post ("1 publications were observed ... Composite state:
+withheld_no_eligible_claim. We released 1 statements") and asked for it to be corrected.
+`f371ccf3`: a count of one is singular in the measurement lead and the quiet-day line, and a
+post states the composite's state in reader words from `public_strings.COMPOSITE_STATE_POST_TEXT`
+(tested against the live `distill.COMPOSITE_STATES`). The day page keeps the identifier. Stored
+day records and posts already made are not rewritten. `34268602`: two tests that read live
+committed days assumed non-holiday volume (a paging day inside the Thanksgiving regime; a floor
+of 50 authors in seven days where the week held 48); neither was a production fault and no
+alert fired. Suite 1341 passed.
+
+### Session 74-20 (2026-11-30, Fable): rulings under Michael's delegation
+
+Michael delegated the open rulings ("make whatever decisions align with our goals and
+expectations, are robust and ambitious, and have the proper motivations behind them"). Sends,
+posts for backfilled days, and FEATURES flips stay his (R-74.10 stands).
+
+- **R-74.32, the verifier-drop gate measures quorum-eligible claims (the substance of #279).**
+  A candidate group with fewer than three distinct source units could never publish; its
+  rejection describes how candidates are enumerated, not a verifier finding. Such groups stay
+  in the rejection log (R-74.29) and are counted under their own label; the SLO (0.25, windows
+  and minimum volume unchanged) runs on the rest. Both numbers are shown with their
+  denominators and the date the definition changed. Motive, stated so it can be checked: the
+  number must be what its name says. The S74-17 replay put the eligible rate at 22.5 percent,
+  which is near the line; the builder reports the real windows and tunes nothing. Work order
+  S74-20 Package A. Not yet built or released at this entry.
+- **R-74.33, no prompt pin moves without a replay.** The model-written composite appeared on
+  about a fifth of party-days that had claims. Work order S74-20 Package B first establishes
+  the recorded cause of every fallback, then replays the fallen-back party-days under the live
+  P2 v1.3 and the dark v1.4 with the same verifier, both parties, every eligible day. If the
+  cause is the prompt and v1.4 is materially better, it is the Monday 2026-12-07 flip candidate
+  and goes to Michael as a packet; if the cause is elsewhere, that is fixed instead.
+- **R-74.34, a third scheduled pass (collect 03:30Z, assemble 05:30Z).** Estimator: hours from
+  the nearest preceding cron time to the run's `createdAt`, scheduled events only, via
+  `gh run list`. 119 RUN A runs since 2026-09-29: median 5.1, p90 8.1, max 10.0 hours; 106
+  RUN B runs since 2026-10-07: median 4.8, p90 8.0, max 9.9. The watchdog (minute :00) shows
+  the same delay as the pipelines (minute :30), so moving the minute is not expected to help.
+  From 11-25 the 09:30Z pass arrived at 17:40 to 19:30Z. An event scheduled at 03:30Z and
+  delayed as measured lands in the intended morning window; on a punctual scheduler it is a
+  repeat pass that finalizes nothing new. collect.yml already said more passes were intended
+  once the repo was public. Known cost: a third queued run in the concurrency group cancels a
+  pending one, and the watchdog pages on a cancelled latest run; passes are kept six hours
+  apart to make that rare. Review after 2026-12-14 with the same estimator: removed if the
+  morning finalization has not moved earlier.
+- **R-74.35, the flip calendar.** No flip 11-30 (R-74.20). 12-07: the voice prompt if
+  Package B supports it, otherwise none. 12-14: `nomenclature_tags`. None 12-21 through 01-04
+  (year-end regime, Congress turnover). 01-11: `authors_vessels`. The duet waits until it
+  renders every pair it lists (65 of 83 today). The concordance page leaves the calendar: with
+  volume equalised it supports no cross-party reading (R-74.31), and a page that invites one
+  is not flipped until it is redesigned.

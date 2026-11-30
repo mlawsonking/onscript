@@ -17,10 +17,11 @@ pipeline, prompts, and thresholds run for both parties.
 GitHub Actions is the runtime. Two scheduled passes let a late upstream day recover without
 skipping:
 
-- **RUN A, collect**, at 09:30Z and 19:30Z: mirror the press-release corpus, normalize Lane 1,
+- **RUN A, collect**, scheduled for 03:30Z, 09:30Z and 19:30Z (GitHub starts scheduled runs
+  hours late; the 03:30Z pass exists to absorb that): mirror the press-release corpus, normalize Lane 1,
   update the deterministic phrase ledger, submit/cache extraction work, redact the published view,
   and refresh `data-latest`.
-- **RUN B, assemble**, at 11:30Z and 21:30Z: select the oldest ready day, cluster and distill,
+- **RUN B, assemble**, scheduled for 05:30Z, 11:30Z and 21:30Z: select the oldest ready day, cluster and distill,
   run the blocking verifier and symmetry audit, render the static site, persist state, and commit
   the derived/site output for Vercel.
 - **RUN C, post**, after a successful RUN B: post both party threads atomically when enabled,
