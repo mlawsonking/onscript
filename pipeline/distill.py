@@ -237,7 +237,9 @@ def _quiet_dry(stats: dict) -> str:
     # Thin/quiet days still carry the one code-computed fact worth stating: the day's top
     # synchronized phrase + how many converged on it (§Session-4(g)). No LLM claim needed — the
     # phrase is a real ledger fact and renders unquoted, outside the talking-point quote binding.
-    parts = [f"We released {stats['statements']} statements today."]
+    # S74-19: a count of one is singular ("We released 1 statements" posted on 2026-11-26).
+    count = stats['statements']
+    parts = [f"We released {count} statement{'' if count == 1 else 's'} today."]
     tp = stats.get("top_phrase")
     if tp and tp.get("text"):
         # No quotation marks — a code-computed ledger phrase, not a verbatim quote (§Session-5 HIGH-1).
@@ -254,6 +256,8 @@ def measurement_lead(party: str, day: str, publications: int | None) -> str:
     """Return the neutral code-owned sentence that precedes composite prose."""
     label = _PARTY_FULL.get(party, party)
     if isinstance(publications, int):
+        if publications == 1:  # S74-19: singular, never "1 publications were observed"
+            return f"Measurement: 1 publication was observed for the {label} party on {day}."
         return f"Measurement: {publications} publications were observed for the {label} party on {day}."
     return f"Measurement: the publication count is unavailable for the {label} party on {day}."
 

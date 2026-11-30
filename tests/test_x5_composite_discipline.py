@@ -4,7 +4,23 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from pipeline import distill, llm, post_bluesky, site, verify
+from pipeline import distill, llm, post_bluesky, public_strings, site, verify
+
+
+def test_every_composite_state_has_post_wording_and_one_is_singular():
+    # S74-19: tested against the live tuple (docs/37 rule 1).
+    assert set(public_strings.COMPOSITE_STATE_POST_TEXT) == set(distill.COMPOSITE_STATES) | {"corrected"}
+    assert distill.measurement_lead("D", "2026-11-26", 1) == (
+        "Measurement: 1 publication was observed for the Democratic party on 2026-11-26.")
+    assert "2 publications were observed" in distill.measurement_lead("R", "2026-11-26", 2)
+    assert distill._quiet_dry({"statements": 1}) == "We released 1 statement today."
+    assert distill._quiet_dry({"statements": 0}) == "We released 0 statements today."
+    day = {"daily_lines": {"D": {"composite": "We released 1 statement today.",
+                                 "composite_state": "withheld_no_eligible_claim",
+                                 "stats": {"statements": 1}}}}
+    thread = " ".join(post_bluesky.build_thread("2026-11-26", "D", day))
+    assert "withheld_no_eligible_claim" not in thread and "Composite state" not in thread
+    assert "1 publication was observed" in thread and "1 statement today" in thread
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,9 +58,12 @@ def test_real_committed_day_panels_and_threads_carry_neutral_lead_and_state():
         panel = site.daily_line_panel(party, payload)
         thread = "\n".join(post_bluesky.build_thread(DAY, party, payload))
         assert "Measurement:" in panel and "Composite state:" in panel
-        assert "Measurement:" in thread and "Composite state:" in thread
+        assert "Measurement:" in thread
         assert any(state in panel for state in distill.COMPOSITE_STATES)
-        assert any(state in thread for state in distill.COMPOSITE_STATES)
+        # S74-19: a post states the composite's state in reader words, never its identifier.
+        assert not any(state in thread for state in distill.COMPOSITE_STATES)
+        assert any(text in thread.replace("\n", " ")
+                   for text in public_strings.COMPOSITE_STATE_POST_TEXT.values())
 
 
 def test_daily_line_persists_self_verifying_structured_request_and_response():

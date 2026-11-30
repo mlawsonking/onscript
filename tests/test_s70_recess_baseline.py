@@ -212,8 +212,13 @@ def test_no_regime_normal_day_in_the_committed_series_pages():
     counts = _august()
     statements = _corpus(counts)
     forced = _force_finalized_days()
+    # S74-19: a day in a committed holiday window is not a regime-normal day, and the paging arm
+    # (collect, with maturity) withholds its ratio. 2026-11-26 held 2 statements and paged nobody
+    # (`collect-2026-11-27.json`: alerts [], comparison "withheld"); this replay calls the assemble
+    # arm, which still judges the ratio, so holiday days are outside the population being counted.
     paged = {day for day in sorted(counts)
-             if ops.volume_anomaly(statements, day)["anomalously_low"]}
+             if ops.volume_anomaly(statements, day)["anomalously_low"]
+             and not readiness.holiday_regime(day)}
     assert paged <= forced, f"regime-normal days still paging: {sorted(paged - forced)}"
 
 

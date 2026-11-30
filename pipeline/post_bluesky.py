@@ -244,7 +244,10 @@ def build_thread(day: str, party: str, day_json: dict, post_date: str | None = N
         party, day, stats.get("statements")
     )
     state = distill.state_for_line(dl)
-    body = f"{lead} Composite state: {state}. {composite}"
+    # S74-19: the state in reader words (public_strings owns them), never its identifier.
+    state_text = public_strings.COMPOSITE_STATE_POST_TEXT.get(
+        state, public_strings.COMPOSITE_STATE_POST_TEXT["deterministic_fallback"])
+    body = f"{lead} {state_text} {composite}".strip()
     # R-36.4: a reading posted after its measured date never says today. The absolute measured
     # date is already in the lead and receipts; neutralize any residual today in the composite.
     # Applied identically to both parties; the stored day record is never rewritten.

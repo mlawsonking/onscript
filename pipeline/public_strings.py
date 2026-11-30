@@ -147,6 +147,18 @@ ESSAY_STANDING_NOTE = (
     "sources it cites."
 )
 
+# S74-19. A post names the composite's state in reader words. The day page keeps the state's
+# identifier beside the same fact; a post that printed "Composite state:
+# withheld_no_eligible_claim" showed an internal name to the public. Keys are
+# distill.COMPOSITE_STATES (tested against the live tuple) plus the render-time "corrected".
+COMPOSITE_STATE_POST_TEXT = {
+    "generated_verified": "Composite: model-written, checked against the day's sources.",
+    "deterministic_fallback": "Composite: composed by code from the day's counts.",
+    "withheld_no_eligible_claim": "No shared phrase met the publication standard, so there is no composite.",
+    "withheld_verifier_failure": "Composite withheld: the text failed a publication check.",
+    "corrected": "Composite: corrected after publication.",
+}
+
 BETA_LABEL = "Public beta measurement instrument"
 BETA_LABEL_ENV = "ONSCRIPT_BETA_LABEL_ENABLED"
 
