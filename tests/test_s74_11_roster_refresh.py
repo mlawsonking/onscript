@@ -91,7 +91,8 @@ def test_every_author_in_the_last_seven_committed_days_resolves_to_a_name():
 
     for path in days:
         walk(json.loads(path.read_text(encoding="utf-8")))
-    assert len(authors) > 50, len(authors)
+    # Not vacuous, and not a volume floor: Thanksgiving week 2026 held 48 authors in seven days.
+    assert authors, "no author found in the last seven committed day records"
     merged, _ = roster.merge({}, (), roster_table=denominators.load_roster())
     unnamed = sorted(b for b in authors if not (merged.get(b) or {}).get("name"))
     assert not unnamed, unnamed
