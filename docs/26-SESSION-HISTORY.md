@@ -4970,3 +4970,23 @@ methodology sentence "No method has changed since launch" was false and is repla
   unproven for the same reason. Ordered as work order S74-21: fix the two checks, store the
   rejected text and its failing checks going forward, then replay. The replay is blocked on
   task #431 (the CLI's sign-in expired), so there is no prompt flip packet for 12-07.
+
+### Session 74-21 (2026-11-30, Fable): review and release of the verifier quote fix
+
+- **R-74.38, S74-21 Packages 1 and 2 are released** (`20f59661`, `503c844d`). Every quote
+  comparison goes through `verify.quote_text`, which removes at most one trailing period or
+  comma inside the closing mark; a sentence may end after a closing quotation mark. Replay of
+  `verify.verify_daily_line` over every committed day, both parties, stored and rebuilt
+  deterministic lines (568 verdicts, X:/onscript-data/drafts/staged/S74-21/): 0 change, so no
+  published line is affected and no ledger entry is owed. The 66-line demonstration: 66
+  rejected before, 0 after. Method version `structured-composite-v3`. Whether this raises the
+  share of model-written composites is not known until days are assembled under it; the claim
+  is only that a correct line is no longer refused for its punctuation.
+- **R-74.39, rejected model text is kept nowhere.** No location in CI is private end to end
+  (public repository, public logs and release). The day record keeps the failing checks' names
+  and the text's sha256. The run log printed raw verifier reasons, two kinds of which quote
+  spans of unverified model text; it now prints check names and a hash prefix. Run logs
+  already written still hold such spans; deleting them is Michael's decision (task filed).
+- The prompt replay (v1.3 against v1.4) remains blocked on task #431.
+- Observed at 22:00Z: no scheduled run of any workflow had been created since 03:52Z. The
+  watchdog is itself scheduled by GitHub, so it cannot observe a scheduler that stops.
