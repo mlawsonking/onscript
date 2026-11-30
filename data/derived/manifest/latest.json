@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "run_id": "collect-2026-11-28",
+  "run_id": "collect-2026-11-30",
   "kind": "deterministic",
-  "generated_at": "2026-11-28T02:04:10Z",
-  "focus_day": "2026-11-26",
+  "generated_at": "2026-11-30T01:30:13Z",
+  "focus_day": "2026-11-28",
   "focus_cursor": {
-    "day": "2026-11-26",
-    "requested": "2026-11-26",
+    "day": "2026-11-28",
+    "requested": "2026-11-28",
     "clamped": false,
     "future": false,
     "reason": "the newest day in the corpus is the product day"
   },
   "day_sweep": {
     "window": [
-      "2026-11-21",
-      "2026-11-25"
+      "2026-11-23",
+      "2026-11-27"
     ],
     "records_written": [],
     "boards_written": [],
@@ -23,16 +23,16 @@
   },
   "days_present": [
     "2025-01-01",
-    "2026-11-26"
+    "2026-11-28"
   ],
   "source_freshness": {
     "ok": true,
-    "pushed_at": "2026-11-27T14:40:29Z",
-    "age_hours": 11.39
+    "pushed_at": "2026-11-29T14:01:25Z",
+    "age_hours": 11.47
   },
   "normalize": {
-    "in": 91801,
-    "kept": 91763,
+    "in": 91813,
+    "kept": 91775,
     "rejects": 38,
     "joint_groups": 194,
     "near_joint_groups": 3298,
@@ -46,11 +46,11 @@
   },
   "per_party": {
     "D": {
-      "statements_in": 54212,
+      "statements_in": 54220,
       "members_covered": 263
     },
     "R": {
-      "statements_in": 36922,
+      "statements_in": 36926,
       "members_covered": 276
     },
     "I": {
@@ -61,7 +61,7 @@
   "derived": {
     "ledger_entries": 339749,
     "phrase_pages": 0,
-    "focus_day": "2026-11-26",
+    "focus_day": "2026-11-28",
     "focus_day_write": "skipped-final",
     "focus_day_top_phrases": null,
     "coverage_years": [
@@ -73,16 +73,16 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 7.5,
-    "mirror_pull": 19.8,
-    "normalize": 1676.8,
-    "ledger_build": 1578.1
+    "restore": 8.4,
+    "mirror_pull": 23.7,
+    "normalize": 2315.7,
+    "ledger_build": 1999.8
   },
   "span_scan": {
-    "person_spans_calls": 264126,
-    "person_spans_s": 379.43771459887057,
-    "admitted_form_scans": 264126,
-    "admitted_form_s": 6.5973186701471604
+    "person_spans_calls": 264162,
+    "person_spans_s": 504.3508848299243,
+    "admitted_form_scans": 264162,
+    "admitted_form_s": 8.881964399086883
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",

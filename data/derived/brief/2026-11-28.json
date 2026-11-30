@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "kind": "owners-brief",
+  "day": "2026-11-28",
+  "numbers": [
+    {
+      "name": "streak",
+      "value": 140,
+      "status": "green",
+      "last_missed": "2026-07-10",
+      "temporal_state": "today",
+      "measured_day": "2026-11-27",
+      "lag_days": 0,
+      "published_record_days": 140,
+      "unattended_streak": 17,
+      "unattended_since": "2026-11-11",
+      "note": "site today: newest published day 2026-11-27 for product day 2026-11-27 (lag 0); 140 consecutive days with a published record; 17 consecutive clean unattended runs (ops.unattended_streak)"
+    },
+    {
+      "name": "spend",
+      "value": 0.205,
+      "projected": 0.2196,
+      "status": "green",
+      "governor": "nominal",
+      "ledger_days": 27,
+      "note": "$0.2050 MTD, $0.22 projected month-end (green <= $8); governor nominal"
+    },
+    {
+      "name": "coverage",
+      "day": "2026-11-27",
+      "scored_age_days": 1,
+      "parties": {
+        "D": {
+          "statements": 5,
+          "median": 62.0,
+          "share": 0.081,
+          "status": "red",
+          "baseline_method": "recent 3-week same-weekday median"
+        },
+        "R": {
+          "statements": 3,
+          "median": 23.0,
+          "share": 0.13,
+          "status": "red",
+          "baseline_method": "recent 3-week same-weekday median"
+        }
+      },
+      "status": "red",
+      "freshness": {
+        "age_hours": 3.78,
+        "day": "2026-11-28",
+        "status": "green"
+      },
+      "excluded_reports": 0,
+      "skipped_days": [],
+      "note": "2026-11-27 (1d): D 5/62=8% R 3/23=13% of own same-weekday baseline (green >= 60%); upstream 3.8h (green < 36h)"
+    },
+    {
+      "name": "verifier_drop",
+      "value": 1.0,
+      "dropped": 1,
+      "offered": 1,
+      "unmeasured_rows": 0,
+      "status": "red",
+      "note": "1/1 claims dropped over 7d (green < 25%)"
+    },
+    {
+      "name": "reach",
+      "value": null,
+      "status": "manual",
+      "note": "monthly hand count (followers + sessions + citations) — not machine-collected"
+    }
+  ],
+  "reds": [
+    "coverage",
+    "verifier_drop"
+  ],
+  "unknowns": [],
+  "degraded_days": [],
+  "top_phrase": {
+    "ngram": "text of the letter is available",
+    "party": "D",
+    "day_peak": 5,
+    "day": "2026-11-24"
+  },
+  "shelf": {
+    "dark": [
+      "annotation_packet",
+      "archive",
+      "authors_vessels",
+      "awards",
+      "bill_brand",
+      "concordance",
+      "credit_claim",
+      "duet",
+      "eval_table",
+      "floor",
+      "memo_cadence_flag",
+      "memory_hole",
+      "nomenclature_tags",
+      "off_script_alerts",
+      "public_api",
+      "silence_board",
+      "upstream_graph"
+    ],
+    "released": [
+      "owners_brief",
+      "party_columns",
+      "phrase_search"
+    ]
+  },
+  "headline": "RED: coverage, verifier_drop"
+}
