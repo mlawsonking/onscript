@@ -262,6 +262,27 @@ _QUOTE = re.compile(r'"([^"]+)"|“([^”]+)”')
 
 _QUOTE_TRIM = " \t\n,.;:!?\"'“”‘’—–-"
 
+# S74-21 (R-74.37). The ONE normalizer every quote comparison in this module goes through. American
+# style puts a sentence's closing period or comma inside the closing quotation mark ("... Merkley.");
+# the words inside are the same words, so a comparison of quoted spans ignores that one mark.
+# The set is exactly two characters, and at most one of them is removed:
+#   "."  American style places a sentence-final period inside the closing mark.
+#   ","  American style places a clause-final comma inside the closing mark.
+# Nothing else: "?" and "!" can be part of what was said, and ";" and ":" go outside the mark in
+# American style, so a quote ending in them is compared as written. No letter, digit, space or case
+# is touched beyond _norm (typography folding, whitespace collapse, lower case), which every check
+# already applied. Grounding and binding then strip their broader _QUOTE_TRIM exactly as before;
+# _QUOTE_TRIM contains both characters, so their behaviour is unchanged.
+QUOTE_CLOSING_PUNCTUATION = (".", ",")
+
+
+def quote_text(raw: str) -> str:
+    """A quoted span as every quote check compares it (see QUOTE_CLOSING_PUNCTUATION)."""
+    q = _norm(raw)
+    if q.endswith(QUOTE_CLOSING_PUNCTUATION):
+        q = q[:-1].rstrip()
+    return q
+
 
 # Negation tokens: a quoted span that begins immediately AFTER one of these inside its source
 # fragment is a meaning-inverting truncation ("never vote to defund" -> "vote to defund"), so it
@@ -280,7 +301,7 @@ def quotes_grounded(composite_text: str, fragments: list[str]) -> tuple[bool, li
     sources = [_norm(f) for f in fragments]
     offending: list[str] = []
     for m in _QUOTE.finditer(composite_text or ""):
-        q = _norm(m.group(1) or m.group(2) or "").strip(_QUOTE_TRIM)
+        q = quote_text(m.group(1) or m.group(2) or "").strip(_QUOTE_TRIM)
         if not q:
             continue
         if len(q.split()) < _MIN_QUOTE_WORDS:
@@ -323,7 +344,7 @@ def quotes_bound_to_talking_points(composite_text: str, stats: dict) -> tuple[bo
     text = composite_text or ""
     for match in _QUOTE.finditer(text):
         raw = match.group(1) or match.group(2) or ""
-        q = _norm(raw).strip(_QUOTE_TRIM)
+        q = quote_text(raw).strip(_QUOTE_TRIM)
         if not q:
             continue
         bound: list[dict] = []
@@ -423,7 +444,7 @@ def verify_daily_line(distillation: dict, stats_blob: str, fragments: list[str] 
                         # S74-17 C: both sides folded, as in quote binding above, so a quote and
                         # its label that differ only in typography map to the same claim.
                         if tp.get("claim_id") and boilerplate.contains_gram(
-                                _norm(raw), _norm(tp.get("label") or "")):
+                                quote_text(raw), _norm(tp.get("label") or "")):
                             ids.add(tp["claim_id"])
                 mapping.append({"sentence_idx": index, "claim_ids": sorted(ids)})
             quoted_sentences = {
@@ -434,9 +455,11 @@ def verify_daily_line(distillation: dict, stats_blob: str, fragments: list[str] 
             if ((quoted_sentences != mapped or any(len(row["claim_ids"]) > 1 for row in mapping))
                     and _check_enabled("sentence_claim_mapping")):
                 reasons.append("each quoted sentence must map to exactly one typed claim")
-            allowed_quotes = {_norm(tp.get("quote") or "") for tp in typed if tp.get("quote")}
+            # S74-21: both sides through quote_text, so a period or comma inside the closing mark
+            # is not read as a different phrase. Any other difference still fails.
+            allowed_quotes = {quote_text(tp.get("quote") or "") for tp in typed if tp.get("quote")}
             rendered_quotes = {
-                _norm(match.group(1) or match.group(2) or "")
+                quote_text(match.group(1) or match.group(2) or "")
                 for match in _QUOTE.finditer(composite)
             }
             if rendered_quotes - allowed_quotes and _check_enabled("counted_phrase_quote"):

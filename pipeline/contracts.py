@@ -13,7 +13,10 @@ from . import util
 SCHEMA_VERSION = 2
 CLAIM_TYPE = "phrase_claim"
 _TOKEN = re.compile(r"[a-z0-9]+(?:['’-][a-z0-9]+)*", re.IGNORECASE)
-_SENTENCE = re.compile(r"(?<=[.!?])\s+")
+# A sentence ends at . ! or ? followed by space, or at one of them followed by a closing quotation
+# mark or bracket and then space (S74-21: `carried "X." Our` is two sentences, as _SENTENCE_BOUNDARY
+# below and the thread packer already treat it). Fixed-width lookbehinds, one per form.
+_SENTENCE = re.compile(r"(?:(?<=[.!?])|(?<=[.!?][\"'”’)]))\s+")
 _SENTENCE_BOUNDARY = re.compile(r"[.!?](?:[\"'”’)]*)")
 _CLAUSE_BOUNDARY = re.compile(r"[,;:]|(?:\s[-–]\s)")
 _ATTRIBUTION = re.compile(r"\b(?:said|says|wrote|writes|asked|asks|told|called)\b", re.IGNORECASE)

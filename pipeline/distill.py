@@ -17,7 +17,9 @@ from . import boilerplate, config, contracts, eligibility, llm, nomenclature, ut
 # imports this so its attestation cannot drift from the running method (docs/36 Y1).
 # v2 (S74-17, R-74.26): verify_daily_line folds typography on both sides of quote binding and
 # sentence-to-claim mapping; v1 compared a folded quote with an unfolded label.
-STRUCTURED_COMPOSITE_VERSION = "structured-composite-v2"
+# v3 (S74-21, R-74.37): quoted spans are compared through verify.quote_text (a period or comma
+# inside the closing mark is ignored) and a sentence may end after a closing quotation mark.
+STRUCTURED_COMPOSITE_VERSION = "structured-composite-v3"
 
 _QUOTE_MAX_WORDS = 10
 
