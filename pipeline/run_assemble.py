@@ -19,8 +19,8 @@ try:
 except Exception:
     pass
 
-from pipeline import (boilerplate, brief, build, cluster, config, contracts, corrections, distill,
-                      duet, eligibility, extract, instrument_fingerprint, llm, nomenclature, ops,
+from pipeline import (boilerplate, brief, build, claim_rejections, cluster, config, contracts,
+                      corrections, distill, duet, eligibility, extract, instrument_fingerprint, llm, nomenclature, ops,
                       participation, privacy, readiness, roster, util, verify)  # noqa: E402
 
 
@@ -336,6 +336,9 @@ def assemble(day: str, statements=None, *, readiness_info=None, forced=False) ->
         per_party_llm[party] = {
             "tokens_in": int(usage.get("tokens_in", 0)), "tokens_out": int(usage.get("tokens_out", 0)),
             "claims_published": len(published), "claims_dropped": dropped,
+            # R-74.32: the logged rejections that are quorum-short candidates, counted where they
+            # are logged. The verifier drop rate excludes them; they stay in rejected_keys.
+            "claims_quorum_short": claim_rejections.quorum_short_count(rejected),
         }
         day_payload[party] = {"daily_line": distillation, "talking_points": published,
                               "rejected_keys": rejected}   # docs/19 §4b forward dark-shelf (reason-coded)

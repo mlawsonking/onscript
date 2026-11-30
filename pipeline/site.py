@@ -2910,8 +2910,13 @@ def methodology_body():
         "public, diffable change (prompts and thresholds are hashed on this page). Because the pipeline is "
         "deterministic, a method change can be re-run against the <em>entire</em> corpus, and the commitment is to "
         "publish both the old and new series side by side when one is made — so a change is a versioned, public "
-        "event, never a silent re-score. No method has changed since launch; when one does, the diff and both "
-        "series will appear here.</p>"
+        "event, never a silent re-score. Method changes since launch are dated in the session record and the "
+        "corrections log; when one changes a published series, the diff and both series appear here.</p>"
+    )
+    # R-74.32 (S74-20): the verifier drop rate's definition changed on 2026-11-30.
+    parts.append(
+        f"<p><strong>Verifier drop rate.</strong> {esc(public_strings.VERIFIER_DROP_DEFINITION_NOTE)} "
+        "The current and previous numbers for each window are on the status page.</p>"
     )
 
     # (b) nightly symmetry audit
@@ -3976,15 +3981,23 @@ def status_body(model: dict) -> str:
     windows = model.get("verifier_drop_windows") or {}
     if windows:
         parts.append("<h2>Verifier drop, by window</h2>")
-        parts.append('<table><thead><tr><th>Window</th><th>Dropped</th><th>Offered</th>'
-                     '<th>Rate</th><th>Unmeasured days</th></tr></thead><tbody>')
+        # R-74.32: both definitions, side by side, each with its own denominator (S74-20).
+        parts.append(f'<p class="subhead">{esc(public_strings.VERIFIER_DROP_DEFINITION_NOTE)}</p>')
+        parts.append('<table><thead><tr><th>Window</th><th>Dropped (three sources)</th>'
+                     '<th>Proposed (three sources)</th><th>Rate</th>'
+                     '<th>Quorum-short candidates</th><th>Rate counting every candidate '
+                     '(definition before 2026-11-30)</th><th>Unmeasured days</th></tr></thead><tbody>')
         for key in ("latest", "seven_day", "thirty_day"):
             window = windows.get(key) or {}
             rate = "unavailable" if window.get("rate") is None else str(window.get("rate"))
+            every = window.get("all_candidates") or {}
+            every_txt = ("unavailable" if every.get("rate") is None else
+                         f'{every.get("rate")} ({every.get("dropped")} of {every.get("offered")})')
             parts.append(
                 f'<tr><td>{esc(key.replace("_", " "))} ({esc(str(window.get("window_days")))} day)</td>'
                 f'<td>{esc(str(window.get("dropped")))}</td><td>{esc(str(window.get("offered")))}</td>'
-                f'<td>{esc(rate)}</td><td>{esc(str(window.get("unmeasured_days")))}</td></tr>'
+                f'<td>{esc(rate)}</td><td>{esc(str(window.get("quorum_short_candidates")))}</td>'
+                f'<td>{esc(every_txt)}</td><td>{esc(str(window.get("unmeasured_days")))}</td></tr>'
             )
         parts.append("</tbody></table>")
     parts.append("<h2>Provisional service targets</h2>")

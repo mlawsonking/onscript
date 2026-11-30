@@ -93,8 +93,12 @@ def test_verifier_drop_rate_names_window_numerator_and_denominator():
     assert measured == {
         **measured,
         "days": 2, "window_days": 30, "dropped": 2, "offered": 16, "rate": 0.125,
-        "unit": "claims dropped over claims offered",
+        # R-74.32 (S74-20): the unit names the quorum-eligible population. These fixture days carry
+        # no rejection log, so they are counted under the old definition and listed as such.
+        "unit": "quorum-eligible claims dropped over quorum-eligible claims offered",
     }
+    assert measured["unclassified_party_days"] == ["2026-07-24 D", "2026-07-25 D"]
+    assert measured["all_candidates"]["dropped"] == 2 and measured["all_candidates"]["offered"] == 16
 
 
 def test_schema_three_requires_lifecycle_and_renders_both_revision_links():

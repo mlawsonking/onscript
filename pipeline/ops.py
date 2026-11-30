@@ -353,6 +353,8 @@ def symmetry_report(day: str, statements: list[dict], per_party_llm: dict, *, fr
             "tokens_out": llm_p.get("tokens_out", 0),
             "claims_published": llm_p.get("claims_published", 0),
             "claims_dropped": llm_p.get("claims_dropped", 0),
+            # R-74.32: quorum-short candidates among claims_dropped (claim_rejections).
+            "claims_quorum_short": llm_p.get("claims_quorum_short"),
             # docs/19 §2a — share of this day's synchronized phrases that are official names. The
             # denominator is the FULL synchronized set (not the truncated top-20 table), so a 103-D/15-R
             # display skew can't masquerade as an asymmetric tag rate (docs/16 §8.4). None when no

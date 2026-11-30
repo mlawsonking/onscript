@@ -10,7 +10,8 @@ import re
 from datetime import date, timedelta
 from pathlib import Path
 
-from . import collect_notes, config, corrections, eligibility, instrument_fingerprint, util
+from . import (claim_rejections, collect_notes, config, corrections, eligibility,
+               instrument_fingerprint, util)
 
 
 METHOD_VERSION = "status-exports-v1"
@@ -152,7 +153,13 @@ def _windowed_drop(history: list[tuple[str, dict]], anchor_day: str | None,
             low = (date.fromisoformat(anchor_day) - timedelta(days=span_days - 1)).isoformat()
         except (TypeError, ValueError):
             low = None
+    # R-74.32: `dropped`/`offered`/`rate` are over QUORUM-ELIGIBLE claims (claim_rejections). The
+    # quorum-short candidates are counted beside them and the all-candidates rate keeps its own
+    # name. A party-day whose rejections cannot be classified from committed artifacts (before the
+    # rejection log, 2026-07-13..17) is counted under the old definition and listed.
     offered = dropped = measured_days = unmeasured_days = 0
+    all_offered = all_dropped = quorum_short = 0
+    unclassified: list[str] = []
     sources = []
     for name, manifest in sorted(history):
         day = _manifest_day(name, manifest)
@@ -168,23 +175,42 @@ def _windowed_drop(history: list[tuple[str, dict]], anchor_day: str | None,
                 _source(name, f"per_party_llm.{party}.claims_published", published),
                 _source(name, f"per_party_llm.{party}.claims_dropped", rejected),
             ])
-            if isinstance(published, int) and isinstance(rejected, int):
-                row_offered += published + rejected
-                offered += published + rejected
-                dropped += rejected
+            logged = manifest.get("rejected_keys")
+            counts = claim_rejections.party_counts(
+                party_row, logged.get(party) or [] if isinstance(logged, dict) else None)
+            if counts["published"] is None:
+                continue
+            qs = counts["quorum_short"] if counts["classified"] else 0
+            if not counts["classified"]:
+                unclassified.append(f"{day} {party}")
+            row_offered += published + rejected
+            all_offered += published + rejected
+            all_dropped += rejected
+            quorum_short += qs
+            offered += published + rejected - qs
+            dropped += rejected - qs
         if row_offered == 0:
             unmeasured_days += 1
     return {
         "days": measured_days, "window_days": span_days,
         "dropped": dropped, "offered": offered,
         "rate": round(dropped / offered, 6) if offered else None,
+        "definition": "quorum-eligible claims dropped over quorum-eligible claims offered (R-74.32)",
+        "quorum_short_candidates": quorum_short,
+        "all_candidates": {
+            "dropped": all_dropped, "offered": all_offered,
+            "rate": round(all_dropped / all_offered, 6) if all_offered else None,
+            "unit": "claims dropped over every candidate offered, quorum-short included "
+                    f"(the definition before {claim_rejections.DEFINITION_CHANGED})",
+        },
+        "unclassified_party_days": unclassified,
         "unmeasured_days": unmeasured_days,
         # Whether this window carries enough offered claims for its rate to be read as a
         # verdict. The rate is published either way; this says whether it can be coloured.
         "minimum_offered": VERIFIER_DROP_MIN_OFFERED,
         "sufficient_volume": offered >= VERIFIER_DROP_MIN_OFFERED,
         "sources": sources,
-        "unit": "claims dropped over claims offered",
+        "unit": "quorum-eligible claims dropped over quorum-eligible claims offered",
     }
 
 
@@ -291,23 +317,24 @@ def build_status(manifests: dict[str, dict], assemble_history: list[tuple[str, d
             and thirty_rate not in (None, 0)
             and seven_rate >= thirty_rate * VERIFIER_DROP_RECENT_MULTIPLE)
     )
+    eligible_derivation = ("seven-day quorum-eligible claims dropped over quorum-eligible claims "
+                       "offered (R-74.32); red on an SLO breach or a spike over the long window")
     if seven_rate is None:
         # Nothing was offered in the window, so there is no reading at all. That is the older
         # unavailable case and keeps its null value; the volume floor is about a reading too
         # thin to colour, which is a different statement and must not borrow this one's shape.
         drop_value, drop_status = None, "unknown"
-        drop_derivation = ("seven-day claims dropped over offered; red on an SLO breach or a "
-                           "spike over the long window")
+        drop_derivation = eligible_derivation
     elif seven["sufficient_volume"]:
         drop_value, drop_status = seven_rate, ("red" if verifier_red else "green")
-        drop_derivation = ("seven-day claims dropped over offered; red on an SLO breach or a "
-                           "spike over the long window")
+        drop_derivation = eligible_derivation
     else:
         # State the uncertainty rather than a verdict. The counts below carry the measurement.
         drop_value = f"insufficient volume ({seven['offered']} offered)"
         drop_status = "unknown"
         drop_derivation = (
-            f"seven-day claims dropped over offered; read as red or green only at "
+            f"seven-day quorum-eligible claims dropped over quorum-eligible claims "
+            f"offered; read as red or green only at "
             f"{VERIFIER_DROP_MIN_OFFERED} or more offered claims in the window"
         )
     verifier_check = _check(
@@ -320,6 +347,12 @@ def build_status(manifests: dict[str, dict], assemble_history: list[tuple[str, d
     verifier_check["offered"] = seven["offered"]
     verifier_check["rate"] = seven_rate
     verifier_check["minimum_offered"] = VERIFIER_DROP_MIN_OFFERED
+    # R-74.32: the quorum-short candidates and the all-candidates rate sit beside the verdict,
+    # each under its own name, so the definition change is visible on the check itself.
+    verifier_check["definition"] = seven["definition"]
+    verifier_check["quorum_short_candidates"] = seven["quorum_short_candidates"]
+    verifier_check["all_candidates"] = seven["all_candidates"]
+    verifier_check["definition_changed"] = claim_rejections.DEFINITION_CHANGED
     checks.append(verifier_check)
     drop_window = thirty  # existing key keeps its thirty-day meaning (additive)
 
@@ -426,10 +459,19 @@ def load_manifest_inputs(manifest_dir: Path) -> tuple[dict, list[tuple[str, dict
     assemble = util.read_json(manifest_dir / f"assemble-{day}.json", {}) if day else {}
     post = util.read_json(manifest_dir / f"post-{day}.json", {}) if day else {}
     history = []
+    days_dir = manifest_dir.parent / "days"
     for path in sorted(manifest_dir.glob("assemble-*.json")):
         if path.stem == "assemble-latest":
             continue
-        history.append((path.name, util.read_json(path, {}) or {}))
+        manifest = util.read_json(path, {}) or {}
+        # R-74.32: a manifest written before `claims_quorum_short` existed is classified from the
+        # day record's committed rejection log (in memory only; nothing is written back).
+        rows = (manifest.get("per_party_llm") or {}).values()
+        if any(isinstance(r, dict) and "claims_quorum_short" not in r for r in rows):
+            day_rec = util.read_json(days_dir / f"{path.stem.replace('assemble-', '')}.json", {}) or {}
+            if isinstance(day_rec.get("rejected_keys"), dict):
+                manifest = {**manifest, "rejected_keys": day_rec["rejected_keys"]}
+        history.append((path.name, manifest))
     return {"collect": collect, "assemble": assemble or {}, "post": post or {}}, history
 
 

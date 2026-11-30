@@ -321,5 +321,26 @@
   "root_cause": "The publication check that binds each quoted phrase in a Daily Line to its talking point normalized the quote's typography (a curly apostrophe became a straight one) but compared it with the talking point's label as written. A label containing a curly apostrophe therefore never matched its own verbatim quote.",
   "description": "On 2026-09-16 the Republican Daily Line was withheld with the note that its claims could not be verified. Its talking point was the phrase \"to the president’s desk\", carried by 7 offices, and the composite quoted it exactly. The quote failed the binding check only because of the apostrophe. The model-written text for that day was rejected first for a separate reason (it quoted a phrase other than the counted phrase) and would have been rejected under the corrected check as well. No other published party-day was withheld by this defect. Of the deterministic fallbacks after a model call, the run logs that survive show no other rejection caused by it; the model texts of the rest were not kept, so they cannot be checked.",
   "resolution": "Both sides of the comparison are now normalized the same way, and the check that maps each quoted sentence to one talking point is normalized the same way too. The method version is structured-composite-v2. The published day record is not rewritten. Because the page re-checks a re-composed line when it renders, the 2026-09-16 page now shows the Republican line composed deterministically from that day's recorded statistics, with a note that it was withheld when first published."
+ },
+ {
+  "schema_version": 3,
+  "correction_id": "corr-2026-11-30-verifier-drop-counted-quorum-short-candidates",
+  "severity": "minor",
+  "category": "mislabeled-measure",
+  "status": "resolved",
+  "affected_days": [],
+  "logged": "2026-11-30",
+  "day": "2026-07-18",
+  "detected_at": "2026-11-21",
+  "acknowledged_at": "2026-11-30",
+  "contained_at": "2026-11-30",
+  "corrected_at": "2026-11-30",
+  "closed_at": "2026-11-30",
+  "original_url": "https://www.onscript.news/status/",
+  "corrected_url": "https://www.onscript.news/status/",
+  "detection_method": "Verifier-drop diagnosis (2026-11-21), then measured on every committed assemble manifest and day record from 2026-07-18 to 2026-11-28 by classifying each logged rejection.",
+  "root_cause": "The status page's \"verifier drop rate\" divided every claim the verifier turned down by every candidate claim proposed. Each day the system proposes candidates from phrases that several offices shared, including some that fewer than three sources used. Those can never be published under the three-source rule, and the verifier always turns them down. Counting them described the way candidates are listed as if it were the verifier finding fault with claims.",
+  "description": "From 2026-07-18 to 2026-11-28 the page counted 133 claims turned down out of 286 proposed (46.5 percent). Of the 133, 91 were candidates with fewer than three sources. Counting only candidates that had three sources, the verifier turned down 42 of 195 (21.5 percent): Democratic 25 of 118, Republican 17 of 77. Over the thirty-day window ending 2026-11-28 the old count read 19 of 46 (41.3 percent) and the new one reads 6 of 33 (18.2 percent). Some windows remain above the 25 percent line under the new count, including every thirty-day window ending 2026-10-15 to 2026-10-29. No claim, Daily Line or post was affected; only the label of this health figure.",
+  "resolution": "From 2026-11-30 the verifier drop rate counts only candidates with three sources. Candidates with fewer are still listed in each day's record and are counted separately as quorum-short candidates. The status page shows both numbers for each window, each with its count. The verifier itself and its thresholds did not change."
  }
 ]

@@ -209,6 +209,26 @@ LEXICAL_TABLE_DISCLAIMER = (
 )
 
 
+# R-74.32 (S74-20). Reader words for the verifier drop rate's two definitions. The status page puts
+# the numbers beside this text; the methodology page carries the text alone. Neither may say the
+# rate improved: the definition changed.
+VERIFIER_DROP_DEFINITION_NOTE = (
+    "How the verifier drop rate is counted. Each day the system proposes candidate claims: phrases "
+    "that several offices of one party shared. A claim can be published only if at least three "
+    "separate sources (offices, with a joint release counted once) used its exact phrase. Some "
+    "candidates are proposed with fewer than three, so they could never be published; checking "
+    "them and turning them down is how candidates are listed, not a finding that a claim was "
+    "wrong. From 2026-11-30 the verifier drop rate counts only candidates that had three sources: "
+    "claims the verifier dropped, divided by claims with three sources that were proposed, over "
+    "the window shown (one, seven or thirty calendar days, both parties together). Candidates "
+    "with fewer than three sources are still listed in each day's record and are counted "
+    "separately as quorum-short candidates. Before 2026-11-30 the rate counted every candidate; "
+    "that number is shown beside the new one for the same window. The change is in what is "
+    "counted, not in how the verifier works, and it does not mean claims are checked any less "
+    "strictly."
+)
+
+
 def day_tagline(day: str) -> str:
     """Public day-page scope with the measured date supplied by code."""
     return f"Observed congressional language on {day}, rendered as two cited automated composites."

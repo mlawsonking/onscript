@@ -33,7 +33,7 @@ import calendar
 import datetime as dt
 import json
 
-from . import config, ops, privacy, readiness, util
+from . import claim_rejections, config, ops, privacy, readiness, util
 
 COVERAGE_MIN_SHARE = 0.60     # §2.3 green: each party >= 60% of its own same-weekday baseline
 COVERAGE_WINDOW = 42          # §2.3 trailing window, in CALENDAR DAYS (not "the newest N files")
@@ -375,29 +375,54 @@ def verifier_drop(today: str) -> dict:
     Note vs §2.4's wording ("dropped / published"): the denominator here is dropped+published =
     claims OFFERED, which is the rate the 25% line is meaningful against. Flagged in the BUILDLOG
     rather than silently diverging."""
+    # R-74.32: the rate is over QUORUM-ELIGIBLE claims (claim_rejections, the same owner the
+    # status page reads); quorum-short candidates and the all-candidates rate are reported beside it.
     rows = _symmetry_days(today, DROP_WINDOW)
-    pub = dropped = measured = unmeasured = 0
+    pub = dropped = measured = unmeasured = quorum_short = all_dropped = 0
+    unclassified = []
     for r in rows:
+        day_rec = None
         for p in config.COMPOSITE_PARTIES:
             row = (r.get("parties") or {}).get(p)
             a, b = _req(row, "claims_published"), _req(row, "claims_dropped")
             if a is None or b is None:
                 unmeasured += 1
                 continue
+            logged = None
+            if not isinstance((row or {}).get("claims_quorum_short"), int) and b:
+                if day_rec is None:
+                    day_rec = _read(config.DERIVED / "days" / f"{r.get('day')}.json", {}) or {}
+                rk = day_rec.get("rejected_keys")
+                logged = (rk.get(p) or []) if isinstance(rk, dict) else None
+            counts = claim_rejections.party_counts(row, logged)
+            qs = counts["quorum_short"] if counts["classified"] else 0
+            if not counts["classified"]:
+                unclassified.append(f"{r.get('day')} {p}")
             pub += a
-            dropped += b
+            all_dropped += b
+            dropped += b - qs
+            quorum_short += qs
             measured += 1
     offered = pub + dropped
+    all_offered = pub + all_dropped
     if not measured or not offered:
         return {"name": "verifier_drop", "value": None, "status": UNKNOWN,
-                "note": f"no measured claims in {DROP_WINDOW}d ({unmeasured} unmeasured party-rows)"
-                        " — drop rate not measured"}
+                "quorum_short_candidates": quorum_short,
+                "note": f"no measured quorum-eligible claims in {DROP_WINDOW}d ({unmeasured} unmeasured "
+                        f"party-rows, {quorum_short} quorum-short candidates); drop rate not measured"}
     rate = round(dropped / offered, 4)
-    note = f"{dropped}/{offered} claims dropped over {DROP_WINDOW}d (green < {DROP_RATE_MAX:.0%})"
+    all_rate = round(all_dropped / all_offered, 4) if all_offered else None
+    note = (f"{dropped}/{offered} quorum-eligible claims dropped over {DROP_WINDOW}d "
+            f"(green < {DROP_RATE_MAX:.0%}); {quorum_short} quorum-short candidates not counted "
+            f"(all candidates: {all_dropped}/{all_offered})")
     if unmeasured:
         note += f"; {unmeasured} party-row(s) unmeasured"
+    if unclassified:
+        note += f"; {len(unclassified)} party-row(s) counted under the old definition"
     return {"name": "verifier_drop", "value": rate, "dropped": dropped, "offered": offered,
-            "unmeasured_rows": unmeasured,
+            "quorum_short_candidates": quorum_short,
+            "all_candidates": {"dropped": all_dropped, "offered": all_offered, "rate": all_rate},
+            "unclassified_rows": unclassified, "unmeasured_rows": unmeasured,
             "status": GREEN if rate < DROP_RATE_MAX else RED, "note": note}
 
 

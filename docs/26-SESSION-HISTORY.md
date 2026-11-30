@@ -4943,3 +4943,30 @@ posts for backfilled days, and FEATURES flips stay his (R-74.10 stands).
   renders every pair it lists (65 of 83 today). The concordance page leaves the calendar: with
   volume equalised it supports no cross-party reading (R-74.31), and a page that invites one
   is not flipped until it is redesigned.
+
+Release of Package A (same day). Estimator: claims dropped over claims offered, both parties,
+from the committed assemble manifests and day records 2026-07-18 to 2026-11-28
+(X:/onscript-data/drafts/staged/S74-20/a_series.py). Every candidate: 133 of 286, 46.5
+percent, of which 91 quorum-short. Quorum-eligible: 42 of 195, 21.5 percent (D 25 of 118, R 17
+of 77). Thirty-day window ending 11-28: 6 of 33 against 19 of 46. The new measure is not
+uniformly green: 31 of 134 thirty-day windows are red, including every one ending 10-15 to
+10-29. Three Democratic party-days before the rejection log (07-13, 07-16, 07-17) are counted
+under the old definition and listed. Ledger entry
+`corr-2026-11-30-verifier-drop-counted-quorum-short-candidates` appended, 14 to 15; the
+methodology sentence "No method has changed since launch" was false and is replaced.
+
+- **R-74.36, the Monday brief keeps no volume floor.** The status page reads a window under
+  30 offered claims as unknown; nearly every seven-day window is under that floor, and in the
+  brief unknown is never green, so a floor there would leave the gate permanently unreadable.
+  Left as is and open: under the new measure the brief would have read red on 4 of 19 Mondays
+  on counts of 5 to 33. What window the Monday gate should read is not ruled here.
+- **R-74.37, the verifier is examined before any prompt comparison.** Package B: of 88
+  party-days with an eligible claim since 07-13, 26 are model-written (D 13 of 52, R 13 of
+  36); 15 of 19 in the first fortnight, 11 of 69 since. The model was called every time. Of 62
+  fallbacks, 42 have a named check in the run logs (counted-phrase 37, banned style 13,
+  sentence-mapping 12) and 20 are unrecoverable because rejected model text is not stored.
+  The builder's demonstration: moving one period inside the closing quotation mark of each of
+  66 passing deterministic lines makes all 66 fail. Whether that explains the real failures is
+  unproven for the same reason. Ordered as work order S74-21: fix the two checks, store the
+  rejected text and its failing checks going forward, then replay. The replay is blocked on
+  task #431 (the CLI's sign-in expired), so there is no prompt flip packet for 12-07.
