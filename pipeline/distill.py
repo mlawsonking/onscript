@@ -374,8 +374,12 @@ def daily_line(party: str, day: str, party_statements: list[dict], talking_point
             generator = "sonnet_direct"     # a real production voice (site.PRODUCTION_GENERATORS)
             model = llm.VOICE_MODEL
         except Exception as e:  # transport/API error/empty -> deterministic; a voice failure never crashes
-            print(f"[voice:{party}] LLM voice failed ({e}); deterministic fallback")
+            # The exception is logged by type only: an empty-composite error carries no text, and a
+            # transport error's message is not ours to publish (S74-21 P2).
+            print(f"[voice:{party}] LLM voice failed ({type(e).__name__}); deterministic fallback")
             rejection["model_text"] = ["voice-error"]
+            if model_response_sha256:
+                rejection["model_text_sha256"] = model_response_sha256
             composite = _quiet_dry(stats) if quiet else _compose_dry(stats)
             generator = "deterministic"
             model = prompt["id"] + ":deterministic"
@@ -401,8 +405,15 @@ def daily_line(party: str, day: str, party_statements: list[dict], talking_point
         # "applauded today's house passage…"). Do NOT drop straight to the apologetic stub: fall back to
         # the RICH deterministic composite, which is verifier-clean BY CONSTRUCTION (code numbers +
         # verbatim fragments only), then re-verify. The site keeps a real, informative Daily Line.
-        print(f"[voice:{party}] Sonnet failed verify ({reasons}); deterministic-composite fallback")
-        rejection["model_text"] = verify.daily_line_reason_categories(reasons)
+        # S74-21 P2: the record and the log carry the failing checks' names and the rejected text's
+        # sha256, never the text or a span of it. The repository is public, so the Actions log is a
+        # public surface: the raw reasons quoted spans of unverified model text into it. No location
+        # in CI is private end to end (S74-21 P2 evidence), so the text itself is not kept anywhere.
+        categories = verify.daily_line_reason_categories(reasons)
+        rejection["model_text"] = categories
+        rejection["model_text_sha256"] = model_response_sha256
+        print(f"[voice:{party}] Sonnet failed verify (checks {categories}, text sha256 "
+              f"{(model_response_sha256 or '')[:12]}); deterministic-composite fallback")
         composite = _quiet_dry(stats) if quiet else _compose_dry(stats)
         generator = "deterministic"
         model = prompt["id"] + ":deterministic"
@@ -447,9 +458,11 @@ def daily_line(party: str, day: str, party_statements: list[dict], talking_point
             "model_response_sha256": model_response_sha256,
         },
         "quiet": quiet, "fallback": fallback,
-        # Additive (S74-15 P4b), present only when a text was rejected: "model_text" (the model's
-        # text failed verify, or ["voice-error"] when the voice returned nothing usable) and
-        # "deterministic" (the deterministic composite also failed; the withheld stub published).
+        # Additive (S74-15 P4b), present only when a text was rejected: "model_text" (the names of
+        # the checks the model's text failed, or ["voice-error"] when the voice returned nothing
+        # usable), "model_text_sha256" (S74-21 P2: the rejected text's hash, so a later copy can be
+        # matched; the text itself is kept nowhere) and "deterministic" (the deterministic composite
+        # also failed; the withheld stub published).
         **({"rejection": rejection} if rejection else {}),
         "sentence_receipts": receipts,
         "sentence_claims": sentence_claims,
