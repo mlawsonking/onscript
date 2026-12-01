@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="From 2013 through 2020, talking points in congressional press releases reached their peak in fewer days and stopped being used sooner. On the source that came after, we cannot see whether that continued.">
+<title>OnScript · The Great Intensification, 2013 to 2020</title>
+<link rel="canonical" href="https://onscript.news/essays/great-intensification.html">
+<link rel="alternate" type="application/atom+xml" title="OnScript daily feed" href="https://onscript.news/feed.xml">
+<link rel="alternate" type="application/atom+xml" title="OnScript corrections feed" href="https://onscript.news/corrections/feed.xml">
+<link rel="alternate" type="application/atom+xml" title="OnScript watchlist alerts" href="https://onscript.news/alerts/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OnScript">
+<meta property="og:title" content="OnScript · The Great Intensification, 2013 to 2020">
+<meta property="og:description" content="From 2013 through 2020, talking points in congressional press releases reached their peak in fewer days and stopped being used sooner. On the source that came after, we cannot see whether that continued.">
+<meta property="og:url" content="https://onscript.news/essays/great-intensification.html">
+<meta property="og:image" content="https://onscript.news/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OnScript automated measurement of observed congressional language.">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root{
+  --ink:#1a1a1a; --muted:#5a5a5a; --faint:#707070; --line:#e2e2e2;
+  --bg:#fbfbf9; --panel:#ffffff; --accent:#333;
+  --blue:#2b4c7e; --blue-bg:#eef2f8; --blue-line:#c7d6ea;
+  --red:#8a2f2f; --red-bg:#f8eeee; --red-line:#e6cccc;
+  --warn-bg:#fff6e0; --warn-line:#e8cf8a; --warn-ink:#6b4e00;
+  /* S67-5. Values that used to be written inline at their one use site. They are named here so the
+     dark block can move them; a literal left in a rule is a rule that only has a light theme. */
+  --rowhover:#faf9f6; --code-bg:#f6f5f1; --code-ink:#2a2a2a;
+  --neutral-bg:#eeeeee; --neutral-ink:#555555;
+  --mark-bg:#fff2ab; --ok:#1a7f37; --ok-line:#b7e0c0; --no-line:#e6b8b8;
+  --grid:#ececec; --axis:#cccccc; --axistext:#8a8a8a;
+}
+/* S67-5. A dark reader gets the same instrument, not a second design: the type, the density and the
+   two party hues survive; only the surfaces they sit on invert. Blue and red are LIGHTENED rather
+   than reused, because #2b4c7e on a near-black panel is a smudge and the party cue is load-bearing
+   (Article IV: neither party may be the more legible one). Contrast is checked in
+   tests/test_s67_dark_theme.py rather than eyeballed. */
+@media (prefers-color-scheme: dark){
+  :root{
+    --ink:#e8e6e1; --muted:#a6a29b; --faint:#8e8a84; --line:#33322f;
+    --bg:#14140f; --panel:#1c1c18; --accent:#d8d5cf;
+    --blue:#8fb4e8; --blue-bg:#1b2534; --blue-line:#33507d;
+    --red:#e79b9b; --red-bg:#301d1d; --red-line:#7d3d3d;
+    --warn-bg:#2e2513; --warn-line:#6b5620; --warn-ink:#f0d99a;
+    --rowhover:#22221d; --code-bg:#20201b; --code-ink:#d6d3cd;
+    --neutral-bg:#2a2a25; --neutral-ink:#b3afa8;
+    --mark-bg:#6a5a12; --ok:#7fca94; --ok-line:#2f5c3b; --no-line:#7a4141;
+    --grid:#2c2c27; --axis:#4a4944; --axistext:#8e8a84;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+.skip-link{position:absolute; left:12px; top:8px; z-index:10; padding:8px 12px; background:var(--panel);
+  color:var(--ink); border:2px solid var(--ink); transform:translateY(-150%)}
+.skip-link:focus{transform:translateY(0)}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.6; font-size:17px;
+}
+.wrap{max-width:1000px; margin:0 auto; padding:0 20px 80px}
+a{color:var(--blue); text-decoration:none}
+a:hover{text-decoration:underline}
+header.site{border-bottom:2px solid var(--ink); margin-bottom:8px; padding:22px 0 12px}
+header.site .brand{font-size:30px; font-weight:800; letter-spacing:-0.02em; color:var(--ink)}
+header.site .brand a{color:var(--ink)}
+header.site .tag{color:var(--muted); font-size:15px; margin-top:2px; font-style:italic}
+nav.top{display:flex; flex-wrap:wrap; gap:16px; padding:10px 0; border-bottom:1px solid var(--line);
+  margin-bottom:26px; font-size:15px}
+nav.top a{color:var(--muted)}
+nav.top a:hover{color:var(--ink)}
+h1{font-size:26px; line-height:1.25; margin:26px 0 6px; letter-spacing:-0.01em}
+h2{font-size:20px; margin:34px 0 10px; padding-bottom:5px; border-bottom:1px solid var(--line)}
+h3{font-size:17px; margin:22px 0 8px}
+p{margin:10px 0}
+.subhead{color:var(--muted); font-size:15px; margin-top:0}
+.mono,code,.sha{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+.sha{font-size:12px; color:var(--faint); word-break:break-all}
+.muted{color:var(--muted)}
+.faint{color:var(--faint)}
+small{font-size:13px}
+
+.banner{border:1px solid var(--warn-line); background:var(--warn-bg); color:var(--warn-ink);
+  border-radius:6px; padding:10px 14px; margin:16px 0; font-size:14.5px}
+.banner strong{color:var(--warn-ink)}
+
+.lines{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:18px 0 8px}
+@media(max-width:720px){.lines{grid-template-columns:1fr}}
+.line{border:1px solid var(--line); border-radius:8px; background:var(--panel); padding:16px 18px}
+.line.D{border-top:4px solid var(--blue)}
+.line.R{border-top:4px solid var(--red)}
+.line .who{font-weight:700; font-size:15px; text-transform:uppercase; letter-spacing:.04em}
+.line.D .who{color:var(--blue)}
+.line.R .who{color:var(--red)}
+.line .composite{margin:8px 0 0; font-size:17px; line-height:1.55}
+.line .cnote{margin:8px 0 0; font-size:12.5px; color:var(--faint); font-style:italic}
+.line .nocite{margin:12px 0 0; font-size:13px; color:var(--faint)}
+.line .metaflags{margin-top:8px; font-size:12.5px; color:var(--faint)}
+
+.duet{margin:18px 0 26px; padding:14px; border:1px solid var(--line); border-radius:8px}
+.duet-head{margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed var(--line)}
+/* The phrase is code-computed, so it is set in the UI's own voice (mono, unquoted) and never in
+   quotation marks — typographic quotes here would read as "a member said this". */
+.duet-phrase{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; color:var(--ink)}
+.duet .line{padding:0}
+.duet .rlabel{margin-bottom:8px}
+.receipts{margin-top:14px; padding-top:12px; border-top:1px dashed var(--line)}
+.receipts .rlabel{font-size:11.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); margin-bottom:8px}
+.receipt{margin:0 0 12px; padding-left:12px; border-left:3px solid var(--line)}
+.line.D .receipt{border-left-color:var(--blue-line)}
+.line.R .receipt{border-left-color:var(--red-line)}
+.receipt .rhead{font-size:13px; color:var(--muted); margin-bottom:2px}
+.receipt .rcount{font-weight:700; color:var(--ink)}
+.receipt .quote{font-size:14.5px; color:var(--ink)}
+.receipt .quote:before{content:"\201C"} .receipt .quote:after{content:"\201D"}
+.receipt .rtopics{font-size:12px; color:var(--faint); margin-top:2px}
+.receipt ul.cites{list-style:none; margin:6px 0 0; padding:0; font-size:12.5px}
+.receipt ul.cites li{margin:8px 0 0; color:var(--ink)}
+.receipt ul.cites li:first-child{margin-top:4px}
+.receipt .citemeta{font-size:12px; color:var(--muted); margin-top:2px}
+.receipt .rmore{font-size:11.5px; color:var(--faint); margin-top:6px}
+.receipt .claim-correction{margin:7px 0; padding:7px 9px; border:1px solid var(--warn-line);
+  background:var(--warn-bg); color:var(--warn-ink); font-size:12px}
+.receipt ul.cites a{color:var(--blue)}
+.receipt .quote mark.keyspan{background:var(--mark-bg); color:inherit; padding:0 1px; border-radius:2px}
+.receipt .rtests{margin:5px 0 2px; display:flex; flex-wrap:wrap; gap:5px}
+.tchip{display:inline-block; font-size:10.5px; font-weight:600; padding:0 6px; border-radius:9px;
+       border:1px solid var(--line); white-space:nowrap; line-height:1.7}
+.tchip.ok{color:var(--ok); border-color:var(--ok-line)}
+.tchip.no{color:var(--red); border-color:var(--no-line)}
+.tchip.info{color:var(--muted)}
+
+.scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+table{border-collapse:collapse; width:100%; font-size:14.5px}
+th,td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:middle}
+th{font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--faint); font-weight:600; white-space:nowrap}
+td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
+tr:hover td{background:var(--rowhover)}
+.pill{display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:10px; line-height:1.5}
+.pill.D{background:var(--blue-bg); color:var(--blue)}
+.pill.R{background:var(--red-bg); color:var(--red)}
+.pill.I{background:var(--neutral-bg); color:var(--neutral-ink)}
+.nomtag{display:inline-block; font-size:10.5px; font-weight:600; padding:0 6px; margin-left:6px;
+        border:1px solid var(--line); border-radius:9px; color:var(--muted); background:var(--panel);
+        white-space:nowrap; vertical-align:1px; cursor:help}
+.spark{display:block}
+.pcols{display:flex; gap:20px; flex-wrap:wrap}
+.pcol{flex:1 1 300px; min-width:0}
+.pcol h3{font-size:14px; margin:0 0 6px; font-weight:600}
+ol.pcol-list{list-style:none; margin:0; padding:0; font-size:14px}
+ol.pcol-list li{padding:6px 0; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; align-items:baseline; gap:6px}
+.pcount{display:inline-block; min-width:24px; font-weight:700; font-variant-numeric:tabular-nums}
+
+.nav-pn{display:flex; justify-content:space-between; gap:12px; margin:26px 0; font-size:15px}
+ul.daylist{list-style:none; margin:0 0 22px; padding:0; display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:2px 16px; font-size:14.5px}
+ul.daylist li{padding:5px 0; border-bottom:1px solid var(--line)}
+.chartbox{border:1px solid var(--line); border-radius:8px; background:var(--panel); padding:12px; margin:16px 0}
+.legend{font-size:13px; color:var(--muted); margin:6px 0 0}
+.legend .sw{display:inline-block; width:22px; height:0; border-top:3px solid; vertical-align:middle; margin-right:5px}
+
+.kv{display:grid; grid-template-columns:auto 1fr; gap:4px 16px; font-size:14.5px; margin:10px 0}
+.kv dt{color:var(--faint)}
+.kv dd{margin:0}
+@media(max-width:520px){.kv{grid-template-columns:1fr; gap:0}.kv dd{margin-bottom:8px}}
+
+pre.prompt{white-space:pre-wrap; word-wrap:break-word; background:var(--code-bg); border:1px solid var(--line);
+  border-radius:6px; padding:12px 14px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13px; line-height:1.5; color:var(--code-ink); overflow-x:auto}
+.promptmeta{font-size:12.5px; color:var(--faint); margin:4px 0 2px}
+
+ul.tight{margin:8px 0; padding-left:22px}
+ul.tight li{margin:3px 0}
+
+/* S67-7a. The essays surface. Same shell, same density, no second design language. */
+ul.elabels{list-style:none; margin:12px 0 18px; padding:10px 14px; border:1px solid var(--line);
+  border-radius:8px; background:var(--panel); font-size:13.5px}
+ul.elabels li{margin:3px 0}
+ul.elist{list-style:none; margin:18px 0; padding:0}
+ul.elist li{padding:10px 0; border-bottom:1px solid var(--line)}
+/* S72. Essay figures. A committed image and its caption, nothing that loads or runs off-site. */
+figure.essay-figure{margin:22px 0; padding:0}
+figure.essay-figure img{display:block; max-width:100%; height:auto; border:1px solid var(--line);
+  border-radius:8px; background:var(--panel)}
+figure.essay-figure figcaption{margin-top:8px; font-size:13px; line-height:1.5; color:var(--muted)}
+
+/* S67-1. Progressive disclosure. The method blocks are still on the page and still one click from
+   the composites; they are simply no longer the first thing a stranger reads. */
+details.method{border:1px solid var(--line); border-radius:8px; background:var(--panel);
+  margin:18px 0; padding:0}
+details.method>summary{cursor:pointer; padding:11px 14px; font-size:14.5px; font-weight:600;
+  color:var(--ink); list-style:none}
+details.method>summary::-webkit-details-marker{display:none}
+details.method>summary:before{content:"\25B8"; color:var(--faint); margin-right:8px; font-size:12px}
+details.method[open]>summary:before{content:"\25BE"}
+details.method>summary:focus-visible{outline:2px solid var(--blue); outline-offset:-2px}
+details.method .dbody{padding:0 14px 12px}
+details.method .dbody>section:first-child h2:first-child,
+details.method .dbody h2:first-child{margin-top:6px}
+
+/* S67-1/S67-2. The front door and the two exemplar charts. Equal columns are an Article IV
+   requirement, not a layout preference: one party rendered wider is a claim. */
+.frontdoor{font-size:19px; line-height:1.5; margin:18px 0 4px; color:var(--ink)}
+.frontdoor-links{font-size:14.5px; color:var(--muted); margin:0 0 6px}
+.exemplars{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:14px 0 6px}
+@media(max-width:720px){.exemplars{grid-template-columns:1fr}}
+.exemplar h3{font-size:14px; margin:0 0 4px; font-weight:600}
+.exemplar .xphrase{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:14px;
+  font-weight:700; word-break:break-word}
+.exemplar .xempty{color:var(--faint); font-size:14px; margin:10px 0}
+.selrule{font-size:12.5px; color:var(--faint); margin:4px 0 0}
+.surface{font-size:15px; margin:2px 0 0; color:var(--ink)}
+.surface .slabel{font-size:11.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint);
+  margin-right:6px}
+.normkey{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; color:var(--faint)}
+
+footer.site{border-top:1px solid var(--line); margin-top:50px; padding-top:16px; color:var(--faint); font-size:13px}
+footer.site a{color:var(--muted)}</style>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="wrap">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site">
+  <div class="brand"><a href="../index.html">OnScript</a></div>
+  <div class="tag">Observed congressional language, rendered as two cited automated composites.</div>
+</header>
+<nav class="top" aria-label="Primary"><a href="../index.html">Today</a><a href="../day/index.html">Days</a><a href="../phrases/index.html">Phrases</a><a href="../api/index.html">Data</a><a href="../corrections/index.html">Corrections</a><a href="../status/index.html">Status</a><a href="../phrases/search.html">Search</a><a href="../posts.html">Posts</a><a href="../essays/index.html">Essays</a><a href="../methodology.html">Methodology</a><a href="../about.html">About</a></nav>
+<main id="main-content">
+<p class="promptmeta">Automated measurement. Composite prose is generated from claims selected and counted by code.</p>
+<h1>The Great Intensification, 2013 to 2020</h1><p class="subhead">From 2013 through 2020, talking points in congressional press releases reached their peak in fewer days and stopped being used sooner. On the source that came after, we cannot see whether that continued.</p><p class="muted"><small>By Michael King &middot; 2026-12-01</small></p><ul class="elabels"><li><strong>correlation-not-cause</strong> <span class="faint">A measured association. No causal claim is made.</span></li><li><strong>pre-registered</strong> <span class="faint">The direction was recorded before the measurement ran.</span></li><li><strong>symmetric-instrument</strong> <span class="faint">Both parties passed through the same pipeline and thresholds.</span></li></ul><p>In 2013, the median talking point in Congress took 34 days to reach its peak. In 2019 and 2020 it took 3. We measured this on eight years of official press releases from a single source, and it passed a test whose bar we set in advance. What happened after 2020 we cannot say yet, and this piece explains why.</p><h2>What we measured</h2><p>Take a phrase that members&#x27; offices use. Most days a few offices say it, or none do. Sometimes it flares, and 15 or more offices of one party use the same words on the same day. We call that stretch a burst. A burst starts on the first day the phrase is used and ends when the phrase goes unused for more than 14 days. A joint release signed by many members counts once.</p><p>For each burst we record two numbers. Ignition width is the days from the burst&#x27;s first day to its peak, the day the most offices used it. Lifespan is the days from its first day to its last. For each year we take the median across every burst that started that year.</p><h2>The finding, stated exactly</h2><p>Within the first source, which runs from 2013 through 2020, the median ignition width was 34 days for bursts that started in 2013 and 3 days for bursts that started in 2019 and in 2020. Year by year the medians were 34, 13, 8, 12, 6, 12, 3 and 3 days, so 2013 is the high point and most of the fall came after it. The middle of the yearly medians was 12.5 days for 2013 to 2016 and 4.5 days for 2017 to 2020. The test&#x27;s own ratio, 2013 against 2020, is 11.33. The medians did not fall every year. They fell within each half, and that was the test. For ignition width, 928 bursts started in 2013 and 12,548 in 2020.</p><p>Lifespan moved the same way. Across 2013 to 2016 the median of the yearly medians was 31.5 days. Across 2017 to 2020 it was 19.75 days. That is a 37.3 percent drop, against a bar of 30 percent set in advance. By year it ran from 55.5 days in 2013 to 15 days in 2020, with a rise to 35 days in 2018 along the way.</p><figure class="essay-figure"><img src="figures/great-intensification-lanes.svg" alt="Two separate line charts, one per data source. Left, 2013 to 2020: median ignition width falls from 34 days to 3 and median lifespan from 55.5 days to 15. Right, 2021 to 2026, in grey: neither series shows a trend that passed the same tests."><figcaption>Median days per burst-start year. Left: the first source, 2013 to 2020, where both measures fall in both halves (ignition width 34 to 3 days; lifespan half-medians 31.5 to 19.75 days). Right: the second source, 2021 to 2026, drawn in grey because neither trend passed. The panels are not joined across 2021-01-03, when the source changes. Levels are not comparable between panels.</figcaption></figure><h2>How a refuted result became a confirmed one</h2><p>We first ran this test in July over the whole corpus, 2013 through 2026. On the full span the second half did not point down, so the test failed. Then we found that our corpus is two datasets joined at 2021-01-03. The first is an import of member press releases collected through ProPublica, and it stops on that date. The second is a scraper that took over. Any comparison across that date measures the change of source along with whatever members did.</p><p>Before rerunning, we wrote down that each source would be tested on its own, split into its own two halves. When we wrote that down we had already seen the 2013 to 2020 medians in the failed run, so the pass was not a surprise. What was fixed in advance was the hypothesis, the bar and the halves. Run that way, the first source passes. The second does not.</p><p>An earlier version of this measurement passed and was wrong. It timed how long a phrase took to peak inside each two-year Congress, and its clock reset each time a Congress began. That produced a sawtooth, long times in the first year of every Congress and short ones in the second. It showed the same drop, and the drop came from the calendar. We discarded it and rebuilt the measure on bursts, which ignore where a Congress begins or ends. On the first source the sawtooth is gone. On the second source the sawtooth check still trips on ignition width, one more reason we read no trend there.</p><h2>What happened after 2020</h2><p>We do not know. On the second source, 2021 to 2026, neither measure shows a speed-up that survives the same tests. The ignition-width trend fails the volume check described below, and lifespan did not shrink. This does not show that the speed-up stopped. It shows that this source cannot settle the question. The chart keeps the two sources in separate panels, and their levels are not comparable.</p><h2>The checks, and what they leave open</h2><p>Bill titles. Offices that mention the same bill share its title. We removed every phrase covered by an official bill, committee or office name, 364 of 25,188 phrases (1.4 percent), and ran the test again. The ignition ratio went from 11.33 to 12.0, and the lifespan drop from 37.3 to 38.1 percent.</p><p>Coverage. The source grew. It carried 37,363 statements in 2013 and 72,470 in 2020, or 104.4 and 198.0 per day that had any statements, and it had statements from 390 members in 2013 and 501 in 2020. A burst needs 15 offices on one day, and a fixed bar is easier to reach when more offices are being collected. Our volume check thins each later year to the number of bursts in the smallest early year (928 for ignition width, 768 for lifespan) and asks whether the trend still points down. It does. The check matches the number of bursts. It does not match how many members or statements arrive on a single day. Some of the speed-up may come from wider coverage, and this test cannot separate it out.</p><p>Party. On each day the measure follows whichever party used a phrase more. We did not split the result by party, and it says nothing about either party alone.</p><h2>The receipts</h2><p>Each example is a burst whose ignition width equals its year&#x27;s median. Its lifespan need not be typical. We took one led by each party in each era, and in all four, offices of the other party used the same words on the peak day too. The three links per phrase are releases from the peak day.</p><p>&quot;the employer mandate&quot;: started 2013-06-13 and peaked 2013-07-17, 34 days later, when 43 Republican offices used it on the day of a House vote to delay the requirement. The burst ran 356 days, against a 2013 median lifespan of 55.5.</p><p>&quot;50th anniversary of the march on&quot;: started 2013-07-25 and peaked 2013-08-28, 34 days later, when 32 Democratic offices marked the anniversary of the March on Washington. A burst can peak on a date fixed in advance, and the measure counts it the same way.</p><p>&quot;an additional 13 weeks of&quot;: started 2020-03-24 and peaked 2020-03-27, 3 days later, when 61 Democratic offices used it in statements on the coronavirus relief bill the House passed that day.</p><p>&quot;nomination of judge&quot;: started 2020-09-23 and peaked 2020-09-26, 3 days later, when 28 Republican offices used it on the day a Supreme Court nomination was announced.</p><h2>What this means</h2><p>From 2013 through 2020, on one consistent source, talking points in congressional press releases reached their peak in fewer days and stopped being used sooner. That held in both halves of the period and through the bill-title and volume checks, with the coverage limit above. It says nothing about either party alone, about why it happened, or about what came after the source changed.</p><div class="receipts"><div class="rlabel">Receipts</div><div class="receipt"><div class="rhead">Andy Barr (R-KY) &middot; 2013-07-17 &middot; <a href="http://barr.house.gov/media-center/press-releases/barr-votes-delay-obamacare-implementation" rel="nofollow noopener">source</a> &middot; <a href="https://web.archive.org/web/20130717/http://barr.house.gov/media-center/press-releases/barr-votes-delay-obamacare-implementation" rel="nofollow noopener">archived</a></div><div class="rtopics">&quot;the employer mandate&quot;, burst 2013-06-13 to peak 2013-07-17 (34 days)</div></div><div class="receipt"><div class="rhead">Chris Collins (R-NY) &middot; 2013-07-17 &middot; <a href="http://chriscollins.house.gov/media-center/press-releases/statement-from-congressman-chris-collins-on-the-delay-of-the-health-care" rel="nofollow noopener">source</a> &middot; <a href="https://web.archive.org/web/20130717/http://chriscollins.house.gov/media-center/press-releases/statement-from-congressman-chris-collins-on-the-delay-of-the-health-care" rel="nofollow noopener">archived</a></div><div class="rtopics">&quot;the employer mandate&quot;, burst 2013-06-13 to peak 2013-07-17 (34 days)</div></div><div class="receipt"><div class="rhead">Dennis Ross (R-FL) &middot; 2013-07-17 &middot; <a href="http://dennisross.house.gov/News/DocumentSingle.aspx?DocumentID=342851" rel="nofollow noopener">source</a> &middot; <a href="https://web.archive.org/web/20130717/http://dennisross.house.gov/News/DocumentSingle.aspx?DocumentID=342851" rel="nofollow noopener">archived</a></div><div class="rtopics">&quot;the employer mandate&quot;, burst 2013-06-13 to peak 2013-07-17 (34 days)</div></div><div class="receipt"><div class="rhead">Alcee Hastings (D-FL) &middot; 2013-08-28 &middot; <a href="http://alceehastings.house.gov/news/documentsingle.aspx?DocumentID=346895" rel="nofollow noopener">source</a> &middot; <a href="https://web.archive.org/web/20130828/http://alceehastings.house.gov/news/documentsingle.aspx?DocumentID=346895" rel="nofollow noopener">archived</a></div><div class="rtopics">&quot;50th anniversary of the march on&quot;, burst 2013-07-25 to peak 2013-08-28 (34 days)</div></div><div class="receipt"><div class="rhead">Matt Cartwright (D-PA) &middot; 2013-08-28 &middot; <a href="http://cartwright.house.gov/media-center/press-releases/rep-cartwright-marks-50th-anniversary-of-march-on-washington" rel="nofollow noopener">source</a> &middot; <a href="https://web.archive.org/web/20130828/http://cartwright.house.gov/media-center/press-releases/rep-cartwright-marks-50th-anniversary-of-march-on-washington" rel="nofollow noopener">archived</a></div><div class="rtopics">&quot;50th anniversary of the march on&quot;, burst 2013-07-25 to peak 2013-08-28 (34 days)</div></div><div class="receipt"><div class="rhead">Judy Chu (D-CA) &middot; 2013-08-28 &middot; <a href="http://chu.house.gov/press-release/congresswoman-chu-marks-50th-anniversary-march-washington" rel="nofollow noopener">source</a> &middot; <a href="https://web.archive.org/web/20130828/http://chu.house.gov/press-release/congresswoman-chu-marks-50th-anniversary-march-washington" rel="nofollow noopener">archived</a></div><div class="rtopics">&quot;50th anniversary of the march on&quot;, burst 2013-07-25 to peak 2013-08-28 (34 days)</div></div><div class="receipt"><div class="rhead">David Scott (D-GA) &middot; 2020-03-27 &middot; <a href="http://davidscott.house.gov/news/documentsingle.aspx?DocumentID=399378" rel="nofollow noopener">source</a> &middot; <a href="https://web.archive.org/web/20200327/http://davidscott.house.gov/news/documentsingle.aspx?DocumentID=399378" rel="nofollow noopener">archived</a></div><div class="rtopics">&quot;an additional 13 weeks of&quot;, burst 2020-03-24 to peak 2020-03-27 (3 days)</div></div><div class="receipt"><div class="rhead">Dave Loebsack (D-IA) &middot; 2020-03-27 &middot; <a href="http://loebsack.house.gov/news/documentsingle.aspx?DocumentID=397351" rel="nofollow noopener">source</a> &middot; <a href="https://web.archive.org/web/20200327/http://loebsack.house.gov/news/documentsingle.aspx?DocumentID=397351" rel="nofollow noopener">archived</a></div><div class="rtopics">&quot;an additional 13 weeks of&quot;, burst 2020-03-24 to peak 2020-03-27 (3 days)</div></div><div class="receipt"><div class="rhead">Lucille Roybal-Allard (D-CA) &middot; 2020-03-27 &middot; <a href="http://roybal-allard.house.gov/news/documentsingle.aspx?DocumentID=401714" rel="nofollow noopener">source</a> &middot; <a href="https://web.archive.org/web/20200327/http://roybal-allard.house.gov/news/documentsingle.aspx?DocumentID=401714" rel="nofollow noopener">archived</a></div><div class="rtopics">&quot;an additional 13 weeks of&quot;, burst 2020-03-24 to peak 2020-03-27 (3 days)</div></div><div class="receipt"><div class="rhead">Robert Latta (R-OH) &middot; 2020-09-26 &middot; <a href="http://latta.house.gov/news/documentsingle.aspx?DocumentID=402368" rel="nofollow noopener">source</a> &middot; <a href="https://web.archive.org/web/20200926/http://latta.house.gov/news/documentsingle.aspx?DocumentID=402368" rel="nofollow noopener">archived</a></div><div class="rtopics">&quot;nomination of judge&quot;, burst 2020-09-23 to peak 2020-09-26 (3 days)</div></div><div class="receipt"><div class="rhead">Ted Cruz (R-TX) &middot; 2020-09-26 &middot; <a href="http://www.cruz.senate.gov?p=press_release&amp;id=5396" rel="nofollow noopener">source</a> &middot; <a href="https://web.archive.org/web/20200926/http://www.cruz.senate.gov?p=press_release&amp;id=5396" rel="nofollow noopener">archived</a></div><div class="rtopics">&quot;nomination of judge&quot;, burst 2020-09-23 to peak 2020-09-26 (3 days)</div></div><div class="receipt"><div class="rhead">Jodey Arrington (R-TX) &middot; 2020-09-26 &middot; <a href="https://arrington.house.gov/news/documentsingle.aspx?DocumentID=398" rel="nofollow noopener">source</a> &middot; <a href="https://web.archive.org/web/20200926/https://arrington.house.gov/news/documentsingle.aspx?DocumentID=398" rel="nofollow noopener">archived</a></div><div class="rtopics">&quot;nomination of judge&quot;, burst 2020-09-23 to peak 2020-09-26 (3 days)</div></div></div><h2>Provenance</h2><dl class="kv"><dt>estimator</dt><dd class='mono'>bursts in a phrase&#x27;s merged daily series (gap 14 days, peak &gt;= 15 distinct units of one party in a day, joint releases once); ignition width = first day to peak day, lifespan = first to last day; median per burst-start year; gate: Spearman direction &lt; 0 in both halves, ratio &gt;= 1.5 (S1.1&#x27;) or drop &gt;= 30% (S1.3&#x27;), density-matched control survives</dd><dt>finding</dt><dd class='mono'>S1.1&#x27; and S1.3&#x27;, CONFIRMED within the propublica lane only (docs/13, shard-lanes revalidation, Session 19); ARTIFACT/REFUTED in the second lane</dd><dt>narrative card</dt><dd class='mono'>data/derived/findings/GREAT-INTENSIFICATION.json (banked reversal card; its cross-seam numbers are superseded by the within-lane rows and are not used here)</dd><dt>receipts method</dt><dd class='mono'>median-width bursts (34 d in 2013, 3 d in 2020) from the propublica daily series after the bill-title rider; one led by each party per era; raw mirror walked on the peak day, legacy records only; first three leading-party offices by URL; scripts archived with the draft assets</dd><dt>registration scope</dt><dd class='mono'>hypotheses and bars from docs/12; within-lane halves fixed in docs/18 section 5 after the 2026-07-15 full-span run (docs/13 line 88) had already shown the 2013-2020 medians</dd><dt>rerun, bill-title rider</dt><dd class='mono'>python scripts/search/revalidate_nomenclature_rider.py</dd><dt>rerun, finding</dt><dd class='mono'>python scripts/search/revalidate_s1_shards.py propublica</dd><dt>rerun, source-lane isolation</dt><dd class='mono'>python scripts/search/build_source_lane_shards.py, then the isolated revalidation (data/derived/search/revalidate_s1_isolated.json)</dd><dt>window</dt><dd class='mono'>propublica lane 2013-01-01 to 2021-01-03 (lane edge, bursts alive at the edge censored); halves 2013-16 / 2017-20 per docs/18 section 5; second panel scraper lane 2021-2026 isolated per R-S50.1</dd></dl><p class="muted"><small>Every number in this piece comes from the published record and can be recomputed from the sources it cites.</small></p><p style="margin-top:22px"><a href="index.html">&larr; All essays</a></p>
+</main>
+<footer class="site">
+  <p>Both parties use the same pipeline, prompts, thresholds, and publication checks. The nightly audit publishes the shared fingerprints. See the <a href="../methodology.html">Methodology</a>.
+  Every distilled claim links to at least three source publications from distinct supporting units.</p>
+  <p>Feeds: <a href="../feed.xml">daily readings</a> &middot;
+  <a href="../corrections/feed.xml">corrections</a> &middot;
+  <a href="../alerts/feed.xml">watchlist alerts</a>. Machine-readable exports are on the
+  <a href="../api/index.html">Data</a> page.</p>
+  <p>Visit counting: the host counts page views in aggregate and without cookies. No identifier is set, nothing follows a reader to another site, and no data is sold or shared. No third-party requests and no advertising.</p>
+</footer>
+</div>
+</body>
+</html>

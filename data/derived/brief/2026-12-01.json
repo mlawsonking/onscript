@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "kind": "owners-brief",
+  "day": "2026-12-01",
+  "numbers": [
+    {
+      "name": "streak",
+      "value": 141,
+      "status": "red",
+      "last_missed": "2026-11-29",
+      "temporal_state": "publication_delayed",
+      "measured_day": "2026-11-28",
+      "lag_days": 2,
+      "published_record_days": 141,
+      "unattended_streak": 18,
+      "unattended_since": "2026-11-11",
+      "note": "site publication_delayed: newest published day 2026-11-28 for product day 2026-11-30 (lag 2); 141 consecutive days with a published record; 18 consecutive clean unattended runs (ops.unattended_streak); Playbook P1"
+    },
+    {
+      "name": "spend",
+      "value": null,
+      "status": "unknown",
+      "note": "no cost ledger for 2026-12 — spend not measured (the $10 Console cap is the backstop)"
+    },
+    {
+      "name": "coverage",
+      "value": null,
+      "status": "unknown",
+      "day": "2026-11-28",
+      "freshness": {
+        "age_hours": 11.47,
+        "day": "2026-11-30",
+        "status": "green"
+      },
+      "note": "newest symmetry report is 2026-11-28 (3d old), cannot describe current coverage"
+    },
+    {
+      "name": "verifier_drop",
+      "value": 1.0,
+      "dropped": 1,
+      "offered": 1,
+      "quorum_short_candidates": 0,
+      "all_candidates": {
+        "dropped": 1,
+        "offered": 1,
+        "rate": 1.0
+      },
+      "unclassified_rows": [],
+      "unmeasured_rows": 0,
+      "status": "red",
+      "note": "1/1 quorum-eligible claims dropped over 7d (green < 25%); 0 quorum-short candidates not counted (all candidates: 1/1)"
+    },
+    {
+      "name": "reach",
+      "value": null,
+      "status": "manual",
+      "note": "monthly hand count (followers + sessions + citations) — not machine-collected"
+    }
+  ],
+  "reds": [
+    "streak",
+    "verifier_drop"
+  ],
+  "unknowns": [
+    "spend",
+    "coverage"
+  ],
+  "degraded_days": [],
+  "top_phrase": {
+    "ngram": "text of the letter is available",
+    "party": "D",
+    "day_peak": 5,
+    "day": "2026-11-24"
+  },
+  "shelf": {
+    "dark": [
+      "annotation_packet",
+      "archive",
+      "authors_vessels",
+      "awards",
+      "bill_brand",
+      "concordance",
+      "credit_claim",
+      "duet",
+      "eval_table",
+      "floor",
+      "memo_cadence_flag",
+      "memory_hole",
+      "nomenclature_tags",
+      "off_script_alerts",
+      "public_api",
+      "silence_board",
+      "upstream_graph"
+    ],
+    "released": [
+      "owners_brief",
+      "party_columns",
+      "phrase_search"
+    ]
+  },
+  "headline": "RED: streak, verifier_drop"
+}
