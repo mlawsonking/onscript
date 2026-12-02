@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "kind": "owners-brief",
+  "day": "2026-12-02",
+  "numbers": [
+    {
+      "name": "streak",
+      "value": 142,
+      "status": "red",
+      "last_missed": "2026-11-30",
+      "temporal_state": "publication_delayed",
+      "measured_day": "2026-11-29",
+      "lag_days": 2,
+      "published_record_days": 142,
+      "unattended_streak": 19,
+      "unattended_since": "2026-11-11",
+      "note": "site publication_delayed: newest published day 2026-11-29 for product day 2026-12-01 (lag 2); 142 consecutive days with a published record; 19 consecutive clean unattended runs (ops.unattended_streak); Playbook P1"
+    },
+    {
+      "name": "spend",
+      "value": null,
+      "status": "unknown",
+      "note": "no cost ledger for 2026-12 — spend not measured (the $10 Console cap is the backstop)"
+    },
+    {
+      "name": "coverage",
+      "value": null,
+      "status": "unknown",
+      "day": "2026-11-29",
+      "freshness": {
+        "age_hours": 29.3,
+        "day": "2026-12-01",
+        "status": "green"
+      },
+      "note": "newest symmetry report is 2026-11-29 (3d old), cannot describe current coverage"
+    },
+    {
+      "name": "verifier_drop",
+      "value": null,
+      "status": "unknown",
+      "quorum_short_candidates": 0,
+      "note": "no measured quorum-eligible claims in 7d (0 unmeasured party-rows, 0 quorum-short candidates); drop rate not measured"
+    },
+    {
+      "name": "reach",
+      "value": null,
+      "status": "manual",
+      "note": "monthly hand count (followers + sessions + citations) — not machine-collected"
+    }
+  ],
+  "reds": [
+    "streak"
+  ],
+  "unknowns": [
+    "spend",
+    "coverage",
+    "verifier_drop"
+  ],
+  "degraded_days": [],
+  "top_phrase": null,
+  "shelf": {
+    "dark": [
+      "annotation_packet",
+      "archive",
+      "authors_vessels",
+      "awards",
+      "bill_brand",
+      "concordance",
+      "credit_claim",
+      "duet",
+      "eval_table",
+      "floor",
+      "memo_cadence_flag",
+      "memory_hole",
+      "nomenclature_tags",
+      "off_script_alerts",
+      "public_api",
+      "silence_board",
+      "upstream_graph"
+    ],
+    "released": [
+      "owners_brief",
+      "party_columns",
+      "phrase_search"
+    ]
+  },
+  "headline": "RED: streak"
+}
