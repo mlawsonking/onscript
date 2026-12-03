@@ -847,5 +847,1505 @@
       }
     }
   },
-  "daily_lines": null
+  "daily_lines": {
+    "D": {
+      "schema_version": 2,
+      "day": "2026-11-30",
+      "party": "D",
+      "composite": "Across 41 statements today, no shared message rises to the level of a dominant theme. We can note that the phrase across the aisle appears 5 times, the day's most synchronized phrase, first recorded in our corpus from Sydney Kamlager-Dove (D-CA). Beyond that measurement, we have no claims, no nomenclature, and no talking points to report. We speak individually today, without a unifying line to point to, and we will not manufacture coordination where the record shows none.",
+      "measurement_lead": "Measurement: 41 publications were observed for the Democratic party on 2026-11-30.",
+      "composite_state": "generated_verified",
+      "structured_request": {
+        "method": "structured-composite-v3",
+        "party": "D",
+        "day": "2026-11-30",
+        "prompt": {
+          "id": "P2",
+          "version": "1.3",
+          "sha256": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7"
+        },
+        "stats_sha256": "568dda8812b5497e97efe1fc269d6c751018f945e7dfba06b56c6a24ff5330cc",
+        "claim_ids": []
+      },
+      "structured_output": {
+        "composite": "Across 41 statements today, no shared message rises to the level of a dominant theme. We can note that the phrase across the aisle appears 5 times, the day's most synchronized phrase, first recorded in our corpus from Sydney Kamlager-Dove (D-CA). Beyond that measurement, we have no claims, no nomenclature, and no talking points to report. We speak individually today, without a unifying line to point to, and we will not manufacture coordination where the record shows none.",
+        "sentence_claims": [
+          {
+            "sentence_idx": 0,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 1,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 2,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 3,
+            "claim_ids": []
+          }
+        ]
+      },
+      "generation_hashes": {
+        "method": "structured-composite-v3",
+        "request_sha256": "6ed322a47e6d584f8a9768c06c6e612f5bb17ad0ee48b32bc3982f683ddc440e",
+        "response_sha256": "7a00f44b3617ffb3a037194ab95e664e0a3a0fb1f404ec987f0311a56b61df5c",
+        "model_response_sha256": "c66aab4822074c4a3519134fd44e305f3f27bacad60d0dd3fdf64018b805b5bf"
+      },
+      "quiet": false,
+      "fallback": false,
+      "sentence_receipts": [
+        {
+          "sentence_idx": 0,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 2,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 3,
+          "talking_points": [],
+          "claim_ids": []
+        }
+      ],
+      "sentence_claims": [
+        {
+          "sentence_idx": 0,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 2,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 3,
+          "claim_ids": []
+        }
+      ],
+      "model": "claude-sonnet-5",
+      "generator": "sonnet_direct",
+      "prompt_version": "1.3",
+      "prompt_sha": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7",
+      "stats": {
+        "schema_version": 2,
+        "party": "D",
+        "day": "2026-11-30",
+        "statements": 41,
+        "talking_points": [],
+        "top_phrase": {
+          "text": "across the aisle",
+          "members": 5,
+          "family_count": 5,
+          "first_sayer": "Sydney Kamlager-Dove",
+          "first_sayer_party": "D",
+          "first_sayer_state": "CA"
+        },
+        "selected_claims": [],
+        "shared_nomenclature": [],
+        "surface_class_counts": {
+          "message": 0,
+          "unknown": 1,
+          "nomenclature": 0,
+          "procedural": 0,
+          "biographical": 0,
+          "private": 0
+        },
+        "eligibility_withheld_count": 1,
+        "top_phrase_classification": {
+          "surface_class": "message",
+          "surface_eligible": true,
+          "classifier": {
+            "name": "surface-eligibility-v3",
+            "method": "deterministic",
+            "rule": "affirmative-deterministic-floor"
+          }
+        },
+        "claim_ids": [],
+        "sync_min": 3
+      },
+      "verifier": {
+        "checked": true,
+        "passed": true,
+        "reasons": [],
+        "talking_points_published": 1
+      },
+      "usage": {
+        "tokens_in": 1258,
+        "tokens_out": 154,
+        "model": "claude-sonnet-5"
+      }
+    },
+    "R": {
+      "schema_version": 2,
+      "day": "2026-11-30",
+      "party": "R",
+      "composite": "Across 41 statements today, no message rose to the level of a shared message among us. The most synchronized phrase was be signed into law, appearing 4 times, first recorded in our corpus from Adriano Espaillat (D-NY).",
+      "measurement_lead": "Measurement: 41 publications were observed for the Republican party on 2026-11-30.",
+      "composite_state": "generated_verified",
+      "structured_request": {
+        "method": "structured-composite-v3",
+        "party": "R",
+        "day": "2026-11-30",
+        "prompt": {
+          "id": "P2",
+          "version": "1.3",
+          "sha256": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7"
+        },
+        "stats_sha256": "89d5174874a94e9bf39e887fbef39af7515ffb9365b92b92ad0e3925996b7add",
+        "claim_ids": []
+      },
+      "structured_output": {
+        "composite": "Across 41 statements today, no message rose to the level of a shared message among us. The most synchronized phrase was be signed into law, appearing 4 times, first recorded in our corpus from Adriano Espaillat (D-NY).",
+        "sentence_claims": [
+          {
+            "sentence_idx": 0,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 1,
+            "claim_ids": []
+          }
+        ]
+      },
+      "generation_hashes": {
+        "method": "structured-composite-v3",
+        "request_sha256": "3c2f374034e2cd66d471c914b5c04fac5cf3b8040780a46df730941ddf9fd947",
+        "response_sha256": "dd3d737ffa43daa21c0052613ef7f601a2784f01df6f497597f665bb690b755c",
+        "model_response_sha256": "edb01590e3d0f8b39096714bc494c23788732f39b6de6856ab30686e16e36f59"
+      },
+      "quiet": false,
+      "fallback": false,
+      "sentence_receipts": [
+        {
+          "sentence_idx": 0,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "talking_points": [],
+          "claim_ids": []
+        }
+      ],
+      "sentence_claims": [
+        {
+          "sentence_idx": 0,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "claim_ids": []
+        }
+      ],
+      "model": "claude-sonnet-5",
+      "generator": "sonnet_direct",
+      "prompt_version": "1.3",
+      "prompt_sha": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7",
+      "stats": {
+        "schema_version": 2,
+        "party": "R",
+        "day": "2026-11-30",
+        "statements": 41,
+        "talking_points": [],
+        "top_phrase": {
+          "text": "be signed into law",
+          "members": 4,
+          "family_count": 4,
+          "first_sayer": "Adriano Espaillat",
+          "first_sayer_party": "D",
+          "first_sayer_state": "NY"
+        },
+        "selected_claims": [],
+        "shared_nomenclature": [],
+        "surface_class_counts": {
+          "message": 0,
+          "unknown": 0,
+          "nomenclature": 0,
+          "procedural": 0,
+          "biographical": 0,
+          "private": 0
+        },
+        "eligibility_withheld_count": 0,
+        "top_phrase_classification": {
+          "surface_class": "message",
+          "surface_eligible": true,
+          "classifier": {
+            "name": "surface-eligibility-v3",
+            "method": "deterministic",
+            "rule": "affirmative-deterministic-floor"
+          }
+        },
+        "claim_ids": [],
+        "sync_min": 3
+      },
+      "verifier": {
+        "checked": true,
+        "passed": true,
+        "reasons": [],
+        "talking_points_published": 0
+      },
+      "usage": {
+        "tokens_in": 1252,
+        "tokens_out": 75,
+        "model": "claude-sonnet-5"
+      }
+    }
+  },
+  "schema_version": 2,
+  "talking_points": {
+    "D": [
+      {
+        "id": "2026-11-30-D-00",
+        "party": "D",
+        "day": "2026-11-30",
+        "label": "the house of representatives",
+        "member_count": 3,
+        "statements": [
+          "sha256:0fc7a59e61c0ae9e6c9ba038b6863be64a2abdb99aa1bae84f8a8be8192b35e0",
+          "sha256:59c40c3cdc50bbcf71393ffab865379b3eaa9abb3f0978c2488c035f7ad042ae",
+          "sha256:9b34be673db53e1d66914d03ff9523799bf3651675d921dae32e4eb69d78ebfd"
+        ],
+        "fragments": [
+          {
+            "text": "announced that the house of representatives passed the bipartisan",
+            "statement": "sha256:9b34be673db53e1d66914d03ff9523799bf3651675d921dae32e4eb69d78ebfd"
+          },
+          {
+            "text": "law passed the house of representatives and will become",
+            "statement": "sha256:0fc7a59e61c0ae9e6c9ba038b6863be64a2abdb99aa1bae84f8a8be8192b35e0"
+          },
+          {
+            "text": "that the house of representatives passed their muhammad",
+            "statement": "sha256:59c40c3cdc50bbcf71393ffab865379b3eaa9abb3f0978c2488c035f7ad042ae"
+          }
+        ],
+        "topics": [
+          "other"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-11-30-D-00",
+        "support_phrase": {
+          "normalized": "the house of representatives",
+          "text": "the House of Representatives",
+          "occurrence_id": "occ:947bd9b54a8d9d719a8bba01"
+        },
+        "display_quote": "the House of Representatives",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:947bd9b54a8d9d719a8bba01",
+            "claim_id": "2026-11-30-D-00",
+            "statement_id": "sha256:0fc7a59e61c0ae9e6c9ba038b6863be64a2abdb99aa1bae84f8a8be8192b35e0",
+            "publication_id": "sha256:0fc7a59e61c0ae9e6c9ba038b6863be64a2abdb99aa1bae84f8a8be8192b35e0",
+            "office_id": "L000582",
+            "family_id": "dfam:16cbeda6f9a44a3ecdf57731",
+            "family_revision": "dfrev:59d4f6b8aeb543097dd31b1a",
+            "support_unit_id": "L000582",
+            "party": "D",
+            "start_char": 128,
+            "end_char": 156,
+            "surface_text": "the House of Representatives",
+            "normalized_phrase": "the house of representatives",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 43,
+            "sentence_end_char": 176,
+            "sentence_offset_start": 85,
+            "sentence_offset_end": 113,
+            "clause_start_char": 24,
+            "clause_end_char": 187,
+            "clause_offset_start": 104,
+            "clause_offset_end": 132,
+            "adjacent_tokens_before": [
+              "statement",
+              "after",
+              "tyler’s",
+              "law",
+              "passed"
+            ],
+            "adjacent_tokens_after": [
+              "and",
+              "will",
+              "become",
+              "law",
+              "in"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:089cb166ed2bbe3552a28df9",
+            "claim_id": "2026-11-30-D-00",
+            "statement_id": "sha256:59c40c3cdc50bbcf71393ffab865379b3eaa9abb3f0978c2488c035f7ad042ae",
+            "publication_id": "sha256:59c40c3cdc50bbcf71393ffab865379b3eaa9abb3f0978c2488c035f7ad042ae",
+            "office_id": "R000608",
+            "family_id": "dfam:8edb75c59e4a1b59796672b9",
+            "family_revision": "dfrev:dfab50c8cc9aabfe300e8cd1",
+            "support_unit_id": "R000608",
+            "party": "D",
+            "start_char": 162,
+            "end_char": 190,
+            "surface_text": "the House of Representatives",
+            "normalized_phrase": "the house of representatives",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 89,
+            "sentence_end_char": 244,
+            "sentence_offset_start": 73,
+            "sentence_offset_end": 101,
+            "clause_start_char": 84,
+            "clause_end_char": 266,
+            "clause_offset_start": 78,
+            "clause_offset_end": 106,
+            "adjacent_tokens_before": [
+              "r-tx",
+              "applauded",
+              "the",
+              "news",
+              "that"
+            ],
+            "adjacent_tokens_after": [
+              "passed",
+              "their",
+              "muhammad",
+              "ali",
+              "american"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:4683f8ac781fe48915698709",
+            "claim_id": "2026-11-30-D-00",
+            "statement_id": "sha256:9b34be673db53e1d66914d03ff9523799bf3651675d921dae32e4eb69d78ebfd",
+            "publication_id": "sha256:9b34be673db53e1d66914d03ff9523799bf3651675d921dae32e4eb69d78ebfd",
+            "office_id": "B001296",
+            "family_id": "dfam:a2a34bcb14fb0b5a902d49e7",
+            "family_revision": "dfrev:d953dc699ca05c881d928ff8",
+            "support_unit_id": "B001296",
+            "party": "D",
+            "start_char": 110,
+            "end_char": 138,
+            "surface_text": "the House of Representatives",
+            "normalized_phrase": "the house of representatives",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 46,
+            "sentence_end_char": 219,
+            "sentence_offset_start": 64,
+            "sentence_offset_end": 92,
+            "clause_start_char": 23,
+            "clause_end_char": 268,
+            "clause_offset_start": 87,
+            "clause_offset_end": 115,
+            "adjacent_tokens_before": [
+              "brian",
+              "fitzpatrick",
+              "r-pa-01",
+              "announced",
+              "that"
+            ],
+            "adjacent_tokens_after": [
+              "passed",
+              "the",
+              "bipartisan",
+              "women",
+              "and"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 3,
+          "publications": 3,
+          "families": 3,
+          "support_units": 3
+        },
+        "office_ids": [
+          "B001296",
+          "L000582",
+          "R000608"
+        ],
+        "publication_ids": [
+          "sha256:0fc7a59e61c0ae9e6c9ba038b6863be64a2abdb99aa1bae84f8a8be8192b35e0",
+          "sha256:59c40c3cdc50bbcf71393ffab865379b3eaa9abb3f0978c2488c035f7ad042ae",
+          "sha256:9b34be673db53e1d66914d03ff9523799bf3651675d921dae32e4eb69d78ebfd"
+        ],
+        "family_ids": [
+          "dfam:16cbeda6f9a44a3ecdf57731",
+          "dfam:8edb75c59e4a1b59796672b9",
+          "dfam:a2a34bcb14fb0b5a902d49e7"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:16cbeda6f9a44a3ecdf57731",
+            "family_revision": "dfrev:59d4f6b8aeb543097dd31b1a"
+          },
+          {
+            "family_id": "dfam:8edb75c59e4a1b59796672b9",
+            "family_revision": "dfrev:dfab50c8cc9aabfe300e8cd1"
+          },
+          {
+            "family_id": "dfam:a2a34bcb14fb0b5a902d49e7",
+            "family_revision": "dfrev:d953dc699ca05c881d928ff8"
+          }
+        ],
+        "support_unit_ids": [
+          "B001296",
+          "L000582",
+          "R000608"
+        ],
+        "citation_occurrence_ids": [
+          "occ:947bd9b54a8d9d719a8bba01",
+          "occ:089cb166ed2bbe3552a28df9",
+          "occ:4683f8ac781fe48915698709"
+        ],
+        "citations": [
+          {
+            "member": "Ted Lieu",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-11-30",
+            "url": "https://lieu.house.gov/media-center/press-releases/rep-lieus-bill-prevent-fentanyl-overdoses-will-go-presidents-desk",
+            "quote": "law passed the house of representatives and will become",
+            "occurrence_id": "occ:947bd9b54a8d9d719a8bba01",
+            "office_id": "L000582",
+            "publication_id": "sha256:0fc7a59e61c0ae9e6c9ba038b6863be64a2abdb99aa1bae84f8a8be8192b35e0",
+            "family_id": "dfam:16cbeda6f9a44a3ecdf57731",
+            "family_revision": "dfrev:59d4f6b8aeb543097dd31b1a"
+          },
+          {
+            "member": "Jacky Rosen",
+            "party": "D",
+            "state": "NV",
+            "date": "2026-11-30",
+            "url": "https://www.rosen.senate.gov/2026/11/30/rosen-cruz-bipartisan-muhammad-ali-american-boxing-revival-act-passes-house-heads-to-presidents-desk/",
+            "quote": "that the house of representatives passed their muhammad",
+            "occurrence_id": "occ:089cb166ed2bbe3552a28df9",
+            "office_id": "R000608",
+            "publication_id": "sha256:59c40c3cdc50bbcf71393ffab865379b3eaa9abb3f0978c2488c035f7ad042ae",
+            "family_id": "dfam:8edb75c59e4a1b59796672b9",
+            "family_revision": "dfrev:dfab50c8cc9aabfe300e8cd1"
+          },
+          {
+            "member": "Brendan F. Boyle",
+            "party": "D",
+            "state": "PA",
+            "date": "2026-11-30",
+            "url": "https://boyle.house.gov/media-center/press-releases/boyle-fitzpatrick-celebrate-passage-bipartisan-bill-study-and-prevent",
+            "quote": "announced that the house of representatives passed the bipartisan",
+            "occurrence_id": "occ:4683f8ac781fe48915698709",
+            "office_id": "B001296",
+            "publication_id": "sha256:9b34be673db53e1d66914d03ff9523799bf3651675d921dae32e4eb69d78ebfd",
+            "family_id": "dfam:a2a34bcb14fb0b5a902d49e7",
+            "family_revision": "dfrev:d953dc699ca05c881d928ff8"
+          }
+        ],
+        "surface_class": "unknown",
+        "surface_eligible": false,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "title-reference-only"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      }
+    ],
+    "R": []
+  },
+  "participation": {
+    "D": {
+      "schema_version": 1,
+      "method_version": "participation-measures-v1",
+      "party": "D",
+      "day": "2026-11-30",
+      "measures": {
+        "office_participation": {
+          "label": "Office participation",
+          "numerator": 3,
+          "numerator_unit": "offices",
+          "denominator": 36,
+          "denominator_unit": "offices",
+          "share": 0.083333,
+          "window": "party-day 2026-11-30",
+          "method_version": "participation-measures-v1"
+        },
+        "publication_participation": {
+          "label": "Publication participation",
+          "numerator": 3,
+          "numerator_unit": "publications",
+          "denominator": 41,
+          "denominator_unit": "publications",
+          "share": 0.073171,
+          "window": "party-day 2026-11-30",
+          "method_version": "participation-measures-v1"
+        },
+        "family_participation": {
+          "label": "Document-family participation",
+          "numerator": 3,
+          "numerator_unit": "document families",
+          "denominator": 40,
+          "denominator_unit": "document families",
+          "share": 0.075,
+          "window": "party-day 2026-11-30",
+          "method_version": "participation-measures-v1"
+        }
+      }
+    },
+    "R": {
+      "schema_version": 1,
+      "method_version": "participation-measures-v1",
+      "party": "R",
+      "day": "2026-11-30",
+      "measures": {
+        "office_participation": {
+          "label": "Office participation",
+          "numerator": 0,
+          "numerator_unit": "offices",
+          "denominator": 30,
+          "denominator_unit": "offices",
+          "share": 0.0,
+          "window": "party-day 2026-11-30",
+          "method_version": "participation-measures-v1"
+        },
+        "publication_participation": {
+          "label": "Publication participation",
+          "numerator": 0,
+          "numerator_unit": "publications",
+          "denominator": 41,
+          "denominator_unit": "publications",
+          "share": 0.0,
+          "window": "party-day 2026-11-30",
+          "method_version": "participation-measures-v1"
+        },
+        "family_participation": {
+          "label": "Document-family participation",
+          "numerator": 0,
+          "numerator_unit": "document families",
+          "denominator": 40,
+          "denominator_unit": "document families",
+          "share": 0.0,
+          "window": "party-day 2026-11-30",
+          "method_version": "participation-measures-v1"
+        }
+      }
+    }
+  },
+  "rejected_keys": {
+    "D": [],
+    "R": []
+  },
+  "sync_by_party": {
+    "D": [
+      {
+        "ngram": "across the aisle",
+        "slug": "7938897d4cb106dd",
+        "n": 3,
+        "day_peak": 5,
+        "party": "D",
+        "counts": {
+          "D": 5,
+          "R": 0,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 5,
+          "R": null,
+          "I": null
+        },
+        "family_count": 5,
+        "velocity": 3.89,
+        "first_seen": {
+          "date": "2025-01-01",
+          "bioguide": "K000400",
+          "statement": "sha256:9c5c076ac62bac4cc95fd1059719cb1bdba3a6526a0621eb10e329b327be1427",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.984,
+        "series": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          5
+        ]
+      },
+      {
+        "ngram": "working across the aisle",
+        "slug": "7e02cd0b51f38517",
+        "n": 4,
+        "day_peak": 3,
+        "party": "D",
+        "counts": {
+          "D": 3,
+          "R": 0,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": null,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 2.8,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "D000629",
+          "statement": "sha256:2b11609334b33fcfa9ff3d1b4f6c3bab83b256b526d14033730dbeef3cf3b532",
+          "tie": [
+            "F000483",
+            "L000593",
+            "P000614",
+            "P000620",
+            "V000138"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.995,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3
+        ]
+      },
+      {
+        "ngram": "look forward to working",
+        "slug": "4d9f2b9ca81f4bba",
+        "n": 4,
+        "day_peak": 3,
+        "party": "D",
+        "counts": {
+          "D": 3,
+          "R": 0,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": null,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 1.08,
+        "first_seen": {
+          "date": "2025-01-01",
+          "bioguide": "K000400",
+          "statement": "sha256:9c5c076ac62bac4cc95fd1059719cb1bdba3a6526a0621eb10e329b327be1427",
+          "tie": [
+            "H001089"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.955,
+        "series": [
+          3,
+          3,
+          4,
+          2,
+          1,
+          2,
+          7,
+          7,
+          2,
+          2,
+          1,
+          2,
+          1,
+          3
+        ]
+      },
+      {
+        "ngram": "tribal sovereignty and",
+        "slug": "ced71a1b983ab7e7",
+        "n": 3,
+        "day_peak": 3,
+        "party": "D",
+        "counts": {
+          "D": 3,
+          "R": 1,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": 1,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 2.0,
+        "first_seen": {
+          "date": "2025-01-14",
+          "bioguide": "G000592",
+          "statement": "sha256:0428ba014dd08e48981f4e9961b54d842ff1503e2b1bcb9197550477a5e1414f",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.998,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          1,
+          1,
+          5,
+          2,
+          1,
+          1,
+          3
+        ]
+      },
+      {
+        "ngram": "be signed into law",
+        "slug": "9b985d594c4891d3",
+        "n": 4,
+        "day_peak": 4,
+        "party": "R",
+        "counts": {
+          "D": 3,
+          "R": 4,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": 4,
+          "I": null
+        },
+        "family_count": 4,
+        "velocity": 2.43,
+        "first_seen": {
+          "date": "2025-01-01",
+          "bioguide": "E000297",
+          "statement": "sha256:517c2b3697fe0669018c9c906bb0827ae73c6dbbcf84f356acf5baaa5a9d1a17",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.991,
+        "series": [
+          2,
+          3,
+          3,
+          2,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          4
+        ]
+      },
+      {
+        "ngram": "earlier this month",
+        "slug": "9afdadf953caad9e",
+        "n": 3,
+        "day_peak": 3,
+        "party": "D",
+        "counts": {
+          "D": 3,
+          "R": 2,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": 2,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 1.5,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "H001047",
+          "statement": "sha256:47365d3a9f429d885814ba7220bc3ac708f24def56bd8591a52b0db03ab140f2",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.984,
+        "series": [
+          2,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          4,
+          5,
+          3,
+          3,
+          1,
+          1,
+          3
+        ]
+      },
+      {
+        "ngram": "now heads to",
+        "slug": "21dc5c04405f1349",
+        "n": 3,
+        "day_peak": 3,
+        "party": "D",
+        "counts": {
+          "D": 3,
+          "R": 2,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": 2,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 1.24,
+        "first_seen": {
+          "date": "2025-01-07",
+          "bioguide": "R000395",
+          "statement": "sha256:036504c4dac0bc730ea3e4aa347ea4c1e301ee6dbb5a5b76344e2f56835acb54",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.984,
+        "series": [
+          3,
+          1,
+          1,
+          1,
+          1,
+          4,
+          3,
+          1,
+          1,
+          1,
+          5,
+          5,
+          1,
+          3
+        ]
+      },
+      {
+        "ngram": "care they need",
+        "slug": "08f53972e38193cb",
+        "n": 3,
+        "day_peak": 3,
+        "party": "D",
+        "counts": {
+          "D": 3,
+          "R": 1,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": 1,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 1.24,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "M001169",
+          "statement": "sha256:d8c39d885c181e5beb7928c2f9c92eaa77cd3a482b132c150ddaa1bfd9584c19",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.98,
+        "series": [
+          1,
+          1,
+          2,
+          4,
+          6,
+          1,
+          2,
+          2,
+          4,
+          2,
+          5,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "ngram": "health and safety",
+        "slug": "3f5b1f04adeb8f5d",
+        "n": 3,
+        "day_peak": 3,
+        "party": "D",
+        "counts": {
+          "D": 3,
+          "R": 1,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": 1,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 1.31,
+        "first_seen": {
+          "date": "2025-01-07",
+          "bioguide": "G000386",
+          "statement": "sha256:3be93c343af245739f881a00123edb1b12ee71f12075c5e9cb981fa3912511e1",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.977,
+        "series": [
+          3,
+          4,
+          2,
+          1,
+          2,
+          4,
+          2,
+          1,
+          1,
+          4,
+          1,
+          3,
+          2,
+          3
+        ]
+      },
+      {
+        "ngram": "senate colleagues in",
+        "slug": "a82cc5465312545a",
+        "n": 3,
+        "day_peak": 3,
+        "party": "D",
+        "counts": {
+          "D": 3,
+          "R": 0,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": null,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 1.83,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "W000779",
+          "statement": "sha256:7de7eec643516ca4d4c8801ee1f0618580f92fa9f3cd91f2a1cc7b9323294561",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.971,
+        "series": [
+          1,
+          2,
+          3,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          3
+        ]
+      }
+    ],
+    "R": [
+      {
+        "ngram": "be signed into law",
+        "slug": "9b985d594c4891d3",
+        "n": 4,
+        "day_peak": 4,
+        "party": "R",
+        "counts": {
+          "D": 3,
+          "R": 4,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": 4,
+          "I": null
+        },
+        "family_count": 4,
+        "velocity": 2.43,
+        "first_seen": {
+          "date": "2025-01-01",
+          "bioguide": "E000297",
+          "statement": "sha256:517c2b3697fe0669018c9c906bb0827ae73c6dbbcf84f356acf5baaa5a9d1a17",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.991,
+        "series": [
+          2,
+          3,
+          3,
+          2,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          4
+        ]
+      },
+      {
+        "ngram": "president’s desk to be signed",
+        "slug": "77c10b5835aea552",
+        "n": 5,
+        "day_peak": 3,
+        "party": "R",
+        "counts": {
+          "D": 1,
+          "R": 3,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 1,
+          "R": 3,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 2.47,
+        "first_seen": {
+          "date": "2025-01-08",
+          "bioguide": "H001067",
+          "statement": "sha256:3c9d61598723221c9c104b9613b88045a917ea01188c0e5a159c07d0fee350bf",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.998,
+        "series": [
+          1,
+          3,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3
+        ]
+      },
+      {
+        "ngram": "desk to be signed into law",
+        "slug": "f978a1c8c2fba445",
+        "n": 6,
+        "day_peak": 3,
+        "party": "R",
+        "counts": {
+          "D": 2,
+          "R": 3,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 2,
+          "R": 3,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 2.47,
+        "first_seen": {
+          "date": "2025-01-01",
+          "bioguide": "E000297",
+          "statement": "sha256:517c2b3697fe0669018c9c906bb0827ae73c6dbbcf84f356acf5baaa5a9d1a17",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.995,
+        "series": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3
+        ]
+      },
+      {
+        "ngram": "passed the house of representatives",
+        "slug": "8876cfa3b79b1300",
+        "n": 5,
+        "day_peak": 3,
+        "party": "R",
+        "counts": {
+          "D": 1,
+          "R": 3,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 1,
+          "R": 3,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 2.0,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "T000478",
+          "statement": "sha256:780452216954092bde84e6a47b0701b2044859aef8a5bbe1530354fff8306f2f",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.994,
+        "series": [
+          1,
+          4,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          1,
+          3
+        ]
+      },
+      {
+        "ngram": "by voice vote",
+        "slug": "0fd921b00c53f4e3",
+        "n": 3,
+        "day_peak": 3,
+        "party": "R",
+        "counts": {
+          "D": 1,
+          "R": 3,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 1,
+          "R": 3,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 2.21,
+        "first_seen": {
+          "date": "2025-01-14",
+          "bioguide": "B001261",
+          "statement": "sha256:aff268f1c5b9c100840a0ca233e148273f4395c59764a9efa4b8c3b9c0f0be47",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.996,
+        "series": [
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          1,
+          1,
+          2,
+          2,
+          1,
+          3
+        ]
+      },
+      {
+        "ngram": "worked closely with",
+        "slug": "ad5f1e9f5dd7a94e",
+        "n": 3,
+        "day_peak": 3,
+        "party": "R",
+        "counts": {
+          "D": 1,
+          "R": 3,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 1,
+          "R": 3,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 2.47,
+        "first_seen": {
+          "date": "2025-01-06",
+          "bioguide": "A000372",
+          "statement": "sha256:3d9a08a71028fc91c392e014b1a40fc3208631fb0fbdab36e4c573b06bfe94f5",
+          "tie": [
+            "W000795"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.995,
+        "series": [
+          1,
+          2,
+          1,
+          1,
+          1,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3
+        ]
+      },
+      {
+        "ngram": "the president’s desk",
+        "slug": "6029b574412e9a5f",
+        "n": 3,
+        "day_peak": 3,
+        "party": "R",
+        "counts": {
+          "D": 1,
+          "R": 3,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 1,
+          "R": 4,
+          "I": null
+        },
+        "family_count": 4,
+        "velocity": 1.83,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "C001133",
+          "statement": "sha256:b822b8f23045c92c8d3a25718a821ba1086adaecab366863553734f2813ea992",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.986,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          4,
+          3,
+          1,
+          2,
+          4,
+          1,
+          1,
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "duets": [
+    {
+      "ngram": "be signed into law",
+      "slug": "9b985d594c4891d3",
+      "n": 4,
+      "both": 3,
+      "day_peak": 3,
+      "counts": {
+        "D": 3,
+        "R": 4,
+        "I": 0
+      },
+      "first_seen": {
+        "date": "2025-01-01",
+        "bioguide": "E000297",
+        "statement": "sha256:517c2b3697fe0669018c9c906bb0827ae73c6dbbcf84f356acf5baaa5a9d1a17",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.991,
+      "velocity": 2.43,
+      "sides": {
+        "D": [
+          {
+            "member": "Brendan F. Boyle",
+            "party": "D",
+            "state": "PA",
+            "date": "2026-11-30",
+            "url": "https://boyle.house.gov/media-center/press-releases/boyle-fitzpatrick-celebrate-passage-bipartisan-bill-study-and-prevent",
+            "quote": "The bill now heads to the president’s desk to be signed into law."
+          },
+          {
+            "member": "Joe Courtney",
+            "party": "D",
+            "state": "CT",
+            "date": "2026-11-30",
+            "url": "https://courtney.house.gov/media-center/press-releases/house-passes-courtneys-bipartisan-bill-improve-health-care-access",
+            "quote": "Following today’s House passage of S. 3296, the bill now heads to be signed into law."
+          },
+          {
+            "member": "Jacky Rosen",
+            "party": "D",
+            "state": "NV",
+            "date": "2026-11-30",
+            "url": "https://www.rosen.senate.gov/2026/11/30/rosen-cruz-bipartisan-muhammad-ali-american-boxing-revival-act-passes-house-heads-to-presidents-desk/",
+            "quote": "It now heads to President Donald Trump’s desk to be signed into law."
+          }
+        ],
+        "R": [
+          {
+            "member": "Jim Banks",
+            "party": "R",
+            "state": "IN",
+            "date": "2026-11-30",
+            "url": "https://www.banks.senate.gov/news/press-releases/banks-tylers-law-passes-the-house/",
+            "quote": "It will return to the Senate for final passage before heading to the President’s desk to be signed into law."
+          },
+          {
+            "member": "Susan M. Collins",
+            "party": "R",
+            "state": "ME",
+            "date": "2026-11-30",
+            "url": "https://www.collins.senate.gov/newsroom/bill-passed-senator-collins-bipartisan-bill-to-expand-federal-workers-access-to-health-care-heads-to-presidents-desk",
+            "quote": "The bill now heads to the President’s desk to be signed into law."
+          },
+          {
+            "member": "Russell Fry",
+            "party": "R",
+            "state": "SC",
+            "date": "2026-11-30",
+            "url": "https://fry.house.gov/news/documentsingle.aspx?DocumentID=1195",
+            "quote": "The Promoting Police Leadership Act will now go to the President’s desk to be signed into law."
+          }
+        ]
+      }
+    }
+  ],
+  "service_status": {
+    "rule": "R-36.5",
+    "conditions": {
+      "force_finalized": false,
+      "anomalously_low_volume": false,
+      "zero_eligible_claims_both_parties": false
+    }
+  },
+  "instrument_fingerprint": {
+    "fingerprint_version": "instrument-v1",
+    "component_hashes": {
+      "code_tree": "062059045a74d93644cb97fc9081171557e9d527878bfaabc423c0f5a3147d8f",
+      "schema_versions": "fbcb0521ab39fdd697817c023f8cff8edfdfc071086190e43622d943fe365af8",
+      "method_versions": "b2c28f81b04dba2b6dd92aa4c537c709b625efff6bfdbdc5eada0eb66c973705",
+      "live_thresholds": "96949bf1af33cc0155196eb1b592d6b0f419c2e0262a758b8acc0bd1eb660033",
+      "prompts": "dc3912235b9cf859bd035a6f32160c31b7c56623c6f711b5846e06b2857d918e",
+      "privacy_forms": "18224ec8f9bdffa5af76e58cfd2b1a7a975b940247e13ea33525ecb9033697fc",
+      "nomenclature_index": "860cc931f2746b53b7ef28ab1cbfbfb3340695f47990c74420cbd95368a5e60c"
+    },
+    "sha256": "0b993b0ed8e269dc88b82a15bbee958d0b84abe35f48e0421c8cdbad244f5996",
+    "thresholds_sha": "0291ebf51640f3935241a50dd1066c7221b17caea87cae6cf49085cedf57d376"
+  }
 }
