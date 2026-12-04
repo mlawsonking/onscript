@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "kind": "owners-brief",
+  "day": "2026-12-04",
+  "numbers": [
+    {
+      "name": "streak",
+      "value": 144,
+      "status": "red",
+      "last_missed": "2026-12-02",
+      "temporal_state": "publication_delayed",
+      "measured_day": "2026-12-01",
+      "lag_days": 2,
+      "published_record_days": 144,
+      "unattended_streak": 21,
+      "unattended_since": "2026-11-11",
+      "note": "site publication_delayed: newest published day 2026-12-01 for product day 2026-12-03 (lag 2); 144 consecutive days with a published record; 21 consecutive clean unattended runs (ops.unattended_streak); Playbook P1"
+    },
+    {
+      "name": "spend",
+      "value": 0.0221,
+      "projected": 0.1712,
+      "status": "green",
+      "governor": "nominal",
+      "ledger_days": 1,
+      "note": "$0.0221 MTD, $0.17 projected month-end (green <= $8); governor nominal"
+    },
+    {
+      "name": "coverage",
+      "value": null,
+      "status": "unknown",
+      "day": "2026-12-01",
+      "freshness": {
+        "age_hours": 22.66,
+        "day": "2026-12-04",
+        "status": "green"
+      },
+      "note": "newest symmetry report is 2026-12-01 (3d old), cannot describe current coverage"
+    },
+    {
+      "name": "verifier_drop",
+      "value": 0.1818,
+      "dropped": 2,
+      "offered": 11,
+      "quorum_short_candidates": 5,
+      "all_candidates": {
+        "dropped": 7,
+        "offered": 16,
+        "rate": 0.4375
+      },
+      "unclassified_rows": [],
+      "unmeasured_rows": 0,
+      "status": "green",
+      "note": "2/11 quorum-eligible claims dropped over 7d (green < 25%); 5 quorum-short candidates not counted (all candidates: 7/16)"
+    },
+    {
+      "name": "reach",
+      "value": null,
+      "status": "manual",
+      "note": "monthly hand count (followers + sessions + citations) — not machine-collected"
+    }
+  ],
+  "reds": [
+    "streak"
+  ],
+  "unknowns": [
+    "coverage"
+  ],
+  "degraded_days": [],
+  "top_phrase": {
+    "ngram": "statement after voting",
+    "party": "D",
+    "day_peak": 23,
+    "day": "2026-12-01"
+  },
+  "shelf": {
+    "dark": [
+      "annotation_packet",
+      "archive",
+      "authors_vessels",
+      "awards",
+      "bill_brand",
+      "concordance",
+      "credit_claim",
+      "duet",
+      "eval_table",
+      "floor",
+      "memo_cadence_flag",
+      "memory_hole",
+      "nomenclature_tags",
+      "off_script_alerts",
+      "public_api",
+      "silence_board",
+      "upstream_graph"
+    ],
+    "released": [
+      "owners_brief",
+      "party_columns",
+      "phrase_search"
+    ]
+  },
+  "headline": "RED: streak"
+}
