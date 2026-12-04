@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "ngram": "health coverage for millions of americans",
+  "slug": "003751e82ed47393",
+  "n": 6,
+  "first_seen": {
+    "date": "2025-02-25",
+    "bioguide": "G000605",
+    "statement": "sha256:cc9bf650f66e5acecbd16bd4e772078f353714c5fd26c4b248248b3b006b03a5",
+    "tie": [],
+    "precision": "day",
+    "lane": 1,
+    "corpus_start": "2025-01-01"
+  },
+  "df_weight": 1.0,
+  "peak_units": 3,
+  "series": [
+    {
+      "day": "2025-02-25",
+      "D": 1,
+      "R": 0,
+      "I": 0
+    },
+    {
+      "day": "2026-01-08",
+      "D": 0,
+      "R": 1,
+      "I": 0
+    },
+    {
+      "day": "2026-12-02",
+      "D": 3,
+      "R": 0,
+      "I": 0
+    }
+  ]
+}
