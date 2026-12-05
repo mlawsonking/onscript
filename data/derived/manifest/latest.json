@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "run_id": "collect-2026-12-04",
+  "run_id": "collect-2026-12-05",
   "kind": "deterministic",
-  "generated_at": "2026-12-04T18:17:23Z",
+  "generated_at": "2026-12-05T02:01:09Z",
   "focus_day": "2026-12-03",
   "focus_cursor": {
     "day": "2026-12-03",
@@ -28,7 +28,7 @@
   "source_freshness": {
     "ok": true,
     "pushed_at": "2026-12-04T06:42:11Z",
-    "age_hours": 11.58
+    "age_hours": 19.31
   },
   "normalize": {
     "in": 92570,
@@ -73,16 +73,16 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 6.8,
-    "mirror_pull": 14.9,
-    "normalize": 1706.0,
-    "ledger_build": 1626.5
+    "restore": 6.7,
+    "mirror_pull": 21.2,
+    "normalize": 1695.2,
+    "ledger_build": 1600.3
   },
   "span_scan": {
-    "person_spans_calls": 266031,
-    "person_spans_s": 394.7646419261978,
-    "admitted_form_scans": 266031,
-    "admitted_form_s": 7.513175434971117
+    "person_spans_calls": 266199,
+    "person_spans_s": 387.53263544211427,
+    "admitted_form_scans": 266199,
+    "admitted_form_s": 6.531128029963838
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",
