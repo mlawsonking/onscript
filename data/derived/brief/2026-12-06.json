@@ -5,16 +5,16 @@
   "numbers": [
     {
       "name": "streak",
-      "value": 147,
+      "value": 148,
       "status": "green",
       "last_missed": "2026-07-10",
-      "temporal_state": "latest_complete",
-      "measured_day": "2026-12-04",
-      "lag_days": 1,
-      "published_record_days": 147,
-      "unattended_streak": 24,
+      "temporal_state": "today",
+      "measured_day": "2026-12-05",
+      "lag_days": 0,
+      "published_record_days": 148,
+      "unattended_streak": 25,
       "unattended_since": "2026-11-11",
-      "note": "site latest_complete: newest published day 2026-12-04 for product day 2026-12-05 (lag 1); 147 consecutive days with a published record; 24 consecutive clean unattended runs (ops.unattended_streak)"
+      "note": "site today: newest published day 2026-12-05 for product day 2026-12-05 (lag 0); 148 consecutive days with a published record; 25 consecutive clean unattended runs (ops.unattended_streak)"
     },
     {
       "name": "spend",
@@ -22,7 +22,7 @@
       "projected": 0.3687,
       "status": "green",
       "governor": "nominal",
-      "ledger_days": 4,
+      "ledger_days": 5,
       "note": "$0.0714 MTD, $0.37 projected month-end (green <= $8); governor nominal"
     },
     {
@@ -52,8 +52,10 @@
         "status": "green"
       },
       "excluded_reports": 0,
-      "skipped_days": [],
-      "note": "2026-12-04 (2d): D 85/62=137% R 29/23=126% of own same-weekday baseline (green >= 60%); upstream 22.4h (green < 36h)"
+      "skipped_days": [
+        "2026-12-05"
+      ],
+      "note": "2026-12-04 (2d): D 85/62=137% R 29/23=126% of own same-weekday baseline (green >= 60%); upstream 22.4h (green < 36h); 2026-12-05 skipped, baseline under the 20 a ratio needs"
     },
     {
       "name": "verifier_drop",
