@@ -1,0 +1,69 @@
+{
+  "day": "2026-12-07",
+  "top_synchronized": [
+    {
+      "ngram": "in federal funding",
+      "slug": "27d5305fed92a475",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.31,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "D000622",
+        "statement": "sha256:ba6245bd047bfa8da6ebd0ca8233615a98299139b7fa0233820526e447338313",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.965,
+      "series": [
+        1,
+        3,
+        2,
+        3,
+        1,
+        2,
+        5,
+        2,
+        1,
+        1,
+        4,
+        1,
+        4,
+        3
+      ]
+    }
+  ],
+  "legacy_unvalidated_metrics": {
+    "status": "withdrawn",
+    "reason": "The per-party discipline index divided mixed units and was never validated. It is superseded by the unit-safe participation measures (participation-measures-v1). Withdrawn under R-36.3, which extends R-33.1.",
+    "metrics": {
+      "discipline": {
+        "D": {
+          "statements": 13,
+          "on_message_units": 13,
+          "index": 1.0
+        },
+        "R": {
+          "statements": 4,
+          "on_message_units": 4,
+          "index": 1.0
+        }
+      }
+    }
+  },
+  "daily_lines": null
+}

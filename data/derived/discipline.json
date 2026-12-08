@@ -3346,8 +3346,8 @@
       "index": 1.0
     },
     "2026-11-08": {
-      "statements": 1,
-      "on_message_units": 1,
+      "statements": 2,
+      "on_message_units": 2,
       "index": 1.0
     },
     "2026-11-09": {
@@ -3426,14 +3426,14 @@
       "index": 0.7302
     },
     "2026-11-24": {
-      "statements": 80,
+      "statements": 83,
       "on_message_units": 62,
-      "index": 0.775
+      "index": 0.747
     },
     "2026-11-25": {
-      "statements": 34,
-      "on_message_units": 26,
-      "index": 0.7647
+      "statements": 35,
+      "on_message_units": 27,
+      "index": 0.7714
     },
     "2026-11-26": {
       "statements": 1,
@@ -3461,9 +3461,9 @@
       "index": 0.8864
     },
     "2026-12-01": {
-      "statements": 172,
+      "statements": 173,
       "on_message_units": 135,
-      "index": 0.7849
+      "index": 0.7803
     },
     "2026-12-02": {
       "statements": 119,
@@ -3471,18 +3471,28 @@
       "index": 0.7311
     },
     "2026-12-03": {
-      "statements": 108,
+      "statements": 110,
       "on_message_units": 80,
-      "index": 0.7407
+      "index": 0.7273
     },
     "2026-12-04": {
-      "statements": 85,
-      "on_message_units": 61,
-      "index": 0.7176
+      "statements": 91,
+      "on_message_units": 66,
+      "index": 0.7253
     },
     "2026-12-05": {
       "statements": 3,
       "on_message_units": 3,
+      "index": 1.0
+    },
+    "2026-12-06": {
+      "statements": 11,
+      "on_message_units": 10,
+      "index": 0.9091
+    },
+    "2026-12-07": {
+      "statements": 13,
+      "on_message_units": 13,
       "index": 1.0
     }
   },
@@ -8465,9 +8475,9 @@
       "index": 0.7317
     },
     "2026-12-01": {
-      "statements": 85,
+      "statements": 86,
       "on_message_units": 70,
-      "index": 0.8235
+      "index": 0.814
     },
     "2026-12-02": {
       "statements": 69,
@@ -8488,6 +8498,16 @@
       "statements": 4,
       "on_message_units": 4,
       "index": 1.0
+    },
+    "2026-12-06": {
+      "statements": 2,
+      "on_message_units": 2,
+      "index": 1.0
+    },
+    "2026-12-07": {
+      "statements": 4,
+      "on_message_units": 4,
+      "index": 1.0
     }
   },
   "schema_version": 1,
@@ -8498,11 +8518,11 @@
   "days_below_min_statements": {
     "D": 158,
     "I": 311,
-    "R": 188
+    "R": 190
   },
   "window": {
     "start": "2025-01-03",
-    "end": "2026-12-05",
+    "end": "2026-12-07",
     "epoch_authority": "config.STAGE1_EPOCH"
   }
 }
