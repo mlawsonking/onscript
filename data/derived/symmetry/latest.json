@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "day": "2026-12-05",
+  "day": "2026-12-06",
   "day_scoped": true,
   "statement": "Both parties use the same pipeline, prompts, thresholds, and publication checks. The nightly audit publishes the shared fingerprints.",
   "prompts_sha": {
@@ -34,11 +34,11 @@
   },
   "parties": {
     "D": {
-      "statements_ingested": 3,
-      "members_covered": 3,
+      "statements_ingested": 11,
+      "members_covered": 10,
       "caucus_size": 263,
-      "coverage_pct": 1.1,
-      "observed_publishing_offices": 3,
+      "coverage_pct": 3.8,
+      "observed_publishing_offices": 10,
       "observed_offices_outside_roster": 0,
       "eligible_caucus_offices": 263,
       "date_effective_eligible_caucus_offices": 262,
@@ -46,26 +46,26 @@
       "roster_horizon": "2027-01-02",
       "voting_caucus_offices": 259,
       "source_supported_offices": 0,
-      "publications": 3,
-      "document_families": 3,
+      "publications": 11,
+      "document_families": 11,
       "office_source_states": {
         "source_supported": 0,
         "source_unsupported": 0,
         "unattestable": 262
       },
       "denominator_method_version": "date-effective-denominators-v2",
-      "denominator_window": "party-day 2026-12-05",
+      "denominator_window": "party-day 2026-12-06",
       "date_effective_denominators": {
         "method_version": "date-effective-denominators-v2",
-        "window": "party-day 2026-12-05",
+        "window": "party-day 2026-12-06",
         "roster_horizon": "2027-01-02",
-        "publications": 3,
-        "document_families": 3,
+        "publications": 11,
+        "document_families": 11,
         "denominator_state": "date_effective",
         "eligible_caucus_offices": 262,
         "voting_caucus_offices": 259,
         "source_supported_offices": 0,
-        "observed_publishing_offices": 3,
+        "observed_publishing_offices": 10,
         "observed_offices_outside_roster": 0,
         "office_source_states": {
           "source_supported": 0,
@@ -74,23 +74,23 @@
         }
       },
       "source_collection_health": "not_attested",
-      "tokens_in": 0,
-      "tokens_out": 0,
+      "tokens_in": 666,
+      "tokens_out": 47,
       "claims_published": 0,
-      "claims_dropped": 0,
-      "claims_quorum_short": 0,
+      "claims_dropped": 1,
+      "claims_quorum_short": 1,
       "nomenclature_tagged": 0,
-      "nomenclature_total": 0,
-      "nomenclature_rate": null,
+      "nomenclature_total": 2,
+      "nomenclature_rate": 0.0,
       "nomenclature_index_version": "2026-11-23",
-      "nomenclature_index_age_days": 12
+      "nomenclature_index_age_days": 13
     },
     "R": {
-      "statements_ingested": 4,
-      "members_covered": 4,
+      "statements_ingested": 2,
+      "members_covered": 2,
       "caucus_size": 276,
-      "coverage_pct": 1.4,
-      "observed_publishing_offices": 4,
+      "coverage_pct": 0.7,
+      "observed_publishing_offices": 2,
       "observed_offices_outside_roster": 0,
       "eligible_caucus_offices": 276,
       "date_effective_eligible_caucus_offices": 274,
@@ -98,26 +98,26 @@
       "roster_horizon": "2027-01-02",
       "voting_caucus_offices": 271,
       "source_supported_offices": 0,
-      "publications": 4,
-      "document_families": 4,
+      "publications": 2,
+      "document_families": 2,
       "office_source_states": {
         "source_supported": 0,
         "source_unsupported": 0,
         "unattestable": 274
       },
       "denominator_method_version": "date-effective-denominators-v2",
-      "denominator_window": "party-day 2026-12-05",
+      "denominator_window": "party-day 2026-12-06",
       "date_effective_denominators": {
         "method_version": "date-effective-denominators-v2",
-        "window": "party-day 2026-12-05",
+        "window": "party-day 2026-12-06",
         "roster_horizon": "2027-01-02",
-        "publications": 4,
-        "document_families": 4,
+        "publications": 2,
+        "document_families": 2,
         "denominator_state": "date_effective",
         "eligible_caucus_offices": 274,
         "voting_caucus_offices": 271,
         "source_supported_offices": 0,
-        "observed_publishing_offices": 4,
+        "observed_publishing_offices": 2,
         "observed_offices_outside_roster": 0,
         "office_source_states": {
           "source_supported": 0,
@@ -135,7 +135,7 @@
       "nomenclature_total": 0,
       "nomenclature_rate": null,
       "nomenclature_index_version": "2026-11-23",
-      "nomenclature_index_age_days": 12
+      "nomenclature_index_age_days": 13
     }
   }
 }
