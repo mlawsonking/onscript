@@ -931,5 +931,1877 @@
       }
     }
   },
-  "daily_lines": null
+  "daily_lines": {
+    "D": {
+      "schema_version": 2,
+      "day": "2026-12-07",
+      "party": "D",
+      "composite": "We speak today of in federal funding, raised across 7 of us, first recorded in our corpus from Tammy Duckworth (D-IL). We also note our own phrase \"that the Trump Administration\", shared among 3 of us. Across 70 statements, the most synchronized phrase today is in federal funding, appearing 7 times. Beyond these, no other phrase or quote rises to the level we can report.",
+      "measurement_lead": "Measurement: 70 publications were observed for the Democratic party on 2026-12-07.",
+      "composite_state": "generated_verified",
+      "structured_request": {
+        "method": "structured-composite-v3",
+        "party": "D",
+        "day": "2026-12-07",
+        "prompt": {
+          "id": "P2",
+          "version": "1.3",
+          "sha256": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7"
+        },
+        "stats_sha256": "3293993d1ef884e4b3223a2b67ebf20061e9a5c9db0648dc540a70646a60a13b",
+        "claim_ids": [
+          "2026-12-07-D-00"
+        ]
+      },
+      "structured_output": {
+        "composite": "We speak today of in federal funding, raised across 7 of us, first recorded in our corpus from Tammy Duckworth (D-IL). We also note our own phrase \"that the Trump Administration\", shared among 3 of us. Across 70 statements, the most synchronized phrase today is in federal funding, appearing 7 times. Beyond these, no other phrase or quote rises to the level we can report.",
+        "sentence_claims": [
+          {
+            "sentence_idx": 0,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 1,
+            "claim_ids": [
+              "2026-12-07-D-00"
+            ]
+          },
+          {
+            "sentence_idx": 2,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 3,
+            "claim_ids": []
+          }
+        ]
+      },
+      "generation_hashes": {
+        "method": "structured-composite-v3",
+        "request_sha256": "a1b09a6809edbd4e0ff7479b4f035230876a367fe106c52463689dfcd5cf4691",
+        "response_sha256": "702f8b638f2253e60755d0a62b8d33e7746e9ea91061c0175c3ce0b480024ea3",
+        "model_response_sha256": "8f1549ea513b271968b539ac378c04347cbecc550a24e5c17eb969e07066fbab"
+      },
+      "quiet": false,
+      "fallback": false,
+      "sentence_receipts": [
+        {
+          "sentence_idx": 0,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "talking_points": [
+            "2026-12-07-D-00"
+          ],
+          "claim_ids": [
+            "2026-12-07-D-00"
+          ]
+        },
+        {
+          "sentence_idx": 2,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 3,
+          "talking_points": [],
+          "claim_ids": []
+        }
+      ],
+      "sentence_claims": [
+        {
+          "sentence_idx": 0,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "claim_ids": [
+            "2026-12-07-D-00"
+          ]
+        },
+        {
+          "sentence_idx": 2,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 3,
+          "claim_ids": []
+        }
+      ],
+      "model": "claude-sonnet-5",
+      "generator": "sonnet_direct",
+      "prompt_version": "1.3",
+      "prompt_sha": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7",
+      "stats": {
+        "schema_version": 2,
+        "party": "D",
+        "day": "2026-12-07",
+        "statements": 70,
+        "talking_points": [
+          {
+            "label": "that the trump administration",
+            "members": 3,
+            "quote": "that the Trump Administration",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-07-D-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 3,
+              "publications": 3,
+              "families": 3,
+              "support_units": 3
+            }
+          }
+        ],
+        "top_phrase": {
+          "text": "in federal funding",
+          "members": 7,
+          "family_count": 8,
+          "first_sayer": "Tammy Duckworth",
+          "first_sayer_party": "D",
+          "first_sayer_state": "IL"
+        },
+        "selected_claims": [
+          {
+            "label": "that the trump administration",
+            "members": 3,
+            "quote": "that the Trump Administration",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-07-D-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 3,
+              "publications": 3,
+              "families": 3,
+              "support_units": 3
+            }
+          }
+        ],
+        "shared_nomenclature": [],
+        "surface_class_counts": {
+          "message": 1,
+          "unknown": 0,
+          "nomenclature": 0,
+          "procedural": 0,
+          "biographical": 0,
+          "private": 0
+        },
+        "eligibility_withheld_count": 0,
+        "top_phrase_classification": {
+          "surface_class": "message",
+          "surface_eligible": true,
+          "classifier": {
+            "name": "surface-eligibility-v3",
+            "method": "deterministic",
+            "rule": "affirmative-deterministic-floor"
+          }
+        },
+        "claim_ids": [
+          "2026-12-07-D-00"
+        ],
+        "sync_min": 3
+      },
+      "verifier": {
+        "checked": true,
+        "passed": true,
+        "reasons": [],
+        "talking_points_published": 1
+      },
+      "usage": {
+        "tokens_in": 2074,
+        "tokens_out": 130,
+        "model": "claude-sonnet-5"
+      }
+    },
+    "R": {
+      "schema_version": 2,
+      "day": "2026-12-07",
+      "party": "R",
+      "composite": "Today 37 of us released statements. 3 of us carried \"for the 120th Congress\". Our most synchronized phrase, used by 4 of us: sides of the aisle.",
+      "measurement_lead": "Measurement: 37 publications were observed for the Republican party on 2026-12-07.",
+      "composite_state": "deterministic_fallback",
+      "structured_request": {
+        "method": "structured-composite-v3",
+        "party": "R",
+        "day": "2026-12-07",
+        "prompt": {
+          "id": "P2",
+          "version": "1.3",
+          "sha256": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7"
+        },
+        "stats_sha256": "0a27b6186213001644a15c0f9b72f3cfbb7efa795cf9f4de7652969fd942dfa1",
+        "claim_ids": [
+          "2026-12-07-R-00"
+        ]
+      },
+      "structured_output": {
+        "composite": "Today 37 of us released statements. 3 of us carried \"for the 120th Congress\". Our most synchronized phrase, used by 4 of us: sides of the aisle.",
+        "sentence_claims": [
+          {
+            "sentence_idx": 0,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 1,
+            "claim_ids": [
+              "2026-12-07-R-00"
+            ]
+          },
+          {
+            "sentence_idx": 2,
+            "claim_ids": []
+          }
+        ]
+      },
+      "generation_hashes": {
+        "method": "structured-composite-v3",
+        "request_sha256": "f10e67ce43868638eae4edda2e36406b2facac8d95346affd7d02bdf6ea1d8fd",
+        "response_sha256": "57389f9d79ad11a9eb43552b83f47d3252c784f8356c16dd6bd1657ddcea3622",
+        "model_response_sha256": "71411a016da399c6137ae8e5bc6495fc64afd247e56569fedac653807146b167"
+      },
+      "quiet": false,
+      "fallback": false,
+      "rejection": {
+        "model_text": [
+          "banned-style"
+        ],
+        "model_text_sha256": "71411a016da399c6137ae8e5bc6495fc64afd247e56569fedac653807146b167"
+      },
+      "sentence_receipts": [
+        {
+          "sentence_idx": 0,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "talking_points": [
+            "2026-12-07-R-00"
+          ],
+          "claim_ids": [
+            "2026-12-07-R-00"
+          ]
+        },
+        {
+          "sentence_idx": 2,
+          "talking_points": [],
+          "claim_ids": []
+        }
+      ],
+      "sentence_claims": [
+        {
+          "sentence_idx": 0,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "claim_ids": [
+            "2026-12-07-R-00"
+          ]
+        },
+        {
+          "sentence_idx": 2,
+          "claim_ids": []
+        }
+      ],
+      "model": "P2:deterministic",
+      "generator": "deterministic",
+      "prompt_version": "1.3",
+      "prompt_sha": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7",
+      "stats": {
+        "schema_version": 2,
+        "party": "R",
+        "day": "2026-12-07",
+        "statements": 37,
+        "talking_points": [
+          {
+            "label": "for the 120th congress",
+            "members": 3,
+            "quote": "for the 120th Congress",
+            "topics": [
+              "other",
+              "tech_ai"
+            ],
+            "claim_id": "2026-12-07-R-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              },
+              {
+                "topic_id": "tech_ai",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 3,
+              "publications": 3,
+              "families": 3,
+              "support_units": 3
+            }
+          }
+        ],
+        "top_phrase": {
+          "text": "sides of the aisle",
+          "members": 4,
+          "family_count": 4,
+          "first_sayer": "Tammy Duckworth",
+          "first_sayer_party": "D",
+          "first_sayer_state": "IL"
+        },
+        "selected_claims": [
+          {
+            "label": "for the 120th congress",
+            "members": 3,
+            "quote": "for the 120th Congress",
+            "topics": [
+              "other",
+              "tech_ai"
+            ],
+            "claim_id": "2026-12-07-R-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              },
+              {
+                "topic_id": "tech_ai",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 3,
+              "publications": 3,
+              "families": 3,
+              "support_units": 3
+            }
+          }
+        ],
+        "shared_nomenclature": [],
+        "surface_class_counts": {
+          "message": 1,
+          "unknown": 0,
+          "nomenclature": 0,
+          "procedural": 0,
+          "biographical": 0,
+          "private": 0
+        },
+        "eligibility_withheld_count": 0,
+        "top_phrase_classification": {
+          "surface_class": "message",
+          "surface_eligible": true,
+          "classifier": {
+            "name": "surface-eligibility-v3",
+            "method": "deterministic",
+            "rule": "affirmative-deterministic-floor"
+          }
+        },
+        "claim_ids": [
+          "2026-12-07-R-00"
+        ],
+        "sync_min": 3
+      },
+      "verifier": {
+        "checked": true,
+        "passed": true,
+        "reasons": [],
+        "talking_points_published": 1
+      },
+      "usage": {
+        "tokens_in": 2314,
+        "tokens_out": 95,
+        "model": "P2:deterministic"
+      }
+    }
+  },
+  "schema_version": 2,
+  "talking_points": {
+    "D": [
+      {
+        "id": "2026-12-07-D-00",
+        "party": "D",
+        "day": "2026-12-07",
+        "label": "that the trump administration",
+        "member_count": 3,
+        "statements": [
+          "sha256:1777c9751a52aec27b42a76ac4ee6ec2d0f0b282717dff74aff19742eb7c1c5d",
+          "sha256:509fbfd37ca8e3bb0f6e0022aaed0f846f71502fac8e7e57b28b658fad38ae20",
+          "sha256:596bfdc27559f89ae879e3e5607c18176b07dca6c63b25afae5f50cb6d884bc4"
+        ],
+        "fragments": [
+          {
+            "text": "you acknowledged that the trump administration solicited money from",
+            "statement": "sha256:509fbfd37ca8e3bb0f6e0022aaed0f846f71502fac8e7e57b28b658fad38ae20"
+          },
+          {
+            "text": "that the trump administration is illegally funneling money",
+            "statement": "sha256:596bfdc27559f89ae879e3e5607c18176b07dca6c63b25afae5f50cb6d884bc4"
+          },
+          {
+            "text": "that the trump administration has secretly funneled a",
+            "statement": "sha256:1777c9751a52aec27b42a76ac4ee6ec2d0f0b282717dff74aff19742eb7c1c5d"
+          }
+        ],
+        "topics": [
+          "other"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-07-D-00",
+        "support_phrase": {
+          "normalized": "that the trump administration",
+          "text": "that the Trump Administration",
+          "occurrence_id": "occ:9342727a7445abe1650c9cd3"
+        },
+        "display_quote": "that the Trump Administration",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:9342727a7445abe1650c9cd3",
+            "claim_id": "2026-12-07-D-00",
+            "statement_id": "sha256:1777c9751a52aec27b42a76ac4ee6ec2d0f0b282717dff74aff19742eb7c1c5d",
+            "publication_id": "sha256:1777c9751a52aec27b42a76ac4ee6ec2d0f0b282717dff74aff19742eb7c1c5d",
+            "office_id": "C000127",
+            "family_id": "dfam:9a62eb9ec8a2c4d84717832b",
+            "family_revision": "dfrev:78e782a673733f651233c55a",
+            "support_unit_id": "C000127",
+            "party": "D",
+            "start_char": 157,
+            "end_char": 186,
+            "surface_text": "that the Trump Administration",
+            "normalized_phrase": "that the trump administration",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 106,
+            "sentence_end_char": 362,
+            "sentence_offset_start": 51,
+            "sentence_offset_end": 80,
+            "clause_start_char": 127,
+            "clause_end_char": 246,
+            "clause_offset_start": 30,
+            "clause_offset_end": 59,
+            "adjacent_tokens_before": [
+              "evening",
+              "the",
+              "washington",
+              "post",
+              "reported"
+            ],
+            "adjacent_tokens_after": [
+              "has",
+              "secretly",
+              "funneled",
+              "a",
+              "300"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:b187255786910088734312a7",
+            "claim_id": "2026-12-07-D-00",
+            "statement_id": "sha256:509fbfd37ca8e3bb0f6e0022aaed0f846f71502fac8e7e57b28b658fad38ae20",
+            "publication_id": "sha256:509fbfd37ca8e3bb0f6e0022aaed0f846f71502fac8e7e57b28b658fad38ae20",
+            "office_id": "B001277",
+            "family_id": "dfam:87ae59f4c5ab352b32dd0eb4",
+            "family_revision": "dfrev:c314d76643191f3ce5af2998",
+            "support_unit_id": "B001277",
+            "party": "D",
+            "start_char": 627,
+            "end_char": 656,
+            "surface_text": "that the Trump Administration",
+            "normalized_phrase": "that the trump administration",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 567,
+            "sentence_end_char": 865,
+            "sentence_offset_start": 60,
+            "sentence_offset_end": 89,
+            "clause_start_char": 609,
+            "clause_end_char": 859,
+            "clause_offset_start": 18,
+            "clause_offset_end": 47,
+            "adjacent_tokens_before": [
+              "testimony",
+              "last",
+              "week",
+              "you",
+              "acknowledged"
+            ],
+            "adjacent_tokens_after": [
+              "solicited",
+              "money",
+              "from",
+              "nvidia",
+              "for"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:c04c0532d2670514d6accad8",
+            "claim_id": "2026-12-07-D-00",
+            "statement_id": "sha256:509fbfd37ca8e3bb0f6e0022aaed0f846f71502fac8e7e57b28b658fad38ae20",
+            "publication_id": "sha256:509fbfd37ca8e3bb0f6e0022aaed0f846f71502fac8e7e57b28b658fad38ae20",
+            "office_id": "B001277",
+            "family_id": "dfam:87ae59f4c5ab352b32dd0eb4",
+            "family_revision": "dfrev:c314d76643191f3ce5af2998",
+            "support_unit_id": "B001277",
+            "party": "D",
+            "start_char": 4220,
+            "end_char": 4249,
+            "surface_text": "that the Trump Administration",
+            "normalized_phrase": "that the trump administration",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 4160,
+            "sentence_end_char": 4314,
+            "sentence_offset_start": 60,
+            "sentence_offset_end": 89,
+            "clause_start_char": 4202,
+            "clause_end_char": 4585,
+            "clause_offset_start": 18,
+            "clause_offset_end": 47,
+            "adjacent_tokens_before": [
+              "testimony",
+              "last",
+              "week",
+              "you",
+              "acknowledged"
+            ],
+            "adjacent_tokens_after": [
+              "solicited",
+              "money",
+              "from",
+              "nvidia",
+              "for"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:9ce9adc0412952691fb08339",
+            "claim_id": "2026-12-07-D-00",
+            "statement_id": "sha256:596bfdc27559f89ae879e3e5607c18176b07dca6c63b25afae5f50cb6d884bc4",
+            "publication_id": "sha256:596bfdc27559f89ae879e3e5607c18176b07dca6c63b25afae5f50cb6d884bc4",
+            "office_id": "B001292",
+            "family_id": "dfam:334419821263abd33a97aec4",
+            "family_revision": "dfrev:46624d14f0b4dda6aa90c8e2",
+            "support_unit_id": "B001292",
+            "party": "D",
+            "start_char": 231,
+            "end_char": 260,
+            "surface_text": "that the Trump Administration",
+            "normalized_phrase": "that the trump administration",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 85,
+            "sentence_end_char": 669,
+            "sentence_offset_start": 146,
+            "sentence_offset_end": 175,
+            "clause_start_char": 175,
+            "clause_end_char": 373,
+            "clause_offset_start": 56,
+            "clause_offset_end": 85,
+            "adjacent_tokens_before": [
+              "following",
+              "statement",
+              "on",
+              "public",
+              "reports"
+            ],
+            "adjacent_tokens_after": [
+              "is",
+              "illegally",
+              "funneling",
+              "money",
+              "from"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 3,
+          "publications": 3,
+          "families": 3,
+          "support_units": 3
+        },
+        "office_ids": [
+          "B001277",
+          "B001292",
+          "C000127"
+        ],
+        "publication_ids": [
+          "sha256:1777c9751a52aec27b42a76ac4ee6ec2d0f0b282717dff74aff19742eb7c1c5d",
+          "sha256:509fbfd37ca8e3bb0f6e0022aaed0f846f71502fac8e7e57b28b658fad38ae20",
+          "sha256:596bfdc27559f89ae879e3e5607c18176b07dca6c63b25afae5f50cb6d884bc4"
+        ],
+        "family_ids": [
+          "dfam:334419821263abd33a97aec4",
+          "dfam:87ae59f4c5ab352b32dd0eb4",
+          "dfam:9a62eb9ec8a2c4d84717832b"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:334419821263abd33a97aec4",
+            "family_revision": "dfrev:46624d14f0b4dda6aa90c8e2"
+          },
+          {
+            "family_id": "dfam:87ae59f4c5ab352b32dd0eb4",
+            "family_revision": "dfrev:c314d76643191f3ce5af2998"
+          },
+          {
+            "family_id": "dfam:9a62eb9ec8a2c4d84717832b",
+            "family_revision": "dfrev:78e782a673733f651233c55a"
+          }
+        ],
+        "support_unit_ids": [
+          "B001277",
+          "B001292",
+          "C000127"
+        ],
+        "citation_occurrence_ids": [
+          "occ:9342727a7445abe1650c9cd3",
+          "occ:b187255786910088734312a7",
+          "occ:9ce9adc0412952691fb08339"
+        ],
+        "citations": [
+          {
+            "member": "Maria Cantwell",
+            "party": "D",
+            "state": "WA",
+            "date": "2026-12-07",
+            "url": "https://www.cantwell.senate.gov/news/press-releases/cantwell-statement-on-trump-admin-using-300m-tiktok-settlement-for-dc-vanity-projects",
+            "quote": "that the trump administration has secretly funneled a",
+            "occurrence_id": "occ:9342727a7445abe1650c9cd3",
+            "office_id": "C000127",
+            "publication_id": "sha256:1777c9751a52aec27b42a76ac4ee6ec2d0f0b282717dff74aff19742eb7c1c5d",
+            "family_id": "dfam:9a62eb9ec8a2c4d84717832b",
+            "family_revision": "dfrev:78e782a673733f651233c55a"
+          },
+          {
+            "member": "Richard Blumenthal",
+            "party": "D",
+            "state": "CT",
+            "date": "2026-12-07",
+            "url": "https://www.blumenthal.senate.gov/newsroom/press/release/blumenthal-demands-answers-from-nvidia-ceo-jensen-huang-about-potential-pay-to-play-scheme-involving-white-house-ballroom-donation",
+            "quote": "you acknowledged that the trump administration solicited money from",
+            "occurrence_id": "occ:b187255786910088734312a7",
+            "office_id": "B001277",
+            "publication_id": "sha256:509fbfd37ca8e3bb0f6e0022aaed0f846f71502fac8e7e57b28b658fad38ae20",
+            "family_id": "dfam:87ae59f4c5ab352b32dd0eb4",
+            "family_revision": "dfrev:c314d76643191f3ce5af2998"
+          },
+          {
+            "member": "Donald S. Beyer, Jr.",
+            "party": "D",
+            "state": "VA",
+            "date": "2026-12-07",
+            "url": "https://beyer.house.gov/news/documentsingle.aspx?DocumentID=9322",
+            "quote": "that the trump administration is illegally funneling money",
+            "occurrence_id": "occ:9ce9adc0412952691fb08339",
+            "office_id": "B001292",
+            "publication_id": "sha256:596bfdc27559f89ae879e3e5607c18176b07dca6c63b25afae5f50cb6d884bc4",
+            "family_id": "dfam:334419821263abd33a97aec4",
+            "family_revision": "dfrev:46624d14f0b4dda6aa90c8e2"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      }
+    ],
+    "R": [
+      {
+        "id": "2026-12-07-R-00",
+        "party": "R",
+        "day": "2026-12-07",
+        "label": "for the 120th congress",
+        "member_count": 3,
+        "statements": [
+          "sha256:2cab71e18228ebfee48a4553f6be592fc877dbaae5f099536802774fd90abcc1",
+          "sha256:4ef90ed830e98fa418ac33acf1a7ea47f29d6ed99054458c3c75f9f79bbbab2f",
+          "sha256:79957eac3bb6882c1f9d737379ddf26ea32b1ce9028ac17362508f30f7e05e74"
+        ],
+        "fragments": [
+          {
+            "text": "affairs for the 120th congress",
+            "statement": "sha256:79957eac3bb6882c1f9d737379ddf26ea32b1ce9028ac17362508f30f7e05e74"
+          },
+          {
+            "text": "commerce for the 120th congress",
+            "statement": "sha256:4ef90ed830e98fa418ac33acf1a7ea47f29d6ed99054458c3c75f9f79bbbab2f"
+          },
+          {
+            "text": "republican leader for the 120th congress",
+            "statement": "sha256:2cab71e18228ebfee48a4553f6be592fc877dbaae5f099536802774fd90abcc1"
+          }
+        ],
+        "topics": [
+          "other",
+          "tech_ai"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-07-R-00",
+        "support_phrase": {
+          "normalized": "for the 120th congress",
+          "text": "for the 120th Congress",
+          "occurrence_id": "occ:64a794e04e4f2e614ca52035"
+        },
+        "display_quote": "for the 120th Congress",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:64a794e04e4f2e614ca52035",
+            "claim_id": "2026-12-07-R-00",
+            "statement_id": "sha256:2cab71e18228ebfee48a4553f6be592fc877dbaae5f099536802774fd90abcc1",
+            "publication_id": "sha256:2cab71e18228ebfee48a4553f6be592fc877dbaae5f099536802774fd90abcc1",
+            "office_id": "R000603",
+            "family_id": "dfam:736c5a43d59878d8f4ecd1e4",
+            "family_revision": "dfrev:d1f91e1f07c51d6c8f935800",
+            "support_unit_id": "R000603",
+            "party": "R",
+            "start_char": 231,
+            "end_char": 253,
+            "surface_text": "for the 120th Congress",
+            "normalized_phrase": "for the 120th congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 0,
+            "sentence_end_char": 253,
+            "sentence_offset_start": 231,
+            "sentence_offset_end": 253,
+            "clause_start_char": 185,
+            "clause_end_char": 392,
+            "clause_offset_start": 46,
+            "clause_offset_end": 68,
+            "adjacent_tokens_before": [
+              "him",
+              "the",
+              "committee's",
+              "republican",
+              "leader"
+            ],
+            "adjacent_tokens_after": [
+              "i'm",
+              "honored",
+              "to",
+              "have",
+              "the"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:f97ea4004d59577800938606",
+            "claim_id": "2026-12-07-R-00",
+            "statement_id": "sha256:4ef90ed830e98fa418ac33acf1a7ea47f29d6ed99054458c3c75f9f79bbbab2f",
+            "publication_id": "sha256:4ef90ed830e98fa418ac33acf1a7ea47f29d6ed99054458c3c75f9f79bbbab2f",
+            "office_id": "G000558",
+            "family_id": "dfam:7b16a41539e8528cbb296da0",
+            "family_revision": "dfrev:1b93ad436bf5eef04663512d",
+            "support_unit_id": "G000558",
+            "party": "R",
+            "start_char": 225,
+            "end_char": 247,
+            "surface_text": "for the 120th Congress",
+            "normalized_phrase": "for the 120th congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 16,
+            "sentence_end_char": 247,
+            "sentence_offset_start": 209,
+            "sentence_offset_end": 231,
+            "clause_start_char": 25,
+            "clause_end_char": 418,
+            "clause_offset_start": 200,
+            "clause_offset_end": 222,
+            "adjacent_tokens_before": [
+              "committee",
+              "on",
+              "energy",
+              "and",
+              "commerce"
+            ],
+            "adjacent_tokens_after": [
+              "i’m",
+              "honored",
+              "to",
+              "be",
+              "chosen"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:1ae9cd608b9d8f97183697f2",
+            "claim_id": "2026-12-07-R-00",
+            "statement_id": "sha256:79957eac3bb6882c1f9d737379ddf26ea32b1ce9028ac17362508f30f7e05e74",
+            "publication_id": "sha256:79957eac3bb6882c1f9d737379ddf26ea32b1ce9028ac17362508f30f7e05e74",
+            "office_id": "B001301",
+            "family_id": "dfam:e6fcde39b83de69c5a70cc0a",
+            "family_revision": "dfrev:c5b515c467d1d6cd817a3c10",
+            "support_unit_id": "B001301",
+            "party": "R",
+            "start_char": 117,
+            "end_char": 139,
+            "surface_text": "for the 120th Congress",
+            "normalized_phrase": "for the 120th congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 11,
+            "sentence_end_char": 139,
+            "sentence_offset_start": 106,
+            "sentence_offset_end": 128,
+            "clause_start_char": 6,
+            "clause_end_char": 200,
+            "clause_offset_start": 111,
+            "clause_offset_end": 133,
+            "adjacent_tokens_before": [
+              "house",
+              "committee",
+              "on",
+              "veterans",
+              "affairs"
+            ],
+            "adjacent_tokens_after": [
+              "as",
+              "a",
+              "retired",
+              "united",
+              "states"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 3,
+          "publications": 3,
+          "families": 3,
+          "support_units": 3
+        },
+        "office_ids": [
+          "B001301",
+          "G000558",
+          "R000603"
+        ],
+        "publication_ids": [
+          "sha256:2cab71e18228ebfee48a4553f6be592fc877dbaae5f099536802774fd90abcc1",
+          "sha256:4ef90ed830e98fa418ac33acf1a7ea47f29d6ed99054458c3c75f9f79bbbab2f",
+          "sha256:79957eac3bb6882c1f9d737379ddf26ea32b1ce9028ac17362508f30f7e05e74"
+        ],
+        "family_ids": [
+          "dfam:736c5a43d59878d8f4ecd1e4",
+          "dfam:7b16a41539e8528cbb296da0",
+          "dfam:e6fcde39b83de69c5a70cc0a"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:736c5a43d59878d8f4ecd1e4",
+            "family_revision": "dfrev:d1f91e1f07c51d6c8f935800"
+          },
+          {
+            "family_id": "dfam:7b16a41539e8528cbb296da0",
+            "family_revision": "dfrev:1b93ad436bf5eef04663512d"
+          },
+          {
+            "family_id": "dfam:e6fcde39b83de69c5a70cc0a",
+            "family_revision": "dfrev:c5b515c467d1d6cd817a3c10"
+          }
+        ],
+        "support_unit_ids": [
+          "B001301",
+          "G000558",
+          "R000603"
+        ],
+        "citation_occurrence_ids": [
+          "occ:64a794e04e4f2e614ca52035",
+          "occ:f97ea4004d59577800938606",
+          "occ:1ae9cd608b9d8f97183697f2"
+        ],
+        "citations": [
+          {
+            "member": "David Rouzer",
+            "party": "R",
+            "state": "NC",
+            "date": "2026-12-07",
+            "url": "https://rouzer.house.gov/news/documentsingle.aspx?DocumentID=3331",
+            "quote": "republican leader for the 120th congress",
+            "occurrence_id": "occ:64a794e04e4f2e614ca52035",
+            "office_id": "R000603",
+            "publication_id": "sha256:2cab71e18228ebfee48a4553f6be592fc877dbaae5f099536802774fd90abcc1",
+            "family_id": "dfam:736c5a43d59878d8f4ecd1e4",
+            "family_revision": "dfrev:d1f91e1f07c51d6c8f935800"
+          },
+          {
+            "member": "Brett Guthrie",
+            "party": "R",
+            "state": "KY",
+            "date": "2026-12-07",
+            "url": "https://guthrie.house.gov/news/documentsingle.aspx?DocumentID=391252",
+            "quote": "commerce for the 120th congress",
+            "occurrence_id": "occ:f97ea4004d59577800938606",
+            "office_id": "G000558",
+            "publication_id": "sha256:4ef90ed830e98fa418ac33acf1a7ea47f29d6ed99054458c3c75f9f79bbbab2f",
+            "family_id": "dfam:7b16a41539e8528cbb296da0",
+            "family_revision": "dfrev:1b93ad436bf5eef04663512d"
+          },
+          {
+            "member": "Jack Bergman",
+            "party": "R",
+            "state": "MI",
+            "date": "2026-12-07",
+            "url": "https://bergman.house.gov/news/documentsingle.aspx?DocumentID=1551",
+            "quote": "affairs for the 120th congress",
+            "occurrence_id": "occ:1ae9cd608b9d8f97183697f2",
+            "office_id": "B001301",
+            "publication_id": "sha256:79957eac3bb6882c1f9d737379ddf26ea32b1ce9028ac17362508f30f7e05e74",
+            "family_id": "dfam:e6fcde39b83de69c5a70cc0a",
+            "family_revision": "dfrev:c5b515c467d1d6cd817a3c10"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          },
+          {
+            "topic_id": "tech_ai",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      }
+    ]
+  },
+  "participation": {
+    "D": {
+      "schema_version": 1,
+      "method_version": "participation-measures-v1",
+      "party": "D",
+      "day": "2026-12-07",
+      "measures": {
+        "office_participation": {
+          "label": "Office participation",
+          "numerator": 3,
+          "numerator_unit": "offices",
+          "denominator": 57,
+          "denominator_unit": "offices",
+          "share": 0.052632,
+          "window": "party-day 2026-12-07",
+          "method_version": "participation-measures-v1"
+        },
+        "publication_participation": {
+          "label": "Publication participation",
+          "numerator": 3,
+          "numerator_unit": "publications",
+          "denominator": 70,
+          "denominator_unit": "publications",
+          "share": 0.042857,
+          "window": "party-day 2026-12-07",
+          "method_version": "participation-measures-v1"
+        },
+        "family_participation": {
+          "label": "Document-family participation",
+          "numerator": 3,
+          "numerator_unit": "document families",
+          "denominator": 68,
+          "denominator_unit": "document families",
+          "share": 0.044118,
+          "window": "party-day 2026-12-07",
+          "method_version": "participation-measures-v1"
+        }
+      }
+    },
+    "R": {
+      "schema_version": 1,
+      "method_version": "participation-measures-v1",
+      "party": "R",
+      "day": "2026-12-07",
+      "measures": {
+        "office_participation": {
+          "label": "Office participation",
+          "numerator": 3,
+          "numerator_unit": "offices",
+          "denominator": 27,
+          "denominator_unit": "offices",
+          "share": 0.111111,
+          "window": "party-day 2026-12-07",
+          "method_version": "participation-measures-v1"
+        },
+        "publication_participation": {
+          "label": "Publication participation",
+          "numerator": 3,
+          "numerator_unit": "publications",
+          "denominator": 37,
+          "denominator_unit": "publications",
+          "share": 0.081081,
+          "window": "party-day 2026-12-07",
+          "method_version": "participation-measures-v1"
+        },
+        "family_participation": {
+          "label": "Document-family participation",
+          "numerator": 3,
+          "numerator_unit": "document families",
+          "denominator": 37,
+          "denominator_unit": "document families",
+          "share": 0.081081,
+          "window": "party-day 2026-12-07",
+          "method_version": "participation-measures-v1"
+        }
+      }
+    }
+  },
+  "rejected_keys": {
+    "D": [
+      {
+        "label": "in sending a letter",
+        "reason": "REJECT_RECEIPT_BINDING",
+        "member_count": 3
+      }
+    ],
+    "R": [
+      {
+        "label": "serve as the republican leader",
+        "reason": "REJECT_FAMILY_QUORUM",
+        "member_count": 2
+      }
+    ]
+  },
+  "sync_by_party": {
+    "D": [
+      {
+        "ngram": "in federal funding",
+        "slug": "27d5305fed92a475",
+        "n": 3,
+        "day_peak": 7,
+        "party": "D",
+        "counts": {
+          "D": 7,
+          "R": 1,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 8,
+          "R": 1,
+          "I": null
+        },
+        "family_count": 8,
+        "velocity": 2.97,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "D000622",
+          "statement": "sha256:ba6245bd047bfa8da6ebd0ca8233615a98299139b7fa0233820526e447338313",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.965,
+        "series": [
+          1,
+          3,
+          2,
+          3,
+          1,
+          2,
+          5,
+          2,
+          1,
+          1,
+          4,
+          2,
+          4,
+          7
+        ]
+      },
+      {
+        "ngram": "the lawmakers continued",
+        "slug": "16b323e8edd4fb31",
+        "n": 3,
+        "day_peak": 5,
+        "party": "D",
+        "counts": {
+          "D": 5,
+          "R": 0,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 5,
+          "R": null,
+          "I": null
+        },
+        "family_count": 5,
+        "velocity": 3.33,
+        "first_seen": {
+          "date": "2025-01-13",
+          "bioguide": "H001089",
+          "statement": "sha256:018c221ee893480d4939547390204c92f8cb9d349cbbaf9acdcd375701834e0b",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.984,
+        "series": [
+          1,
+          2,
+          4,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          2,
+          1,
+          5
+        ]
+      },
+      {
+        "ngram": "wrote the lawmakers",
+        "slug": "f1b1a2bafe499aed",
+        "n": 3,
+        "day_peak": 5,
+        "party": "D",
+        "counts": {
+          "D": 5,
+          "R": 0,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 5,
+          "R": null,
+          "I": null
+        },
+        "family_count": 5,
+        "velocity": 2.92,
+        "first_seen": {
+          "date": "2025-01-08",
+          "bioguide": "K000400",
+          "statement": "sha256:7b386329d891a071423a61c794a404f711d295808d25269cd4206e8d06d4ca70",
+          "tie": [
+            "L000397",
+            "R000620"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.983,
+        "series": [
+          2,
+          1,
+          3,
+          1,
+          1,
+          1,
+          4,
+          1,
+          1,
+          1,
+          2,
+          3,
+          1,
+          5
+        ]
+      },
+      {
+        "ngram": "million in federal funding",
+        "slug": "3edf9fb2999b89ff",
+        "n": 4,
+        "day_peak": 4,
+        "party": "D",
+        "counts": {
+          "D": 4,
+          "R": 0,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 4,
+          "R": null,
+          "I": null
+        },
+        "family_count": 4,
+        "velocity": 2.67,
+        "first_seen": {
+          "date": "2025-01-06",
+          "bioguide": "H001061",
+          "statement": "sha256:3430233dea8a365ea1f4851a6362bdb5fa0f3417ac8dfdb8e6035561eff67402",
+          "tie": [
+            "S000148"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.981,
+        "series": [
+          2,
+          2,
+          1,
+          1,
+          1,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3,
+          4
+        ]
+      },
+      {
+        "ngram": "across the aisle",
+        "slug": "7938897d4cb106dd",
+        "n": 3,
+        "day_peak": 4,
+        "party": "D",
+        "counts": {
+          "D": 4,
+          "R": 0,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 4,
+          "R": null,
+          "I": null
+        },
+        "family_count": 4,
+        "velocity": 2.33,
+        "first_seen": {
+          "date": "2025-01-01",
+          "bioguide": "K000400",
+          "statement": "sha256:9c5c076ac62bac4cc95fd1059719cb1bdba3a6526a0621eb10e329b327be1427",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.984,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          5,
+          2,
+          3,
+          2,
+          1,
+          4
+        ]
+      },
+      {
+        "ngram": "federal funding to",
+        "slug": "472a760aeae1d4f2",
+        "n": 3,
+        "day_peak": 4,
+        "party": "D",
+        "counts": {
+          "D": 4,
+          "R": 0,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 4,
+          "R": null,
+          "I": null
+        },
+        "family_count": 4,
+        "velocity": 2.15,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "G000555",
+          "statement": "sha256:eb638a997acc8901dc25261bb63f7028171bd64df0100e940a27f8959800fdee",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.98,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          2,
+          2,
+          4,
+          1,
+          5,
+          4
+        ]
+      },
+      {
+        "ngram": "1 000 000",
+        "slug": "e3922bf3be75736d",
+        "n": 3,
+        "day_peak": 3,
+        "party": "D",
+        "counts": {
+          "D": 3,
+          "R": 0,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": null,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 2.62,
+        "first_seen": {
+          "date": "2025-01-23",
+          "bioguide": "C001129",
+          "statement": "sha256:07a8e553a09dec5deeeaf08d16d18c8ad1634fd942d9de694fbc48d7a15bfb70",
+          "tie": [
+            "K000383"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.993,
+        "series": [
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "ngram": "look forward to seeing",
+        "slug": "b134a79673ee6e91",
+        "n": 4,
+        "day_peak": 3,
+        "party": "D",
+        "counts": {
+          "D": 3,
+          "R": 0,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": null,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 2.1,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "F000468",
+          "statement": "sha256:85610104dcbcd355441f3a9e350a66c8249fb2e164026da3e089386be7d93af9",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.986,
+        "series": [
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          2,
+          3
+        ]
+      },
+      {
+        "ngram": "substance use disorder",
+        "slug": "a637ad2e54575839",
+        "n": 3,
+        "day_peak": 3,
+        "party": "D",
+        "counts": {
+          "D": 3,
+          "R": 0,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": null,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 2.62,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "D000623",
+          "statement": "sha256:892db8dbb43c342a0c6e70a904ac9bda276b365039436c4324f994afd87e62b8",
+          "tie": [
+            "M001169"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.984,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "ngram": "full text of the bill",
+        "slug": "b40273a0c687b8c0",
+        "n": 5,
+        "day_peak": 3,
+        "party": "D",
+        "counts": {
+          "D": 3,
+          "R": 0,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": null,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 1.0,
+        "first_seen": {
+          "date": "2025-01-06",
+          "bioguide": "C001121",
+          "statement": "sha256:d280bfaac5be2c4edd721faafc6f94339ea2490670af0d012e8a3fd478fff6db",
+          "tie": [
+            "R000614"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.978,
+        "series": [
+          6,
+          2,
+          6,
+          3,
+          7,
+          3,
+          4,
+          1,
+          1,
+          1,
+          3,
+          3,
+          1,
+          3
+        ]
+      }
+    ],
+    "R": [
+      {
+        "ngram": "sides of the aisle",
+        "slug": "cf8f881c238f161b",
+        "n": 4,
+        "day_peak": 4,
+        "party": "R",
+        "counts": {
+          "D": 0,
+          "R": 4,
+          "I": 0
+        },
+        "family_counts": {
+          "D": null,
+          "R": 4,
+          "I": null
+        },
+        "family_count": 4,
+        "velocity": 1.75,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "D000622",
+          "statement": "sha256:98556726804592f77ab487990fd6474471986dad61c0fd834f94cc6497d8c157",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.971,
+        "series": [
+          2,
+          1,
+          2,
+          1,
+          1,
+          2,
+          2,
+          1,
+          1,
+          1,
+          6,
+          5,
+          4,
+          4
+        ]
+      },
+      {
+        "ngram": "the 120th congress",
+        "slug": "14d2b0e24b5ec69f",
+        "n": 3,
+        "day_peak": 3,
+        "party": "R",
+        "counts": {
+          "D": 1,
+          "R": 3,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 1,
+          "R": 3,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 0.74,
+        "first_seen": {
+          "date": "2025-05-03",
+          "bioguide": "B001327",
+          "statement": "sha256:a5ecf00f8bbf0d61bd4e94a5ee9dbc461c1308c627c201d8afe7c06fbe99f577",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.998,
+        "series": [
+          1,
+          1,
+          13,
+          2,
+          1,
+          1,
+          3,
+          1,
+          1,
+          11,
+          8,
+          9,
+          4,
+          3
+        ]
+      },
+      {
+        "ngram": "i’m honored to",
+        "slug": "ac39b531366ab040",
+        "n": 3,
+        "day_peak": 3,
+        "party": "R",
+        "counts": {
+          "D": 0,
+          "R": 3,
+          "I": 0
+        },
+        "family_counts": {
+          "D": null,
+          "R": 3,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 2.33,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "G000555",
+          "statement": "sha256:76005b6b7fee02f201672c579b3244197d8f102c4e5f6f740b2222ee40b9c8a0",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.994,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          3,
+          1,
+          1,
+          1,
+          2,
+          1,
+          3
+        ]
+      },
+      {
+        "ngram": "improve access to",
+        "slug": "15a6f6fa83815f31",
+        "n": 3,
+        "day_peak": 3,
+        "party": "R",
+        "counts": {
+          "D": 0,
+          "R": 3,
+          "I": 0
+        },
+        "family_counts": {
+          "D": null,
+          "R": 3,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 2.0,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "C001098",
+          "statement": "sha256:e29178297d1c990832410d7ee8c2e5f03efe7a72849dfb8fd5048e5f950ba9a3",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.991,
+        "series": [
+          1,
+          2,
+          1,
+          1,
+          2,
+          2,
+          1,
+          1,
+          1,
+          3,
+          1,
+          3,
+          1,
+          3
+        ]
+      },
+      {
+        "ngram": "red tape and",
+        "slug": "1159a2e414a976ea",
+        "n": 3,
+        "day_peak": 3,
+        "party": "R",
+        "counts": {
+          "D": 0,
+          "R": 3,
+          "I": 0
+        },
+        "family_counts": {
+          "D": null,
+          "R": 3,
+          "I": null
+        },
+        "family_count": 3,
+        "velocity": 1.14,
+        "first_seen": {
+          "date": "2025-01-06",
+          "bioguide": "L000571",
+          "statement": "sha256:d2812fe524600f0442e7ad60665dd7f14f9a4d890adde07973604beaa2e12abd",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.986,
+        "series": [
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          3,
+          3,
+          1,
+          11,
+          1,
+          6,
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "duets": [],
+  "service_status": {
+    "rule": "R-36.5",
+    "conditions": {
+      "force_finalized": false,
+      "anomalously_low_volume": false,
+      "zero_eligible_claims_both_parties": false
+    }
+  },
+  "instrument_fingerprint": {
+    "fingerprint_version": "instrument-v1",
+    "component_hashes": {
+      "code_tree": "062059045a74d93644cb97fc9081171557e9d527878bfaabc423c0f5a3147d8f",
+      "schema_versions": "fbcb0521ab39fdd697817c023f8cff8edfdfc071086190e43622d943fe365af8",
+      "method_versions": "b2c28f81b04dba2b6dd92aa4c537c709b625efff6bfdbdc5eada0eb66c973705",
+      "live_thresholds": "96949bf1af33cc0155196eb1b592d6b0f419c2e0262a758b8acc0bd1eb660033",
+      "prompts": "dc3912235b9cf859bd035a6f32160c31b7c56623c6f711b5846e06b2857d918e",
+      "privacy_forms": "18224ec8f9bdffa5af76e58cfd2b1a7a975b940247e13ea33525ecb9033697fc",
+      "nomenclature_index": "860cc931f2746b53b7ef28ab1cbfbfb3340695f47990c74420cbd95368a5e60c"
+    },
+    "sha256": "0b993b0ed8e269dc88b82a15bbee958d0b84abe35f48e0421c8cdbad244f5996",
+    "thresholds_sha": "0291ebf51640f3935241a50dd1066c7221b17caea87cae6cf49085cedf57d376"
+  }
 }
