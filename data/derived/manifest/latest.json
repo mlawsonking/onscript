@@ -2,59 +2,55 @@
   "schema_version": 1,
   "run_id": "collect-2026-12-08",
   "kind": "deterministic",
-  "generated_at": "2026-12-08T06:32:27Z",
+  "generated_at": "2026-12-08T21:31:48Z",
   "focus_day": "2026-12-07",
   "focus_cursor": {
     "day": "2026-12-07",
-    "requested": "2026-12-07",
-    "clamped": false,
+    "requested": "2026-12-08",
+    "clamped": true,
     "future": false,
-    "reason": "the newest day in the corpus is the product day"
+    "reason": "the corpus already holds 2026-12-08, a day that is not over yet; measuring the product day 2026-12-07 instead"
   },
   "day_sweep": {
     "window": [
       "2026-12-02",
       "2026-12-06"
     ],
-    "records_written": [
-      "2026-12-06"
-    ],
-    "boards_written": [
-      "2026-12-06"
-    ],
+    "records_written": [],
+    "boards_written": [],
     "held": [],
     "failed": []
   },
   "days_present": [
     "2025-01-01",
-    "2026-12-07"
+    "2026-12-08"
   ],
   "source_freshness": {
     "ok": true,
-    "pushed_at": "2026-12-07T16:40:42Z",
-    "age_hours": 13.86
+    "pushed_at": "2026-12-08T16:17:08Z",
+    "age_hours": 5.24
   },
   "normalize": {
-    "in": 92758,
-    "kept": 92719,
+    "in": 92876,
+    "kept": 92837,
     "rejects": 39,
     "joint_groups": 195,
-    "near_joint_groups": 3328,
-    "cosigned_groups": 2668,
+    "near_joint_groups": 3329,
+    "cosigned_groups": 2672,
     "syndicated": 63
   },
   "phrase_engine": {
-    "candidates": 341832,
+    "candidates": 341836,
     "df_boilerplate": 73,
-    "ledger_entries": 341759
+    "ledger_entries": 341763
   },
   "per_party": {
     "D": {
-      "statements_in": 54829,
+      "statements_in": 54901,
       "members_covered": 263
     },
     "R": {
-      "statements_in": 37250,
+      "statements_in": 37296,
       "members_covered": 276
     },
     "I": {
@@ -63,11 +59,11 @@
     }
   },
   "derived": {
-    "ledger_entries": 341759,
-    "phrase_pages": 1,
+    "ledger_entries": 341763,
+    "phrase_pages": 43,
     "focus_day": "2026-12-07",
     "focus_day_write": "written",
-    "focus_day_top_phrases": 1,
+    "focus_day_top_phrases": 20,
     "coverage_years": [
       "2025",
       "2026"
@@ -77,16 +73,16 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 7.2,
-    "mirror_pull": 20.8,
-    "normalize": 1707.8,
-    "ledger_build": 1607.9
+    "restore": 6.8,
+    "mirror_pull": 27.4,
+    "normalize": 1696.4,
+    "ledger_build": 1595.0
   },
   "span_scan": {
-    "person_spans_calls": 266853,
-    "person_spans_s": 391.94007569306154,
-    "admitted_form_scans": 266853,
-    "admitted_form_s": 6.850843470966993
+    "person_spans_calls": 267116,
+    "person_spans_s": 391.59105076376045,
+    "admitted_form_scans": 267116,
+    "admitted_form_s": 7.098107299801541
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",
