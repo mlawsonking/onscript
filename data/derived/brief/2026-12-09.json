@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "kind": "owners-brief",
+  "day": "2026-12-09",
+  "numbers": [
+    {
+      "name": "streak",
+      "value": 150,
+      "status": "green",
+      "last_missed": "2026-07-10",
+      "temporal_state": "latest_complete",
+      "measured_day": "2026-12-07",
+      "lag_days": 1,
+      "published_record_days": 150,
+      "unattended_streak": 27,
+      "unattended_since": "2026-11-11",
+      "note": "site latest_complete: newest published day 2026-12-07 for product day 2026-12-08 (lag 1); 150 consecutive days with a published record; 27 consecutive clean unattended runs (ops.unattended_streak)"
+    },
+    {
+      "name": "spend",
+      "value": 0.0906,
+      "projected": 0.3121,
+      "status": "green",
+      "governor": "nominal",
+      "ledger_days": 7,
+      "note": "$0.0906 MTD, $0.31 projected month-end (green <= $8); governor nominal"
+    },
+    {
+      "name": "coverage",
+      "day": "2026-12-07",
+      "scored_age_days": 2,
+      "parties": {
+        "D": {
+          "statements": 70,
+          "median": 48.0,
+          "share": 1.458,
+          "status": "green",
+          "baseline_method": "recent 3-week same-weekday median"
+        },
+        "R": {
+          "statements": 37,
+          "median": 40.0,
+          "share": 0.925,
+          "status": "green",
+          "baseline_method": "trailing 6-week same-weekday median"
+        }
+      },
+      "status": "green",
+      "freshness": {
+        "age_hours": 24.95,
+        "day": "2026-12-09",
+        "status": "green"
+      },
+      "excluded_reports": 0,
+      "skipped_days": [],
+      "note": "2026-12-07 (2d): D 70/48=146% R 37/40=92% of own same-weekday baseline (green >= 60%); upstream 24.9h (green < 36h)"
+    },
+    {
+      "name": "verifier_drop",
+      "value": 0.1333,
+      "dropped": 2,
+      "offered": 15,
+      "quorum_short_candidates": 4,
+      "all_candidates": {
+        "dropped": 6,
+        "offered": 19,
+        "rate": 0.3158
+      },
+      "unclassified_rows": [],
+      "unmeasured_rows": 0,
+      "status": "green",
+      "note": "2/15 quorum-eligible claims dropped over 7d (green < 25%); 4 quorum-short candidates not counted (all candidates: 6/19)"
+    },
+    {
+      "name": "reach",
+      "value": null,
+      "status": "manual",
+      "note": "monthly hand count (followers + sessions + citations) — not machine-collected"
+    }
+  ],
+  "reds": [],
+  "unknowns": [],
+  "degraded_days": [],
+  "top_phrase": {
+    "ngram": "house of representatives",
+    "party": "D",
+    "day_peak": 10,
+    "day": "2026-12-02"
+  },
+  "shelf": {
+    "dark": [
+      "annotation_packet",
+      "archive",
+      "authors_vessels",
+      "awards",
+      "bill_brand",
+      "concordance",
+      "credit_claim",
+      "duet",
+      "eval_table",
+      "floor",
+      "memo_cadence_flag",
+      "memory_hole",
+      "nomenclature_tags",
+      "off_script_alerts",
+      "public_api",
+      "silence_board",
+      "upstream_graph"
+    ],
+    "released": [
+      "owners_brief",
+      "party_columns",
+      "phrase_search"
+    ]
+  },
+  "headline": "ALL GREEN"
+}
