@@ -3301,9 +3301,9 @@
       "index": 0.759
     },
     "2026-10-30": {
-      "statements": 70,
-      "on_message_units": 55,
-      "index": 0.7857
+      "statements": 71,
+      "on_message_units": 56,
+      "index": 0.7887
     },
     "2026-10-31": {
       "statements": 6,
@@ -3316,9 +3316,9 @@
       "index": 0.7778
     },
     "2026-11-02": {
-      "statements": 54,
-      "on_message_units": 35,
-      "index": 0.6481
+      "statements": 55,
+      "on_message_units": 36,
+      "index": 0.6545
     },
     "2026-11-03": {
       "statements": 18,
@@ -3406,9 +3406,9 @@
       "index": 0.6181
     },
     "2026-11-20": {
-      "statements": 94,
-      "on_message_units": 68,
-      "index": 0.7234
+      "statements": 95,
+      "on_message_units": 69,
+      "index": 0.7263
     },
     "2026-11-21": {
       "statements": 5,
@@ -3471,14 +3471,14 @@
       "index": 0.7311
     },
     "2026-12-03": {
-      "statements": 111,
-      "on_message_units": 81,
-      "index": 0.7297
+      "statements": 112,
+      "on_message_units": 82,
+      "index": 0.7321
     },
     "2026-12-04": {
-      "statements": 94,
-      "on_message_units": 68,
-      "index": 0.7234
+      "statements": 95,
+      "on_message_units": 69,
+      "index": 0.7263
     },
     "2026-12-05": {
       "statements": 3,
@@ -3491,14 +3491,19 @@
       "index": 0.9231
     },
     "2026-12-07": {
-      "statements": 70,
-      "on_message_units": 56,
-      "index": 0.8
+      "statements": 74,
+      "on_message_units": 58,
+      "index": 0.7838
     },
     "2026-12-08": {
-      "statements": 6,
-      "on_message_units": 6,
-      "index": 1.0
+      "statements": 98,
+      "on_message_units": 73,
+      "index": 0.7449
+    },
+    "2026-12-09": {
+      "statements": 45,
+      "on_message_units": 35,
+      "index": 0.7778
     }
   },
   "I": {
@@ -5053,6 +5058,11 @@
       "index": 1.0
     },
     "2026-12-03": {
+      "statements": 1,
+      "on_message_units": 1,
+      "index": 1.0
+    },
+    "2026-12-09": {
       "statements": 1,
       "on_message_units": 1,
       "index": 1.0
@@ -8340,9 +8350,9 @@
       "index": 0.8333
     },
     "2026-10-30": {
-      "statements": 49,
+      "statements": 50,
       "on_message_units": 39,
-      "index": 0.7959
+      "index": 0.78
     },
     "2026-10-31": {
       "statements": 2,
@@ -8480,28 +8490,28 @@
       "index": 0.7317
     },
     "2026-12-01": {
-      "statements": 86,
-      "on_message_units": 70,
-      "index": 0.814
+      "statements": 87,
+      "on_message_units": 71,
+      "index": 0.8161
     },
     "2026-12-02": {
-      "statements": 69,
-      "on_message_units": 50,
-      "index": 0.7246
+      "statements": 70,
+      "on_message_units": 51,
+      "index": 0.7286
     },
     "2026-12-03": {
-      "statements": 71,
-      "on_message_units": 56,
-      "index": 0.7887
+      "statements": 73,
+      "on_message_units": 58,
+      "index": 0.7945
     },
     "2026-12-04": {
-      "statements": 32,
-      "on_message_units": 28,
-      "index": 0.875
+      "statements": 33,
+      "on_message_units": 29,
+      "index": 0.8788
     },
     "2026-12-05": {
-      "statements": 4,
-      "on_message_units": 4,
+      "statements": 5,
+      "on_message_units": 5,
       "index": 1.0
     },
     "2026-12-06": {
@@ -8510,14 +8520,19 @@
       "index": 1.0
     },
     "2026-12-07": {
-      "statements": 37,
-      "on_message_units": 27,
-      "index": 0.7297
+      "statements": 40,
+      "on_message_units": 30,
+      "index": 0.75
     },
     "2026-12-08": {
-      "statements": 5,
-      "on_message_units": 5,
-      "index": 1.0
+      "statements": 46,
+      "on_message_units": 36,
+      "index": 0.7826
+    },
+    "2026-12-09": {
+      "statements": 23,
+      "on_message_units": 18,
+      "index": 0.7826
     }
   },
   "schema_version": 1,
@@ -8526,13 +8541,13 @@
   "min_statements": 10,
   "min_statements_note": "A party-day with fewer statements than this cannot carry an interpretable share: the ratio saturates at 1.0 on thin days, and most of the 1.0 readings below come from days in single digits. The floor is stamped, not applied: the values below are the raw per-day measurements and are not rewritten. The authority is config.CONCORDANCE_MIN_STATEMENTS.",
   "days_below_min_statements": {
-    "D": 159,
-    "I": 311,
-    "R": 190
+    "D": 158,
+    "I": 312,
+    "R": 189
   },
   "window": {
     "start": "2025-01-03",
-    "end": "2026-12-08",
+    "end": "2026-12-09",
     "epoch_authority": "config.STAGE1_EPOCH"
   }
 }
