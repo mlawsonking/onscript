@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "kind": "owners-brief",
+  "day": "2026-12-10",
+  "numbers": [
+    {
+      "name": "streak",
+      "value": 151,
+      "status": "green",
+      "last_missed": "2026-07-10",
+      "temporal_state": "latest_complete",
+      "measured_day": "2026-12-08",
+      "lag_days": 1,
+      "published_record_days": 151,
+      "unattended_streak": 28,
+      "unattended_since": "2026-11-11",
+      "note": "site latest_complete: newest published day 2026-12-08 for product day 2026-12-09 (lag 1); 151 consecutive days with a published record; 28 consecutive clean unattended runs (ops.unattended_streak)"
+    },
+    {
+      "name": "spend",
+      "value": 0.1121,
+      "projected": 0.3475,
+      "status": "green",
+      "governor": "nominal",
+      "ledger_days": 8,
+      "note": "$0.1121 MTD, $0.35 projected month-end (green <= $8); governor nominal"
+    },
+    {
+      "name": "coverage",
+      "day": "2026-12-08",
+      "scored_age_days": 2,
+      "parties": {
+        "D": {
+          "statements": 98,
+          "median": 63.0,
+          "share": 1.556,
+          "status": "green",
+          "baseline_method": "trailing 6-week same-weekday median"
+        },
+        "R": {
+          "statements": 46,
+          "median": 35.0,
+          "share": 1.314,
+          "status": "green",
+          "baseline_method": "trailing 6-week same-weekday median"
+        }
+      },
+      "status": "green",
+      "freshness": {
+        "age_hours": 13.77,
+        "day": "2026-12-10",
+        "status": "green"
+      },
+      "excluded_reports": 0,
+      "skipped_days": [],
+      "note": "2026-12-08 (2d): D 98/63=156% R 46/35=131% of own same-weekday baseline (green >= 60%); upstream 13.8h (green < 36h)"
+    },
+    {
+      "name": "verifier_drop",
+      "value": 0.0769,
+      "dropped": 1,
+      "offered": 13,
+      "quorum_short_candidates": 5,
+      "all_candidates": {
+        "dropped": 6,
+        "offered": 18,
+        "rate": 0.3333
+      },
+      "unclassified_rows": [],
+      "unmeasured_rows": 0,
+      "status": "green",
+      "note": "1/13 quorum-eligible claims dropped over 7d (green < 25%); 5 quorum-short candidates not counted (all candidates: 6/18)"
+    },
+    {
+      "name": "reach",
+      "value": null,
+      "status": "manual",
+      "note": "monthly hand count (followers + sessions + citations) — not machine-collected"
+    }
+  ],
+  "reds": [],
+  "unknowns": [],
+  "degraded_days": [],
+  "top_phrase": {
+    "ngram": "for american families",
+    "party": "R",
+    "day_peak": 9,
+    "day": "2026-12-03"
+  },
+  "shelf": {
+    "dark": [
+      "annotation_packet",
+      "archive",
+      "authors_vessels",
+      "awards",
+      "bill_brand",
+      "concordance",
+      "credit_claim",
+      "duet",
+      "eval_table",
+      "floor",
+      "memo_cadence_flag",
+      "memory_hole",
+      "nomenclature_tags",
+      "off_script_alerts",
+      "public_api",
+      "silence_board",
+      "upstream_graph"
+    ],
+    "released": [
+      "owners_brief",
+      "party_columns",
+      "phrase_search"
+    ]
+  },
+  "headline": "ALL GREEN"
+}
