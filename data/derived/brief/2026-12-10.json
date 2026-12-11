@@ -5,42 +5,42 @@
   "numbers": [
     {
       "name": "streak",
-      "value": 151,
+      "value": 152,
       "status": "green",
       "last_missed": "2026-07-10",
-      "temporal_state": "latest_complete",
-      "measured_day": "2026-12-08",
-      "lag_days": 1,
-      "published_record_days": 151,
-      "unattended_streak": 28,
+      "temporal_state": "today",
+      "measured_day": "2026-12-09",
+      "lag_days": 0,
+      "published_record_days": 152,
+      "unattended_streak": 29,
       "unattended_since": "2026-11-11",
-      "note": "site latest_complete: newest published day 2026-12-08 for product day 2026-12-09 (lag 1); 151 consecutive days with a published record; 28 consecutive clean unattended runs (ops.unattended_streak)"
+      "note": "site today: newest published day 2026-12-09 for product day 2026-12-09 (lag 0); 152 consecutive days with a published record; 29 consecutive clean unattended runs (ops.unattended_streak)"
     },
     {
       "name": "spend",
-      "value": 0.1121,
-      "projected": 0.3475,
+      "value": 0.1336,
+      "projected": 0.4142,
       "status": "green",
       "governor": "nominal",
-      "ledger_days": 8,
-      "note": "$0.1121 MTD, $0.35 projected month-end (green <= $8); governor nominal"
+      "ledger_days": 9,
+      "note": "$0.1336 MTD, $0.41 projected month-end (green <= $8); governor nominal"
     },
     {
       "name": "coverage",
-      "day": "2026-12-08",
-      "scored_age_days": 2,
+      "day": "2026-12-09",
+      "scored_age_days": 1,
       "parties": {
         "D": {
-          "statements": 98,
-          "median": 63.0,
-          "share": 1.556,
+          "statements": 147,
+          "median": 55.5,
+          "share": 2.649,
           "status": "green",
           "baseline_method": "trailing 6-week same-weekday median"
         },
         "R": {
-          "statements": 46,
-          "median": 35.0,
-          "share": 1.314,
+          "statements": 89,
+          "median": 44.0,
+          "share": 2.023,
           "status": "green",
           "baseline_method": "trailing 6-week same-weekday median"
         }
@@ -53,23 +53,23 @@
       },
       "excluded_reports": 0,
       "skipped_days": [],
-      "note": "2026-12-08 (2d): D 98/63=156% R 46/35=131% of own same-weekday baseline (green >= 60%); upstream 13.8h (green < 36h)"
+      "note": "2026-12-09 (1d): D 147/56=265% R 89/44=202% of own same-weekday baseline (green >= 60%); upstream 13.8h (green < 36h)"
     },
     {
       "name": "verifier_drop",
-      "value": 0.0769,
-      "dropped": 1,
-      "offered": 13,
-      "quorum_short_candidates": 5,
+      "value": 0.1852,
+      "dropped": 5,
+      "offered": 27,
+      "quorum_short_candidates": 8,
       "all_candidates": {
-        "dropped": 6,
-        "offered": 18,
-        "rate": 0.3333
+        "dropped": 13,
+        "offered": 35,
+        "rate": 0.3714
       },
       "unclassified_rows": [],
       "unmeasured_rows": 0,
       "status": "green",
-      "note": "1/13 quorum-eligible claims dropped over 7d (green < 25%); 5 quorum-short candidates not counted (all candidates: 6/18)"
+      "note": "5/27 quorum-eligible claims dropped over 7d (green < 25%); 8 quorum-short candidates not counted (all candidates: 13/35)"
     },
     {
       "name": "reach",
@@ -82,10 +82,10 @@
   "unknowns": [],
   "degraded_days": [],
   "top_phrase": {
-    "ngram": "for american families",
-    "party": "R",
-    "day_peak": 9,
-    "day": "2026-12-03"
+    "ngram": "the 120th congress",
+    "party": "D",
+    "day_peak": 12,
+    "day": "2026-12-09"
   },
   "shelf": {
     "dark": [
