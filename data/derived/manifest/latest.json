@@ -2,19 +2,19 @@
   "schema_version": 1,
   "run_id": "collect-2026-12-11",
   "kind": "deterministic",
-  "generated_at": "2026-12-11T02:51:24Z",
-  "focus_day": "2026-12-09",
+  "generated_at": "2026-12-11T20:00:27Z",
+  "focus_day": "2026-12-10",
   "focus_cursor": {
-    "day": "2026-12-09",
+    "day": "2026-12-10",
     "requested": "2026-12-10",
-    "clamped": true,
+    "clamped": false,
     "future": false,
-    "reason": "the corpus already holds 2026-12-10, a day that is not over yet; measuring the product day 2026-12-09 instead"
+    "reason": "the newest day in the corpus is the product day"
   },
   "day_sweep": {
     "window": [
-      "2026-12-04",
-      "2026-12-08"
+      "2026-12-05",
+      "2026-12-09"
     ],
     "records_written": [],
     "boards_written": [],
@@ -28,7 +28,7 @@
   "source_freshness": {
     "ok": true,
     "pushed_at": "2026-12-10T20:36:35Z",
-    "age_hours": 6.24
+    "age_hours": 23.39
   },
   "normalize": {
     "in": 93387,
@@ -60,8 +60,8 @@
   },
   "derived": {
     "ledger_entries": 343003,
-    "phrase_pages": 83,
-    "focus_day": "2026-12-09",
+    "phrase_pages": 52,
+    "focus_day": "2026-12-10",
     "focus_day_write": "written",
     "focus_day_top_phrases": 20,
     "coverage_years": [
@@ -73,16 +73,16 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 7.8,
-    "mirror_pull": 23.6,
-    "normalize": 2933.2,
-    "ledger_build": 2338.6
+    "restore": 6.8,
+    "mirror_pull": 26.7,
+    "normalize": 1724.0,
+    "ledger_build": 1618.0
   },
   "span_scan": {
-    "person_spans_calls": 268398,
-    "person_spans_s": 606.1912240676852,
-    "admitted_form_scans": 268398,
-    "admitted_form_s": 12.453582508680029
+    "person_spans_calls": 268614,
+    "person_spans_s": 391.70924890908145,
+    "admitted_form_scans": 268614,
+    "admitted_form_s": 6.623157329004471
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",

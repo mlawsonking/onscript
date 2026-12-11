@@ -1,208 +1,24 @@
 {
-  "day": "2026-12-09",
+  "day": "2026-12-10",
   "by_peak": [
-    {
-      "ngram": "the 120th congress",
-      "slug": "14d2b0e24b5ec69f",
-      "n": 3,
-      "day_peak": 12,
-      "party": "D",
-      "counts": {
-        "D": 12,
-        "R": 0,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 12,
-        "R": null,
-        "I": null
-      },
-      "family_count": 12,
-      "velocity": 2.55,
-      "first_seen": {
-        "date": "2025-05-03",
-        "bioguide": "B001327",
-        "statement": "sha256:a5ecf00f8bbf0d61bd4e94a5ee9dbc461c1308c627c201d8afe7c06fbe99f577",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.998,
-      "series": [
-        13,
-        2,
-        1,
-        1,
-        3,
-        1,
-        1,
-        12,
-        8,
-        9,
-        4,
-        3,
-        7,
-        12
-      ]
-    },
-    {
-      "ngram": "a government shutdown",
-      "slug": "527fb15479d0ab2e",
-      "n": 3,
-      "day_peak": 12,
-      "party": "R",
-      "counts": {
-        "D": 10,
-        "R": 12,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 10,
-        "R": 12,
-        "I": null
-      },
-      "family_count": 12,
-      "velocity": 7.64,
-      "first_seen": {
-        "date": "2025-01-02",
-        "bioguide": "D000230",
-        "statement": "sha256:290fb868d7e59018b55f3bab60242f3d542214496edf1fcf2880ab9b4f86929a",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.991,
-      "series": [
-        1,
-        2,
-        7,
-        1,
-        2,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        12
-      ]
-    },
-    {
-      "ngram": "house of representatives",
-      "slug": "9462a6a32a8b0eec",
-      "n": 3,
-      "day_peak": 11,
-      "party": "R",
-      "counts": {
-        "D": 4,
-        "R": 11,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 4,
-        "R": 11,
-        "I": null
-      },
-      "family_count": 11,
-      "velocity": 2.41,
-      "first_seen": {
-        "date": "2025-01-02",
-        "bioguide": "C001133",
-        "statement": "sha256:b822b8f23045c92c8d3a25718a821ba1086adaecab366863553734f2813ea992",
-        "tie": [
-          "C001129",
-          "T000478",
-          "W000779"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.951,
-      "series": [
-        5,
-        4,
-        1,
-        1,
-        2,
-        1,
-        5,
-        12,
-        10,
-        4,
-        1,
-        3,
-        6,
-        11
-      ]
-    },
-    {
-      "ngram": "the government open",
-      "slug": "2e7fe29d9c5f27fb",
-      "n": 3,
-      "day_peak": 10,
-      "party": "R",
-      "counts": {
-        "D": 4,
-        "R": 10,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 4,
-        "R": 10,
-        "I": null
-      },
-      "family_count": 10,
-      "velocity": 4.83,
-      "first_seen": {
-        "date": "2025-02-12",
-        "bioguide": "S001223",
-        "statement": "sha256:4d6fe5e99c8b3f08f502d409be4e3e46913c9ed9e2508d9873c954bf04ea019a",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.991,
-      "series": [
-        1,
-        1,
-        15,
-        1,
-        1,
-        1,
-        1,
-        2,
-        1,
-        1,
-        1,
-        1,
-        1,
-        10
-      ]
-    },
     {
       "ngram": "now heads to",
       "slug": "21dc5c04405f1349",
       "n": 3,
-      "day_peak": 10,
-      "party": "R",
+      "day_peak": 7,
+      "party": "D",
       "counts": {
-        "D": 6,
-        "R": 10,
+        "D": 7,
+        "R": 3,
         "I": 0
       },
       "family_counts": {
         "D": 7,
-        "R": 11,
+        "R": 3,
         "I": null
       },
-      "family_count": 11,
-      "velocity": 3.04,
+      "family_count": 7,
+      "velocity": 1.88,
       "first_seen": {
         "date": "2025-01-07",
         "bioguide": "R000395",
@@ -214,7 +30,6 @@
       },
       "df_weight": 0.984,
       "series": [
-        3,
         1,
         1,
         1,
@@ -227,74 +42,124 @@
         2,
         2,
         4,
-        10
+        10,
+        7
       ]
     },
     {
-      "ngram": "the finish line",
-      "slug": "14780543976d18c8",
+      "ngram": "the house floor",
+      "slug": "6360114b9c2c20ee",
       "n": 3,
-      "day_peak": 10,
+      "day_peak": 6,
       "party": "R",
       "counts": {
         "D": 5,
-        "R": 10,
+        "R": 6,
         "I": 0
       },
       "family_counts": {
         "D": 5,
-        "R": 10,
+        "R": 6,
         "I": null
       },
-      "family_count": 10,
-      "velocity": 2.75,
+      "family_count": 6,
+      "velocity": 2.21,
       "first_seen": {
-        "date": "2025-01-02",
-        "bioguide": "B001260",
-        "statement": "sha256:de117e9698e1dd2e853d2c1e184f9584e8f0e59b7207d1e56c613df440c40380",
+        "date": "2025-01-03",
+        "bioguide": "C001103",
+        "statement": "sha256:d2568b132bfd2b841ac74de012b3baa61203ebe5c412a7fe2e6d644220df02b6",
         "tie": [
-          "C001133"
+          "F000483",
+          "M001215",
+          "P000609"
         ],
         "precision": "day",
         "lane": 1,
         "corpus_start": "2025-01-01"
       },
-      "df_weight": 0.981,
+      "df_weight": 0.984,
       "series": [
+        1,
+        1,
+        3,
         5,
-        7,
+        1,
+        2,
+        4,
+        2,
         3,
-        3,
+        1,
+        2,
+        6,
+        4,
+        6
+      ]
+    },
+    {
+      "ngram": "now heads to the president’s desk",
+      "slug": "accba13680d93fa3",
+      "n": 6,
+      "day_peak": 5,
+      "party": "D",
+      "counts": {
+        "D": 5,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 5,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 5,
+      "velocity": 3.04,
+      "first_seen": {
+        "date": "2025-01-22",
+        "bioguide": "S000522",
+        "statement": "sha256:821a94b9c13eed614eac70a25bd318344346f21f489c60537f86d16d1844cc54",
+        "tie": [
+          "F000472"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.996,
+      "series": [
+        1,
+        1,
+        1,
+        2,
         2,
         1,
-        6,
-        6,
-        6,
         1,
         1,
+        3,
         4,
-        4,
-        10
+        2,
+        1,
+        2,
+        5
       ]
     },
     {
       "ngram": "look forward to working",
       "slug": "4d9f2b9ca81f4bba",
       "n": 4,
-      "day_peak": 9,
+      "day_peak": 5,
       "party": "D",
       "counts": {
-        "D": 9,
-        "R": 3,
+        "D": 5,
+        "R": 1,
         "I": 0
       },
       "family_counts": {
-        "D": 9,
-        "R": 3,
+        "D": 5,
+        "R": 1,
         "I": null
       },
-      "family_count": 9,
-      "velocity": 2.47,
+      "family_count": 5,
+      "velocity": 1.32,
       "first_seen": {
         "date": "2025-01-01",
         "bioguide": "K000400",
@@ -309,7 +174,6 @@
       "df_weight": 0.956,
       "series": [
         2,
-        2,
         1,
         2,
         1,
@@ -321,661 +185,75 @@
         2,
         2,
         6,
-        9
+        9,
+        5
       ]
     },
     {
-      "ngram": "the president’s desk",
-      "slug": "6029b574412e9a5f",
+      "ngram": "proud to see",
+      "slug": "bc54ad236c2d8a39",
       "n": 3,
-      "day_peak": 9,
+      "day_peak": 5,
       "party": "D",
-      "counts": {
-        "D": 9,
-        "R": 3,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 9,
-        "R": 3,
-        "I": null
-      },
-      "family_count": 9,
-      "velocity": 3.5,
-      "first_seen": {
-        "date": "2025-01-02",
-        "bioguide": "C001133",
-        "statement": "sha256:b822b8f23045c92c8d3a25718a821ba1086adaecab366863553734f2813ea992",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.986,
-      "series": [
-        1,
-        2,
-        4,
-        1,
-        1,
-        1,
-        3,
-        5,
-        5,
-        3,
-        3,
-        2,
-        2,
-        9
-      ]
-    },
-    {
-      "ngram": "passed the house",
-      "slug": "5fdd08ccb514c98e",
-      "n": 3,
-      "day_peak": 9,
-      "party": "D",
-      "counts": {
-        "D": 9,
-        "R": 7,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 10,
-        "R": 7,
-        "I": null
-      },
-      "family_count": 10,
-      "velocity": 3.6,
-      "first_seen": {
-        "date": "2025-01-02",
-        "bioguide": "D000230",
-        "statement": "sha256:290fb868d7e59018b55f3bab60242f3d542214496edf1fcf2880ab9b4f86929a",
-        "tie": [
-          "T000478"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.974,
-      "series": [
-        1,
-        1,
-        2,
-        1,
-        1,
-        1,
-        1,
-        3,
-        8,
-        6,
-        4,
-        1,
-        1,
-        9
-      ]
-    },
-    {
-      "ngram": "an important step",
-      "slug": "79f874be4a2748ec",
-      "n": 3,
-      "day_peak": 9,
-      "party": "D",
-      "counts": {
-        "D": 9,
-        "R": 9,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 9,
-        "R": 9,
-        "I": null
-      },
-      "family_count": 9,
-      "velocity": 2.62,
-      "first_seen": {
-        "date": "2025-01-02",
-        "bioguide": "C001129",
-        "statement": "sha256:00bab941bd6cd2d9a928ec701f089b626358aba5ae658dd3def8d3aa518fed9a",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.971,
-      "series": [
-        2,
-        8,
-        5,
-        2,
-        3,
-        2,
-        6,
-        3,
-        7,
-        3,
-        1,
-        1,
-        3,
-        9
-      ]
-    },
-    {
-      "ngram": "important step toward",
-      "slug": "3060ca3cd5d89ce4",
-      "n": 3,
-      "day_peak": 8,
-      "party": "D",
-      "counts": {
-        "D": 8,
-        "R": 7,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 8,
-        "R": 7,
-        "I": null
-      },
-      "family_count": 8,
-      "velocity": 3.2,
-      "first_seen": {
-        "date": "2025-01-06",
-        "bioguide": "E000246",
-        "statement": "sha256:c22319edde8a08cfff810bc47eeac6ffb5d5846848e991bb00e4d4e01363f6d5",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.989,
-      "series": [
-        2,
-        1,
-        5,
-        2,
-        1,
-        3,
-        5,
-        1,
-        6,
-        2,
-        1,
-        1,
-        2,
-        8
-      ]
-    },
-    {
-      "ngram": "government open and",
-      "slug": "9781f3f2710433ec",
-      "n": 3,
-      "day_peak": 8,
-      "party": "R",
-      "counts": {
-        "D": 3,
-        "R": 8,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 3,
-        "R": 8,
-        "I": null
-      },
-      "family_count": 8,
-      "velocity": 4.67,
-      "first_seen": {
-        "date": "2025-01-02",
-        "bioguide": "C001053",
-        "statement": "sha256:4d096a4d790b7a827c559313bac02d4d402dc71575d7440c890d22ef240a9370",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.997,
-      "series": [
-        1,
-        1,
-        3,
-        1,
-        1,
-        1,
-        8,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        8
-      ]
-    },
-    {
-      "ngram": "fund the government",
-      "slug": "25cee893ce11c864",
-      "n": 3,
-      "day_peak": 8,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 8,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 8,
-        "I": null
-      },
-      "family_count": 8,
-      "velocity": 4.87,
-      "first_seen": {
-        "date": "2025-01-07",
-        "bioguide": "K000384",
-        "statement": "sha256:b08145c76584c2e8bcac4e69befde733812003ba0a59941fc673fd6f4be01a10",
-        "tie": [
-          "W000805"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.992,
-      "series": [
-        7,
-        1,
-        1,
-        1,
-        0,
-        1,
-        1,
-        3,
-        1,
-        2,
-        1,
-        1,
-        2,
-        8
-      ]
-    },
-    {
-      "ngram": "war in iran",
-      "slug": "4abd5ede26e39eb9",
-      "n": 3,
-      "day_peak": 8,
-      "party": "D",
-      "counts": {
-        "D": 8,
-        "R": 0,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 8,
-        "R": null,
-        "I": null
-      },
-      "family_count": 8,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2026-02-24",
-        "bioguide": "R000620",
-        "statement": "sha256:c596f09d14568c3100dfb3c3ec2c218b4022a164f0f993782067edce246892d2",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.985,
-      "series": [
-        1,
-        1,
-        1,
-        8,
-        2,
-        1,
-        1,
-        2,
-        2,
-        3,
-        1,
-        1,
-        3,
-        8
-      ]
-    },
-    {
-      "ngram": "of representatives passed",
-      "slug": "6f7edb84f6f606df",
-      "n": 3,
-      "day_peak": 8,
-      "party": "R",
-      "counts": {
-        "D": 4,
-        "R": 8,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 4,
-        "R": 9,
-        "I": null
-      },
-      "family_count": 9,
-      "velocity": 4.31,
-      "first_seen": {
-        "date": "2025-01-07",
-        "bioguide": "A000372",
-        "statement": "sha256:e566d61dfe329f83240171b70bc659be236705b9cf0e2cf2c127cf157d6e9c20",
-        "tie": [
-          "C001132",
-          "F000446",
-          "M000194",
-          "M001211",
-          "M001235",
-          "W000806"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.984,
-      "series": [
-        2,
-        1,
-        1,
-        1,
-        1,
-        1,
-        2,
-        4,
-        5,
-        2,
-        2,
-        1,
-        2,
-        8
-      ]
-    },
-    {
-      "ngram": "for the american people",
-      "slug": "495c7da743c93f81",
-      "n": 4,
-      "day_peak": 8,
-      "party": "D",
-      "counts": {
-        "D": 8,
-        "R": 6,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 8,
-        "R": 6,
-        "I": null
-      },
-      "family_count": 8,
-      "velocity": 2.55,
-      "first_seen": {
-        "date": "2025-01-01",
-        "bioguide": "N000015",
-        "statement": "sha256:995a65c2bcd42442fb90f67402217d6cb39192b60f24fa100a4d4d957f0fb733",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.976,
-      "series": [
-        6,
-        7,
-        1,
-        1,
-        2,
-        1,
-        1,
-        5,
-        5,
-        6,
-        5,
-        1,
-        2,
-        8
-      ]
-    },
-    {
-      "ngram": "across the finish line",
-      "slug": "1f9e80c8ead4e0cc",
-      "n": 4,
-      "day_peak": 7,
-      "party": "R",
       "counts": {
         "D": 5,
-        "R": 7,
+        "R": 2,
         "I": 0
       },
       "family_counts": {
         "D": 5,
-        "R": 7,
+        "R": 2,
         "I": null
       },
-      "family_count": 7,
-      "velocity": 2.33,
+      "family_count": 5,
+      "velocity": 2.59,
       "first_seen": {
         "date": "2025-01-02",
         "bioguide": "B001260",
         "statement": "sha256:de117e9698e1dd2e853d2c1e184f9584e8f0e59b7207d1e56c613df440c40380",
         "tie": [
-          "C001133"
+          "C001129"
         ],
         "precision": "day",
         "lane": 1,
         "corpus_start": "2025-01-01"
       },
-      "df_weight": 0.985,
+      "df_weight": 0.99,
       "series": [
         2,
-        5,
-        6,
-        3,
-        2,
-        1,
-        4,
-        6,
-        4,
-        1,
-        1,
-        4,
-        2,
-        7
-      ]
-    },
-    {
-      "ngram": "funding through march",
-      "slug": "b3133b7fd40afb3a",
-      "n": 3,
-      "day_peak": 7,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 7,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 7,
-        "I": null
-      },
-      "family_count": 7,
-      "velocity": 7.0,
-      "first_seen": {
-        "date": "2025-02-26",
-        "bioguide": "L000598",
-        "statement": "sha256:b24b98f2c808a60587ca030877482b19ea32ca2f3ec971e8e3ab1d81fa0a3ffb",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        1,
-        7
-      ]
-    },
-    {
-      "ngram": "full-year funding for",
-      "slug": "be229f8ffc131d25",
-      "n": 3,
-      "day_peak": 7,
-      "party": "R",
-      "counts": {
-        "D": 3,
-        "R": 7,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 3,
-        "R": 7,
-        "I": null
-      },
-      "family_count": 7,
-      "velocity": 5.16,
-      "first_seen": {
-        "date": "2025-05-02",
-        "bioguide": "M000355",
-        "statement": "sha256:83380f3fa8e4d6ed9b6a8176b57f4f403c4f811d8ed556a91454bd347fe42c0f",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.999,
-      "series": [
-        1,
         1,
         2,
-        1,
-        4,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        2,
-        7
-      ]
-    },
-    {
-      "ngram": "today the house",
-      "slug": "952356864f78febf",
-      "n": 3,
-      "day_peak": 7,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 7,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 7,
-        "I": null
-      },
-      "family_count": 7,
-      "velocity": 3.38,
-      "first_seen": {
-        "date": "2025-01-02",
-        "bioguide": "C001053",
-        "statement": "sha256:4d096a4d790b7a827c559313bac02d4d402dc71575d7440c890d22ef240a9370",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.994,
-      "series": [
-        4,
-        5,
-        2,
-        1,
-        1,
         3,
         1,
-        1,
-        1,
-        1,
+        3,
+        2,
+        2,
+        2,
         3,
         1,
-        4,
-        7
+        2,
+        2,
+        5
       ]
     },
     {
-      "ngram": "of the federal government",
-      "slug": "e568c9d572c81c3f",
-      "n": 4,
-      "day_peak": 7,
-      "party": "R",
-      "counts": {
-        "D": 3,
-        "R": 7,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 3,
-        "R": 7,
-        "I": null
-      },
-      "family_count": 7,
-      "velocity": 4.9,
-      "first_seen": {
-        "date": "2025-01-03",
-        "bioguide": "H001096",
-        "statement": "sha256:05db9e4fdb9fea63420c38ddd960a47b59455f5498476f74f158507bb5f9484c",
-        "tie": [
-          "M001143",
-          "T000482"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.991,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        5,
-        3,
-        1,
-        1,
-        7
-      ]
-    },
-    {
-      "ngram": "be signed into law",
-      "slug": "9b985d594c4891d3",
-      "n": 4,
-      "day_peak": 7,
+      "ngram": "desk to be signed into law",
+      "slug": "f978a1c8c2fba445",
+      "n": 6,
+      "day_peak": 4,
       "party": "D",
       "counts": {
-        "D": 7,
+        "D": 4,
         "R": 4,
-        "I": 1
+        "I": 0
       },
       "family_counts": {
-        "D": 7,
-        "R": 5,
-        "I": 1
+        "D": 4,
+        "R": 6,
+        "I": null
       },
-      "family_count": 7,
-      "velocity": 3.16,
+      "family_count": 4,
+      "velocity": 2.15,
       "first_seen": {
         "date": "2025-01-01",
         "bioguide": "E000297",
@@ -985,277 +263,46 @@
         "lane": 1,
         "corpus_start": "2025-01-01"
       },
-      "df_weight": 0.991,
+      "df_weight": 0.995,
       "series": [
         1,
         1,
         1,
         1,
-        2,
-        2,
-        4,
-        7,
         1,
-        4,
+        1,
+        3,
+        5,
+        1,
         3,
         1,
-        2,
-        7
+        1,
+        5,
+        4
       ]
     },
     {
-      "ngram": "statement after voting",
-      "slug": "ad5810750e301c01",
+      "ngram": "bill now heads",
+      "slug": "574516b78a55be5f",
       "n": 3,
-      "day_peak": 7,
+      "day_peak": 4,
       "party": "D",
       "counts": {
-        "D": 7,
+        "D": 4,
         "R": 0,
         "I": 0
       },
       "family_counts": {
-        "D": 7,
+        "D": 4,
         "R": null,
         "I": null
       },
-      "family_count": 7,
-      "velocity": 1.66,
-      "first_seen": {
-        "date": "2025-01-03",
-        "bioguide": "A000369",
-        "statement": "sha256:07dbd7571d1496d2585a5fafd475d5215b303a0c9ceae43d44903c74a1c29ff9",
-        "tie": [
-          "B000740",
-          "B001291"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.987,
-      "series": [
-        1,
-        2,
-        1,
-        5,
-        3,
-        2,
-        1,
-        9,
-        2,
-        1,
-        24,
-        3,
-        1,
-        7
-      ]
-    },
-    {
-      "ngram": "this bipartisan legislation",
-      "slug": "95c3c736eba4c20f",
-      "n": 3,
-      "day_peak": 7,
-      "party": "R",
-      "counts": {
-        "D": 5,
-        "R": 7,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 5,
-        "R": 7,
-        "I": null
-      },
-      "family_count": 7,
-      "velocity": 2.18,
-      "first_seen": {
-        "date": "2025-01-03",
-        "bioguide": "L000593",
-        "statement": "sha256:8e9368d5beaeb2d20a5d8faeaba3cda817ec424368ba8714b68fa88c8a428522",
-        "tie": [
-          "H001076",
-          "M001196"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.971,
-      "series": [
-        1,
-        6,
-        4,
-        1,
-        2,
-        1,
-        1,
-        6,
-        7,
-        5,
-        4,
-        1,
-        4,
-        7
-      ]
-    },
-    {
-      "ngram": "members of congress the president",
-      "slug": "e11beda08f0260eb",
-      "n": 5,
-      "day_peak": 6,
-      "party": "R",
-      "counts": {
-        "D": 3,
-        "R": 6,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 3,
-        "R": 6,
-        "I": null
-      },
-      "family_count": 6,
-      "velocity": 5.25,
-      "first_seen": {
-        "date": "2025-01-08",
-        "bioguide": "G000555",
-        "statement": "sha256:33daa61f21bf58623041ed1cb2170dba38f47123983cb4ea7ff064345985554c",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.999,
-      "series": [
-        1,
-        1,
-        3,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        6
-      ]
-    },
-    {
-      "ngram": "read the full bill",
-      "slug": "87da96dca57b2ad7",
-      "n": 4,
-      "day_peak": 6,
-      "party": "R",
-      "counts": {
-        "D": 2,
-        "R": 6,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 2,
-        "R": 6,
-        "I": null
-      },
-      "family_count": 6,
-      "velocity": 3.82,
-      "first_seen": {
-        "date": "2025-01-03",
-        "bioguide": "M000194",
-        "statement": "sha256:8f5d5da1cff713bf4026010746b144ddc7279507740982dbcf4be28c220d586a",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.988,
-      "series": [
-        3,
-        3,
-        1,
-        2,
-        2,
-        1,
-        1,
-        1,
-        1,
-        2,
-        2,
-        1,
-        1,
-        6
-      ]
-    },
-    {
-      "ngram": "senate for consideration",
-      "slug": "172be4d6656580a5",
-      "n": 3,
-      "day_peak": 6,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 6,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 7,
-        "I": null
-      },
-      "family_count": 7,
-      "velocity": 3.23,
-      "first_seen": {
-        "date": "2025-01-23",
-        "bioguide": "H001061",
-        "statement": "sha256:dc6d4c4835c0f7152719a8598aaf6475da42d533c04574c9e98d3767a1cdb87c",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.995,
-      "series": [
-        2,
-        1,
-        1,
-        1,
-        1,
-        8,
-        3,
-        1,
-        1,
-        2,
-        1,
-        2,
-        1,
-        6
-      ]
-    },
-    {
-      "ngram": "a continuing resolution",
-      "slug": "832aa60764c2788d",
-      "n": 3,
-      "day_peak": 6,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 6,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 6,
-        "I": null
-      },
-      "family_count": 6,
-      "velocity": 2.9,
+      "family_count": 4,
+      "velocity": 2.24,
       "first_seen": {
         "date": "2025-01-07",
-        "bioguide": "N000147",
-        "statement": "sha256:5798ecf3f937f0e84c45dec0d32c3a3c006d3126737fd501c64bbb3f18f795f2",
+        "bioguide": "R000395",
+        "statement": "sha256:036504c4dac0bc730ea3e4aa347ea4c1e301ee6dbb5a5b76344e2f56835acb54",
         "tie": [],
         "precision": "day",
         "lane": 1,
@@ -1264,84 +311,133 @@
       "df_weight": 0.993,
       "series": [
         1,
-        5,
-        3,
-        1,
-        1,
-        3,
-        1,
-        7,
         2,
         1,
         1,
         1,
+        2,
+        5,
+        2,
+        2,
         1,
-        6
+        1,
+        2,
+        3,
+        4
       ]
     },
     {
-      "ngram": "deserve to know",
-      "slug": "c42e27b93170529c",
+      "ngram": "the 120th congress",
+      "slug": "14d2b0e24b5ec69f",
       "n": 3,
-      "day_peak": 6,
-      "party": "R",
+      "day_peak": 4,
+      "party": "D",
       "counts": {
-        "D": 3,
-        "R": 6,
+        "D": 4,
+        "R": 1,
         "I": 0
       },
       "family_counts": {
-        "D": 3,
-        "R": 6,
+        "D": 4,
+        "R": 1,
         "I": null
       },
-      "family_count": 6,
-      "velocity": 3.11,
+      "family_count": 4,
+      "velocity": 0.73,
       "first_seen": {
-        "date": "2025-01-06",
-        "bioguide": "B001243",
-        "statement": "sha256:09325af0fb301f836f532a3b2fdfc782f5c496e04f8f95ab3dfa8c38e0445dbd",
+        "date": "2025-05-03",
+        "bioguide": "B001327",
+        "statement": "sha256:a5ecf00f8bbf0d61bd4e94a5ee9dbc461c1308c627c201d8afe7c06fbe99f577",
         "tie": [],
         "precision": "day",
         "lane": 1,
         "corpus_start": "2025-01-01"
       },
-      "df_weight": 0.99,
+      "df_weight": 0.998,
       "series": [
         2,
+        1,
+        1,
         3,
+        1,
+        1,
+        12,
+        8,
+        9,
+        4,
         3,
+        7,
+        12,
+        4
+      ]
+    },
+    {
+      "ngram": "on the house floor",
+      "slug": "b1eb325706b9dd4d",
+      "n": 4,
+      "day_peak": 4,
+      "party": "D",
+      "counts": {
+        "D": 4,
+        "R": 3,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 4,
+        "R": 3,
+        "I": null
+      },
+      "family_count": 4,
+      "velocity": 1.51,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "C001103",
+        "statement": "sha256:d2568b132bfd2b841ac74de012b3baa61203ebe5c412a7fe2e6d644220df02b6",
+        "tie": [
+          "F000483",
+          "M001215",
+          "P000609"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.989,
+      "series": [
+        6,
+        2,
+        1,
+        1,
+        1,
         3,
-        1,
-        1,
-        1,
-        1,
         1,
         2,
-        5,
+        4,
+        3,
         1,
-        1,
-        6
+        6,
+        4,
+        4
       ]
     },
     {
       "ngram": "generations to come",
       "slug": "e5b2d728d6e0ccb4",
       "n": 3,
-      "day_peak": 6,
-      "party": "R",
+      "day_peak": 4,
+      "party": "D",
       "counts": {
-        "D": 2,
-        "R": 6,
+        "D": 4,
+        "R": 2,
         "I": 0
       },
       "family_counts": {
-        "D": 2,
-        "R": 6,
+        "D": 4,
+        "R": 2,
         "I": null
       },
-      "family_count": 6,
-      "velocity": 2.4,
+      "family_count": 4,
+      "velocity": 1.47,
       "first_seen": {
         "date": "2025-01-03",
         "bioguide": "A000375",
@@ -1357,7 +453,6 @@
       },
       "df_weight": 0.978,
       "series": [
-        3,
         4,
         3,
         1,
@@ -1370,347 +465,274 @@
         1,
         2,
         7,
-        6
+        6,
+        4
       ]
     },
     {
-      "ngram": "was signed into law",
-      "slug": "f60ef78fcf0b3c38",
-      "n": 4,
-      "day_peak": 6,
-      "party": "D",
+      "ngram": "passed the house",
+      "slug": "5fdd08ccb514c98e",
+      "n": 3,
+      "day_peak": 4,
+      "party": "R",
       "counts": {
-        "D": 6,
-        "R": 3,
+        "D": 2,
+        "R": 4,
         "I": 0
       },
       "family_counts": {
-        "D": 6,
-        "R": 3,
+        "D": 2,
+        "R": 6,
         "I": null
       },
       "family_count": 6,
-      "velocity": 2.8,
+      "velocity": 1.4,
       "first_seen": {
         "date": "2025-01-02",
-        "bioguide": "C001069",
-        "statement": "sha256:daa123314c438532c216b5c73bd14620a4f1e9c5d9ca096c9edcc6a22b578b6e",
+        "bioguide": "D000230",
+        "statement": "sha256:290fb868d7e59018b55f3bab60242f3d542214496edf1fcf2880ab9b4f86929a",
         "tie": [
-          "D000622"
+          "T000478"
         ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.974,
+      "series": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        8,
+        6,
+        4,
+        1,
+        1,
+        9,
+        4
+      ]
+    },
+    {
+      "ngram": "an important step",
+      "slug": "79f874be4a2748ec",
+      "n": 3,
+      "day_peak": 4,
+      "party": "R",
+      "counts": {
+        "D": 3,
+        "R": 4,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 4,
+        "I": null
+      },
+      "family_count": 4,
+      "velocity": 1.02,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "C001129",
+        "statement": "sha256:00bab941bd6cd2d9a928ec701f089b626358aba5ae658dd3def8d3aa518fed9a",
+        "tie": [],
         "precision": "day",
         "lane": 1,
         "corpus_start": "2025-01-01"
       },
       "df_weight": 0.971,
       "series": [
-        2,
-        1,
-        4,
-        1,
-        2,
-        1,
-        1,
-        2,
-        2,
+        8,
         5,
+        2,
         3,
-        3,
-        1,
-        6
-      ]
-    },
-    {
-      "ngram": "text of the bill",
-      "slug": "8bd7df08e3dcea59",
-      "n": 4,
-      "day_peak": 6,
-      "party": "D",
-      "counts": {
-        "D": 6,
-        "R": 2,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 8,
-        "R": 2,
-        "I": null
-      },
-      "family_count": 8,
-      "velocity": 1.83,
-      "first_seen": {
-        "date": "2025-01-05",
-        "bioguide": "C001069",
-        "statement": "sha256:d3b13fbafade11b18cd684ddba8d10d51e5f3cbc75e801e4b487649638daad92",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.97,
-      "series": [
+        2,
         6,
         3,
-        8,
-        4,
-        4,
-        1,
-        2,
-        1,
-        4,
+        7,
         3,
         1,
-        4,
+        1,
         3,
-        6
+        9,
+        4
       ]
     },
     {
-      "ngram": "make sure that",
-      "slug": "375489e106510220",
-      "n": 3,
-      "day_peak": 6,
-      "party": "R",
+      "ngram": "and i look forward",
+      "slug": "1c1cd014946ebc2f",
+      "n": 4,
+      "day_peak": 4,
+      "party": "D",
       "counts": {
-        "D": 0,
-        "R": 6,
+        "D": 4,
+        "R": 2,
         "I": 0
       },
       "family_counts": {
-        "D": null,
-        "R": 6,
+        "D": 4,
+        "R": 2,
         "I": null
       },
-      "family_count": 6,
-      "velocity": 2.8,
+      "family_count": 4,
+      "velocity": 1.3,
       "first_seen": {
         "date": "2025-01-02",
         "bioguide": "C001133",
         "statement": "sha256:b822b8f23045c92c8d3a25718a821ba1086adaecab366863553734f2813ea992",
-        "tie": [],
+        "tie": [
+          "G000555",
+          "T000478"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.969,
+      "series": [
+        1,
+        5,
+        6,
+        4,
+        1,
+        1,
+        5,
+        4,
+        2,
+        1,
+        2,
+        4,
+        5,
+        4
+      ]
+    },
+    {
+      "ngram": "billions of dollars",
+      "slug": "ef73ccf05a80670c",
+      "n": 3,
+      "day_peak": 4,
+      "party": "D",
+      "counts": {
+        "D": 4,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 4,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 4,
+      "velocity": 1.56,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "B001282",
+        "statement": "sha256:b18b410b3dd04f5a5575b23ff81365889ca4aea0dbec6b31083515ebb5ec5bcb",
+        "tie": [
+          "M001163"
+        ],
         "precision": "day",
         "lane": 1,
         "corpus_start": "2025-01-01"
       },
       "df_weight": 0.964,
       "series": [
-        3,
-        5,
-        3,
-        1,
-        1,
-        1,
-        1,
-        3,
-        3,
-        3,
-        1,
-        1,
-        2,
-        6
-      ]
-    },
-    {
-      "ngram": "the trump administration’s",
-      "slug": "6cd624c98e95c190",
-      "n": 3,
-      "day_peak": 6,
-      "party": "D",
-      "counts": {
-        "D": 6,
-        "R": 1,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 6,
-        "R": 1,
-        "I": null
-      },
-      "family_count": 6,
-      "velocity": 1.65,
-      "first_seen": {
-        "date": "2025-01-15",
-        "bioguide": "D000530",
-        "statement": "sha256:72deeac69c3c36b8accad19442875e935a930400f338e0b65a7905e8e19a2ef5",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.96,
-      "series": [
-        5,
         7,
         6,
-        2,
-        2,
+        4,
+        4,
         1,
-        6,
-        6,
-        6,
-        2,
+        1,
         1,
         2,
+        3,
+        1,
+        1,
+        1,
         2,
-        6
+        4
       ]
     },
     {
-      "ngram": "stock trading by members of congress",
-      "slug": "d42f218a0408665f",
-      "n": 6,
-      "day_peak": 5,
+      "ngram": "house of representatives",
+      "slug": "9462a6a32a8b0eec",
+      "n": 3,
+      "day_peak": 4,
       "party": "R",
       "counts": {
         "D": 2,
-        "R": 5,
+        "R": 4,
         "I": 0
       },
       "family_counts": {
         "D": 2,
-        "R": 5,
+        "R": 6,
         "I": null
       },
-      "family_count": 5,
-      "velocity": 3.68,
+      "family_count": 6,
+      "velocity": 0.85,
       "first_seen": {
-        "date": "2025-01-08",
-        "bioguide": "G000555",
-        "statement": "sha256:33daa61f21bf58623041ed1cb2170dba38f47123983cb4ea7ff064345985554c",
-        "tie": [],
+        "date": "2025-01-02",
+        "bioguide": "C001133",
+        "statement": "sha256:b822b8f23045c92c8d3a25718a821ba1086adaecab366863553734f2813ea992",
+        "tie": [
+          "C001129",
+          "T000478",
+          "W000779"
+        ],
         "precision": "day",
         "lane": 1,
         "corpus_start": "2025-01-01"
       },
-      "df_weight": 0.999,
+      "df_weight": 0.951,
       "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
         4,
         1,
         1,
         2,
         1,
-        1,
-        1,
-        1,
-        5
-      ]
-    },
-    {
-      "ngram": "public service is a privilege",
-      "slug": "461707b1d5e9bfee",
-      "n": 5,
-      "day_peak": 5,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 5,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 5,
-        "I": null
-      },
-      "family_count": 5,
-      "velocity": 4.44,
-      "first_seen": {
-        "date": "2025-12-11",
-        "bioguide": "M001241",
-        "statement": "sha256:4168fe9bfa61ae720a9aecabd0ceb97c45232abf37b6a8b7d15de09da6ddee22",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        1,
-        2,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        5
-      ]
-    },
-    {
-      "ngram": "keeps the government open",
-      "slug": "462aba72799bf1c5",
-      "n": 4,
-      "day_peak": 5,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 5,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 5,
-        "I": null
-      },
-      "family_count": 5,
-      "velocity": 3.5,
-      "first_seen": {
-        "date": "2025-03-04",
-        "bioguide": "S001217",
-        "statement": "sha256:17365c127336058faaa75e29a24329e6c8d9fabfba3fe9f706efef13f7f9f0fd",
-        "tie": [
-          "T000278"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.999,
-      "series": [
-        1,
-        2,
-        1,
-        1,
-        1,
-        1,
+        5,
+        12,
+        10,
+        4,
         1,
         3,
-        2,
-        1,
-        1,
-        2,
-        1,
-        5
+        6,
+        11,
+        4
       ]
     },
     {
-      "ngram": "full-year funding bills",
-      "slug": "6d4b0cf561c52821",
-      "n": 3,
-      "day_peak": 5,
-      "party": "R",
+      "ngram": "bill now heads to the president’s",
+      "slug": "97aaaac90ddcc90e",
+      "n": 6,
+      "day_peak": 3,
+      "party": "D",
       "counts": {
-        "D": 2,
-        "R": 5,
+        "D": 3,
+        "R": 0,
         "I": 0
       },
       "family_counts": {
-        "D": 2,
-        "R": 5,
+        "D": 3,
+        "R": null,
         "I": null
       },
-      "family_count": 5,
-      "velocity": 3.18,
+      "family_count": 3,
+      "velocity": 2.47,
       "first_seen": {
-        "date": "2025-03-11",
-        "bioguide": "C001110",
-        "statement": "sha256:ce151982a8f675a51bcf6e14e3acae6a5d8ba6180f64a9290b28b26ae01bdbbc",
+        "date": "2025-07-03",
+        "bioguide": "B001295",
+        "statement": "sha256:b7a764cdb5e2a48fd9e16efb328cee1ee0f598434e7c4feeae784e78409e9ce8",
         "tie": [
-          "R000305"
+          "C001112",
+          "C001121",
+          "C001126",
+          "M001215",
+          "T000487"
         ],
         "precision": "day",
         "lane": 1,
@@ -1724,34 +746,34 @@
         2,
         1,
         1,
-        2,
         1,
         1,
         1,
-        2,
         1,
-        2,
-        5
+        1,
+        1,
+        1,
+        3
       ]
     },
     {
       "ngram": "spouses and dependent children",
       "slug": "7a622db1046eb7ac",
       "n": 4,
-      "day_peak": 5,
+      "day_peak": 3,
       "party": "R",
       "counts": {
-        "D": 2,
-        "R": 5,
+        "D": 0,
+        "R": 3,
         "I": 0
       },
       "family_counts": {
-        "D": 2,
-        "R": 5,
+        "D": null,
+        "R": 3,
         "I": null
       },
-      "family_count": 5,
-      "velocity": 1.94,
+      "family_count": 3,
+      "velocity": 1.14,
       "first_seen": {
         "date": "2025-01-08",
         "bioguide": "P000595",
@@ -1763,7 +785,6 @@
       },
       "df_weight": 0.998,
       "series": [
-        15,
         3,
         1,
         1,
@@ -1776,79 +797,32 @@
         1,
         1,
         1,
-        5
+        5,
+        3
       ]
     },
     {
-      "ngram": "serve the american people",
-      "slug": "45a53ec35a89495a",
-      "n": 4,
-      "day_peak": 5,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 5,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 5,
-        "I": null
-      },
-      "family_count": 5,
-      "velocity": 4.38,
-      "first_seen": {
-        "date": "2025-01-09",
-        "bioguide": "F000466",
-        "statement": "sha256:c2673074e59f09f8a65972fff5b21bf846a60395c4d5d291c83cd0cb7817a056",
-        "tie": [
-          "K000391",
-          "O000172"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.997,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        2,
-        1,
-        2,
-        5
-      ]
-    },
-    {
-      "ngram": "now heads to the senate",
-      "slug": "478f51306436b975",
+      "ngram": "president’s desk to be signed",
+      "slug": "77c10b5835aea552",
       "n": 5,
-      "day_peak": 5,
-      "party": "R",
+      "day_peak": 3,
+      "party": "D",
       "counts": {
-        "D": 0,
-        "R": 5,
+        "D": 3,
+        "R": 2,
         "I": 0
       },
       "family_counts": {
-        "D": null,
-        "R": 6,
+        "D": 3,
+        "R": 4,
         "I": null
       },
-      "family_count": 6,
-      "velocity": 3.04,
+      "family_count": 3,
+      "velocity": 2.1,
       "first_seen": {
-        "date": "2025-01-23",
-        "bioguide": "B001277",
-        "statement": "sha256:bdce230c9cadbb965b74d66a9d51cf63516aca40e9abdef333da73caae5ef3a8",
+        "date": "2025-01-08",
+        "bioguide": "H001067",
+        "statement": "sha256:3c9d61598723221c9c104b9613b88045a917ea01188c0e5a159c07d0fee350bf",
         "tie": [],
         "precision": "day",
         "lane": 1,
@@ -1862,79 +836,2334 @@
         1,
         1,
         1,
-        1,
-        7,
-        1,
+        3,
         2,
         1,
-        2,
         1,
-        5
+        1,
+        1,
+        4,
+        3
       ]
     },
     {
-      "ngram": "veterans health care",
-      "slug": "b6fb5314d59c2a43",
-      "n": 3,
-      "day_peak": 5,
-      "party": "R",
+      "ngram": "i’m proud to see",
+      "slug": "054fa110bd3caf9d",
+      "n": 4,
+      "day_peak": 3,
+      "party": "D",
       "counts": {
-        "D": 1,
-        "R": 5,
+        "D": 3,
+        "R": 1,
         "I": 0
       },
       "family_counts": {
-        "D": 1,
-        "R": 5,
+        "D": 3,
+        "R": 1,
         "I": null
       },
-      "family_count": 5,
-      "velocity": 3.5,
+      "family_count": 3,
+      "velocity": 2.0,
       "first_seen": {
-        "date": "2025-01-14",
-        "bioguide": "H001076",
-        "statement": "sha256:87a45d95b6b432779189546efde0b001113ff570971c1dc03de24a5e8fca71cc",
-        "tie": [],
+        "date": "2025-01-02",
+        "bioguide": "B001260",
+        "statement": "sha256:de117e9698e1dd2e853d2c1e184f9584e8f0e59b7207d1e56c613df440c40380",
+        "tie": [
+          "C001129"
+        ],
         "precision": "day",
         "lane": 1,
         "corpus_start": "2025-01-01"
       },
       "df_weight": 0.996,
       "series": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2,
+        2,
+        1,
+        2,
+        2,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "bill text is available",
+      "slug": "4c1e0fc7e8aed3d2",
+      "n": 4,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.8,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "R000305",
+        "statement": "sha256:4f9f6a47ec14d03f0d4f143a48b8094a370ba7c3bea97a6166c8f46dc6eb1b9f",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.995,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "important step toward",
+      "slug": "3060ca3cd5d89ce4",
+      "n": 3,
+      "day_peak": 3,
+      "party": "R",
+      "counts": {
+        "D": 2,
+        "R": 3,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 2,
+        "R": 3,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.05,
+      "first_seen": {
+        "date": "2025-01-06",
+        "bioguide": "E000246",
+        "statement": "sha256:c22319edde8a08cfff810bc47eeac6ffb5d5846848e991bb00e4d4e01363f6d5",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.989,
+      "series": [
+        1,
+        5,
+        2,
+        1,
+        3,
+        5,
+        1,
+        6,
+        2,
+        1,
+        1,
+        2,
+        8,
+        3
+      ]
+    },
+    {
+      "ngram": "read the full text",
+      "slug": "9e7f786501c48ef2",
+      "n": 4,
+      "day_peak": 3,
+      "party": "R",
+      "counts": {
+        "D": 0,
+        "R": 3,
+        "I": 0
+      },
+      "family_counts": {
+        "D": null,
+        "R": 3,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.35,
+      "first_seen": {
+        "date": "2025-01-06",
+        "bioguide": "R000614",
+        "statement": "sha256:16603276656aee3046bd2a72984e9db4aa57bd32f315a4151b2cdf9fac781fd4",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.987,
+      "series": [
+        3,
+        2,
+        1,
+        2,
+        1,
+        3,
+        1,
+        2,
+        1,
+        3,
+        1,
+        2,
+        5,
+        3
+      ]
+    },
+    {
+      "ngram": "full bill text",
+      "slug": "533c110fb83896e6",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.35,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "C001103",
+        "statement": "sha256:07beaf43ab61b6ae7fb5d7211df4b6f0dc0378d87296eb95c480c8a2cba7fcfc",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.978,
+      "series": [
+        3,
+        2,
+        3,
+        1,
+        2,
+        2,
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        4,
+        3
+      ]
+    },
+    {
+      "ngram": "see our bipartisan",
+      "slug": "73b898fcd2ebbe86",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 2,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 2,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 3.0,
+      "first_seen": {
+        "date": "2025-01-07",
+        "bioguide": "K000389",
+        "statement": "sha256:5f702a62665e9d5b8b9805893cbc70907a3f1101c6bc208f18f0f5e2c794c41d",
+        "tie": [
+          "H001076"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 1.0,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "program to ensure",
+      "slug": "8dadf3e6ae3f3750",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.8,
+      "first_seen": {
+        "date": "2025-01-09",
+        "bioguide": "M001238",
+        "statement": "sha256:d21834ba4dbeddc302adef0a4a158f354caf78ee338b6b26455dd199b3c1a160",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.998,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "protect communities from",
+      "slug": "d973724a840ce74f",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.21,
+      "first_seen": {
+        "date": "2025-01-10",
+        "bioguide": "W000187",
+        "statement": "sha256:1c851011c41d181365eee0770579f9c21e839f118fff9b1e06b502e5244a4f20",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.998,
+      "series": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "the next congress",
+      "slug": "28c0e38b7cdc0389",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.35,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "T000250",
+        "statement": "sha256:65e75acc520ef51787133a7104c630ca4841abcdc73857cad87bcf392cd41a37",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.998,
+      "series": [
+        1,
+        1,
+        3,
+        2,
+        1,
+        4,
+        5,
+        3,
+        3,
+        2,
+        1,
+        1,
+        3,
+        3
+      ]
+    },
+    {
+      "ngram": "clean water and",
+      "slug": "613a4503d1329711",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.62,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "L000602",
+        "statement": "sha256:652318fd984dc5e3ff8b0eb891ff8bc6080c0d5c7b4b1b9b94c11a473e041360",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.997,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "rise today to",
+      "slug": "90b04e735269c276",
+      "n": 3,
+      "day_peak": 3,
+      "party": "R",
+      "counts": {
+        "D": 0,
+        "R": 3,
+        "I": 0
+      },
+      "family_counts": {
+        "D": null,
+        "R": 3,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.33,
+      "first_seen": {
+        "date": "2025-01-07",
+        "bioguide": "N000147",
+        "statement": "sha256:6ba63bca9f5aa6e14170c39e9583b75515b0c40a65dc14922bc267421714365c",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.997,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "led the charge",
+      "slug": "7a67cff28eb6cd0d",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.8,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "D000622",
+        "statement": "sha256:98556726804592f77ab487990fd6474471986dad61c0fd834f94cc6497d8c157",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.995,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "members of congress from",
+      "slug": "8c6ed9bc93900eef",
+      "n": 4,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.33,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "F000466",
+        "statement": "sha256:fddc2218c81c2a108d0aa06ca5e7e1e54d25164ec1c9b7ea96eaf10c59f78d02",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.995,
+      "series": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        3,
+        3
+      ]
+    },
+    {
+      "ngram": "federal investment in",
+      "slug": "b31d5d90d2aea07b",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.47,
+      "first_seen": {
+        "date": "2025-01-07",
+        "bioguide": "S000148",
+        "statement": "sha256:362e2650638cedeca6b6068ee33914f0b61c5d3b1c166b57af5be68c470deac3",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.994,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "to work alongside",
+      "slug": "c75fae23196363ae",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.0,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "S001172",
+        "statement": "sha256:cf6244b38ff5612e425dda155e1b3450519b5415925d5a49985856077cc75227",
+        "tie": [
+          "B001285",
+          "B001323",
+          "H001099",
+          "H001101",
+          "K000398"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.994,
+      "series": [
+        2,
+        1,
+        2,
+        1,
+        1,
+        2,
+        1,
+        3,
+        1,
+        2,
+        2,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "lose access to",
+      "slug": "0d4724bff7e6ecd6",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.47,
+      "first_seen": {
+        "date": "2025-01-08",
+        "bioguide": "S001190",
+        "statement": "sha256:0f1430d103798e883f230f1bbc47cea751f71f63b044cc84034cd7b954da82f4",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.993,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "the house passed",
+      "slug": "a364ad6cc85c7877",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.68,
+      "first_seen": {
+        "date": "2025-01-06",
+        "bioguide": "E000298",
+        "statement": "sha256:a5da32b7bad74c292d8f1b260644db29143acb58203da9b40d6f8c44ca6ddac6",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.991,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        4,
+        2,
+        2,
+        2,
+        1,
+        5,
+        3
+      ]
+    },
+    {
+      "ngram": "trump administration is",
+      "slug": "13d4c795407907a8",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.33,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "G000386",
+        "statement": "sha256:7c30573fd158d073f9731d60d9c5adb9936edc59d283d77fea10e67291bbd05c",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.99,
+      "series": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3
+      ]
+    },
+    {
+      "ngram": "by the trump administration",
+      "slug": "3688bbcc275e8bd3",
+      "n": 4,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.21,
+      "first_seen": {
+        "date": "2025-01-08",
+        "bioguide": "M001153",
+        "statement": "sha256:7850132216984eb9fced44a30265a1d0b3f3058ff1ee458505a310aca8f58308",
+        "tie": [
+          "S001198"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.99,
+      "series": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "one step closer",
+      "slug": "60abf99f2848cf05",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 3,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 3,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.27,
+      "first_seen": {
+        "date": "2025-01-04",
+        "bioguide": "S001188",
+        "statement": "sha256:11598b5695ec158406970574ea0de9c6f6193a95125d57229dfe16e3cd1d1132",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.99,
+      "series": [
+        1,
+        1,
+        1,
+        5,
+        4,
+        4,
+        2,
+        3,
+        3,
+        1,
+        2,
+        1,
+        4,
+        3
+      ]
+    },
+    {
+      "ngram": "and i’m proud",
+      "slug": "7b61f9ed32b74d7c",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.91,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "B001296",
+        "statement": "sha256:9dad811aca53320dd4a698fea09dff69c04935f29b7ef882f06755ad57f7c0f8",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.989,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        5,
         3,
         1,
         1,
         1,
         1,
         1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "step closer to",
+      "slug": "93fd49b9e317a74f",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 2,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 2,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.2,
+      "first_seen": {
+        "date": "2025-01-04",
+        "bioguide": "S001188",
+        "statement": "sha256:11598b5695ec158406970574ea0de9c6f6193a95125d57229dfe16e3cd1d1132",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.989,
+      "series": [
         1,
+        1,
+        2,
+        5,
+        4,
+        4,
+        2,
+        3,
+        4,
+        1,
+        2,
         1,
         4,
+        3
+      ]
+    },
+    {
+      "ngram": "work together to",
+      "slug": "1d2a0acc6233ccaf",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.1,
+      "first_seen": {
+        "date": "2025-01-01",
+        "bioguide": "S001201",
+        "statement": "sha256:a5b03a0a9b348afab983442c76abf8ade051f799aa9b205ff6fdcc58f35cf7e0",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.987,
+      "series": [
+        1,
+        1,
+        2,
         2,
         1,
         1,
         1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "proud to work",
+      "slug": "7622eafe3f761503",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.83,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "B001323",
+        "statement": "sha256:a0c8032ea2c45288425863048906ab5923e51a1ca6beef8b66cd4bf89b15c539",
+        "tie": [
+          "B001296",
+          "D000622"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.987,
+      "series": [
+        2,
+        1,
+        1,
+        3,
+        2,
+        3,
+        1,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "bill is available",
+      "slug": "3f92dd7a8e07d01e",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.68,
+      "first_seen": {
+        "date": "2025-01-07",
+        "bioguide": "V000128",
+        "statement": "sha256:f514182bcdfbef7d63af7444b33a1e5261aaf4ec9b8eacd44cb6f6ee99a53cb1",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.986,
+      "series": [
+        2,
+        3,
+        4,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3
+      ]
+    },
+    {
+      "ngram": "make it easier",
+      "slug": "d9851f9f2bdfa87c",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 0.98,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "S000168",
+        "statement": "sha256:33e67961cfb5fbd241d712e5c0ca54d6a0e8dd075360862049f476c3c6ff0f7f",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.984,
+      "series": [
+        5,
+        1,
+        2,
+        1,
+        1,
+        1,
+        11,
+        2,
+        4,
+        1,
+        2,
+        3,
+        5,
+        3
+      ]
+    },
+    {
+      "ngram": "step forward in",
+      "slug": "2047bc4ed4b4df15",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.47,
+      "first_seen": {
+        "date": "2025-01-07",
+        "bioguide": "B001322",
+        "statement": "sha256:37f03dbae0b4923b00454f94470ef762612de66f9668c7f5ee198ecdeeb9562d",
+        "tie": [
+          "F000469",
+          "H001099",
+          "V000128"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.982,
+      "series": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "federal government to",
+      "slug": "9018a9f1a77c1d08",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 2,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 2,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.83,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "W000779",
+        "statement": "sha256:a856a52c3c400fccea0dc24919a58b18ab99d3fe707b4fbc9df678a48cfa1b3d",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.982,
+      "series": [
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        5,
+        3
+      ]
+    },
+    {
+      "ngram": "and look forward",
+      "slug": "2565b8dc37521123",
+      "n": 3,
+      "day_peak": 3,
+      "party": "R",
+      "counts": {
+        "D": 2,
+        "R": 3,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 2,
+        "R": 3,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.45,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "B001260",
+        "statement": "sha256:de117e9698e1dd2e853d2c1e184f9584e8f0e59b7207d1e56c613df440c40380",
+        "tie": [
+          "F000468"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.979,
+      "series": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        3,
+        2,
+        3,
+        1,
+        1,
+        2,
+        3,
+        5,
+        3
+      ]
+    },
+    {
+      "ngram": "years to come",
+      "slug": "62729ee9b1d09cef",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.62,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "C001136",
+        "statement": "sha256:24188353343d7f7b13581187eae846eb39d210cc2020ab3f6a5c32d08b4ab6e0",
+        "tie": [
+          "M001214"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.978,
+      "series": [
+        1,
+        2,
+        2,
+        3,
+        1,
+        2,
+        1,
+        2,
+        3,
+        2,
+        1,
+        1,
+        3,
+        3
+      ]
+    },
+    {
+      "ngram": "million in federal",
+      "slug": "b04cb6da38f47ab4",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.5,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "D000230",
+        "statement": "sha256:6ecd229d548f20bdc004beb83e7644fa41eca73dd786c69fdc40f205b2db420b",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.973,
+      "series": [
+        2,
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        2,
+        4,
+        5,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "this bipartisan legislation",
+      "slug": "95c3c736eba4c20f",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 2,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 2,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 0.84,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "L000593",
+        "statement": "sha256:8e9368d5beaeb2d20a5d8faeaba3cda817ec424368ba8714b68fa88c8a428522",
+        "tie": [
+          "H001076",
+          "M001196"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.971,
+      "series": [
+        6,
+        4,
+        1,
+        2,
+        1,
+        1,
+        6,
+        7,
+        5,
+        4,
+        1,
+        4,
+        7,
+        3
+      ]
+    }
+  ],
+  "by_velocity": [
+    {
+      "ngram": "now heads to the president’s desk",
+      "slug": "accba13680d93fa3",
+      "n": 6,
+      "day_peak": 5,
+      "party": "D",
+      "counts": {
+        "D": 5,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 5,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 5,
+      "velocity": 3.04,
+      "first_seen": {
+        "date": "2025-01-22",
+        "bioguide": "S000522",
+        "statement": "sha256:821a94b9c13eed614eac70a25bd318344346f21f489c60537f86d16d1844cc54",
+        "tie": [
+          "F000472"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.996,
+      "series": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        3,
+        4,
+        2,
+        1,
+        2,
         5
+      ]
+    },
+    {
+      "ngram": "see our bipartisan",
+      "slug": "73b898fcd2ebbe86",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 2,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 2,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 3.0,
+      "first_seen": {
+        "date": "2025-01-07",
+        "bioguide": "K000389",
+        "statement": "sha256:5f702a62665e9d5b8b9805893cbc70907a3f1101c6bc208f18f0f5e2c794c41d",
+        "tie": [
+          "H001076"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 1.0,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "bill text is available",
+      "slug": "4c1e0fc7e8aed3d2",
+      "n": 4,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.8,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "R000305",
+        "statement": "sha256:4f9f6a47ec14d03f0d4f143a48b8094a370ba7c3bea97a6166c8f46dc6eb1b9f",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.995,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "program to ensure",
+      "slug": "8dadf3e6ae3f3750",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.8,
+      "first_seen": {
+        "date": "2025-01-09",
+        "bioguide": "M001238",
+        "statement": "sha256:d21834ba4dbeddc302adef0a4a158f354caf78ee338b6b26455dd199b3c1a160",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.998,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "led the charge",
+      "slug": "7a67cff28eb6cd0d",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.8,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "D000622",
+        "statement": "sha256:98556726804592f77ab487990fd6474471986dad61c0fd834f94cc6497d8c157",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.995,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "clean water and",
+      "slug": "613a4503d1329711",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.62,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "L000602",
+        "statement": "sha256:652318fd984dc5e3ff8b0eb891ff8bc6080c0d5c7b4b1b9b94c11a473e041360",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.997,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "proud to see",
+      "slug": "bc54ad236c2d8a39",
+      "n": 3,
+      "day_peak": 5,
+      "party": "D",
+      "counts": {
+        "D": 5,
+        "R": 2,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 5,
+        "R": 2,
+        "I": null
+      },
+      "family_count": 5,
+      "velocity": 2.59,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "B001260",
+        "statement": "sha256:de117e9698e1dd2e853d2c1e184f9584e8f0e59b7207d1e56c613df440c40380",
+        "tie": [
+          "C001129"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.99,
+      "series": [
+        2,
+        1,
+        2,
+        3,
+        1,
+        3,
+        2,
+        2,
+        2,
+        3,
+        1,
+        2,
+        2,
+        5
+      ]
+    },
+    {
+      "ngram": "bill now heads to the president’s",
+      "slug": "97aaaac90ddcc90e",
+      "n": 6,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.47,
+      "first_seen": {
+        "date": "2025-07-03",
+        "bioguide": "B001295",
+        "statement": "sha256:b7a764cdb5e2a48fd9e16efb328cee1ee0f598434e7c4feeae784e78409e9ce8",
+        "tie": [
+          "C001112",
+          "C001121",
+          "C001126",
+          "M001215",
+          "T000487"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.999,
+      "series": [
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "federal investment in",
+      "slug": "b31d5d90d2aea07b",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.47,
+      "first_seen": {
+        "date": "2025-01-07",
+        "bioguide": "S000148",
+        "statement": "sha256:362e2650638cedeca6b6068ee33914f0b61c5d3b1c166b57af5be68c470deac3",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.994,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "lose access to",
+      "slug": "0d4724bff7e6ecd6",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.47,
+      "first_seen": {
+        "date": "2025-01-08",
+        "bioguide": "S001190",
+        "statement": "sha256:0f1430d103798e883f230f1bbc47cea751f71f63b044cc84034cd7b954da82f4",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.993,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "step forward in",
+      "slug": "2047bc4ed4b4df15",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.47,
+      "first_seen": {
+        "date": "2025-01-07",
+        "bioguide": "B001322",
+        "statement": "sha256:37f03dbae0b4923b00454f94470ef762612de66f9668c7f5ee198ecdeeb9562d",
+        "tie": [
+          "F000469",
+          "H001099",
+          "V000128"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.982,
+      "series": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "rise today to",
+      "slug": "90b04e735269c276",
+      "n": 3,
+      "day_peak": 3,
+      "party": "R",
+      "counts": {
+        "D": 0,
+        "R": 3,
+        "I": 0
+      },
+      "family_counts": {
+        "D": null,
+        "R": 3,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.33,
+      "first_seen": {
+        "date": "2025-01-07",
+        "bioguide": "N000147",
+        "statement": "sha256:6ba63bca9f5aa6e14170c39e9583b75515b0c40a65dc14922bc267421714365c",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.997,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "members of congress from",
+      "slug": "8c6ed9bc93900eef",
+      "n": 4,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.33,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "F000466",
+        "statement": "sha256:fddc2218c81c2a108d0aa06ca5e7e1e54d25164ec1c9b7ea96eaf10c59f78d02",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.995,
+      "series": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        3,
+        3
+      ]
+    },
+    {
+      "ngram": "trump administration is",
+      "slug": "13d4c795407907a8",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.33,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "G000386",
+        "statement": "sha256:7c30573fd158d073f9731d60d9c5adb9936edc59d283d77fea10e67291bbd05c",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.99,
+      "series": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3
+      ]
+    },
+    {
+      "ngram": "bill now heads",
+      "slug": "574516b78a55be5f",
+      "n": 3,
+      "day_peak": 4,
+      "party": "D",
+      "counts": {
+        "D": 4,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 4,
+        "R": null,
+        "I": null
+      },
+      "family_count": 4,
+      "velocity": 2.24,
+      "first_seen": {
+        "date": "2025-01-07",
+        "bioguide": "R000395",
+        "statement": "sha256:036504c4dac0bc730ea3e4aa347ea4c1e301ee6dbb5a5b76344e2f56835acb54",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.993,
+      "series": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        5,
+        2,
+        2,
+        1,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "ngram": "the house floor",
+      "slug": "6360114b9c2c20ee",
+      "n": 3,
+      "day_peak": 6,
+      "party": "R",
+      "counts": {
+        "D": 5,
+        "R": 6,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 5,
+        "R": 6,
+        "I": null
+      },
+      "family_count": 6,
+      "velocity": 2.21,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "C001103",
+        "statement": "sha256:d2568b132bfd2b841ac74de012b3baa61203ebe5c412a7fe2e6d644220df02b6",
+        "tie": [
+          "F000483",
+          "M001215",
+          "P000609"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.984,
+      "series": [
+        1,
+        1,
+        3,
+        5,
+        1,
+        2,
+        4,
+        2,
+        3,
+        1,
+        2,
+        6,
+        4,
+        6
+      ]
+    },
+    {
+      "ngram": "protect communities from",
+      "slug": "d973724a840ce74f",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.21,
+      "first_seen": {
+        "date": "2025-01-10",
+        "bioguide": "W000187",
+        "statement": "sha256:1c851011c41d181365eee0770579f9c21e839f118fff9b1e06b502e5244a4f20",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.998,
+      "series": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "by the trump administration",
+      "slug": "3688bbcc275e8bd3",
+      "n": 4,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.21,
+      "first_seen": {
+        "date": "2025-01-08",
+        "bioguide": "M001153",
+        "statement": "sha256:7850132216984eb9fced44a30265a1d0b3f3058ff1ee458505a310aca8f58308",
+        "tie": [
+          "S001198"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.99,
+      "series": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        3
       ]
     },
     {
       "ngram": "desk to be signed into law",
       "slug": "f978a1c8c2fba445",
       "n": 6,
-      "day_peak": 5,
+      "day_peak": 4,
       "party": "D",
       "counts": {
-        "D": 5,
-        "R": 3,
+        "D": 4,
+        "R": 4,
         "I": 0
       },
       "family_counts": {
-        "D": 5,
-        "R": 3,
+        "D": 4,
+        "R": 6,
         "I": null
       },
-      "family_count": 5,
-      "velocity": 3.18,
+      "family_count": 4,
+      "velocity": 2.15,
       "first_seen": {
         "date": "2025-01-01",
         "bioguide": "E000297",
@@ -1952,173 +3181,83 @@
         1,
         1,
         1,
-        1,
         3,
         5,
         1,
         3,
         1,
         1,
-        5
+        5,
+        4
       ]
     },
     {
-      "ngram": "make life more affordable",
-      "slug": "4a82227347aa15ab",
-      "n": 4,
-      "day_peak": 5,
+      "ngram": "president’s desk to be signed",
+      "slug": "77c10b5835aea552",
+      "n": 5,
+      "day_peak": 3,
       "party": "D",
       "counts": {
-        "D": 5,
+        "D": 3,
+        "R": 2,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 4,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 2.1,
+      "first_seen": {
+        "date": "2025-01-08",
+        "bioguide": "H001067",
+        "statement": "sha256:3c9d61598723221c9c104b9613b88045a917ea01188c0e5a159c07d0fee350bf",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.997,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        2,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3
+      ]
+    },
+    {
+      "ngram": "work together to",
+      "slug": "1d2a0acc6233ccaf",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
         "R": 0,
         "I": 0
       },
       "family_counts": {
-        "D": 5,
+        "D": 3,
         "R": null,
         "I": null
       },
-      "family_count": 5,
-      "velocity": 3.18,
+      "family_count": 3,
+      "velocity": 2.1,
       "first_seen": {
-        "date": "2025-01-02",
-        "bioguide": "D000617",
-        "statement": "sha256:a009fca74507fc600c5b477612b4f9db30bca11e985c198e3097dedc275e390f",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.994,
-      "series": [
-        1,
-        1,
-        1,
-        2,
-        1,
-        1,
-        2,
-        2,
-        4,
-        2,
-        2,
-        1,
-        1,
-        5
-      ]
-    },
-    {
-      "ngram": "keep the government open",
-      "slug": "e7b58b770d419e31",
-      "n": 4,
-      "day_peak": 5,
-      "party": "R",
-      "counts": {
-        "D": 4,
-        "R": 5,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 4,
-        "R": 5,
-        "I": null
-      },
-      "family_count": 5,
-      "velocity": 2.69,
-      "first_seen": {
-        "date": "2025-02-12",
-        "bioguide": "S001223",
-        "statement": "sha256:4d6fe5e99c8b3f08f502d409be4e3e46913c9ed9e2508d9873c954bf04ea019a",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.993,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        11,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        5
-      ]
-    },
-    {
-      "ngram": "full text of the legislation",
-      "slug": "d6b3a72357861751",
-      "n": 5,
-      "day_peak": 5,
-      "party": "D",
-      "counts": {
-        "D": 5,
-        "R": 3,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 5,
-        "R": 3,
-        "I": null
-      },
-      "family_count": 5,
-      "velocity": 2.59,
-      "first_seen": {
-        "date": "2025-01-03",
-        "bioguide": "N000193",
-        "statement": "sha256:3f4861ec2fec3eb7ec6e2fe3abdc72087081a87ea624074a9dca01c43beca00a",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.989,
-      "series": [
-        2,
-        1,
-        1,
-        6,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        4,
-        3,
-        3,
-        5
-      ]
-    },
-    {
-      "ngram": "read the full text",
-      "slug": "9e7f786501c48ef2",
-      "n": 4,
-      "day_peak": 5,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 5,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 6,
-        "I": null
-      },
-      "family_count": 6,
-      "velocity": 2.5,
-      "first_seen": {
-        "date": "2025-01-06",
-        "bioguide": "R000614",
-        "statement": "sha256:16603276656aee3046bd2a72984e9db4aa57bd32f315a4151b2cdf9fac781fd4",
+        "date": "2025-01-01",
+        "bioguide": "S001201",
+        "statement": "sha256:a5b03a0a9b348afab983442c76abf8ade051f799aa9b205ff6fdcc58f35cf7e0",
         "tie": [],
         "precision": "day",
         "lane": 1,
@@ -2126,1692 +3265,7 @@
       },
       "df_weight": 0.987,
       "series": [
-        4,
-        3,
-        2,
         1,
-        2,
-        1,
-        3,
-        1,
-        2,
-        1,
-        3,
-        1,
-        2,
-        5
-      ]
-    },
-    {
-      "ngram": "all three branches",
-      "slug": "350419db1d34be54",
-      "n": 3,
-      "day_peak": 5,
-      "party": "R",
-      "counts": {
-        "D": 2,
-        "R": 5,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 2,
-        "R": 5,
-        "I": null
-      },
-      "family_count": 5,
-      "velocity": 5.0,
-      "first_seen": {
-        "date": "2025-01-15",
-        "bioguide": "D000530",
-        "statement": "sha256:72deeac69c3c36b8accad19442875e935a930400f338e0b65a7905e8e19a2ef5",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        5
-      ]
-    },
-    {
-      "ngram": "use their positions",
-      "slug": "96829817ef9ac3ac",
-      "n": 3,
-      "day_peak": 5,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 5,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 5,
-        "I": null
-      },
-      "family_count": 5,
-      "velocity": 4.38,
-      "first_seen": {
-        "date": "2025-01-15",
-        "bioguide": "V000136",
-        "statement": "sha256:de960a3b7acfe26ab9c5f788df935bcf0800e928cd814bc5bc15580619012409",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        3,
-        1,
-        1,
-        1,
-        1,
-        5
-      ]
-    },
-    {
-      "ngram": "three branches of",
-      "slug": "c8745c98014320b4",
-      "n": 3,
-      "day_peak": 5,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 5,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 5,
-        "I": null
-      },
-      "family_count": 5,
-      "velocity": 4.67,
-      "first_seen": {
-        "date": "2025-01-15",
-        "bioguide": "D000530",
-        "statement": "sha256:72deeac69c3c36b8accad19442875e935a930400f338e0b65a7905e8e19a2ef5",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.999,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        2,
-        1,
-        1,
-        1,
-        5
-      ]
-    }
-  ],
-  "by_velocity": [
-    {
-      "ngram": "a government shutdown",
-      "slug": "527fb15479d0ab2e",
-      "n": 3,
-      "day_peak": 12,
-      "party": "R",
-      "counts": {
-        "D": 10,
-        "R": 12,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 10,
-        "R": 12,
-        "I": null
-      },
-      "family_count": 12,
-      "velocity": 7.64,
-      "first_seen": {
-        "date": "2025-01-02",
-        "bioguide": "D000230",
-        "statement": "sha256:290fb868d7e59018b55f3bab60242f3d542214496edf1fcf2880ab9b4f86929a",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.991,
-      "series": [
-        1,
-        2,
-        7,
-        1,
-        2,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        12
-      ]
-    },
-    {
-      "ngram": "funding through march",
-      "slug": "b3133b7fd40afb3a",
-      "n": 3,
-      "day_peak": 7,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 7,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 7,
-        "I": null
-      },
-      "family_count": 7,
-      "velocity": 7.0,
-      "first_seen": {
-        "date": "2025-02-26",
-        "bioguide": "L000598",
-        "statement": "sha256:b24b98f2c808a60587ca030877482b19ea32ca2f3ec971e8e3ab1d81fa0a3ffb",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        1,
-        7
-      ]
-    },
-    {
-      "ngram": "members of congress the president",
-      "slug": "e11beda08f0260eb",
-      "n": 5,
-      "day_peak": 6,
-      "party": "R",
-      "counts": {
-        "D": 3,
-        "R": 6,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 3,
-        "R": 6,
-        "I": null
-      },
-      "family_count": 6,
-      "velocity": 5.25,
-      "first_seen": {
-        "date": "2025-01-08",
-        "bioguide": "G000555",
-        "statement": "sha256:33daa61f21bf58623041ed1cb2170dba38f47123983cb4ea7ff064345985554c",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.999,
-      "series": [
-        1,
-        1,
-        3,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        6
-      ]
-    },
-    {
-      "ngram": "full-year funding for",
-      "slug": "be229f8ffc131d25",
-      "n": 3,
-      "day_peak": 7,
-      "party": "R",
-      "counts": {
-        "D": 3,
-        "R": 7,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 3,
-        "R": 7,
-        "I": null
-      },
-      "family_count": 7,
-      "velocity": 5.16,
-      "first_seen": {
-        "date": "2025-05-02",
-        "bioguide": "M000355",
-        "statement": "sha256:83380f3fa8e4d6ed9b6a8176b57f4f403c4f811d8ed556a91454bd347fe42c0f",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.999,
-      "series": [
-        1,
-        1,
-        2,
-        1,
-        4,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        2,
-        7
-      ]
-    },
-    {
-      "ngram": "all three branches",
-      "slug": "350419db1d34be54",
-      "n": 3,
-      "day_peak": 5,
-      "party": "R",
-      "counts": {
-        "D": 2,
-        "R": 5,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 2,
-        "R": 5,
-        "I": null
-      },
-      "family_count": 5,
-      "velocity": 5.0,
-      "first_seen": {
-        "date": "2025-01-15",
-        "bioguide": "D000530",
-        "statement": "sha256:72deeac69c3c36b8accad19442875e935a930400f338e0b65a7905e8e19a2ef5",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        5
-      ]
-    },
-    {
-      "ngram": "of the federal government",
-      "slug": "e568c9d572c81c3f",
-      "n": 4,
-      "day_peak": 7,
-      "party": "R",
-      "counts": {
-        "D": 3,
-        "R": 7,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 3,
-        "R": 7,
-        "I": null
-      },
-      "family_count": 7,
-      "velocity": 4.9,
-      "first_seen": {
-        "date": "2025-01-03",
-        "bioguide": "H001096",
-        "statement": "sha256:05db9e4fdb9fea63420c38ddd960a47b59455f5498476f74f158507bb5f9484c",
-        "tie": [
-          "M001143",
-          "T000482"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.991,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        5,
-        3,
-        1,
-        1,
-        7
-      ]
-    },
-    {
-      "ngram": "fund the government",
-      "slug": "25cee893ce11c864",
-      "n": 3,
-      "day_peak": 8,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 8,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 8,
-        "I": null
-      },
-      "family_count": 8,
-      "velocity": 4.87,
-      "first_seen": {
-        "date": "2025-01-07",
-        "bioguide": "K000384",
-        "statement": "sha256:b08145c76584c2e8bcac4e69befde733812003ba0a59941fc673fd6f4be01a10",
-        "tie": [
-          "W000805"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.992,
-      "series": [
-        7,
-        1,
-        1,
-        1,
-        0,
-        1,
-        1,
-        3,
-        1,
-        2,
-        1,
-        1,
-        2,
-        8
-      ]
-    },
-    {
-      "ngram": "the government open",
-      "slug": "2e7fe29d9c5f27fb",
-      "n": 3,
-      "day_peak": 10,
-      "party": "R",
-      "counts": {
-        "D": 4,
-        "R": 10,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 4,
-        "R": 10,
-        "I": null
-      },
-      "family_count": 10,
-      "velocity": 4.83,
-      "first_seen": {
-        "date": "2025-02-12",
-        "bioguide": "S001223",
-        "statement": "sha256:4d6fe5e99c8b3f08f502d409be4e3e46913c9ed9e2508d9873c954bf04ea019a",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.991,
-      "series": [
-        1,
-        1,
-        15,
-        1,
-        1,
-        1,
-        1,
-        2,
-        1,
-        1,
-        1,
-        1,
-        1,
-        10
-      ]
-    },
-    {
-      "ngram": "government open and",
-      "slug": "9781f3f2710433ec",
-      "n": 3,
-      "day_peak": 8,
-      "party": "R",
-      "counts": {
-        "D": 3,
-        "R": 8,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 3,
-        "R": 8,
-        "I": null
-      },
-      "family_count": 8,
-      "velocity": 4.67,
-      "first_seen": {
-        "date": "2025-01-02",
-        "bioguide": "C001053",
-        "statement": "sha256:4d096a4d790b7a827c559313bac02d4d402dc71575d7440c890d22ef240a9370",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.997,
-      "series": [
-        1,
-        1,
-        3,
-        1,
-        1,
-        1,
-        8,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        8
-      ]
-    },
-    {
-      "ngram": "three branches of",
-      "slug": "c8745c98014320b4",
-      "n": 3,
-      "day_peak": 5,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 5,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 5,
-        "I": null
-      },
-      "family_count": 5,
-      "velocity": 4.67,
-      "first_seen": {
-        "date": "2025-01-15",
-        "bioguide": "D000530",
-        "statement": "sha256:72deeac69c3c36b8accad19442875e935a930400f338e0b65a7905e8e19a2ef5",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.999,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        2,
-        1,
-        1,
-        1,
-        5
-      ]
-    },
-    {
-      "ngram": "public service is a privilege",
-      "slug": "461707b1d5e9bfee",
-      "n": 5,
-      "day_peak": 5,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 5,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 5,
-        "I": null
-      },
-      "family_count": 5,
-      "velocity": 4.44,
-      "first_seen": {
-        "date": "2025-12-11",
-        "bioguide": "M001241",
-        "statement": "sha256:4168fe9bfa61ae720a9aecabd0ceb97c45232abf37b6a8b7d15de09da6ddee22",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        1,
-        2,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        5
-      ]
-    },
-    {
-      "ngram": "serve the american people",
-      "slug": "45a53ec35a89495a",
-      "n": 4,
-      "day_peak": 5,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 5,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 5,
-        "I": null
-      },
-      "family_count": 5,
-      "velocity": 4.38,
-      "first_seen": {
-        "date": "2025-01-09",
-        "bioguide": "F000466",
-        "statement": "sha256:c2673074e59f09f8a65972fff5b21bf846a60395c4d5d291c83cd0cb7817a056",
-        "tie": [
-          "K000391",
-          "O000172"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.997,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        2,
-        1,
-        2,
-        5
-      ]
-    },
-    {
-      "ngram": "use their positions",
-      "slug": "96829817ef9ac3ac",
-      "n": 3,
-      "day_peak": 5,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 5,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 5,
-        "I": null
-      },
-      "family_count": 5,
-      "velocity": 4.38,
-      "first_seen": {
-        "date": "2025-01-15",
-        "bioguide": "V000136",
-        "statement": "sha256:de960a3b7acfe26ab9c5f788df935bcf0800e928cd814bc5bc15580619012409",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        3,
-        1,
-        1,
-        1,
-        1,
-        5
-      ]
-    },
-    {
-      "ngram": "to making sure",
-      "slug": "3786634112e14b0e",
-      "n": 3,
-      "day_peak": 5,
-      "party": "D",
-      "counts": {
-        "D": 5,
-        "R": 1,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 5,
-        "R": 1,
-        "I": null
-      },
-      "family_count": 5,
-      "velocity": 4.38,
-      "first_seen": {
-        "date": "2025-01-07",
-        "bioguide": "F000479",
-        "statement": "sha256:dc449433ba79927f32900d573e82e16ad6f896ff47ce6567dd134f2179144273",
-        "tie": [
-          "V000128"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.997,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        2,
-        1,
-        1,
-        1,
-        2,
-        1,
-        5
-      ]
-    },
-    {
-      "ngram": "of representatives passed",
-      "slug": "6f7edb84f6f606df",
-      "n": 3,
-      "day_peak": 8,
-      "party": "R",
-      "counts": {
-        "D": 4,
-        "R": 8,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 4,
-        "R": 9,
-        "I": null
-      },
-      "family_count": 9,
-      "velocity": 4.31,
-      "first_seen": {
-        "date": "2025-01-07",
-        "bioguide": "A000372",
-        "statement": "sha256:e566d61dfe329f83240171b70bc659be236705b9cf0e2cf2c127cf157d6e9c20",
-        "tie": [
-          "C001132",
-          "F000446",
-          "M000194",
-          "M001211",
-          "M001235",
-          "W000806"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.984,
-      "series": [
-        2,
-        1,
-        1,
-        1,
-        1,
-        1,
-        2,
-        4,
-        5,
-        2,
-        2,
-        1,
-        2,
-        8
-      ]
-    },
-    {
-      "ngram": "war in iran",
-      "slug": "4abd5ede26e39eb9",
-      "n": 3,
-      "day_peak": 8,
-      "party": "D",
-      "counts": {
-        "D": 8,
-        "R": 0,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 8,
-        "R": null,
-        "I": null
-      },
-      "family_count": 8,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2026-02-24",
-        "bioguide": "R000620",
-        "statement": "sha256:c596f09d14568c3100dfb3c3ec2c218b4022a164f0f993782067edce246892d2",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.985,
-      "series": [
-        1,
-        1,
-        1,
-        8,
-        2,
-        1,
-        1,
-        2,
-        2,
-        3,
-        1,
-        1,
-        3,
-        8
-      ]
-    },
-    {
-      "ngram": "make decisions in the best interest",
-      "slug": "f44407aa5742b620",
-      "n": 6,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2025-02-19",
-        "bioguide": "C001118",
-        "statement": "sha256:0c689a9f1226fc5594b2edb75a71222a53243c5137ec96a1cb937a8907f02b91",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        4
-      ]
-    },
-    {
-      "ngram": "prohibit members of congress the president",
-      "slug": "d1f42996145e0c59",
-      "n": 6,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2026-05-04",
-        "bioguide": "B001321",
-        "statement": "sha256:9f89ade647b747c774b6d9abc1c53c205541bca80da62e09df82333d19af17b2",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        1,
-        1,
-        4
-      ]
-    },
-    {
-      "ngram": "country not for personal financial gain",
-      "slug": "0894ab1eca0cb58c",
-      "n": 6,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2026-12-09",
-        "bioguide": "B001319",
-        "statement": "sha256:e7de9326ed093273b8267597188665b8fb583785705a46b00da403efef20c2e5",
-        "tie": [
-          "R000618",
-          "S001217",
-          "Y000064"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        4
-      ]
-    },
-    {
-      "ngram": "leaders make decisions in the best",
-      "slug": "ac7f03788a67fc29",
-      "n": 6,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2026-12-09",
-        "bioguide": "B001319",
-        "statement": "sha256:e7de9326ed093273b8267597188665b8fb583785705a46b00da403efef20c2e5",
-        "tie": [
-          "R000618",
-          "S001217",
-          "Y000064"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        4
-      ]
-    },
-    {
-      "ngram": "opportunity to restore integrity and rebuild",
-      "slug": "a6c1db8699e2c28a",
-      "n": 6,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2026-12-09",
-        "bioguide": "B001319",
-        "statement": "sha256:e7de9326ed093273b8267597188665b8fb583785705a46b00da403efef20c2e5",
-        "tie": [
-          "R000618",
-          "S001217",
-          "Y000064"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        4
-      ]
-    },
-    {
-      "ngram": "know that their elected leaders make",
-      "slug": "83c86eb4422a160c",
-      "n": 6,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2026-12-09",
-        "bioguide": "B001319",
-        "statement": "sha256:e7de9326ed093273b8267597188665b8fb583785705a46b00da403efef20c2e5",
-        "tie": [
-          "R000618",
-          "S001217",
-          "Y000064"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        4
-      ]
-    },
-    {
-      "ngram": "losing trust in their government institutions",
-      "slug": "9489678c9ed8e30d",
-      "n": 6,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2026-12-09",
-        "bioguide": "B001319",
-        "statement": "sha256:e7de9326ed093273b8267597188665b8fb583785705a46b00da403efef20c2e5",
-        "tie": [
-          "R000618",
-          "S001217",
-          "Y000064"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        4
-      ]
-    },
-    {
-      "ngram": "restore integrity and rebuild trust",
-      "slug": "6fb0cdc6e824c6ad",
-      "n": 5,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2026-12-09",
-        "bioguide": "B001319",
-        "statement": "sha256:e7de9326ed093273b8267597188665b8fb583785705a46b00da403efef20c2e5",
-        "tie": [
-          "R000618",
-          "S001217",
-          "Y000064"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        4
-      ]
-    },
-    {
-      "ngram": "elected leaders make decisions",
-      "slug": "42d2ecf03f5e6329",
-      "n": 4,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2026-12-09",
-        "bioguide": "B001319",
-        "statement": "sha256:e7de9326ed093273b8267597188665b8fb583785705a46b00da403efef20c2e5",
-        "tie": [
-          "R000618",
-          "S001217",
-          "Y000064"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        4
-      ]
-    },
-    {
-      "ngram": "deserve to know that their elected",
-      "slug": "6513e0fd8e508ea0",
-      "n": 6,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2025-06-17",
-        "bioguide": "K000398",
-        "statement": "sha256:8f88dfdcdd24a5907b2d2f79a0f91e1a3b48aeab2304672908b569e1376837e5",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        4
-      ]
-    },
-    {
-      "ngram": "bill is an opportunity to restore",
-      "slug": "66130389b7e7bb62",
-      "n": 6,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2026-12-09",
-        "bioguide": "B001319",
-        "statement": "sha256:e7de9326ed093273b8267597188665b8fb583785705a46b00da403efef20c2e5",
-        "tie": [
-          "R000618",
-          "S001217",
-          "Y000064"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        4
-      ]
-    },
-    {
-      "ngram": "people not to line our own",
-      "slug": "51aa4da450300f1e",
-      "n": 6,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2026-12-09",
-        "bioguide": "B001319",
-        "statement": "sha256:e7de9326ed093273b8267597188665b8fb583785705a46b00da403efef20c2e5",
-        "tie": [
-          "R000618",
-          "S001217",
-          "Y000064"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        4
-      ]
-    },
-    {
-      "ngram": "american people not to line",
-      "slug": "e59bf0756c4b4439",
-      "n": 5,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2025-01-09",
-        "bioguide": "F000466",
-        "statement": "sha256:c2673074e59f09f8a65972fff5b21bf846a60395c4d5d291c83cd0cb7817a056",
-        "tie": [
-          "K000391",
-          "O000172"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        1,
-        4
-      ]
-    },
-    {
-      "ngram": "best interest of our country",
-      "slug": "d993486a21601e8d",
-      "n": 5,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2025-01-30",
-        "bioguide": "H001042",
-        "statement": "sha256:4f9373833e9d3a25897bd69ca1355e6e394c9e477af3915cd50c1b311427fcc3",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        4
-      ]
-    },
-    {
-      "ngram": "americans are losing trust",
-      "slug": "6c32bbf1749df9e7",
-      "n": 4,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2025-08-05",
-        "bioguide": "K000391",
-        "statement": "sha256:4d1bb7a714e55ccbaadcd9042288e2c941eb06e93810d70bc230087c1ee12487",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        1,
-        1,
-        4
-      ]
-    },
-    {
-      "ngram": "government open through march",
-      "slug": "8da0985d84c699d9",
-      "n": 4,
-      "day_peak": 4,
-      "party": "D",
-      "counts": {
-        "D": 4,
-        "R": 0,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 4,
-        "R": null,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2026-12-09",
-        "bioguide": "C001067",
-        "statement": "sha256:ab4e5b46fdfb0262ce9ba0ade0d2a248abadf2190a9c67731d88b21f91708723",
-        "tie": [
-          "E000301",
-          "H001066",
-          "H001094"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        4
-      ]
-    },
-    {
-      "ngram": "line our own pocketbooks",
-      "slug": "4d756c0be189eb87",
-      "n": 4,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2026-12-09",
-        "bioguide": "B001319",
-        "statement": "sha256:e7de9326ed093273b8267597188665b8fb583785705a46b00da403efef20c2e5",
-        "tie": [
-          "R000618",
-          "S001217",
-          "Y000064"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        4
-      ]
-    },
-    {
-      "ngram": "i’m proud to lead",
-      "slug": "051e17a19b9873f8",
-      "n": 4,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2025-01-06",
-        "bioguide": "S001217",
-        "statement": "sha256:a8c46aaab075dbe8bedea8558f72a740f9b423cdf3ab04507ac7216fefc79bb2",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.993,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        4
-      ]
-    },
-    {
-      "ngram": "justices from buying",
-      "slug": "0329043e59ef76ab",
-      "n": 3,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2026-12-09",
-        "bioguide": "B001319",
-        "statement": "sha256:e7de9326ed093273b8267597188665b8fb583785705a46b00da403efef20c2e5",
-        "tie": [
-          "R000618",
-          "S001217",
-          "Y000064"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        4
-      ]
-    },
-    {
-      "ngram": "even the appearance",
-      "slug": "394152faafadec69",
-      "n": 3,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2025-01-15",
-        "bioguide": "M001210",
-        "statement": "sha256:9e2db28b69e454f365b6aa5518c917cd578c29d14b47b41e48ee668f21619b37",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.998,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        4
-      ]
-    },
-    {
-      "ngram": "legislation would prohibit",
-      "slug": "9e44deb93f5d1068",
-      "n": 3,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 0,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": null,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 4.0,
-      "first_seen": {
-        "date": "2025-01-16",
-        "bioguide": "G000592",
-        "statement": "sha256:02a451e12817f12e6fd71525488fec15f10e214d81b8f35cb81d10f129689777",
-        "tie": [
-          "M001194"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.998,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        4
-      ]
-    },
-    {
-      "ngram": "read the full bill",
-      "slug": "87da96dca57b2ad7",
-      "n": 4,
-      "day_peak": 6,
-      "party": "R",
-      "counts": {
-        "D": 2,
-        "R": 6,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 2,
-        "R": 6,
-        "I": null
-      },
-      "family_count": 6,
-      "velocity": 3.82,
-      "first_seen": {
-        "date": "2025-01-03",
-        "bioguide": "M000194",
-        "statement": "sha256:8f5d5da1cff713bf4026010746b144ddc7279507740982dbcf4be28c220d586a",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.988,
-      "series": [
-        3,
-        3,
         1,
         2,
         2,
@@ -3820,365 +3274,37 @@
         1,
         1,
         2,
+        1,
         2,
-        1,
-        1,
-        6
-      ]
-    },
-    {
-      "ngram": "continuing resolutions are",
-      "slug": "5983c1f339c1f96a",
-      "n": 3,
-      "day_peak": 3,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 3,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 3,
-        "I": null
-      },
-      "family_count": 3,
-      "velocity": 3.75,
-      "first_seen": {
-        "date": "2025-03-06",
-        "bioguide": "K000383",
-        "statement": "sha256:98c727c56232de873c10b5c24447facc1cb78d8d97f822045da1ebca3dd91a47",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.998,
-      "series": [
-        0,
-        1,
-        1,
-        1,
-        1,
+        2,
+        2,
         3
       ]
     },
     {
-      "ngram": "stocks while in office",
-      "slug": "0c62bfaabaaed68f",
+      "ngram": "i’m proud to see",
+      "slug": "054fa110bd3caf9d",
       "n": 4,
-      "day_peak": 4,
-      "party": "R",
+      "day_peak": 3,
+      "party": "D",
       "counts": {
-        "D": 1,
-        "R": 4,
+        "D": 3,
+        "R": 1,
         "I": 0
       },
       "family_counts": {
-        "D": 1,
-        "R": 4,
+        "D": 3,
+        "R": 1,
         "I": null
       },
-      "family_count": 4,
-      "velocity": 3.73,
+      "family_count": 3,
+      "velocity": 2.0,
       "first_seen": {
-        "date": "2025-01-15",
-        "bioguide": "V000136",
-        "statement": "sha256:de960a3b7acfe26ab9c5f788df935bcf0800e928cd814bc5bc15580619012409",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 1.0,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        2,
-        1,
-        1,
-        4
-      ]
-    },
-    {
-      "ngram": "additional time to",
-      "slug": "e4f3d2a23dd05287",
-      "n": 3,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 3.73,
-      "first_seen": {
-        "date": "2025-01-14",
-        "bioguide": "K000384",
-        "statement": "sha256:0d21e765f3ff145e17e31cc4995746ea8f9516d3ef4b4d10b4da06a4d583425a",
+        "date": "2025-01-02",
+        "bioguide": "B001260",
+        "statement": "sha256:de117e9698e1dd2e853d2c1e184f9584e8f0e59b7207d1e56c613df440c40380",
         "tie": [
-          "W000805"
-        ],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.999,
-      "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        2,
-        1,
-        1,
-        1,
-        1,
-        4
-      ]
-    },
-    {
-      "ngram": "aisle to support",
-      "slug": "c8285251fae3f019",
-      "n": 3,
-      "day_peak": 4,
-      "party": "D",
-      "counts": {
-        "D": 4,
-        "R": 0,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 4,
-        "R": null,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 3.73,
-      "first_seen": {
-        "date": "2025-01-15",
-        "bioguide": "M001188",
-        "statement": "sha256:a71594eec65b7082027ba7d3e6bff145ea14560bec1dfbbc9ccb47ef197d4c85",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.999,
-      "series": [
-        2,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        4
-      ]
-    },
-    {
-      "ngram": "it signed into law",
-      "slug": "02dd00ea3a1b7116",
-      "n": 4,
-      "day_peak": 4,
-      "party": "D",
-      "counts": {
-        "D": 4,
-        "R": 0,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 4,
-        "R": null,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 3.73,
-      "first_seen": {
-        "date": "2025-01-06",
-        "bioguide": "H001082",
-        "statement": "sha256:80b94f9da1b8e88eb72f8dd652fdba4d3f97e5df37d2bb63bbf879ec68c40a1f",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.998,
-      "series": [
-        2,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        4
-      ]
-    },
-    {
-      "ngram": "trust in government",
-      "slug": "53e1fd99ddc90e90",
-      "n": 3,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 3.73,
-      "first_seen": {
-        "date": "2025-01-03",
-        "bioguide": "F000466",
-        "statement": "sha256:fddc2218c81c2a108d0aa06ca5e7e1e54d25164ec1c9b7ea96eaf10c59f78d02",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.998,
-      "series": [
-        2,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        4
-      ]
-    },
-    {
-      "ngram": "increase funding for",
-      "slug": "6ec352fc8170bcc9",
-      "n": 3,
-      "day_peak": 4,
-      "party": "D",
-      "counts": {
-        "D": 4,
-        "R": 0,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 4,
-        "R": null,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 3.73,
-      "first_seen": {
-        "date": "2025-01-03",
-        "bioguide": "K000391",
-        "statement": "sha256:d3d67ba3b72d2f8623631ac033fbf71eccc01ac0a8d672d93b5428fe61482f35",
-        "tie": [],
-        "precision": "day",
-        "lane": 1,
-        "corpus_start": "2025-01-01"
-      },
-      "df_weight": 0.997,
-      "series": [
-        1,
-        2,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        4
-      ]
-    },
-    {
-      "ngram": "serve the people",
-      "slug": "5c198ec7391742a3",
-      "n": 3,
-      "day_peak": 4,
-      "party": "R",
-      "counts": {
-        "D": 1,
-        "R": 4,
-        "I": 0
-      },
-      "family_counts": {
-        "D": 1,
-        "R": 4,
-        "I": null
-      },
-      "family_count": 4,
-      "velocity": 3.73,
-      "first_seen": {
-        "date": "2025-01-03",
-        "bioguide": "A000370",
-        "statement": "sha256:16b4e5d4b8913416719a4e50b539acc6242280416ec43186632a232fb9a4cdca",
-        "tie": [
-          "A000380",
-          "B001230",
-          "B001295",
-          "C001123",
-          "F000463",
-          "H001099",
-          "H001101",
-          "L000600",
-          "L000603",
-          "M001215",
-          "M001235",
-          "P000609",
-          "R000600",
-          "S001199",
-          "S001223",
-          "S001226",
-          "T000165",
-          "T000250",
-          "T000460",
-          "V000138",
-          "W000798"
+          "C001129"
         ],
         "precision": "day",
         "lane": 1,
@@ -4190,40 +3316,274 @@
         1,
         1,
         1,
+        2,
+        3,
+        2,
+        2,
         1,
+        2,
         2,
         1,
         1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        4
+        3
       ]
     },
     {
-      "ngram": "led the bipartisan",
-      "slug": "a06612c0cd7796aa",
+      "ngram": "to work alongside",
+      "slug": "c75fae23196363ae",
       "n": 3,
-      "day_peak": 4,
+      "day_peak": 3,
       "party": "D",
       "counts": {
-        "D": 4,
+        "D": 3,
         "R": 0,
         "I": 0
       },
       "family_counts": {
-        "D": 4,
+        "D": 3,
         "R": null,
         "I": null
       },
-      "family_count": 4,
-      "velocity": 3.73,
+      "family_count": 3,
+      "velocity": 2.0,
       "first_seen": {
-        "date": "2025-01-31",
-        "bioguide": "K000383",
-        "statement": "sha256:0832bea432bf6de9121aa4cfaaa7b21f8140e2d9954bc4a78f28b753c3d2d10f",
+        "date": "2025-01-03",
+        "bioguide": "S001172",
+        "statement": "sha256:cf6244b38ff5612e425dda155e1b3450519b5415925d5a49985856077cc75227",
+        "tie": [
+          "B001285",
+          "B001323",
+          "H001099",
+          "H001101",
+          "K000398"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.994,
+      "series": [
+        2,
+        1,
+        2,
+        1,
+        1,
+        2,
+        1,
+        3,
+        1,
+        2,
+        2,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "and i’m proud",
+      "slug": "7b61f9ed32b74d7c",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.91,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "B001296",
+        "statement": "sha256:9dad811aca53320dd4a698fea09dff69c04935f29b7ef882f06755ad57f7c0f8",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.989,
+      "series": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        5,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "now heads to",
+      "slug": "21dc5c04405f1349",
+      "n": 3,
+      "day_peak": 7,
+      "party": "D",
+      "counts": {
+        "D": 7,
+        "R": 3,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 7,
+        "R": 3,
+        "I": null
+      },
+      "family_count": 7,
+      "velocity": 1.88,
+      "first_seen": {
+        "date": "2025-01-07",
+        "bioguide": "R000395",
+        "statement": "sha256:036504c4dac0bc730ea3e4aa347ea4c1e301ee6dbb5a5b76344e2f56835acb54",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.984,
+      "series": [
+        1,
+        1,
+        1,
+        5,
+        5,
+        1,
+        3,
+        8,
+        6,
+        2,
+        2,
+        4,
+        10,
+        7
+      ]
+    },
+    {
+      "ngram": "proud to work",
+      "slug": "7622eafe3f761503",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.83,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "B001323",
+        "statement": "sha256:a0c8032ea2c45288425863048906ab5923e51a1ca6beef8b66cd4bf89b15c539",
+        "tie": [
+          "B001296",
+          "D000622"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.987,
+      "series": [
+        2,
+        1,
+        1,
+        3,
+        2,
+        3,
+        1,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "federal government to",
+      "slug": "9018a9f1a77c1d08",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 2,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 2,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.83,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "W000779",
+        "statement": "sha256:a856a52c3c400fccea0dc24919a58b18ab99d3fe707b4fbc9df678a48cfa1b3d",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.982,
+      "series": [
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        5,
+        3
+      ]
+    },
+    {
+      "ngram": "the house passed",
+      "slug": "a364ad6cc85c7877",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.68,
+      "first_seen": {
+        "date": "2025-01-06",
+        "bioguide": "E000298",
+        "statement": "sha256:a5da32b7bad74c292d8f1b260644db29143acb58203da9b40d6f8c44ca6ddac6",
         "tie": [],
         "precision": "day",
         "lane": 1,
@@ -4236,52 +3596,51 @@
         1,
         1,
         1,
-        1,
         2,
         1,
+        4,
+        2,
+        2,
+        2,
         1,
-        1,
-        1,
-        1,
-        1,
-        4
+        5,
+        3
       ]
     },
     {
-      "ngram": "stock trading by members of congress",
-      "slug": "d42f218a0408665f",
-      "n": 6,
-      "day_peak": 5,
-      "party": "R",
+      "ngram": "bill is available",
+      "slug": "3f92dd7a8e07d01e",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
       "counts": {
-        "D": 2,
-        "R": 5,
+        "D": 3,
+        "R": 0,
         "I": 0
       },
       "family_counts": {
-        "D": 2,
-        "R": 5,
+        "D": 3,
+        "R": null,
         "I": null
       },
-      "family_count": 5,
-      "velocity": 3.68,
+      "family_count": 3,
+      "velocity": 1.68,
       "first_seen": {
-        "date": "2025-01-08",
-        "bioguide": "G000555",
-        "statement": "sha256:33daa61f21bf58623041ed1cb2170dba38f47123983cb4ea7ff064345985554c",
+        "date": "2025-01-07",
+        "bioguide": "V000128",
+        "statement": "sha256:f514182bcdfbef7d63af7444b33a1e5261aaf4ec9b8eacd44cb6f6ee99a53cb1",
         "tie": [],
         "precision": "day",
         "lane": 1,
         "corpus_start": "2025-01-01"
       },
-      "df_weight": 0.999,
+      "df_weight": 0.986,
       "series": [
-        1,
-        1,
-        1,
-        1,
-        1,
+        2,
+        3,
         4,
+        1,
+        1,
         1,
         1,
         2,
@@ -4289,35 +3648,454 @@
         1,
         1,
         1,
-        5
+        4,
+        3
       ]
     },
     {
-      "ngram": "dependent children from",
-      "slug": "488b8ced58ffb0d1",
+      "ngram": "years to come",
+      "slug": "62729ee9b1d09cef",
       "n": 3,
-      "day_peak": 5,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.62,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "C001136",
+        "statement": "sha256:24188353343d7f7b13581187eae846eb39d210cc2020ab3f6a5c32d08b4ab6e0",
+        "tie": [
+          "M001214"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.978,
+      "series": [
+        1,
+        2,
+        2,
+        3,
+        1,
+        2,
+        1,
+        2,
+        3,
+        2,
+        1,
+        1,
+        3,
+        3
+      ]
+    },
+    {
+      "ngram": "billions of dollars",
+      "slug": "ef73ccf05a80670c",
+      "n": 3,
+      "day_peak": 4,
+      "party": "D",
+      "counts": {
+        "D": 4,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 4,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 4,
+      "velocity": 1.56,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "B001282",
+        "statement": "sha256:b18b410b3dd04f5a5575b23ff81365889ca4aea0dbec6b31083515ebb5ec5bcb",
+        "tie": [
+          "M001163"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.964,
+      "series": [
+        7,
+        6,
+        4,
+        4,
+        1,
+        1,
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "ngram": "on the house floor",
+      "slug": "b1eb325706b9dd4d",
+      "n": 4,
+      "day_peak": 4,
+      "party": "D",
+      "counts": {
+        "D": 4,
+        "R": 3,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 4,
+        "R": 3,
+        "I": null
+      },
+      "family_count": 4,
+      "velocity": 1.51,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "C001103",
+        "statement": "sha256:d2568b132bfd2b841ac74de012b3baa61203ebe5c412a7fe2e6d644220df02b6",
+        "tie": [
+          "F000483",
+          "M001215",
+          "P000609"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.989,
+      "series": [
+        6,
+        2,
+        1,
+        1,
+        1,
+        3,
+        1,
+        2,
+        4,
+        3,
+        1,
+        6,
+        4,
+        4
+      ]
+    },
+    {
+      "ngram": "million in federal",
+      "slug": "b04cb6da38f47ab4",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 0,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": null,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.5,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "D000230",
+        "statement": "sha256:6ecd229d548f20bdc004beb83e7644fa41eca73dd786c69fdc40f205b2db420b",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.973,
+      "series": [
+        2,
+        1,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        2,
+        4,
+        5,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "generations to come",
+      "slug": "e5b2d728d6e0ccb4",
+      "n": 3,
+      "day_peak": 4,
+      "party": "D",
+      "counts": {
+        "D": 4,
+        "R": 2,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 4,
+        "R": 2,
+        "I": null
+      },
+      "family_count": 4,
+      "velocity": 1.47,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "A000375",
+        "statement": "sha256:66a25d211d70e1884845cf60752a6454fea29973a8b50c7cdfcd5ad5204cc9e4",
+        "tie": [
+          "B001285",
+          "M000194",
+          "M001204"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.978,
+      "series": [
+        4,
+        3,
+        1,
+        2,
+        1,
+        1,
+        1,
+        5,
+        1,
+        1,
+        2,
+        7,
+        6,
+        4
+      ]
+    },
+    {
+      "ngram": "and look forward",
+      "slug": "2565b8dc37521123",
+      "n": 3,
+      "day_peak": 3,
       "party": "R",
       "counts": {
         "D": 2,
-        "R": 5,
+        "R": 3,
         "I": 0
       },
       "family_counts": {
         "D": 2,
-        "R": 5,
+        "R": 3,
         "I": null
       },
-      "family_count": 5,
-      "velocity": 3.68,
+      "family_count": 3,
+      "velocity": 1.45,
       "first_seen": {
-        "date": "2025-01-09",
-        "bioguide": "F000466",
-        "statement": "sha256:c2673074e59f09f8a65972fff5b21bf846a60395c4d5d291c83cd0cb7817a056",
+        "date": "2025-01-02",
+        "bioguide": "B001260",
+        "statement": "sha256:de117e9698e1dd2e853d2c1e184f9584e8f0e59b7207d1e56c613df440c40380",
         "tie": [
-          "K000391",
-          "O000172"
+          "F000468"
         ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.979,
+      "series": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        3,
+        2,
+        3,
+        1,
+        1,
+        2,
+        3,
+        5,
+        3
+      ]
+    },
+    {
+      "ngram": "passed the house",
+      "slug": "5fdd08ccb514c98e",
+      "n": 3,
+      "day_peak": 4,
+      "party": "R",
+      "counts": {
+        "D": 2,
+        "R": 4,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 2,
+        "R": 6,
+        "I": null
+      },
+      "family_count": 6,
+      "velocity": 1.4,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "D000230",
+        "statement": "sha256:290fb868d7e59018b55f3bab60242f3d542214496edf1fcf2880ab9b4f86929a",
+        "tie": [
+          "T000478"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.974,
+      "series": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        8,
+        6,
+        4,
+        1,
+        1,
+        9,
+        4
+      ]
+    },
+    {
+      "ngram": "read the full text",
+      "slug": "9e7f786501c48ef2",
+      "n": 4,
+      "day_peak": 3,
+      "party": "R",
+      "counts": {
+        "D": 0,
+        "R": 3,
+        "I": 0
+      },
+      "family_counts": {
+        "D": null,
+        "R": 3,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.35,
+      "first_seen": {
+        "date": "2025-01-06",
+        "bioguide": "R000614",
+        "statement": "sha256:16603276656aee3046bd2a72984e9db4aa57bd32f315a4151b2cdf9fac781fd4",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.987,
+      "series": [
+        3,
+        2,
+        1,
+        2,
+        1,
+        3,
+        1,
+        2,
+        1,
+        3,
+        1,
+        2,
+        5,
+        3
+      ]
+    },
+    {
+      "ngram": "full bill text",
+      "slug": "533c110fb83896e6",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.35,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "C001103",
+        "statement": "sha256:07beaf43ab61b6ae7fb5d7211df4b6f0dc0378d87296eb95c480c8a2cba7fcfc",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.978,
+      "series": [
+        3,
+        2,
+        3,
+        1,
+        2,
+        2,
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        4,
+        3
+      ]
+    },
+    {
+      "ngram": "the next congress",
+      "slug": "28c0e38b7cdc0389",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.35,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "T000250",
+        "statement": "sha256:65e75acc520ef51787133a7104c630ca4841abcdc73857cad87bcf392cd41a37",
+        "tie": [],
         "precision": "day",
         "lane": 1,
         "corpus_start": "2025-01-01"
@@ -4326,42 +4104,282 @@
       "series": [
         1,
         1,
+        3,
+        2,
+        1,
+        4,
+        5,
+        3,
+        3,
+        2,
         1,
         1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        6,
-        1,
-        1,
-        1,
-        5
+        3,
+        3
       ]
     },
     {
-      "ngram": "the national security",
-      "slug": "9acc5c8fa7658531",
-      "n": 3,
+      "ngram": "look forward to working",
+      "slug": "4d9f2b9ca81f4bba",
+      "n": 4,
       "day_peak": 5,
-      "party": "R",
+      "party": "D",
       "counts": {
-        "D": 0,
-        "R": 5,
+        "D": 5,
+        "R": 1,
         "I": 0
       },
       "family_counts": {
-        "D": null,
-        "R": 5,
+        "D": 5,
+        "R": 1,
         "I": null
       },
       "family_count": 5,
-      "velocity": 3.68,
+      "velocity": 1.32,
       "first_seen": {
         "date": "2025-01-01",
         "bioguide": "K000400",
         "statement": "sha256:9c5c076ac62bac4cc95fd1059719cb1bdba3a6526a0621eb10e329b327be1427",
+        "tie": [
+          "H001089"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.956,
+      "series": [
+        2,
+        1,
+        2,
+        1,
+        3,
+        10,
+        5,
+        6,
+        2,
+        2,
+        2,
+        6,
+        9,
+        5
+      ]
+    },
+    {
+      "ngram": "senior member of",
+      "slug": "7cbcf61f8a7d8270",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.31,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "B001287",
+        "statement": "sha256:d1786a38671a5fa4450ad5f5a0f5d1f3e63ef88280043038a1ea4319fcfe2c46",
+        "tie": [
+          "D000623",
+          "G000386",
+          "H000874",
+          "K000367",
+          "S001156"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.953,
+      "series": [
+        4,
+        5,
+        1,
+        1,
+        1,
+        2,
+        3,
+        4,
+        3,
+        2,
+        1,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "ngram": "a senior member",
+      "slug": "f34a91c237c39881",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.31,
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "B001287",
+        "statement": "sha256:d1786a38671a5fa4450ad5f5a0f5d1f3e63ef88280043038a1ea4319fcfe2c46",
+        "tie": [
+          "D000623",
+          "K000367",
+          "S001156"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.953,
+      "series": [
+        2,
+        4,
+        1,
+        5,
+        1,
+        2,
+        1,
+        5,
+        2,
+        1,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ngram": "and i look forward",
+      "slug": "1c1cd014946ebc2f",
+      "n": 4,
+      "day_peak": 4,
+      "party": "D",
+      "counts": {
+        "D": 4,
+        "R": 2,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 4,
+        "R": 2,
+        "I": null
+      },
+      "family_count": 4,
+      "velocity": 1.3,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "C001133",
+        "statement": "sha256:b822b8f23045c92c8d3a25718a821ba1086adaecab366863553734f2813ea992",
+        "tie": [
+          "G000555",
+          "T000478"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.969,
+      "series": [
+        1,
+        5,
+        6,
+        4,
+        1,
+        1,
+        5,
+        4,
+        2,
+        1,
+        2,
+        4,
+        5,
+        4
+      ]
+    },
+    {
+      "ngram": "one step closer",
+      "slug": "60abf99f2848cf05",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 3,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 3,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.27,
+      "first_seen": {
+        "date": "2025-01-04",
+        "bioguide": "S001188",
+        "statement": "sha256:11598b5695ec158406970574ea0de9c6f6193a95125d57229dfe16e3cd1d1132",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.99,
+      "series": [
+        1,
+        1,
+        1,
+        5,
+        4,
+        4,
+        2,
+        3,
+        3,
+        1,
+        2,
+        1,
+        4,
+        3
+      ]
+    },
+    {
+      "ngram": "step closer to",
+      "slug": "93fd49b9e317a74f",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 2,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 2,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.2,
+      "first_seen": {
+        "date": "2025-01-04",
+        "bioguide": "S001188",
+        "statement": "sha256:11598b5695ec158406970574ea0de9c6f6193a95125d57229dfe16e3cd1d1132",
         "tie": [],
         "precision": "day",
         "lane": 1,
@@ -4371,18 +4389,247 @@
       "series": [
         1,
         1,
-        1,
-        1,
-        1,
+        2,
+        5,
+        4,
+        4,
+        2,
+        3,
+        4,
         1,
         2,
+        1,
+        4,
+        3
+      ]
+    },
+    {
+      "ngram": "spouses and dependent children",
+      "slug": "7a622db1046eb7ac",
+      "n": 4,
+      "day_peak": 3,
+      "party": "R",
+      "counts": {
+        "D": 0,
+        "R": 3,
+        "I": 0
+      },
+      "family_counts": {
+        "D": null,
+        "R": 3,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.14,
+      "first_seen": {
+        "date": "2025-01-08",
+        "bioguide": "P000595",
+        "statement": "sha256:4a53b331f1d44d036af2c2ec075164722b82ea447bb2c8bc116cba5a6d5d9d29",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.998,
+      "series": [
+        3,
+        1,
+        1,
         1,
         1,
         1,
         4,
         1,
         1,
-        5
+        1,
+        1,
+        1,
+        5,
+        3
+      ]
+    },
+    {
+      "ngram": "important step toward",
+      "slug": "3060ca3cd5d89ce4",
+      "n": 3,
+      "day_peak": 3,
+      "party": "R",
+      "counts": {
+        "D": 2,
+        "R": 3,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 2,
+        "R": 3,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 1.05,
+      "first_seen": {
+        "date": "2025-01-06",
+        "bioguide": "E000246",
+        "statement": "sha256:c22319edde8a08cfff810bc47eeac6ffb5d5846848e991bb00e4d4e01363f6d5",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.989,
+      "series": [
+        1,
+        5,
+        2,
+        1,
+        3,
+        5,
+        1,
+        6,
+        2,
+        1,
+        1,
+        2,
+        8,
+        3
+      ]
+    },
+    {
+      "ngram": "an important step",
+      "slug": "79f874be4a2748ec",
+      "n": 3,
+      "day_peak": 4,
+      "party": "R",
+      "counts": {
+        "D": 3,
+        "R": 4,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 4,
+        "I": null
+      },
+      "family_count": 4,
+      "velocity": 1.02,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "C001129",
+        "statement": "sha256:00bab941bd6cd2d9a928ec701f089b626358aba5ae658dd3def8d3aa518fed9a",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.971,
+      "series": [
+        8,
+        5,
+        2,
+        3,
+        2,
+        6,
+        3,
+        7,
+        3,
+        1,
+        1,
+        3,
+        9,
+        4
+      ]
+    },
+    {
+      "ngram": "make it easier",
+      "slug": "d9851f9f2bdfa87c",
+      "n": 3,
+      "day_peak": 3,
+      "party": "D",
+      "counts": {
+        "D": 3,
+        "R": 1,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 3,
+        "R": 1,
+        "I": null
+      },
+      "family_count": 3,
+      "velocity": 0.98,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "S000168",
+        "statement": "sha256:33e67961cfb5fbd241d712e5c0ca54d6a0e8dd075360862049f476c3c6ff0f7f",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.984,
+      "series": [
+        5,
+        1,
+        2,
+        1,
+        1,
+        1,
+        11,
+        2,
+        4,
+        1,
+        2,
+        3,
+        5,
+        3
+      ]
+    },
+    {
+      "ngram": "house of representatives",
+      "slug": "9462a6a32a8b0eec",
+      "n": 3,
+      "day_peak": 4,
+      "party": "R",
+      "counts": {
+        "D": 2,
+        "R": 4,
+        "I": 0
+      },
+      "family_counts": {
+        "D": 2,
+        "R": 6,
+        "I": null
+      },
+      "family_count": 6,
+      "velocity": 0.85,
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "C001133",
+        "statement": "sha256:b822b8f23045c92c8d3a25718a821ba1086adaecab366863553734f2813ea992",
+        "tie": [
+          "C001129",
+          "T000478",
+          "W000779"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.951,
+      "series": [
+        4,
+        1,
+        1,
+        2,
+        1,
+        5,
+        12,
+        10,
+        4,
+        1,
+        3,
+        6,
+        11,
+        4
       ]
     }
   ]
