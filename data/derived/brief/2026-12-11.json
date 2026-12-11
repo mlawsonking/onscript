@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "kind": "owners-brief",
+  "day": "2026-12-11",
+  "numbers": [
+    {
+      "name": "streak",
+      "value": 153,
+      "status": "green",
+      "last_missed": "2026-07-10",
+      "temporal_state": "today",
+      "measured_day": "2026-12-10",
+      "lag_days": 0,
+      "published_record_days": 153,
+      "unattended_streak": 30,
+      "unattended_since": "2026-11-11",
+      "note": "site today: newest published day 2026-12-10 for product day 2026-12-10 (lag 0); 153 consecutive days with a published record; 30 consecutive clean unattended runs (ops.unattended_streak)"
+    },
+    {
+      "name": "spend",
+      "value": 0.1476,
+      "projected": 0.4159,
+      "status": "green",
+      "governor": "nominal",
+      "ledger_days": 10,
+      "note": "$0.1476 MTD, $0.42 projected month-end (green <= $8); governor nominal"
+    },
+    {
+      "name": "coverage",
+      "day": "2026-12-10",
+      "scored_age_days": 1,
+      "parties": {
+        "D": {
+          "statements": 71,
+          "median": 85.0,
+          "share": 0.835,
+          "status": "green",
+          "baseline_method": "trailing 6-week same-weekday median"
+        },
+        "R": {
+          "statements": 37,
+          "median": 42.5,
+          "share": 0.871,
+          "status": "green",
+          "baseline_method": "trailing 6-week same-weekday median"
+        }
+      },
+      "status": "green",
+      "freshness": {
+        "age_hours": 23.39,
+        "day": "2026-12-11",
+        "status": "green"
+      },
+      "excluded_reports": 0,
+      "skipped_days": [],
+      "note": "2026-12-10 (1d): D 71/85=84% R 37/42=87% of own same-weekday baseline (green >= 60%); upstream 23.4h (green < 36h)"
+    },
+    {
+      "name": "verifier_drop",
+      "value": 0.2609,
+      "dropped": 6,
+      "offered": 23,
+      "quorum_short_candidates": 7,
+      "all_candidates": {
+        "dropped": 13,
+        "offered": 30,
+        "rate": 0.4333
+      },
+      "unclassified_rows": [],
+      "unmeasured_rows": 0,
+      "status": "red",
+      "note": "6/23 quorum-eligible claims dropped over 7d (green < 25%); 7 quorum-short candidates not counted (all candidates: 13/30)"
+    },
+    {
+      "name": "reach",
+      "value": null,
+      "status": "manual",
+      "note": "monthly hand count (followers + sessions + citations) — not machine-collected"
+    }
+  ],
+  "reds": [
+    "verifier_drop"
+  ],
+  "unknowns": [],
+  "degraded_days": [],
+  "top_phrase": {
+    "ngram": "the 120th congress",
+    "party": "D",
+    "day_peak": 12,
+    "day": "2026-12-09"
+  },
+  "shelf": {
+    "dark": [
+      "annotation_packet",
+      "archive",
+      "authors_vessels",
+      "awards",
+      "bill_brand",
+      "concordance",
+      "credit_claim",
+      "duet",
+      "eval_table",
+      "floor",
+      "memo_cadence_flag",
+      "memory_hole",
+      "nomenclature_tags",
+      "off_script_alerts",
+      "public_api",
+      "silence_board",
+      "upstream_graph"
+    ],
+    "released": [
+      "owners_brief",
+      "party_columns",
+      "phrase_search"
+    ]
+  },
+  "headline": "RED: verifier_drop"
+}
