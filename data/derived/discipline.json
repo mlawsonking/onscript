@@ -3501,19 +3501,24 @@
       "index": 0.7475
     },
     "2026-12-09": {
-      "statements": 161,
-      "on_message_units": 109,
-      "index": 0.677
-    },
-    "2026-12-10": {
       "statements": 162,
       "on_message_units": 110,
       "index": 0.679
     },
+    "2026-12-10": {
+      "statements": 163,
+      "on_message_units": 111,
+      "index": 0.681
+    },
     "2026-12-11": {
-      "statements": 104,
-      "on_message_units": 82,
-      "index": 0.7885
+      "statements": 132,
+      "on_message_units": 95,
+      "index": 0.7197
+    },
+    "2026-12-12": {
+      "statements": 9,
+      "on_message_units": 8,
+      "index": 0.8889
     }
   },
   "I": {
@@ -8555,9 +8560,14 @@
       "index": 0.7662
     },
     "2026-12-11": {
-      "statements": 62,
-      "on_message_units": 52,
-      "index": 0.8387
+      "statements": 82,
+      "on_message_units": 65,
+      "index": 0.7927
+    },
+    "2026-12-12": {
+      "statements": 5,
+      "on_message_units": 4,
+      "index": 0.8
     }
   },
   "schema_version": 1,
@@ -8566,13 +8576,13 @@
   "min_statements": 10,
   "min_statements_note": "A party-day with fewer statements than this cannot carry an interpretable share: the ratio saturates at 1.0 on thin days, and most of the 1.0 readings below come from days in single digits. The floor is stamped, not applied: the values below are the raw per-day measurements and are not rewritten. The authority is config.CONCORDANCE_MIN_STATEMENTS.",
   "days_below_min_statements": {
-    "D": 158,
+    "D": 159,
     "I": 313,
-    "R": 189
+    "R": 190
   },
   "window": {
     "start": "2025-01-03",
-    "end": "2026-12-11",
+    "end": "2026-12-12",
     "epoch_authority": "config.STAGE1_EPOCH"
   }
 }
