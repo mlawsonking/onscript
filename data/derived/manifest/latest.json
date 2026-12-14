@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "run_id": "collect-2026-12-13",
+  "run_id": "collect-2026-12-14",
   "kind": "deterministic",
-  "generated_at": "2026-12-13T08:07:33Z",
+  "generated_at": "2026-12-14T01:17:17Z",
   "focus_day": "2026-12-12",
   "focus_cursor": {
     "day": "2026-12-12",
@@ -27,12 +27,12 @@
   ],
   "source_freshness": {
     "ok": true,
-    "pushed_at": "2026-12-12T20:26:19Z",
-    "age_hours": 11.68
+    "pushed_at": "2026-12-13T19:46:07Z",
+    "age_hours": 5.52
   },
   "normalize": {
-    "in": 93981,
-    "kept": 93941,
+    "in": 94006,
+    "kept": 93966,
     "rejects": 40,
     "joint_groups": 195,
     "near_joint_groups": 3367,
@@ -40,17 +40,17 @@
     "syndicated": 63
   },
   "phrase_engine": {
-    "candidates": 345405,
+    "candidates": 345410,
     "df_boilerplate": 73,
-    "ledger_entries": 345332
+    "ledger_entries": 345337
   },
   "per_party": {
     "D": {
-      "statements_in": 55541,
+      "statements_in": 55556,
       "members_covered": 263
     },
     "R": {
-      "statements_in": 37755,
+      "statements_in": 37765,
       "members_covered": 276
     },
     "I": {
@@ -59,11 +59,11 @@
     }
   },
   "derived": {
-    "ledger_entries": 345332,
+    "ledger_entries": 345337,
     "phrase_pages": 0,
     "focus_day": "2026-12-12",
-    "focus_day_write": "written",
-    "focus_day_top_phrases": 0,
+    "focus_day_write": "skipped-final",
+    "focus_day_top_phrases": null,
     "coverage_years": [
       "2025",
       "2026"
@@ -73,16 +73,16 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 7.1,
-    "mirror_pull": 13.1,
-    "normalize": 1746.2,
-    "ledger_build": 1692.7
+    "restore": 7.6,
+    "mirror_pull": 14.0,
+    "normalize": 1749.4,
+    "ledger_build": 1629.0
   },
   "span_scan": {
-    "person_spans_calls": 270406,
-    "person_spans_s": 404.5472105608603,
-    "admitted_form_scans": 270406,
-    "admitted_form_s": 7.145950923856844
+    "person_spans_calls": 270495,
+    "person_spans_s": 397.9948651538407,
+    "admitted_form_scans": 270495,
+    "admitted_form_s": 7.285638210050365
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",
