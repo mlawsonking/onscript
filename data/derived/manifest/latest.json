@@ -2,14 +2,14 @@
   "schema_version": 1,
   "run_id": "collect-2026-12-14",
   "kind": "deterministic",
-  "generated_at": "2026-12-14T01:17:17Z",
+  "generated_at": "2026-12-14T19:55:55Z",
   "focus_day": "2026-12-12",
   "focus_cursor": {
     "day": "2026-12-12",
     "requested": "2026-12-12",
     "clamped": false,
     "future": false,
-    "reason": "the newest day in the corpus is the product day"
+    "reason": "the corpus ends at 2026-12-12, behind the product day 2026-12-13"
   },
   "day_sweep": {
     "window": [
@@ -28,7 +28,7 @@
   "source_freshness": {
     "ok": true,
     "pushed_at": "2026-12-13T19:46:07Z",
-    "age_hours": 5.52
+    "age_hours": 24.16
   },
   "normalize": {
     "in": 94006,
@@ -73,16 +73,16 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 7.6,
-    "mirror_pull": 14.0,
-    "normalize": 1749.4,
-    "ledger_build": 1629.0
+    "restore": 9.4,
+    "mirror_pull": 27.1,
+    "normalize": 2673.3,
+    "ledger_build": 2345.3
   },
   "span_scan": {
     "person_spans_calls": 270495,
-    "person_spans_s": 397.9948651538407,
+    "person_spans_s": 585.9437127188498,
     "admitted_form_scans": 270495,
-    "admitted_form_s": 7.285638210050365
+    "admitted_form_s": 9.145179540697427
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",
