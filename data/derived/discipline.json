@@ -3221,14 +3221,14 @@
       "index": 0.8393
     },
     "2026-10-14": {
-      "statements": 71,
-      "on_message_units": 61,
-      "index": 0.8592
+      "statements": 73,
+      "on_message_units": 62,
+      "index": 0.8493
     },
     "2026-10-15": {
-      "statements": 93,
+      "statements": 94,
       "on_message_units": 72,
-      "index": 0.7742
+      "index": 0.766
     },
     "2026-10-16": {
       "statements": 105,
@@ -3296,9 +3296,9 @@
       "index": 0.7794
     },
     "2026-10-29": {
-      "statements": 83,
-      "on_message_units": 63,
-      "index": 0.759
+      "statements": 84,
+      "on_message_units": 64,
+      "index": 0.7619
     },
     "2026-10-30": {
       "statements": 71,
@@ -3381,9 +3381,9 @@
       "index": 1.0
     },
     "2026-11-15": {
-      "statements": 3,
-      "on_message_units": 2,
-      "index": 0.6667
+      "statements": 4,
+      "on_message_units": 3,
+      "index": 0.75
     },
     "2026-11-16": {
       "statements": 62,
@@ -3496,34 +3496,39 @@
       "index": 0.7763
     },
     "2026-12-08": {
-      "statements": 100,
-      "on_message_units": 75,
-      "index": 0.75
+      "statements": 101,
+      "on_message_units": 76,
+      "index": 0.7525
     },
     "2026-12-09": {
-      "statements": 164,
+      "statements": 165,
       "on_message_units": 112,
-      "index": 0.6829
+      "index": 0.6788
     },
     "2026-12-10": {
-      "statements": 164,
-      "on_message_units": 112,
-      "index": 0.6829
+      "statements": 166,
+      "on_message_units": 113,
+      "index": 0.6807
     },
     "2026-12-11": {
-      "statements": 157,
-      "on_message_units": 110,
-      "index": 0.7006
+      "statements": 163,
+      "on_message_units": 112,
+      "index": 0.6871
     },
     "2026-12-12": {
-      "statements": 14,
-      "on_message_units": 13,
-      "index": 0.9286
+      "statements": 15,
+      "on_message_units": 14,
+      "index": 0.9333
     },
     "2026-12-14": {
-      "statements": 51,
-      "on_message_units": 38,
-      "index": 0.7451
+      "statements": 92,
+      "on_message_units": 67,
+      "index": 0.7283
+    },
+    "2026-12-15": {
+      "statements": 92,
+      "on_message_units": 70,
+      "index": 0.7609
     }
   },
   "I": {
@@ -8560,19 +8565,19 @@
       "index": 0.77
     },
     "2026-12-10": {
-      "statements": 80,
-      "on_message_units": 61,
-      "index": 0.7625
+      "statements": 81,
+      "on_message_units": 62,
+      "index": 0.7654
     },
     "2026-12-11": {
-      "statements": 96,
-      "on_message_units": 73,
-      "index": 0.7604
+      "statements": 97,
+      "on_message_units": 74,
+      "index": 0.7629
     },
     "2026-12-12": {
-      "statements": 8,
-      "on_message_units": 6,
-      "index": 0.75
+      "statements": 10,
+      "on_message_units": 7,
+      "index": 0.7
     },
     "2026-12-13": {
       "statements": 1,
@@ -8580,9 +8585,14 @@
       "index": 1.0
     },
     "2026-12-14": {
-      "statements": 40,
-      "on_message_units": 25,
-      "index": 0.625
+      "statements": 62,
+      "on_message_units": 42,
+      "index": 0.6774
+    },
+    "2026-12-15": {
+      "statements": 70,
+      "on_message_units": 51,
+      "index": 0.7286
     }
   },
   "schema_version": 1,
@@ -8593,11 +8603,11 @@
   "days_below_min_statements": {
     "D": 158,
     "I": 313,
-    "R": 191
+    "R": 190
   },
   "window": {
     "start": "2025-01-03",
-    "end": "2026-12-14",
+    "end": "2026-12-15",
     "epoch_authority": "config.STAGE1_EPOCH"
   }
 }
