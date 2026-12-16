@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Every finding OnScript published in 2026 stood next to tests that failed. This is the shelf where those tests went: what each one asked, how it was tested, and why it did not become a finding.">
+<title>OnScript · The Shelf: What We Tested This Year and Did Not Publish</title>
+<link rel="canonical" href="https://onscript.news/essays/graveyard-2026.html">
+<link rel="alternate" type="application/atom+xml" title="OnScript daily feed" href="https://onscript.news/feed.xml">
+<link rel="alternate" type="application/atom+xml" title="OnScript corrections feed" href="https://onscript.news/corrections/feed.xml">
+<link rel="alternate" type="application/atom+xml" title="OnScript watchlist alerts" href="https://onscript.news/alerts/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OnScript">
+<meta property="og:title" content="OnScript · The Shelf: What We Tested This Year and Did Not Publish">
+<meta property="og:description" content="Every finding OnScript published in 2026 stood next to tests that failed. This is the shelf where those tests went: what each one asked, how it was tested, and why it did not become a finding.">
+<meta property="og:url" content="https://onscript.news/essays/graveyard-2026.html">
+<meta property="og:image" content="https://onscript.news/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OnScript automated measurement of observed congressional language.">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root{
+  --ink:#1a1a1a; --muted:#5a5a5a; --faint:#707070; --line:#e2e2e2;
+  --bg:#fbfbf9; --panel:#ffffff; --accent:#333;
+  --blue:#2b4c7e; --blue-bg:#eef2f8; --blue-line:#c7d6ea;
+  --red:#8a2f2f; --red-bg:#f8eeee; --red-line:#e6cccc;
+  --warn-bg:#fff6e0; --warn-line:#e8cf8a; --warn-ink:#6b4e00;
+  /* S67-5. Values that used to be written inline at their one use site. They are named here so the
+     dark block can move them; a literal left in a rule is a rule that only has a light theme. */
+  --rowhover:#faf9f6; --code-bg:#f6f5f1; --code-ink:#2a2a2a;
+  --neutral-bg:#eeeeee; --neutral-ink:#555555;
+  --mark-bg:#fff2ab; --ok:#1a7f37; --ok-line:#b7e0c0; --no-line:#e6b8b8;
+  --grid:#ececec; --axis:#cccccc; --axistext:#8a8a8a;
+}
+/* S67-5. A dark reader gets the same instrument, not a second design: the type, the density and the
+   two party hues survive; only the surfaces they sit on invert. Blue and red are LIGHTENED rather
+   than reused, because #2b4c7e on a near-black panel is a smudge and the party cue is load-bearing
+   (Article IV: neither party may be the more legible one). Contrast is checked in
+   tests/test_s67_dark_theme.py rather than eyeballed. */
+@media (prefers-color-scheme: dark){
+  :root{
+    --ink:#e8e6e1; --muted:#a6a29b; --faint:#8e8a84; --line:#33322f;
+    --bg:#14140f; --panel:#1c1c18; --accent:#d8d5cf;
+    --blue:#8fb4e8; --blue-bg:#1b2534; --blue-line:#33507d;
+    --red:#e79b9b; --red-bg:#301d1d; --red-line:#7d3d3d;
+    --warn-bg:#2e2513; --warn-line:#6b5620; --warn-ink:#f0d99a;
+    --rowhover:#22221d; --code-bg:#20201b; --code-ink:#d6d3cd;
+    --neutral-bg:#2a2a25; --neutral-ink:#b3afa8;
+    --mark-bg:#6a5a12; --ok:#7fca94; --ok-line:#2f5c3b; --no-line:#7a4141;
+    --grid:#2c2c27; --axis:#4a4944; --axistext:#8e8a84;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+.skip-link{position:absolute; left:12px; top:8px; z-index:10; padding:8px 12px; background:var(--panel);
+  color:var(--ink); border:2px solid var(--ink); transform:translateY(-150%)}
+.skip-link:focus{transform:translateY(0)}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.6; font-size:17px;
+}
+.wrap{max-width:1000px; margin:0 auto; padding:0 20px 80px}
+a{color:var(--blue); text-decoration:none}
+a:hover{text-decoration:underline}
+header.site{border-bottom:2px solid var(--ink); margin-bottom:8px; padding:22px 0 12px}
+header.site .brand{font-size:30px; font-weight:800; letter-spacing:-0.02em; color:var(--ink)}
+header.site .brand a{color:var(--ink)}
+header.site .tag{color:var(--muted); font-size:15px; margin-top:2px; font-style:italic}
+nav.top{display:flex; flex-wrap:wrap; gap:16px; padding:10px 0; border-bottom:1px solid var(--line);
+  margin-bottom:26px; font-size:15px}
+nav.top a{color:var(--muted)}
+nav.top a:hover{color:var(--ink)}
+h1{font-size:26px; line-height:1.25; margin:26px 0 6px; letter-spacing:-0.01em}
+h2{font-size:20px; margin:34px 0 10px; padding-bottom:5px; border-bottom:1px solid var(--line)}
+h3{font-size:17px; margin:22px 0 8px}
+p{margin:10px 0}
+.subhead{color:var(--muted); font-size:15px; margin-top:0}
+.mono,code,.sha{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+.sha{font-size:12px; color:var(--faint); word-break:break-all}
+.muted{color:var(--muted)}
+.faint{color:var(--faint)}
+small{font-size:13px}
+
+.banner{border:1px solid var(--warn-line); background:var(--warn-bg); color:var(--warn-ink);
+  border-radius:6px; padding:10px 14px; margin:16px 0; font-size:14.5px}
+.banner strong{color:var(--warn-ink)}
+
+.lines{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:18px 0 8px}
+@media(max-width:720px){.lines{grid-template-columns:1fr}}
+.line{border:1px solid var(--line); border-radius:8px; background:var(--panel); padding:16px 18px}
+.line.D{border-top:4px solid var(--blue)}
+.line.R{border-top:4px solid var(--red)}
+.line .who{font-weight:700; font-size:15px; text-transform:uppercase; letter-spacing:.04em}
+.line.D .who{color:var(--blue)}
+.line.R .who{color:var(--red)}
+.line .composite{margin:8px 0 0; font-size:17px; line-height:1.55}
+.line .cnote{margin:8px 0 0; font-size:12.5px; color:var(--faint); font-style:italic}
+.line .nocite{margin:12px 0 0; font-size:13px; color:var(--faint)}
+.line .metaflags{margin-top:8px; font-size:12.5px; color:var(--faint)}
+
+.duet{margin:18px 0 26px; padding:14px; border:1px solid var(--line); border-radius:8px}
+.duet-head{margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed var(--line)}
+/* The phrase is code-computed, so it is set in the UI's own voice (mono, unquoted) and never in
+   quotation marks — typographic quotes here would read as "a member said this". */
+.duet-phrase{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; color:var(--ink)}
+.duet .line{padding:0}
+.duet .rlabel{margin-bottom:8px}
+.receipts{margin-top:14px; padding-top:12px; border-top:1px dashed var(--line)}
+.receipts .rlabel{font-size:11.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); margin-bottom:8px}
+.receipt{margin:0 0 12px; padding-left:12px; border-left:3px solid var(--line)}
+.line.D .receipt{border-left-color:var(--blue-line)}
+.line.R .receipt{border-left-color:var(--red-line)}
+.receipt .rhead{font-size:13px; color:var(--muted); margin-bottom:2px}
+.receipt .rcount{font-weight:700; color:var(--ink)}
+.receipt .quote{font-size:14.5px; color:var(--ink)}
+.receipt .quote:before{content:"\201C"} .receipt .quote:after{content:"\201D"}
+.receipt .rtopics{font-size:12px; color:var(--faint); margin-top:2px}
+.receipt ul.cites{list-style:none; margin:6px 0 0; padding:0; font-size:12.5px}
+.receipt ul.cites li{margin:8px 0 0; color:var(--ink)}
+.receipt ul.cites li:first-child{margin-top:4px}
+.receipt .citemeta{font-size:12px; color:var(--muted); margin-top:2px}
+.receipt .rmore{font-size:11.5px; color:var(--faint); margin-top:6px}
+.receipt .claim-correction{margin:7px 0; padding:7px 9px; border:1px solid var(--warn-line);
+  background:var(--warn-bg); color:var(--warn-ink); font-size:12px}
+.receipt ul.cites a{color:var(--blue)}
+.receipt .quote mark.keyspan{background:var(--mark-bg); color:inherit; padding:0 1px; border-radius:2px}
+.receipt .rtests{margin:5px 0 2px; display:flex; flex-wrap:wrap; gap:5px}
+.tchip{display:inline-block; font-size:10.5px; font-weight:600; padding:0 6px; border-radius:9px;
+       border:1px solid var(--line); white-space:nowrap; line-height:1.7}
+.tchip.ok{color:var(--ok); border-color:var(--ok-line)}
+.tchip.no{color:var(--red); border-color:var(--no-line)}
+.tchip.info{color:var(--muted)}
+
+.scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+table{border-collapse:collapse; width:100%; font-size:14.5px}
+th,td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:middle}
+th{font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--faint); font-weight:600; white-space:nowrap}
+td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
+tr:hover td{background:var(--rowhover)}
+.pill{display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:10px; line-height:1.5}
+.pill.D{background:var(--blue-bg); color:var(--blue)}
+.pill.R{background:var(--red-bg); color:var(--red)}
+.pill.I{background:var(--neutral-bg); color:var(--neutral-ink)}
+.nomtag{display:inline-block; font-size:10.5px; font-weight:600; padding:0 6px; margin-left:6px;
+        border:1px solid var(--line); border-radius:9px; color:var(--muted); background:var(--panel);
+        white-space:nowrap; vertical-align:1px; cursor:help}
+.spark{display:block}
+.pcols{display:flex; gap:20px; flex-wrap:wrap}
+.pcol{flex:1 1 300px; min-width:0}
+.pcol h3{font-size:14px; margin:0 0 6px; font-weight:600}
+ol.pcol-list{list-style:none; margin:0; padding:0; font-size:14px}
+ol.pcol-list li{padding:6px 0; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; align-items:baseline; gap:6px}
+.pcount{display:inline-block; min-width:24px; font-weight:700; font-variant-numeric:tabular-nums}
+
+.nav-pn{display:flex; justify-content:space-between; gap:12px; margin:26px 0; font-size:15px}
+ul.daylist{list-style:none; margin:0 0 22px; padding:0; display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:2px 16px; font-size:14.5px}
+ul.daylist li{padding:5px 0; border-bottom:1px solid var(--line)}
+.chartbox{border:1px solid var(--line); border-radius:8px; background:var(--panel); padding:12px; margin:16px 0}
+.legend{font-size:13px; color:var(--muted); margin:6px 0 0}
+.legend .sw{display:inline-block; width:22px; height:0; border-top:3px solid; vertical-align:middle; margin-right:5px}
+
+.kv{display:grid; grid-template-columns:auto 1fr; gap:4px 16px; font-size:14.5px; margin:10px 0}
+.kv dt{color:var(--faint)}
+.kv dd{margin:0}
+@media(max-width:520px){.kv{grid-template-columns:1fr; gap:0}.kv dd{margin-bottom:8px}}
+
+pre.prompt{white-space:pre-wrap; word-wrap:break-word; background:var(--code-bg); border:1px solid var(--line);
+  border-radius:6px; padding:12px 14px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13px; line-height:1.5; color:var(--code-ink); overflow-x:auto}
+.promptmeta{font-size:12.5px; color:var(--faint); margin:4px 0 2px}
+
+ul.tight{margin:8px 0; padding-left:22px}
+ul.tight li{margin:3px 0}
+
+/* S67-7a. The essays surface. Same shell, same density, no second design language. */
+ul.elabels{list-style:none; margin:12px 0 18px; padding:10px 14px; border:1px solid var(--line);
+  border-radius:8px; background:var(--panel); font-size:13.5px}
+ul.elabels li{margin:3px 0}
+ul.elist{list-style:none; margin:18px 0; padding:0}
+ul.elist li{padding:10px 0; border-bottom:1px solid var(--line)}
+/* S72. Essay figures. A committed image and its caption, nothing that loads or runs off-site. */
+figure.essay-figure{margin:22px 0; padding:0}
+figure.essay-figure img{display:block; max-width:100%; height:auto; border:1px solid var(--line);
+  border-radius:8px; background:var(--panel)}
+figure.essay-figure figcaption{margin-top:8px; font-size:13px; line-height:1.5; color:var(--muted)}
+
+/* S67-1. Progressive disclosure. The method blocks are still on the page and still one click from
+   the composites; they are simply no longer the first thing a stranger reads. */
+details.method{border:1px solid var(--line); border-radius:8px; background:var(--panel);
+  margin:18px 0; padding:0}
+details.method>summary{cursor:pointer; padding:11px 14px; font-size:14.5px; font-weight:600;
+  color:var(--ink); list-style:none}
+details.method>summary::-webkit-details-marker{display:none}
+details.method>summary:before{content:"\25B8"; color:var(--faint); margin-right:8px; font-size:12px}
+details.method[open]>summary:before{content:"\25BE"}
+details.method>summary:focus-visible{outline:2px solid var(--blue); outline-offset:-2px}
+details.method .dbody{padding:0 14px 12px}
+details.method .dbody>section:first-child h2:first-child,
+details.method .dbody h2:first-child{margin-top:6px}
+
+/* S67-1/S67-2. The front door and the two exemplar charts. Equal columns are an Article IV
+   requirement, not a layout preference: one party rendered wider is a claim. */
+.frontdoor{font-size:19px; line-height:1.5; margin:18px 0 4px; color:var(--ink)}
+.frontdoor-links{font-size:14.5px; color:var(--muted); margin:0 0 6px}
+.exemplars{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:14px 0 6px}
+@media(max-width:720px){.exemplars{grid-template-columns:1fr}}
+.exemplar h3{font-size:14px; margin:0 0 4px; font-weight:600}
+.exemplar .xphrase{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:14px;
+  font-weight:700; word-break:break-word}
+.exemplar .xempty{color:var(--faint); font-size:14px; margin:10px 0}
+.selrule{font-size:12.5px; color:var(--faint); margin:4px 0 0}
+.surface{font-size:15px; margin:2px 0 0; color:var(--ink)}
+.surface .slabel{font-size:11.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint);
+  margin-right:6px}
+.normkey{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; color:var(--faint)}
+
+footer.site{border-top:1px solid var(--line); margin-top:50px; padding-top:16px; color:var(--faint); font-size:13px}
+footer.site a{color:var(--muted)}</style>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="wrap">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site">
+  <div class="brand"><a href="../index.html">OnScript</a></div>
+  <div class="tag">Observed congressional language, rendered as two cited automated composites.</div>
+</header>
+<nav class="top" aria-label="Primary"><a href="../index.html">Today</a><a href="../day/index.html">Days</a><a href="../phrases/index.html">Phrases</a><a href="../api/index.html">Data</a><a href="../corrections/index.html">Corrections</a><a href="../status/index.html">Status</a><a href="../phrases/search.html">Search</a><a href="../posts.html">Posts</a><a href="../essays/index.html">Essays</a><a href="../methodology.html">Methodology</a><a href="../about.html">About</a></nav>
+<main id="main-content">
+<p class="promptmeta">Automated measurement. Composite prose is generated from claims selected and counted by code.</p>
+<h1>The Shelf: What We Tested This Year and Did Not Publish</h1><p class="subhead">Every finding OnScript published in 2026 stood next to tests that failed. This is the shelf where those tests went: what each one asked, how it was tested, and why it did not become a finding.</p><p class="muted"><small>By Michael King &middot; 2026-12-15</small></p><ul class="elabels"><li><strong>pre-registered</strong> <span class="faint">The direction was recorded before the measurement ran.</span></li><li><strong>symmetric-instrument</strong> <span class="faint">Both parties passed through the same pipeline and thresholds.</span></li><li><strong>correlation-not-cause</strong> <span class="faint">A measured association. No causal claim is made.</span></li></ul><p>OnScript publishes a finding only after it passes a test we wrote down before we ran it. Most tests do not pass. This piece lists the ones that failed or were held this year, one entry each, with the reason. None of them is a finding and none should be quoted as one. They are here so that anyone deciding whether to trust what we did publish can see what we threw out, and why.</p><h2>How to read an entry</h2><p>Each hypothesis was registered before it was measured: the question, the test, the threshold it had to clear, and the minimum sample. Every test ran on both parties with the same rule. Refuted means the effect was not there at the size we said would matter. Artifact means a signal appeared, but it came from how we measured rather than from what members said. Held means a measurement stands but a condition we set for publishing it failed.</p><p>Our press-release corpus is two datasets in the same public mirror, joined at 2021-01-03: an imported archive covering 2013 to 2020, and a newer scraper after it. We call each one a lane. When we found that seam in July, we re-ran every verdict that had produced a number inside one lane at a time. Each entry below was either re-run that way or measured inside one lane from the start, and none moved toward a positive result. The receipts at the bottom are the records of each verdict, with their dates.</p><h2>Refuted</h2><p>**Does leadership start the talking points? Refuted.** The theory: big talking points begin in a leadership office and the rank and file repeat them. The test: for every phrase that reached 20 or more offices on a single day within a Congress, find the office that said it first. Offices holding the nine core leadership titles had to be first at least 3 times as often as their share of all press releases, in both halves of each lane. They were first at 0.82 times their share in 2013 to 2016 (2,460 qualifying phrases, counted once per Congress) and 0.89 times in 2017 to 2020 (12,702 phrases), then 1.61 times in 2021 to 2023 (1,510 phrases) and 0.95 times in 2024 to 2026 (844 phrases). Every cell met its sample floor. One variant counts leadership as first whenever it is among the offices using a phrase on its first day; that ratio runs from 1.92 to 2.67 across the same four periods, still under 3. We did not register that question.</p><p>**Does a safe seat change how a member talks? Refuted in the House.** The theory came in two opposite versions: a safe seat frees a member&#x27;s own voice, or it lets the party script take over. Either direction would have counted. The test: each member&#x27;s margin of victory against their on-script index (how much of their language is phrasing their party shared widely), as a rank correlation (Spearman&#x27;s rho) within each chamber. A cell needed at least 100 members, and a result needed a correlation of at least 0.20 in size, statistically significant, with the same sign in both halves of a lane. All four House cells came in under that bar: 0.004 for 2013 to 2016 (399 members), -0.041 for 2017 to 2020 (510), -0.107 for 2021 to 2022 (226), and -0.122 for 2023 to 2026 (422). That last number is statistically significant (p = 0.012) and below the size we registered as meaningful. The Senate could not be tested: no Senate cell reached 100 members, and the older lane carried press releases from only 2 senators for 2013 to 2016.</p><h2>Killed by a placebo</h2><p>A placebo here means running the same test where the effect should not exist. If the result shows up there too, the original result was not about what we thought.</p><p>**Does bipartisan language fade before elections? Artifact.** The theory: members talk less about working across the aisle as an election approaches. The test: a dip in bipartisan-signaling language in the 90 days before Election Day and a rebound after, in every cycle. The dip appeared in 6 of 6 election cycles. Then we ran the same test on odd years with a fake November election, and the same dip appeared in every odd year we tested, 7 of 7. Re-run so that no cycle crossed the seam (the 2020 cycle was dropped because its window does), the result was 5 of 5 real cycles and 7 of 7 placebo years. The election framing is dead. Whether the dip is an autumn pattern instead was a separate question, so we registered it before testing it, at data/reference/search/s1_10a-registration.json. The test asked whether autumn sits below spring, below summer, and below the average of summer and winter, in at least 11 of 12 years. It held in 8. Autumn was below summer in 10 years and below spring in 8. That reframe is refuted too, and it is buried here beside the theory it replaced.</p><p>**Does shutdown blame point outward? Refuted.** The theory: during a government shutdown, each party&#x27;s blame language points at the other side. The first result said yes, about 95 percent outward. But the placebo had been run on how often blame language appeared, not on the outward share in the headline. Run on the headline number across 10 matched windows with no shutdown: for Democratic statements, 74 of 74 blame units pointed outward (100.0 percent), against 291 of 301 during shutdowns (96.7 percent); for Republican statements, 16 of 18 (88.9 percent), against 196 of 208 during shutdowns. The measure pointed outward with or without a shutdown, because of how it was built. The same language also fired in 8 of 11 September to November windows with no shutdown, which is what a budget-season pattern would produce. The rule we took from it: the placebo runs on the exact number in the headline.</p><p>**Are attack lines recycled more than celebrations? Artifact.** The theory: within each party, language condemning something is reused across the party&#x27;s statements more than language celebrating something. The test: the share of each group&#x27;s four- to six-word phrases that appear again in another statement of the same group, with groups matched in size, per party and per lane (2013 to 2020 and 2021 to 2026). The real gap in that share was significant in 3 of 4 party-and-lane cells, from 0.049 to 0.135. The placebo split the condemnation word list itself into two arbitrary halves and measured the same gap between them: 0.136 to 0.218, larger than the real one. A narrower word list produces more self-similar text, whatever the tone.</p><h2>Artifacts of the instrument</h2><p>**Do talking points move faster and die sooner? Artifact.** Both parts first came back confirmed, and both were produced by how we stored the data. Our phrase ledger was kept one Congress at a time, and each Congress begins in an odd year. A phrase first seen in a Congress&#x27;s first year had up to two years to reach its peak; one first seen in the second year did not. The median days from first appearance to peak, capped at 60, was 60 in first years and 3 in second years (23,117 and 13,872 phrases, 2013 to 2026). The trend was that sawtooth, and lifespans were cut off at the same boundary. The pattern held inside each lane separately, so the per-Congress storage caused it, not the seam. A redefined version that measures bursts on a merged series is a separate ledger entry and is not part of this shelf.</p><p>**Is the State of the Union the one shared day? Artifact, then refuted.** The theory: State of the Union night is when both parties use the same words, and that shared window is shrinking. The first run found that the year&#x27;s peak day for phrases shared across parties was not the State of the Union (in 2013 it fell on October 29, in 2019 on April 2), because procedural boilerplate on high-volume days dominated the count. Re-run inside each lane, the shared window showed no decline in either one.</p><h2>Held</h2><p>**Do minority-party talking points last longer? Held.** The theory: a party&#x27;s coordinated phrases stay in circulation longer when it is in the House minority. A first measurement cleared its threshold, but it could not tell majority status from party: in the older lane, the House majority was the same party for three of four Congresses. Before measuring anything further, we registered a condition for publishing: each party&#x27;s own phrases had to show the effect in the Congresses when that party held the House. One party&#x27;s did. The other&#x27;s did not, in the one lane where it could be tested. So the result is held, and we are not printing its number. Held is not refuted. It means we cannot yet say what the number measures. The one-party pattern would be a new hypothesis, registered fresh before anyone measures it.</p><h2>Why this shelf is published</h2><p>Several entries here first came back looking confirmed. Each control that removed them was fixed before the re-run it governed. These tests removed results. The published findings went through the same ones.</p><div class="receipts"><div class="rlabel">Receipts</div><div class="receipt"><div class="rhead">OnScript search ledger: S1.12 leadership origin, REFUTED both lanes &middot; 2026-07-19 &middot; <a href="https://github.com/mlawsonking/onscript/commit/66f302dcd894eabcc4cdd41270941e877a24a1c0" rel="nofollow noopener">source</a></div><div class="rtopics">docs/13 section &#x27;S1.12 · Leadership Ignites, Backbenches Amplify&#x27;; evidence scripts/search/evidence/s1_12_leadership.result.json</div></div><div class="receipt"><div class="rhead">OnScript search ledger: S3.7 safe seat, REFUTED (House), Senate underpowered &middot; 2026-07-20 &middot; <a href="https://github.com/mlawsonking/onscript/commit/fe50c1c1664e58a02b2090c8c1feb2c8a564101b" rel="nofollow noopener">source</a></div><div class="rtopics">docs/13 section &#x27;S3.7 · The Safe-Seat Vessel Test, REFUTED&#x27;; evidence scripts/search/evidence/s3_7_safe_seat.result.json</div></div><div class="receipt"><div class="rhead">OnScript search ledger: S3.7 registration (frozen before the House data arrived) &middot; 2026-07-19 &middot; <a href="https://github.com/mlawsonking/onscript/commit/66f302dcd894eabcc4cdd41270941e877a24a1c0" rel="nofollow noopener">source</a></div><div class="rtopics">docs/13 section &#x27;S3.7 · The Safe-Seat Vessel Test, REGISTERED&#x27;</div></div><div class="receipt"><div class="rhead">OnScript search ledger: S1.10 bipartisanship season, ARTIFACT (placebo) &middot; 2026-07-16 &middot; <a href="https://github.com/mlawsonking/onscript/commit/760f59f5cc7f0da86cea26b3f9412cd8c057550d" rel="nofollow noopener">source</a></div><div class="rtopics">docs/13 verdict row S1.10 (row dated 2026-07-15); finding card data/derived/findings/S1.10.json</div></div><div class="receipt"><div class="rhead">OnScript search ledger: within-lane re-run, S1.10 ARTIFACT holds; S4.2 stands &middot; 2026-07-17 &middot; <a href="https://github.com/mlawsonking/onscript/commit/ffc03104450e02e7603c7e40a8e32c99594cd939" rel="nofollow noopener">source</a></div><div class="rtopics">docs/13 &#x27;The runnable verdicts&#x27; table, rows S1.10 and S4.2</div></div><div class="receipt"><div class="rhead">OnScript search ledger: S4.2 shutdown blame, REFUTED by placebo &middot; 2026-07-16 &middot; <a href="https://github.com/mlawsonking/onscript/commit/851ebf81c50680cf8c55abe2de4758b1192faee8" rel="nofollow noopener">source</a></div><div class="rtopics">docs/13 Wave S4 table, row &#x27;S4.2 The Shutdown Blame Grammar (AMENDED)&#x27;</div></div><div class="receipt"><div class="rhead">OnScript search ledger: HX.5 registration frozen before measurement &middot; 2026-07-20 &middot; <a href="https://github.com/mlawsonking/onscript/commit/5fef1618c7923f07e00171398395cec2c6e5d891" rel="nofollow noopener">source</a></div><div class="rtopics">data/reference/search/hx_5-registration.json</div></div><div class="receipt"><div class="rhead">OnScript search ledger: HX.5 attack-line reuse, ARTIFACT (placebo) &middot; 2026-07-20 &middot; <a href="https://github.com/mlawsonking/onscript/commit/3ecd618f356354d24d33c684534382027ef72fdb" rel="nofollow noopener">source</a></div><div class="rtopics">docs/13 section &#x27;HX.5 · Opposition-vs-celebration reuse, ARTIFACT&#x27;; evidence scripts/search/evidence/hx_5_opposition_reuse.result.json</div></div><div class="receipt"><div class="rhead">OnScript search ledger: S1.1 and S1.3 first verdicts, ARTIFACT &middot; 2026-07-15 &middot; <a href="https://github.com/mlawsonking/onscript/commit/6a3b0a13b257cecc733b24e4f2138b095d095427" rel="nofollow noopener">source</a></div><div class="rtopics">docs/13 verdict rows S1.1 and S1.3; docs/12 amendment A2</div></div><div class="receipt"><div class="rhead">OnScript search ledger: per-lane re-run, S1.1/S1.3 ARTIFACT and S1.8 REFUTED in both lanes &middot; 2026-07-17 &middot; <a href="https://github.com/mlawsonking/onscript/commit/8dc0a554fe3e777448cbd5991681b3a7b341faa7" rel="nofollow noopener">source</a></div><div class="rtopics">docs/13 &#x27;Shard-lanes revalidation&#x27; tables</div></div><div class="receipt"><div class="rhead">OnScript search ledger: S1.8 State of the Union, ARTIFACT &middot; 2026-07-16 &middot; <a href="https://github.com/mlawsonking/onscript/commit/e56c5f0c546652f0e921c83da6ee5ca9c4629e1c" rel="nofollow noopener">source</a></div><div class="rtopics">docs/13 verdict row S1.8 (row dated 2026-07-15)</div></div><div class="receipt"><div class="rhead">OnScript release order: minority persistence (HX.4/HX.4-D) held, number unpublished &middot; 2026-07-23 &middot; <a href="https://github.com/mlawsonking/onscript/blob/5c90e89a7e268d139e2057b95798f02214c54e43/docs/27-RELEASE-AND-ROLLOUT-ORDER.md#L257" rel="nofollow noopener">source</a></div><div class="rtopics">docs/27 section 6, line 257: precondition HELD; does not advance; no publication</div></div><div class="receipt"><div class="rhead">OnScript S1.10a registration: the autumn reframe, committed before its test &middot; 2026-11-21 &middot; <a href="https://github.com/mlawsonking/onscript/blob/269ca50ceb054cce3d723fba358b663357ad1e52/data/reference/search/s1_10a-registration.json" rel="nofollow noopener">source</a></div><div class="rtopics">sha256 67c364fd7e5e4651144f987b0b95942d5e506247e2cbaa3d2c785469db6cb0bc; test C1 run 2026-11-21 after this commit: REFUTED, 8 of 12 years against 11 required</div></div></div><h2>Provenance</h2><dl class="kv"><dt>S4.2</dt><dd class='mono'>verdict recorded from the Wave S4 adversarial review; docs/13 lists no standalone rerun script</dd><dt>editorial order</dt><dd class='mono'>docs/27 section 6: graveyard shelf entries, not headlines; HX.4/HX.4-D held, number unpublished</dd><dt>finding card</dt><dd class='mono'>data/derived/findings/S1.10.json (the only shelf entry with a card)</dd><dt>ledger</dt><dd class='mono'>docs/13-SEARCH-LEDGER.md: rows S1.1, S1.3, S1.8, S1.10 (Wave S1 table), S4.2 (Wave S4 AMENDED row), S1.12, S3.7, HX.5 sections; within-lane, shard-lanes and E1 re-validation tables</dd><dt>programme</dt><dd class='mono'>docs/12-SEARCH-PROGRAM.md: S1.1, S1.3, S1.8, S1.10, S1.12, S3.7, S4.2 specs; amendment A2; lesson L3 (placebo targets the headline)</dd><dt>receipts method</dt><dd class='mono'>ledger commits resolved read-only against origin/main by scripts/p9_receipts.py in the P9 staging folder; every number copied from that script&#x27;s output</dd><dt>rerun, HX.5</dt><dd class='mono'>PYTHONHASHSEED=0 python scripts/search/hx_5_opposition_reuse.py</dd><dt>rerun, S1.1 S1.3 S1.8</dt><dd class='mono'>PYTHONHASHSEED=0 python scripts/search/revalidate_s1_isolated.py</dd><dt>rerun, S1.10</dt><dd class='mono'>python scripts/search/revalidate_s1_4_s1_10.py</dd><dt>rerun, S1.12</dt><dd class='mono'>PYTHONHASHSEED=0 python scripts/search/s1_12_leadership.py</dd><dt>rerun, S3.7</dt><dd class='mono'>PYTHONHASHSEED=0 python scripts/search/build_mov_table.py, then scripts/search/s3_7_safe_seat.py</dd></dl><p class="muted"><small>Every number in this piece comes from the published record and can be recomputed from the sources it cites.</small></p><p style="margin-top:22px"><a href="index.html">&larr; All essays</a></p>
+</main>
+<footer class="site">
+  <p>Both parties use the same pipeline, prompts, thresholds, and publication checks. The nightly audit publishes the shared fingerprints. See the <a href="../methodology.html">Methodology</a>.
+  Every distilled claim links to at least three source publications from distinct supporting units.</p>
+  <p>Feeds: <a href="../feed.xml">daily readings</a> &middot;
+  <a href="../corrections/feed.xml">corrections</a> &middot;
+  <a href="../alerts/feed.xml">watchlist alerts</a>. Machine-readable exports are on the
+  <a href="../api/index.html">Data</a> page.</p>
+  <p>Visit counting: the host counts page views in aggregate and without cookies. No identifier is set, nothing follows a reader to another site, and no data is sold or shared. No third-party requests and no advertising.</p>
+</footer>
+</div>
+</body>
+</html>
