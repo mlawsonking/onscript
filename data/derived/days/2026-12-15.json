@@ -941,5 +941,4868 @@
       }
     }
   },
-  "daily_lines": null
+  "daily_lines": {
+    "D": {
+      "schema_version": 2,
+      "day": "2026-12-15",
+      "party": "D",
+      "composite": "Across 111 statements today, our dominant message is sending legislation \"to the President's desk,\" echoed by 6 of us. A second message, naming \"million in federal funding,\" appears among 3 of us. The day's most synchronized phrase is million in federal, recorded 8 times, first recorded in our corpus from Donald G. Davis (D-NC).",
+      "measurement_lead": "Measurement: 111 publications were observed for the Democratic party on 2026-12-15.",
+      "composite_state": "generated_verified",
+      "structured_request": {
+        "method": "structured-composite-v3",
+        "party": "D",
+        "day": "2026-12-15",
+        "prompt": {
+          "id": "P2",
+          "version": "1.3",
+          "sha256": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7"
+        },
+        "stats_sha256": "30123c228f7a63278875d42fd5425e49a233b035d508dd75ac9ca61cbf9c73de",
+        "claim_ids": [
+          "2026-12-15-D-00",
+          "2026-12-15-D-02"
+        ]
+      },
+      "structured_output": {
+        "composite": "Across 111 statements today, our dominant message is sending legislation \"to the President's desk,\" echoed by 6 of us. A second message, naming \"million in federal funding,\" appears among 3 of us. The day's most synchronized phrase is million in federal, recorded 8 times, first recorded in our corpus from Donald G. Davis (D-NC).",
+        "sentence_claims": [
+          {
+            "sentence_idx": 0,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 1,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 2,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 3,
+            "claim_ids": []
+          }
+        ]
+      },
+      "generation_hashes": {
+        "method": "structured-composite-v3",
+        "request_sha256": "8b1a76d44464f42ce4a785a5dde3fcd7e28dcac4eb55f20d0f20663b941b49bd",
+        "response_sha256": "95cf124f7b5f8ad9fb906e5f453ae810bc7da0d011ac6a598f69aa37d54972cd",
+        "model_response_sha256": "b2d4bf1a53671b6a50309ac9ebdc418e804127c271b4e64f865cb0485b49eec3"
+      },
+      "quiet": false,
+      "fallback": false,
+      "sentence_receipts": [
+        {
+          "sentence_idx": 0,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 2,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 3,
+          "talking_points": [],
+          "claim_ids": []
+        }
+      ],
+      "sentence_claims": [
+        {
+          "sentence_idx": 0,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 2,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 3,
+          "claim_ids": []
+        }
+      ],
+      "model": "claude-sonnet-5",
+      "generator": "sonnet_direct",
+      "prompt_version": "1.3",
+      "prompt_sha": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7",
+      "stats": {
+        "schema_version": 2,
+        "party": "D",
+        "day": "2026-12-15",
+        "statements": 111,
+        "talking_points": [
+          {
+            "label": "to the president’s desk",
+            "members": 6,
+            "quote": "to the President’s desk",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-15-D-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 6,
+              "publications": 7,
+              "families": 6,
+              "support_units": 6
+            }
+          },
+          {
+            "label": "million in federal funding",
+            "members": 3,
+            "quote": "million in federal funding",
+            "topics": [
+              "district_funding",
+              "tech_ai"
+            ],
+            "claim_id": "2026-12-15-D-02",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "district_funding",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              },
+              {
+                "topic_id": "tech_ai",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 4,
+              "publications": 4,
+              "families": 3,
+              "support_units": 3
+            }
+          }
+        ],
+        "top_phrase": {
+          "text": "million in federal",
+          "members": 8,
+          "family_count": 8,
+          "first_sayer": "Donald G. Davis",
+          "first_sayer_party": "D",
+          "first_sayer_state": "NC"
+        },
+        "selected_claims": [
+          {
+            "label": "to the president’s desk",
+            "members": 6,
+            "quote": "to the President’s desk",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-15-D-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 6,
+              "publications": 7,
+              "families": 6,
+              "support_units": 6
+            }
+          },
+          {
+            "label": "million in federal funding",
+            "members": 3,
+            "quote": "million in federal funding",
+            "topics": [
+              "district_funding",
+              "tech_ai"
+            ],
+            "claim_id": "2026-12-15-D-02",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "district_funding",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              },
+              {
+                "topic_id": "tech_ai",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 4,
+              "publications": 4,
+              "families": 3,
+              "support_units": 3
+            }
+          }
+        ],
+        "shared_nomenclature": [],
+        "surface_class_counts": {
+          "message": 4,
+          "unknown": 0,
+          "nomenclature": 0,
+          "procedural": 0,
+          "biographical": 0,
+          "private": 0
+        },
+        "eligibility_withheld_count": 0,
+        "top_phrase_classification": {
+          "surface_class": "message",
+          "surface_eligible": true,
+          "classifier": {
+            "name": "surface-eligibility-v3",
+            "method": "deterministic",
+            "rule": "affirmative-deterministic-floor"
+          }
+        },
+        "claim_ids": [
+          "2026-12-15-D-00",
+          "2026-12-15-D-02"
+        ],
+        "sync_min": 3
+      },
+      "verifier": {
+        "checked": true,
+        "passed": true,
+        "reasons": [],
+        "talking_points_published": 4
+      },
+      "usage": {
+        "tokens_in": 3143,
+        "tokens_out": 112,
+        "model": "claude-sonnet-5"
+      }
+    },
+    "R": {
+      "schema_version": 2,
+      "day": "2026-12-15",
+      "party": "R",
+      "composite": "Today 88 of us released statements. 3 of us carried \"Access to Critical Breakthrough Products\". 3 of us carried \"to the President’s desk\". Our most synchronized phrase, used by 8 of us: important step toward.",
+      "measurement_lead": "Measurement: 88 publications were observed for the Republican party on 2026-12-15.",
+      "composite_state": "deterministic_fallback",
+      "structured_request": {
+        "method": "structured-composite-v3",
+        "party": "R",
+        "day": "2026-12-15",
+        "prompt": {
+          "id": "P2",
+          "version": "1.3",
+          "sha256": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7"
+        },
+        "stats_sha256": "11866a38961af166023510be5fa654ee8a6a8aedee61e1b19dcecfbf9e28dde4",
+        "claim_ids": [
+          "2026-12-15-R-00",
+          "2026-12-15-R-01"
+        ]
+      },
+      "structured_output": {
+        "composite": "Today 88 of us released statements. 3 of us carried \"Access to Critical Breakthrough Products\". 3 of us carried \"to the President’s desk\". Our most synchronized phrase, used by 8 of us: important step toward.",
+        "sentence_claims": [
+          {
+            "sentence_idx": 0,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 1,
+            "claim_ids": [
+              "2026-12-15-R-00"
+            ]
+          },
+          {
+            "sentence_idx": 2,
+            "claim_ids": [
+              "2026-12-15-R-01"
+            ]
+          },
+          {
+            "sentence_idx": 3,
+            "claim_ids": []
+          }
+        ]
+      },
+      "generation_hashes": {
+        "method": "structured-composite-v3",
+        "request_sha256": "fe648ab02843a9030a1d7bd5d1549e9b6b0f241bac44acd935e22de9befbaf25",
+        "response_sha256": "d59606f1c7cb85a790434cb00469b73442cef0f464201aafe3ca7a6e2be8129f",
+        "model_response_sha256": "cc797e84c5acccb7d75c8bc7bfd35f896badaf0d173dd44b1597a0c38782f303"
+      },
+      "quiet": false,
+      "fallback": false,
+      "rejection": {
+        "model_text": [
+          "sentence-mapping"
+        ],
+        "model_text_sha256": "cc797e84c5acccb7d75c8bc7bfd35f896badaf0d173dd44b1597a0c38782f303"
+      },
+      "sentence_receipts": [
+        {
+          "sentence_idx": 0,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "talking_points": [
+            "2026-12-15-R-00"
+          ],
+          "claim_ids": [
+            "2026-12-15-R-00"
+          ]
+        },
+        {
+          "sentence_idx": 2,
+          "talking_points": [
+            "2026-12-15-R-01"
+          ],
+          "claim_ids": [
+            "2026-12-15-R-01"
+          ]
+        },
+        {
+          "sentence_idx": 3,
+          "talking_points": [],
+          "claim_ids": []
+        }
+      ],
+      "sentence_claims": [
+        {
+          "sentence_idx": 0,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "claim_ids": [
+            "2026-12-15-R-00"
+          ]
+        },
+        {
+          "sentence_idx": 2,
+          "claim_ids": [
+            "2026-12-15-R-01"
+          ]
+        },
+        {
+          "sentence_idx": 3,
+          "claim_ids": []
+        }
+      ],
+      "model": "P2:deterministic",
+      "generator": "deterministic",
+      "prompt_version": "1.3",
+      "prompt_sha": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7",
+      "stats": {
+        "schema_version": 2,
+        "party": "R",
+        "day": "2026-12-15",
+        "statements": 88,
+        "talking_points": [
+          {
+            "label": "access to critical breakthrough products",
+            "members": 3,
+            "quote": "Access to Critical Breakthrough Products",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-15-R-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 3,
+              "publications": 3,
+              "families": 3,
+              "support_units": 3
+            }
+          },
+          {
+            "label": "to the president’s desk",
+            "members": 3,
+            "quote": "to the President’s desk",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-15-R-01",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 3,
+              "publications": 3,
+              "families": 3,
+              "support_units": 3
+            }
+          }
+        ],
+        "top_phrase": {
+          "text": "important step toward",
+          "members": 8,
+          "family_count": 8,
+          "first_sayer": "Chuck Edwards",
+          "first_sayer_party": "R",
+          "first_sayer_state": "NC"
+        },
+        "selected_claims": [
+          {
+            "label": "access to critical breakthrough products",
+            "members": 3,
+            "quote": "Access to Critical Breakthrough Products",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-15-R-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 3,
+              "publications": 3,
+              "families": 3,
+              "support_units": 3
+            }
+          },
+          {
+            "label": "to the president’s desk",
+            "members": 3,
+            "quote": "to the President’s desk",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-15-R-01",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 3,
+              "publications": 3,
+              "families": 3,
+              "support_units": 3
+            }
+          }
+        ],
+        "shared_nomenclature": [],
+        "surface_class_counts": {
+          "message": 2,
+          "unknown": 0,
+          "nomenclature": 0,
+          "procedural": 0,
+          "biographical": 0,
+          "private": 0
+        },
+        "eligibility_withheld_count": 0,
+        "top_phrase_classification": {
+          "surface_class": "message",
+          "surface_eligible": true,
+          "classifier": {
+            "name": "surface-eligibility-v3",
+            "method": "deterministic",
+            "rule": "affirmative-deterministic-floor"
+          }
+        },
+        "claim_ids": [
+          "2026-12-15-R-00",
+          "2026-12-15-R-01"
+        ],
+        "sync_min": 3
+      },
+      "verifier": {
+        "checked": true,
+        "passed": true,
+        "reasons": [],
+        "talking_points_published": 2
+      },
+      "usage": {
+        "tokens_in": 2922,
+        "tokens_out": 117,
+        "model": "P2:deterministic"
+      }
+    }
+  },
+  "schema_version": 2,
+  "talking_points": {
+    "D": [
+      {
+        "id": "2026-12-15-D-00",
+        "party": "D",
+        "day": "2026-12-15",
+        "label": "to the president’s desk",
+        "member_count": 6,
+        "statements": [
+          "sha256:014bae9c9aa4f34b5f2acf1dd9ce4a24504d0c14b911e73a4e0bf92206577601",
+          "sha256:5dcd0243c18d8a62a86eb1eb0b3e549eadc75898d2c3e4a6dcaec06a4e6413f5",
+          "sha256:6c5965b2b437a1c63e2e2728684a48b66beaaee4123c8955b3ff7630b1cbd59b",
+          "sha256:9d1dd4add7d0efc9b2049e05c01ce04a7f8b87a14632021051f581fc35dfb643",
+          "sha256:a5eb5983f201df8b72422c14dc6bb5e38d2275cf41f931873e888547e633afb9",
+          "sha256:add80f712ba7f93c0a5a9b237b0b11af1d4a619aef6ce789ea990da1519f35c7",
+          "sha256:c648315ec2ccf8d5eb26063ddc72c92f8962d6a1c010344533bffa81775ba3ef"
+        ],
+        "fragments": [
+          {
+            "text": "it to the president’s desk",
+            "statement": "sha256:9d1dd4add7d0efc9b2049e05c01ce04a7f8b87a14632021051f581fc35dfb643"
+          },
+          {
+            "text": "head to the president’s desk",
+            "statement": "sha256:c648315ec2ccf8d5eb26063ddc72c92f8962d6a1c010344533bffa81775ba3ef"
+          },
+          {
+            "text": "the legislation now heads to the president’s desk to",
+            "statement": "sha256:5dcd0243c18d8a62a86eb1eb0b3e549eadc75898d2c3e4a6dcaec06a4e6413f5"
+          },
+          {
+            "text": "it now heads to the president’s desk to be signed",
+            "statement": "sha256:add80f712ba7f93c0a5a9b237b0b11af1d4a619aef6ce789ea990da1519f35c7"
+          },
+          {
+            "text": "to the president’s desk to be signed into law",
+            "statement": "sha256:a5eb5983f201df8b72422c14dc6bb5e38d2275cf41f931873e888547e633afb9"
+          },
+          {
+            "text": "the legislation now heads to the president’s desk",
+            "statement": "sha256:014bae9c9aa4f34b5f2acf1dd9ce4a24504d0c14b911e73a4e0bf92206577601"
+          }
+        ],
+        "topics": [
+          "other"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-15-D-00",
+        "support_phrase": {
+          "normalized": "to the president’s desk",
+          "text": "to the President’s desk",
+          "occurrence_id": "occ:860def504f362af873c7c5ac"
+        },
+        "display_quote": "to the President’s desk",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:860def504f362af873c7c5ac",
+            "claim_id": "2026-12-15-D-00",
+            "statement_id": "sha256:014bae9c9aa4f34b5f2acf1dd9ce4a24504d0c14b911e73a4e0bf92206577601",
+            "publication_id": "sha256:014bae9c9aa4f34b5f2acf1dd9ce4a24504d0c14b911e73a4e0bf92206577601",
+            "office_id": "S001150",
+            "family_id": "cosign:f3320e4f5958388b3952a766",
+            "family_revision": "dfrev:11ddfb74a1b6c725d95cc7b2",
+            "support_unit_id": "cosign:f3320e4f5958388b3952a766",
+            "party": "D",
+            "start_char": 26,
+            "end_char": 49,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 0,
+            "sentence_end_char": 86,
+            "sentence_offset_start": 26,
+            "sentence_offset_end": 49,
+            "clause_start_char": 0,
+            "clause_end_char": 83,
+            "clause_offset_start": 26,
+            "clause_offset_end": 49,
+            "adjacent_tokens_before": [
+              "the",
+              "legislation",
+              "now",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:f1f3cf9ac831b72c871b3713",
+            "claim_id": "2026-12-15-D-00",
+            "statement_id": "sha256:014bae9c9aa4f34b5f2acf1dd9ce4a24504d0c14b911e73a4e0bf92206577601",
+            "publication_id": "sha256:014bae9c9aa4f34b5f2acf1dd9ce4a24504d0c14b911e73a4e0bf92206577601",
+            "office_id": "S001150",
+            "family_id": "cosign:f3320e4f5958388b3952a766",
+            "family_revision": "dfrev:11ddfb74a1b6c725d95cc7b2",
+            "support_unit_id": "cosign:f3320e4f5958388b3952a766",
+            "party": "D",
+            "start_char": 355,
+            "end_char": 378,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 335,
+            "sentence_end_char": 400,
+            "sentence_offset_start": 20,
+            "sentence_offset_end": 43,
+            "clause_start_char": 189,
+            "clause_end_char": 627,
+            "clause_offset_start": 166,
+            "clause_offset_end": 189,
+            "adjacent_tokens_before": [
+              "senate",
+              "the",
+              "bill",
+              "now",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:a57f75887a7820dcc54e5f8b",
+            "claim_id": "2026-12-15-D-00",
+            "statement_id": "sha256:014bae9c9aa4f34b5f2acf1dd9ce4a24504d0c14b911e73a4e0bf92206577601",
+            "publication_id": "sha256:014bae9c9aa4f34b5f2acf1dd9ce4a24504d0c14b911e73a4e0bf92206577601",
+            "office_id": "S001150",
+            "family_id": "cosign:f3320e4f5958388b3952a766",
+            "family_revision": "dfrev:11ddfb74a1b6c725d95cc7b2",
+            "support_unit_id": "cosign:f3320e4f5958388b3952a766",
+            "party": "D",
+            "start_char": 1135,
+            "end_char": 1158,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 1097,
+            "sentence_end_char": 1355,
+            "sentence_offset_start": 38,
+            "sentence_offset_end": 61,
+            "clause_start_char": 1074,
+            "clause_end_char": 1201,
+            "clause_offset_start": 61,
+            "clause_offset_end": 84,
+            "adjacent_tokens_before": [
+              "to",
+              "see",
+              "this",
+              "bill",
+              "advance"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "support",
+              "the",
+              "tribe’s",
+              "restoration"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": true,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:ebcd133cfedc1dacd7d81e22",
+            "claim_id": "2026-12-15-D-00",
+            "statement_id": "sha256:5dcd0243c18d8a62a86eb1eb0b3e549eadc75898d2c3e4a6dcaec06a4e6413f5",
+            "publication_id": "sha256:5dcd0243c18d8a62a86eb1eb0b3e549eadc75898d2c3e4a6dcaec06a4e6413f5",
+            "office_id": "P000145",
+            "family_id": "dfam:be5ad4d3de9957964187b7fc",
+            "family_revision": "dfrev:5f1055e9a8c99e849b17863e",
+            "support_unit_id": "P000145",
+            "party": "D",
+            "start_char": 366,
+            "end_char": 389,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 339,
+            "sentence_end_char": 411,
+            "sentence_offset_start": 27,
+            "sentence_offset_end": 50,
+            "clause_start_char": 195,
+            "clause_end_char": 455,
+            "clause_offset_start": 171,
+            "clause_offset_end": 194,
+            "adjacent_tokens_before": [
+              "coins",
+              "the",
+              "legislation",
+              "now",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:9792b39715684b5ca887cd0d",
+            "claim_id": "2026-12-15-D-00",
+            "statement_id": "sha256:6c5965b2b437a1c63e2e2728684a48b66beaaee4123c8955b3ff7630b1cbd59b",
+            "publication_id": "sha256:6c5965b2b437a1c63e2e2728684a48b66beaaee4123c8955b3ff7630b1cbd59b",
+            "office_id": "P000145",
+            "family_id": "cosign:f3320e4f5958388b3952a766",
+            "family_revision": "dfrev:11ddfb74a1b6c725d95cc7b2",
+            "support_unit_id": "cosign:f3320e4f5958388b3952a766",
+            "party": "D",
+            "start_char": 26,
+            "end_char": 49,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 0,
+            "sentence_end_char": 86,
+            "sentence_offset_start": 26,
+            "sentence_offset_end": 49,
+            "clause_start_char": 0,
+            "clause_end_char": 83,
+            "clause_offset_start": 26,
+            "clause_offset_end": 49,
+            "adjacent_tokens_before": [
+              "the",
+              "legislation",
+              "now",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:3bf45b409db82f4d1336381b",
+            "claim_id": "2026-12-15-D-00",
+            "statement_id": "sha256:6c5965b2b437a1c63e2e2728684a48b66beaaee4123c8955b3ff7630b1cbd59b",
+            "publication_id": "sha256:6c5965b2b437a1c63e2e2728684a48b66beaaee4123c8955b3ff7630b1cbd59b",
+            "office_id": "P000145",
+            "family_id": "cosign:f3320e4f5958388b3952a766",
+            "family_revision": "dfrev:11ddfb74a1b6c725d95cc7b2",
+            "support_unit_id": "cosign:f3320e4f5958388b3952a766",
+            "party": "D",
+            "start_char": 355,
+            "end_char": 378,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 335,
+            "sentence_end_char": 400,
+            "sentence_offset_start": 20,
+            "sentence_offset_end": 43,
+            "clause_start_char": 189,
+            "clause_end_char": 537,
+            "clause_offset_start": 166,
+            "clause_offset_end": 189,
+            "adjacent_tokens_before": [
+              "senate",
+              "the",
+              "bill",
+              "now",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:9a29d5dcf6b8b270e713b539",
+            "claim_id": "2026-12-15-D-00",
+            "statement_id": "sha256:6c5965b2b437a1c63e2e2728684a48b66beaaee4123c8955b3ff7630b1cbd59b",
+            "publication_id": "sha256:6c5965b2b437a1c63e2e2728684a48b66beaaee4123c8955b3ff7630b1cbd59b",
+            "office_id": "P000145",
+            "family_id": "cosign:f3320e4f5958388b3952a766",
+            "family_revision": "dfrev:11ddfb74a1b6c725d95cc7b2",
+            "support_unit_id": "cosign:f3320e4f5958388b3952a766",
+            "party": "D",
+            "start_char": 737,
+            "end_char": 760,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 699,
+            "sentence_end_char": 957,
+            "sentence_offset_start": 38,
+            "sentence_offset_end": 61,
+            "clause_start_char": 676,
+            "clause_end_char": 803,
+            "clause_offset_start": 61,
+            "clause_offset_end": 84,
+            "adjacent_tokens_before": [
+              "to",
+              "see",
+              "this",
+              "bill",
+              "advance"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "support",
+              "the",
+              "tribe’s",
+              "restoration"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": true,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:4156cbaab7252bcd69c12bb3",
+            "claim_id": "2026-12-15-D-00",
+            "statement_id": "sha256:9d1dd4add7d0efc9b2049e05c01ce04a7f8b87a14632021051f581fc35dfb643",
+            "publication_id": "sha256:9d1dd4add7d0efc9b2049e05c01ce04a7f8b87a14632021051f581fc35dfb643",
+            "office_id": "C001080",
+            "family_id": "dfam:a45756d4585cbc3aa72ab39f",
+            "family_revision": "dfrev:abac8775679796870cf234c0",
+            "support_unit_id": "C001080",
+            "party": "D",
+            "start_char": 369,
+            "end_char": 392,
+            "surface_text": "to the President’s Desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 276,
+            "sentence_end_char": 392,
+            "sentence_offset_start": 93,
+            "sentence_offset_end": 116,
+            "clause_start_char": 357,
+            "clause_end_char": 551,
+            "clause_offset_start": 12,
+            "clause_offset_end": 35,
+            "adjacent_tokens_before": [
+              "december",
+              "14",
+              "2026",
+              "sending",
+              "it"
+            ],
+            "adjacent_tokens_after": [
+              "the",
+              "fostering",
+              "the",
+              "future",
+              "act"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:2d6204cb27af5b6f93ae44a8",
+            "claim_id": "2026-12-15-D-00",
+            "statement_id": "sha256:a5eb5983f201df8b72422c14dc6bb5e38d2275cf41f931873e888547e633afb9",
+            "publication_id": "sha256:a5eb5983f201df8b72422c14dc6bb5e38d2275cf41f931873e888547e633afb9",
+            "office_id": "W000800",
+            "family_id": "dfam:f18e6f64dec82e44f393a731",
+            "family_revision": "dfrev:482e3021632f1242ba66367d",
+            "support_unit_id": "W000800",
+            "party": "D",
+            "start_char": 174,
+            "end_char": 197,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 75,
+            "sentence_end_char": 219,
+            "sentence_offset_start": 99,
+            "sentence_offset_end": 122,
+            "clause_start_char": 11,
+            "clause_end_char": 694,
+            "clause_offset_start": 163,
+            "clause_offset_end": 186,
+            "adjacent_tokens_before": [
+              "week",
+              "and",
+              "is",
+              "now",
+              "headed"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:7b56c96e0b200110c745830c",
+            "claim_id": "2026-12-15-D-00",
+            "statement_id": "sha256:a5eb5983f201df8b72422c14dc6bb5e38d2275cf41f931873e888547e633afb9",
+            "publication_id": "sha256:a5eb5983f201df8b72422c14dc6bb5e38d2275cf41f931873e888547e633afb9",
+            "office_id": "W000800",
+            "family_id": "dfam:f18e6f64dec82e44f393a731",
+            "family_revision": "dfrev:482e3021632f1242ba66367d",
+            "support_unit_id": "W000800",
+            "party": "D",
+            "start_char": 876,
+            "end_char": 899,
+            "surface_text": "to the president’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 781,
+            "sentence_end_char": 920,
+            "sentence_offset_start": 95,
+            "sentence_offset_end": 118,
+            "clause_start_char": 695,
+            "clause_end_char": 899,
+            "clause_offset_start": 181,
+            "clause_offset_end": 204,
+            "adjacent_tokens_before": [
+              "am",
+              "thrilled",
+              "to",
+              "send",
+              "it"
+            ],
+            "adjacent_tokens_after": [
+              "said",
+              "senator",
+              "welch",
+              "every",
+              "day"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": true,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:951f85e17efe863f0e739fe5",
+            "claim_id": "2026-12-15-D-00",
+            "statement_id": "sha256:add80f712ba7f93c0a5a9b237b0b11af1d4a619aef6ce789ea990da1519f35c7",
+            "publication_id": "sha256:add80f712ba7f93c0a5a9b237b0b11af1d4a619aef6ce789ea990da1519f35c7",
+            "office_id": "P000595",
+            "family_id": "dfam:7df70d12ea5a4739e65d647c",
+            "family_revision": "dfrev:bffe6400fc0fe75c4c5e652b",
+            "support_unit_id": "P000595",
+            "party": "D",
+            "start_char": 174,
+            "end_char": 197,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 160,
+            "sentence_end_char": 219,
+            "sentence_offset_start": 14,
+            "sentence_offset_end": 37,
+            "clause_start_char": 17,
+            "clause_end_char": 438,
+            "clause_offset_start": 157,
+            "clause_offset_end": 180,
+            "adjacent_tokens_before": [
+              "semiconductor",
+              "manufacturing",
+              "it",
+              "now",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:e13156bd2ccc9a7847deda12",
+            "claim_id": "2026-12-15-D-00",
+            "statement_id": "sha256:c648315ec2ccf8d5eb26063ddc72c92f8962d6a1c010344533bffa81775ba3ef",
+            "publication_id": "sha256:c648315ec2ccf8d5eb26063ddc72c92f8962d6a1c010344533bffa81775ba3ef",
+            "office_id": "L000273",
+            "family_id": "dfam:48a72568da95abe28d2cab49",
+            "family_revision": "dfrev:117ea01c8f5694fc1698a627",
+            "support_unit_id": "L000273",
+            "party": "D",
+            "start_char": 189,
+            "end_char": 212,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 16,
+            "sentence_end_char": 212,
+            "sentence_offset_start": 173,
+            "sentence_offset_end": 196,
+            "clause_start_char": 11,
+            "clause_end_char": 715,
+            "clause_offset_start": 178,
+            "clause_offset_end": 201,
+            "adjacent_tokens_before": [
+              "cleared",
+              "congress",
+              "and",
+              "now",
+              "head"
+            ],
+            "adjacent_tokens_after": [
+              "leger",
+              "fern",
+              "ndez",
+              "authored",
+              "the"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:7ef4c17b95ed96d0c540cf7b",
+            "claim_id": "2026-12-15-D-00",
+            "statement_id": "sha256:c648315ec2ccf8d5eb26063ddc72c92f8962d6a1c010344533bffa81775ba3ef",
+            "publication_id": "sha256:c648315ec2ccf8d5eb26063ddc72c92f8962d6a1c010344533bffa81775ba3ef",
+            "office_id": "L000273",
+            "family_id": "dfam:48a72568da95abe28d2cab49",
+            "family_revision": "dfrev:117ea01c8f5694fc1698a627",
+            "support_unit_id": "L000273",
+            "party": "D",
+            "start_char": 2942,
+            "end_char": 2965,
+            "surface_text": "to the president’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 2844,
+            "sentence_end_char": 2987,
+            "sentence_offset_start": 98,
+            "sentence_offset_end": 121,
+            "clause_start_char": 2891,
+            "clause_end_char": 3141,
+            "clause_offset_start": 51,
+            "clause_offset_end": 74,
+            "adjacent_tokens_before": [
+              "this",
+              "legislation",
+              "will",
+              "now",
+              "head"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:8584337807b880e6013125c3",
+            "claim_id": "2026-12-15-D-00",
+            "statement_id": "sha256:c648315ec2ccf8d5eb26063ddc72c92f8962d6a1c010344533bffa81775ba3ef",
+            "publication_id": "sha256:c648315ec2ccf8d5eb26063ddc72c92f8962d6a1c010344533bffa81775ba3ef",
+            "office_id": "L000273",
+            "family_id": "dfam:48a72568da95abe28d2cab49",
+            "family_revision": "dfrev:117ea01c8f5694fc1698a627",
+            "support_unit_id": "L000273",
+            "party": "D",
+            "start_char": 4297,
+            "end_char": 4320,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 4179,
+            "sentence_end_char": 4335,
+            "sentence_offset_start": 118,
+            "sentence_offset_end": 141,
+            "clause_start_char": 4033,
+            "clause_end_char": 4548,
+            "clause_offset_start": 264,
+            "clause_offset_end": 287,
+            "adjacent_tokens_before": [
+              "that",
+              "they",
+              "can",
+              "now",
+              "move"
+            ],
+            "adjacent_tokens_after": [
+              "and",
+              "become",
+              "law",
+              "i’m",
+              "proud"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 6,
+          "publications": 7,
+          "families": 6,
+          "support_units": 6
+        },
+        "office_ids": [
+          "C001080",
+          "L000273",
+          "P000145",
+          "P000595",
+          "S001150",
+          "W000800"
+        ],
+        "publication_ids": [
+          "sha256:014bae9c9aa4f34b5f2acf1dd9ce4a24504d0c14b911e73a4e0bf92206577601",
+          "sha256:5dcd0243c18d8a62a86eb1eb0b3e549eadc75898d2c3e4a6dcaec06a4e6413f5",
+          "sha256:6c5965b2b437a1c63e2e2728684a48b66beaaee4123c8955b3ff7630b1cbd59b",
+          "sha256:9d1dd4add7d0efc9b2049e05c01ce04a7f8b87a14632021051f581fc35dfb643",
+          "sha256:a5eb5983f201df8b72422c14dc6bb5e38d2275cf41f931873e888547e633afb9",
+          "sha256:add80f712ba7f93c0a5a9b237b0b11af1d4a619aef6ce789ea990da1519f35c7",
+          "sha256:c648315ec2ccf8d5eb26063ddc72c92f8962d6a1c010344533bffa81775ba3ef"
+        ],
+        "family_ids": [
+          "cosign:f3320e4f5958388b3952a766",
+          "dfam:48a72568da95abe28d2cab49",
+          "dfam:7df70d12ea5a4739e65d647c",
+          "dfam:a45756d4585cbc3aa72ab39f",
+          "dfam:be5ad4d3de9957964187b7fc",
+          "dfam:f18e6f64dec82e44f393a731"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "cosign:f3320e4f5958388b3952a766",
+            "family_revision": "dfrev:11ddfb74a1b6c725d95cc7b2"
+          },
+          {
+            "family_id": "dfam:48a72568da95abe28d2cab49",
+            "family_revision": "dfrev:117ea01c8f5694fc1698a627"
+          },
+          {
+            "family_id": "dfam:7df70d12ea5a4739e65d647c",
+            "family_revision": "dfrev:bffe6400fc0fe75c4c5e652b"
+          },
+          {
+            "family_id": "dfam:a45756d4585cbc3aa72ab39f",
+            "family_revision": "dfrev:abac8775679796870cf234c0"
+          },
+          {
+            "family_id": "dfam:be5ad4d3de9957964187b7fc",
+            "family_revision": "dfrev:5f1055e9a8c99e849b17863e"
+          },
+          {
+            "family_id": "dfam:f18e6f64dec82e44f393a731",
+            "family_revision": "dfrev:482e3021632f1242ba66367d"
+          }
+        ],
+        "support_unit_ids": [
+          "C001080",
+          "L000273",
+          "P000145",
+          "P000595",
+          "W000800",
+          "cosign:f3320e4f5958388b3952a766"
+        ],
+        "citation_occurrence_ids": [
+          "occ:860def504f362af873c7c5ac",
+          "occ:ebcd133cfedc1dacd7d81e22",
+          "occ:4156cbaab7252bcd69c12bb3"
+        ],
+        "citations": [
+          {
+            "member": "Adam B. Schiff",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-15",
+            "url": "https://www.schiff.senate.gov/news/press-releases/news-schiff-padilla-bill-to-transfer-land-to-pechanga-band-of-indians-passes-congress/",
+            "quote": "the legislation now heads to the president’s desk",
+            "occurrence_id": "occ:860def504f362af873c7c5ac",
+            "office_id": "S001150",
+            "publication_id": "sha256:014bae9c9aa4f34b5f2acf1dd9ce4a24504d0c14b911e73a4e0bf92206577601",
+            "family_id": "cosign:f3320e4f5958388b3952a766",
+            "family_revision": "dfrev:11ddfb74a1b6c725d95cc7b2"
+          },
+          {
+            "member": "Alex Padilla",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-15",
+            "url": "https://www.padilla.senate.gov/newsroom/press-releases/senate-passes-bipartisan-padilla-bill-supporting-upcoming-olympic-and-paralympic-games-in-los-angeles-and-salt-lake-city/",
+            "quote": "the legislation now heads to the president’s desk to",
+            "occurrence_id": "occ:ebcd133cfedc1dacd7d81e22",
+            "office_id": "P000145",
+            "publication_id": "sha256:5dcd0243c18d8a62a86eb1eb0b3e549eadc75898d2c3e4a6dcaec06a4e6413f5",
+            "family_id": "dfam:be5ad4d3de9957964187b7fc",
+            "family_revision": "dfrev:5f1055e9a8c99e849b17863e"
+          },
+          {
+            "member": "Judy Chu",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-15",
+            "url": "https://chu.house.gov/media-center/press-releases/rep-chu-celebrates-senate-passage-fostering-future-act-including-her",
+            "quote": "it to the president’s desk",
+            "occurrence_id": "occ:4156cbaab7252bcd69c12bb3",
+            "office_id": "C001080",
+            "publication_id": "sha256:9d1dd4add7d0efc9b2049e05c01ce04a7f8b87a14632021051f581fc35dfb643",
+            "family_id": "dfam:a45756d4585cbc3aa72ab39f",
+            "family_revision": "dfrev:abac8775679796870cf234c0"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      },
+      {
+        "id": "2026-12-15-D-01",
+        "party": "D",
+        "day": "2026-12-15",
+        "label": "for the american people",
+        "member_count": 3,
+        "statements": [
+          "sha256:4a2aab56999f66b3b9b49e7622f124945b03066c405043d8eed7f6f5dcdf1db0",
+          "sha256:947c5b8f268ae2f0e67cf2b123938acd5026d2270ece21c28b84c1b2b629f370",
+          "sha256:9f7fbd40a68cf847f623e09a5ca819957601782906939c469e1b8ba5fb0dcdef"
+        ],
+        "fragments": [
+          {
+            "text": "deliver results for the american people",
+            "statement": "sha256:4a2aab56999f66b3b9b49e7622f124945b03066c405043d8eed7f6f5dcdf1db0"
+          },
+          {
+            "text": "for the american people and deliver them with",
+            "statement": "sha256:947c5b8f268ae2f0e67cf2b123938acd5026d2270ece21c28b84c1b2b629f370"
+          },
+          {
+            "text": "the courts work better for the american people",
+            "statement": "sha256:9f7fbd40a68cf847f623e09a5ca819957601782906939c469e1b8ba5fb0dcdef"
+          }
+        ],
+        "topics": [
+          "other"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-15-D-01",
+        "support_phrase": {
+          "normalized": "for the american people",
+          "text": "for the American people",
+          "occurrence_id": "occ:11e411ea262407aa90769f47"
+        },
+        "display_quote": "for the American people",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:11e411ea262407aa90769f47",
+            "claim_id": "2026-12-15-D-01",
+            "statement_id": "sha256:4a2aab56999f66b3b9b49e7622f124945b03066c405043d8eed7f6f5dcdf1db0",
+            "publication_id": "sha256:4a2aab56999f66b3b9b49e7622f124945b03066c405043d8eed7f6f5dcdf1db0",
+            "office_id": "O000176",
+            "family_id": "dfam:3a44dd6ba8295d2fc813f1a8",
+            "family_revision": "dfrev:e0bc03863b8ea12187e2a02b",
+            "support_unit_id": "O000176",
+            "party": "D",
+            "start_char": 311,
+            "end_char": 334,
+            "surface_text": "for the American people",
+            "normalized_phrase": "for the american people",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 0,
+            "sentence_end_char": 334,
+            "sentence_offset_start": 311,
+            "sentence_offset_end": 334,
+            "clause_start_char": 181,
+            "clause_end_char": 430,
+            "clause_offset_start": 130,
+            "clause_offset_end": 153,
+            "adjacent_tokens_before": [
+              "the",
+              "majority",
+              "and",
+              "deliver",
+              "results"
+            ],
+            "adjacent_tokens_after": [
+              "the",
+              "appointment",
+              "builds",
+              "on",
+              "congressman"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:385eb86d428b996bda09cc60",
+            "claim_id": "2026-12-15-D-01",
+            "statement_id": "sha256:947c5b8f268ae2f0e67cf2b123938acd5026d2270ece21c28b84c1b2b629f370",
+            "publication_id": "sha256:947c5b8f268ae2f0e67cf2b123938acd5026d2270ece21c28b84c1b2b629f370",
+            "office_id": "H001085",
+            "family_id": "cosign:97861fccd5e80745a197080e",
+            "family_revision": "dfrev:aaa380974b051faad876e52e",
+            "support_unit_id": "cosign:97861fccd5e80745a197080e",
+            "party": "D",
+            "start_char": 297,
+            "end_char": 320,
+            "surface_text": "for the American people",
+            "normalized_phrase": "for the american people",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 154,
+            "sentence_end_char": 361,
+            "sentence_offset_start": 143,
+            "sentence_offset_end": 166,
+            "clause_start_char": 240,
+            "clause_end_char": 350,
+            "clause_offset_start": 57,
+            "clause_offset_end": 80,
+            "adjacent_tokens_before": [
+              "chambers",
+              "to",
+              "develop",
+              "strongest",
+              "safeguards"
+            ],
+            "adjacent_tokens_after": [
+              "and",
+              "deliver",
+              "them",
+              "with",
+              "urgency"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": true,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:adfb4c547dfd8bc6896fcb30",
+            "claim_id": "2026-12-15-D-01",
+            "statement_id": "sha256:9f7fbd40a68cf847f623e09a5ca819957601782906939c469e1b8ba5fb0dcdef",
+            "publication_id": "sha256:9f7fbd40a68cf847f623e09a5ca819957601782906939c469e1b8ba5fb0dcdef",
+            "office_id": "W000802",
+            "family_id": "cosign:adec3e3b416502376e9ba366",
+            "family_revision": "dfrev:21440c5de9cadadb818168bf",
+            "support_unit_id": "cosign:adec3e3b416502376e9ba366",
+            "party": "D",
+            "start_char": 723,
+            "end_char": 746,
+            "surface_text": "for the American people",
+            "normalized_phrase": "for the american people",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 592,
+            "sentence_end_char": 764,
+            "sentence_offset_start": 131,
+            "sentence_offset_end": 154,
+            "clause_start_char": 660,
+            "clause_end_char": 746,
+            "clause_offset_start": 63,
+            "clause_offset_end": 86,
+            "adjacent_tokens_before": [
+              "make",
+              "the",
+              "courts",
+              "work",
+              "better"
+            ],
+            "adjacent_tokens_after": [
+              "said",
+              "whitehouse",
+              "every",
+              "correction",
+              "means"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": true,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 3,
+          "publications": 3,
+          "families": 3,
+          "support_units": 3
+        },
+        "office_ids": [
+          "H001085",
+          "O000176",
+          "W000802"
+        ],
+        "publication_ids": [
+          "sha256:4a2aab56999f66b3b9b49e7622f124945b03066c405043d8eed7f6f5dcdf1db0",
+          "sha256:947c5b8f268ae2f0e67cf2b123938acd5026d2270ece21c28b84c1b2b629f370",
+          "sha256:9f7fbd40a68cf847f623e09a5ca819957601782906939c469e1b8ba5fb0dcdef"
+        ],
+        "family_ids": [
+          "cosign:97861fccd5e80745a197080e",
+          "cosign:adec3e3b416502376e9ba366",
+          "dfam:3a44dd6ba8295d2fc813f1a8"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "cosign:97861fccd5e80745a197080e",
+            "family_revision": "dfrev:aaa380974b051faad876e52e"
+          },
+          {
+            "family_id": "cosign:adec3e3b416502376e9ba366",
+            "family_revision": "dfrev:21440c5de9cadadb818168bf"
+          },
+          {
+            "family_id": "dfam:3a44dd6ba8295d2fc813f1a8",
+            "family_revision": "dfrev:e0bc03863b8ea12187e2a02b"
+          }
+        ],
+        "support_unit_ids": [
+          "O000176",
+          "cosign:97861fccd5e80745a197080e",
+          "cosign:adec3e3b416502376e9ba366"
+        ],
+        "citation_occurrence_ids": [
+          "occ:11e411ea262407aa90769f47",
+          "occ:385eb86d428b996bda09cc60",
+          "occ:adfb4c547dfd8bc6896fcb30"
+        ],
+        "citations": [
+          {
+            "member": "Johnny Olszewski, Jr.",
+            "party": "D",
+            "state": "MD",
+            "date": "2026-12-15",
+            "url": "https://olszewski.house.gov/media/press-releases/olszewski-selected-house-majority-leaders-council-120th-congress",
+            "quote": "deliver results for the american people",
+            "occurrence_id": "occ:11e411ea262407aa90769f47",
+            "office_id": "O000176",
+            "publication_id": "sha256:4a2aab56999f66b3b9b49e7622f124945b03066c405043d8eed7f6f5dcdf1db0",
+            "family_id": "dfam:3a44dd6ba8295d2fc813f1a8",
+            "family_revision": "dfrev:e0bc03863b8ea12187e2a02b"
+          },
+          {
+            "member": "Chrissy Houlahan",
+            "party": "D",
+            "state": "PA",
+            "date": "2026-12-15",
+            "url": "http://houlahan.house.gov/news/documentsingle.aspx?DocumentID=5281",
+            "quote": "for the american people and deliver them with",
+            "occurrence_id": "occ:385eb86d428b996bda09cc60",
+            "office_id": "H001085",
+            "publication_id": "sha256:947c5b8f268ae2f0e67cf2b123938acd5026d2270ece21c28b84c1b2b629f370",
+            "family_id": "cosign:97861fccd5e80745a197080e",
+            "family_revision": "dfrev:aaa380974b051faad876e52e"
+          },
+          {
+            "member": "Sheldon Whitehouse",
+            "party": "D",
+            "state": "RI",
+            "date": "2026-12-15",
+            "url": "https://www.whitehouse.senate.gov/news/release/whitehouse-cruz-introduce-bipartisan-package-of-updates-to-the-federal-judiciary/",
+            "quote": "the courts work better for the american people",
+            "occurrence_id": "occ:adfb4c547dfd8bc6896fcb30",
+            "office_id": "W000802",
+            "publication_id": "sha256:9f7fbd40a68cf847f623e09a5ca819957601782906939c469e1b8ba5fb0dcdef",
+            "family_id": "cosign:adec3e3b416502376e9ba366",
+            "family_revision": "dfrev:21440c5de9cadadb818168bf"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      },
+      {
+        "id": "2026-12-15-D-02",
+        "party": "D",
+        "day": "2026-12-15",
+        "label": "million in federal funding",
+        "member_count": 3,
+        "statements": [
+          "sha256:3670288b90f2fc54c7727460c1109189c992a11f6996b098563d2e0c8548839b",
+          "sha256:8c65b28690e8fcbb11eb46d7bebe34f5668432bca0579f081d4ec891dfe993ae",
+          "sha256:a9ff8cfca01ab122f5ef0f91dbd6e2a10547d2a3c129da030550c6e42ec63643",
+          "sha256:e3051f9bd0d9281b62435fbfcd32f9cea9d3f280e07a78bd6a2b42ea4fde392b"
+        ],
+        "fragments": [
+          {
+            "text": "35 million in federal funding despite failing to",
+            "statement": "sha256:e3051f9bd0d9281b62435fbfcd32f9cea9d3f280e07a78bd6a2b42ea4fde392b"
+          },
+          {
+            "text": "25 million in federal funding for construction of",
+            "statement": "sha256:8c65b28690e8fcbb11eb46d7bebe34f5668432bca0579f081d4ec891dfe993ae"
+          },
+          {
+            "text": "34 million in federal funding for the virginia",
+            "statement": "sha256:3670288b90f2fc54c7727460c1109189c992a11f6996b098563d2e0c8548839b"
+          }
+        ],
+        "topics": [
+          "district_funding",
+          "tech_ai"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-15-D-02",
+        "support_phrase": {
+          "normalized": "million in federal funding",
+          "text": "million in federal funding",
+          "occurrence_id": "occ:ff8ef67bdc1ac34d3f948150"
+        },
+        "display_quote": "million in federal funding",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:ff8ef67bdc1ac34d3f948150",
+            "claim_id": "2026-12-15-D-02",
+            "statement_id": "sha256:3670288b90f2fc54c7727460c1109189c992a11f6996b098563d2e0c8548839b",
+            "publication_id": "sha256:3670288b90f2fc54c7727460c1109189c992a11f6996b098563d2e0c8548839b",
+            "office_id": "W000805",
+            "family_id": "njoint:f0f4b9d3e144418dd76cef54",
+            "family_revision": "dfrev:3910a70dcb4194043f8ad849",
+            "support_unit_id": "njoint:f0f4b9d3e144418dd76cef54",
+            "party": "D",
+            "start_char": 85,
+            "end_char": 111,
+            "surface_text": "million in federal funding",
+            "normalized_phrase": "million in federal funding",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 31,
+            "sentence_end_char": 195,
+            "sentence_offset_start": 54,
+            "sentence_offset_end": 80,
+            "clause_start_char": 13,
+            "clause_end_char": 242,
+            "clause_offset_start": 72,
+            "clause_offset_end": 98,
+            "adjacent_tokens_before": [
+              "both",
+              "d-va",
+              "today",
+              "announced",
+              "34"
+            ],
+            "adjacent_tokens_after": [
+              "for",
+              "the",
+              "virginia",
+              "national",
+              "guard"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:dabf53a6f0aa5151ac637660",
+            "claim_id": "2026-12-15-D-02",
+            "statement_id": "sha256:8c65b28690e8fcbb11eb46d7bebe34f5668432bca0579f081d4ec891dfe993ae",
+            "publication_id": "sha256:8c65b28690e8fcbb11eb46d7bebe34f5668432bca0579f081d4ec891dfe993ae",
+            "office_id": "G000555",
+            "family_id": "dfam:b2e9e4242d5572a8b6907671",
+            "family_revision": "dfrev:fb8a88e22d41946dd573cbaa",
+            "support_unit_id": "G000555",
+            "party": "D",
+            "start_char": 154,
+            "end_char": 180,
+            "surface_text": "million in federal funding",
+            "normalized_phrase": "million in federal funding",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 117,
+            "sentence_end_char": 285,
+            "sentence_offset_start": 37,
+            "sentence_offset_end": 63,
+            "clause_start_char": 108,
+            "clause_end_char": 306,
+            "clause_offset_start": 46,
+            "clause_offset_end": 72,
+            "adjacent_tokens_before": [
+              "senator",
+              "chuck",
+              "schumer",
+              "announced",
+              "25"
+            ],
+            "adjacent_tokens_after": [
+              "for",
+              "construction",
+              "of",
+              "an",
+              "automated"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:3765b36db42f543d30a843c9",
+            "claim_id": "2026-12-15-D-02",
+            "statement_id": "sha256:a9ff8cfca01ab122f5ef0f91dbd6e2a10547d2a3c129da030550c6e42ec63643",
+            "publication_id": "sha256:a9ff8cfca01ab122f5ef0f91dbd6e2a10547d2a3c129da030550c6e42ec63643",
+            "office_id": "K000384",
+            "family_id": "njoint:f0f4b9d3e144418dd76cef54",
+            "family_revision": "dfrev:3910a70dcb4194043f8ad849",
+            "support_unit_id": "njoint:f0f4b9d3e144418dd76cef54",
+            "party": "D",
+            "start_char": 94,
+            "end_char": 120,
+            "surface_text": "million in federal funding",
+            "normalized_phrase": "million in federal funding",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 40,
+            "sentence_end_char": 204,
+            "sentence_offset_start": 54,
+            "sentence_offset_end": 80,
+            "clause_start_char": 19,
+            "clause_end_char": 251,
+            "clause_offset_start": 75,
+            "clause_offset_end": 101,
+            "adjacent_tokens_before": [
+              "both",
+              "d-va",
+              "today",
+              "announced",
+              "34"
+            ],
+            "adjacent_tokens_after": [
+              "for",
+              "the",
+              "virginia",
+              "national",
+              "guard"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:cb9a3b46a77413baf17114e6",
+            "claim_id": "2026-12-15-D-02",
+            "statement_id": "sha256:e3051f9bd0d9281b62435fbfcd32f9cea9d3f280e07a78bd6a2b42ea4fde392b",
+            "publication_id": "sha256:e3051f9bd0d9281b62435fbfcd32f9cea9d3f280e07a78bd6a2b42ea4fde392b",
+            "office_id": "A000380",
+            "family_id": "dfam:7e0e80c04547d7aef2a7f8a4",
+            "family_revision": "dfrev:d956ec6ac6261e59cbe303f4",
+            "support_unit_id": "A000380",
+            "party": "D",
+            "start_char": 293,
+            "end_char": 319,
+            "surface_text": "million in federal funding",
+            "normalized_phrase": "million in federal funding",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 251,
+            "sentence_end_char": 402,
+            "sentence_offset_start": 42,
+            "sentence_offset_end": 68,
+            "clause_start_char": 176,
+            "clause_end_char": 545,
+            "clause_offset_start": 117,
+            "clause_offset_end": 143,
+            "adjacent_tokens_before": [
+              "earth",
+              "magnet",
+              "firm",
+              "received",
+              "35"
+            ],
+            "adjacent_tokens_after": [
+              "despite",
+              "failing",
+              "to",
+              "fulfill",
+              "the"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:3ff5154113f86443f0d075ea",
+            "claim_id": "2026-12-15-D-02",
+            "statement_id": "sha256:e3051f9bd0d9281b62435fbfcd32f9cea9d3f280e07a78bd6a2b42ea4fde392b",
+            "publication_id": "sha256:e3051f9bd0d9281b62435fbfcd32f9cea9d3f280e07a78bd6a2b42ea4fde392b",
+            "office_id": "A000380",
+            "family_id": "dfam:7e0e80c04547d7aef2a7f8a4",
+            "family_revision": "dfrev:d956ec6ac6261e59cbe303f4",
+            "support_unit_id": "A000380",
+            "party": "D",
+            "start_char": 1168,
+            "end_char": 1194,
+            "surface_text": "million in federal funding",
+            "normalized_phrase": "million in federal funding",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 1087,
+            "sentence_end_char": 1270,
+            "sentence_offset_start": 81,
+            "sentence_offset_end": 107,
+            "clause_start_char": 858,
+            "clause_end_char": 1194,
+            "clause_offset_start": 310,
+            "clause_offset_end": 336,
+            "adjacent_tokens_before": [
+              "the",
+              "first",
+              "tranche",
+              "of",
+              "35"
+            ],
+            "adjacent_tokens_after": [
+              "vulcan",
+              "elements",
+              "committed",
+              "to",
+              "spending"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 4,
+          "publications": 4,
+          "families": 3,
+          "support_units": 3
+        },
+        "office_ids": [
+          "A000380",
+          "G000555",
+          "K000384",
+          "W000805"
+        ],
+        "publication_ids": [
+          "sha256:3670288b90f2fc54c7727460c1109189c992a11f6996b098563d2e0c8548839b",
+          "sha256:8c65b28690e8fcbb11eb46d7bebe34f5668432bca0579f081d4ec891dfe993ae",
+          "sha256:a9ff8cfca01ab122f5ef0f91dbd6e2a10547d2a3c129da030550c6e42ec63643",
+          "sha256:e3051f9bd0d9281b62435fbfcd32f9cea9d3f280e07a78bd6a2b42ea4fde392b"
+        ],
+        "family_ids": [
+          "dfam:7e0e80c04547d7aef2a7f8a4",
+          "dfam:b2e9e4242d5572a8b6907671",
+          "njoint:f0f4b9d3e144418dd76cef54"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:7e0e80c04547d7aef2a7f8a4",
+            "family_revision": "dfrev:d956ec6ac6261e59cbe303f4"
+          },
+          {
+            "family_id": "dfam:b2e9e4242d5572a8b6907671",
+            "family_revision": "dfrev:fb8a88e22d41946dd573cbaa"
+          },
+          {
+            "family_id": "njoint:f0f4b9d3e144418dd76cef54",
+            "family_revision": "dfrev:3910a70dcb4194043f8ad849"
+          }
+        ],
+        "support_unit_ids": [
+          "A000380",
+          "G000555",
+          "njoint:f0f4b9d3e144418dd76cef54"
+        ],
+        "citation_occurrence_ids": [
+          "occ:ff8ef67bdc1ac34d3f948150",
+          "occ:dabf53a6f0aa5151ac637660",
+          "occ:cb9a3b46a77413baf17114e6"
+        ],
+        "citations": [
+          {
+            "member": "Mark R. Warner",
+            "party": "D",
+            "state": "VA",
+            "date": "2026-12-15",
+            "url": "https://www.warner.senate.gov/newsroom/press-releases/warner-kaine-announce-34-million-for-virginia-national-guard/",
+            "quote": "34 million in federal funding for the virginia",
+            "occurrence_id": "occ:ff8ef67bdc1ac34d3f948150",
+            "office_id": "W000805",
+            "publication_id": "sha256:3670288b90f2fc54c7727460c1109189c992a11f6996b098563d2e0c8548839b",
+            "family_id": "njoint:f0f4b9d3e144418dd76cef54",
+            "family_revision": "dfrev:3910a70dcb4194043f8ad849"
+          },
+          {
+            "member": "Kirsten E. Gillibrand",
+            "party": "D",
+            "state": "NY",
+            "date": "2026-12-15",
+            "url": "https://www.gillibrand.senate.gov/news/press/release/gillibrand-schumer-announce-25-million-for-fort-drum-automated-record-fire-plus-range/",
+            "quote": "25 million in federal funding for construction of",
+            "occurrence_id": "occ:dabf53a6f0aa5151ac637660",
+            "office_id": "G000555",
+            "publication_id": "sha256:8c65b28690e8fcbb11eb46d7bebe34f5668432bca0579f081d4ec891dfe993ae",
+            "family_id": "dfam:b2e9e4242d5572a8b6907671",
+            "family_revision": "dfrev:fb8a88e22d41946dd573cbaa"
+          },
+          {
+            "member": "Gabe Amo",
+            "party": "D",
+            "state": "RI",
+            "date": "2026-12-15",
+            "url": "https://amo.house.gov/press-release/amo-demands-answers-about-commerce-department-s-corrupt-dealings-with-company-tied-to-trump-jr",
+            "quote": "35 million in federal funding despite failing to",
+            "occurrence_id": "occ:cb9a3b46a77413baf17114e6",
+            "office_id": "A000380",
+            "publication_id": "sha256:e3051f9bd0d9281b62435fbfcd32f9cea9d3f280e07a78bd6a2b42ea4fde392b",
+            "family_id": "dfam:7e0e80c04547d7aef2a7f8a4",
+            "family_revision": "dfrev:d956ec6ac6261e59cbe303f4"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "district_funding",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          },
+          {
+            "topic_id": "tech_ai",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      },
+      {
+        "id": "2026-12-15-D-03",
+        "party": "D",
+        "day": "2026-12-15",
+        "label": "health care extenders and improvement",
+        "member_count": 3,
+        "statements": [
+          "sha256:15038908d3248c5fd95af0b5398956936742253d6fbcabf5ce17c910cef5eac0",
+          "sha256:7bb32de633d803d9df40a7c0a7fc9056e82ec429987aa926a44ad832c9711dbe",
+          "sha256:bd6f8692262d74a55a05217dc7dd9bc4e0f5001b51faa51fba25bb9d61b69f60"
+        ],
+        "fragments": [
+          {
+            "text": "passage of the health care extenders and improvement",
+            "statement": "sha256:15038908d3248c5fd95af0b5398956936742253d6fbcabf5ce17c910cef5eac0"
+          },
+          {
+            "text": "house passed the health care extenders and improvement",
+            "statement": "sha256:bd6f8692262d74a55a05217dc7dd9bc4e0f5001b51faa51fba25bb9d61b69f60"
+          },
+          {
+            "text": "representatives passed the health care extenders and improvement",
+            "statement": "sha256:7bb32de633d803d9df40a7c0a7fc9056e82ec429987aa926a44ad832c9711dbe"
+          }
+        ],
+        "topics": [
+          "other"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-15-D-03",
+        "support_phrase": {
+          "normalized": "health care extenders and improvement",
+          "text": "Health Care Extenders and Improvement",
+          "occurrence_id": "occ:7d68d772197b3041baca55a2"
+        },
+        "display_quote": "Health Care Extenders and Improvement",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:7d68d772197b3041baca55a2",
+            "claim_id": "2026-12-15-D-03",
+            "statement_id": "sha256:15038908d3248c5fd95af0b5398956936742253d6fbcabf5ce17c910cef5eac0",
+            "publication_id": "sha256:15038908d3248c5fd95af0b5398956936742253d6fbcabf5ce17c910cef5eac0",
+            "office_id": "B001287",
+            "family_id": "dfam:7a49dc0614c2ef168951f4ba",
+            "family_revision": "dfrev:dbc23b19cb20768c380330ec",
+            "support_unit_id": "B001287",
+            "party": "D",
+            "start_char": 100,
+            "end_char": 137,
+            "surface_text": "Health Care Extenders and Improvement",
+            "normalized_phrase": "health care extenders and improvement",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 60,
+            "sentence_end_char": 338,
+            "sentence_offset_start": 40,
+            "sentence_offset_end": 77,
+            "clause_start_char": 55,
+            "clause_end_char": 141,
+            "clause_offset_start": 45,
+            "clause_offset_end": 82,
+            "adjacent_tokens_before": [
+              "applauded",
+              "house",
+              "passage",
+              "of",
+              "the"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "bipartisan",
+              "legislation",
+              "that",
+              "includes"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:e28714455214c6d4aadde3a4",
+            "claim_id": "2026-12-15-D-03",
+            "statement_id": "sha256:7bb32de633d803d9df40a7c0a7fc9056e82ec429987aa926a44ad832c9711dbe",
+            "publication_id": "sha256:7bb32de633d803d9df40a7c0a7fc9056e82ec429987aa926a44ad832c9711dbe",
+            "office_id": "G000604",
+            "family_id": "dfam:b890a6f00e52999d1e40725c",
+            "family_revision": "dfrev:0f029e9d9ec92f9be3b70160",
+            "support_unit_id": "G000604",
+            "party": "D",
+            "start_char": 278,
+            "end_char": 315,
+            "surface_text": "Health Care Extenders and Improvement",
+            "normalized_phrase": "health care extenders and improvement",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 228,
+            "sentence_end_char": 322,
+            "sentence_offset_start": 50,
+            "sentence_offset_end": 87,
+            "clause_start_char": 237,
+            "clause_end_char": 332,
+            "clause_offset_start": 41,
+            "clause_offset_end": 78,
+            "adjacent_tokens_before": [
+              "house",
+              "of",
+              "representatives",
+              "passed",
+              "the"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "h",
+              "r",
+              "11321",
+              "a"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:78e0f37d140e47715aa0a832",
+            "claim_id": "2026-12-15-D-03",
+            "statement_id": "sha256:bd6f8692262d74a55a05217dc7dd9bc4e0f5001b51faa51fba25bb9d61b69f60",
+            "publication_id": "sha256:bd6f8692262d74a55a05217dc7dd9bc4e0f5001b51faa51fba25bb9d61b69f60",
+            "office_id": "F000468",
+            "family_id": "dfam:47d19d909cc836bbe96341e8",
+            "family_revision": "dfrev:cff3b4aa02bde339b75bb342",
+            "support_unit_id": "F000468",
+            "party": "D",
+            "start_char": 32,
+            "end_char": 69,
+            "surface_text": "Health Care Extenders and Improvement",
+            "normalized_phrase": "health care extenders and improvement",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 0,
+            "sentence_end_char": 76,
+            "sentence_offset_start": 32,
+            "sentence_offset_end": 69,
+            "clause_start_char": 10,
+            "clause_end_char": 73,
+            "clause_offset_start": 22,
+            "clause_offset_end": 59,
+            "adjacent_tokens_before": [
+              "yesterday",
+              "the",
+              "house",
+              "passed",
+              "the"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "h",
+              "res",
+              "1697",
+              "which"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 3,
+          "publications": 3,
+          "families": 3,
+          "support_units": 3
+        },
+        "office_ids": [
+          "B001287",
+          "F000468",
+          "G000604"
+        ],
+        "publication_ids": [
+          "sha256:15038908d3248c5fd95af0b5398956936742253d6fbcabf5ce17c910cef5eac0",
+          "sha256:7bb32de633d803d9df40a7c0a7fc9056e82ec429987aa926a44ad832c9711dbe",
+          "sha256:bd6f8692262d74a55a05217dc7dd9bc4e0f5001b51faa51fba25bb9d61b69f60"
+        ],
+        "family_ids": [
+          "dfam:47d19d909cc836bbe96341e8",
+          "dfam:7a49dc0614c2ef168951f4ba",
+          "dfam:b890a6f00e52999d1e40725c"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:47d19d909cc836bbe96341e8",
+            "family_revision": "dfrev:cff3b4aa02bde339b75bb342"
+          },
+          {
+            "family_id": "dfam:7a49dc0614c2ef168951f4ba",
+            "family_revision": "dfrev:dbc23b19cb20768c380330ec"
+          },
+          {
+            "family_id": "dfam:b890a6f00e52999d1e40725c",
+            "family_revision": "dfrev:0f029e9d9ec92f9be3b70160"
+          }
+        ],
+        "support_unit_ids": [
+          "B001287",
+          "F000468",
+          "G000604"
+        ],
+        "citation_occurrence_ids": [
+          "occ:7d68d772197b3041baca55a2",
+          "occ:e28714455214c6d4aadde3a4",
+          "occ:78e0f37d140e47715aa0a832"
+        ],
+        "citations": [
+          {
+            "member": "Ami Bera",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-15",
+            "url": "https://bera.house.gov/news/press-releases/rep-bera-applauds-house-passage-of-health-care-extenders-and-improvement-act",
+            "quote": "passage of the health care extenders and improvement",
+            "occurrence_id": "occ:7d68d772197b3041baca55a2",
+            "office_id": "B001287",
+            "publication_id": "sha256:15038908d3248c5fd95af0b5398956936742253d6fbcabf5ce17c910cef5eac0",
+            "family_id": "dfam:7a49dc0614c2ef168951f4ba",
+            "family_revision": "dfrev:dbc23b19cb20768c380330ec"
+          },
+          {
+            "member": "Maggie Goodlander",
+            "party": "D",
+            "state": "NH",
+            "date": "2026-12-15",
+            "url": "https://goodlander.house.gov/media/press-releases/house-passes-goodlander-wins-for-new-hampshire-patients-real-price-tags-less-red-tape-and-a-lifeline-for-rural-health-care/",
+            "quote": "representatives passed the health care extenders and improvement",
+            "occurrence_id": "occ:e28714455214c6d4aadde3a4",
+            "office_id": "G000604",
+            "publication_id": "sha256:7bb32de633d803d9df40a7c0a7fc9056e82ec429987aa926a44ad832c9711dbe",
+            "family_id": "dfam:b890a6f00e52999d1e40725c",
+            "family_revision": "dfrev:0f029e9d9ec92f9be3b70160"
+          },
+          {
+            "member": "Lizzie Fletcher",
+            "party": "D",
+            "state": "TX",
+            "date": "2026-12-15",
+            "url": "https://fletcher.house.gov/news/documentsingle.aspx?DocumentID=7530",
+            "quote": "house passed the health care extenders and improvement",
+            "occurrence_id": "occ:78e0f37d140e47715aa0a832",
+            "office_id": "F000468",
+            "publication_id": "sha256:bd6f8692262d74a55a05217dc7dd9bc4e0f5001b51faa51fba25bb9d61b69f60",
+            "family_id": "dfam:47d19d909cc836bbe96341e8",
+            "family_revision": "dfrev:cff3b4aa02bde339b75bb342"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      }
+    ],
+    "R": [
+      {
+        "id": "2026-12-15-R-00",
+        "party": "R",
+        "day": "2026-12-15",
+        "label": "access to critical breakthrough products",
+        "member_count": 3,
+        "statements": [
+          "sha256:784e5c6cd3ad950f84f22e6084fa99d0d730ce442bf5282473769b1a922d2246",
+          "sha256:a64039816c0903a76e77eebb3596ddbfe31faa29691839d4a53d40d026d2790b",
+          "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907"
+        ],
+        "fragments": [
+          {
+            "text": "bipartisan ensuring patient access to critical breakthrough products",
+            "statement": "sha256:a64039816c0903a76e77eebb3596ddbfe31faa29691839d4a53d40d026d2790b"
+          },
+          {
+            "text": "ensuring patient access to critical breakthrough products act",
+            "statement": "sha256:784e5c6cd3ad950f84f22e6084fa99d0d730ce442bf5282473769b1a922d2246"
+          },
+          {
+            "text": "ensuring patient access to critical breakthrough products act",
+            "statement": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907"
+          }
+        ],
+        "topics": [
+          "other"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-15-R-00",
+        "support_phrase": {
+          "normalized": "access to critical breakthrough products",
+          "text": "Access to Critical Breakthrough Products",
+          "occurrence_id": "occ:d0166101358250e166d061cb"
+        },
+        "display_quote": "Access to Critical Breakthrough Products",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:d0166101358250e166d061cb",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:784e5c6cd3ad950f84f22e6084fa99d0d730ce442bf5282473769b1a922d2246",
+            "publication_id": "sha256:784e5c6cd3ad950f84f22e6084fa99d0d730ce442bf5282473769b1a922d2246",
+            "office_id": "Y000064",
+            "family_id": "dfam:0b0ed625e74c0233b95721f7",
+            "family_revision": "dfrev:f821a126b8a8958115c62389",
+            "support_unit_id": "Y000064",
+            "party": "R",
+            "start_char": 109,
+            "end_char": 149,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 74,
+            "sentence_end_char": 275,
+            "sentence_offset_start": 35,
+            "sentence_offset_end": 75,
+            "clause_start_char": 13,
+            "clause_end_char": 153,
+            "clause_offset_start": 96,
+            "clause_offset_end": 136,
+            "adjacent_tokens_before": [
+              "d-calif",
+              "reintroduced",
+              "the",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "legislation",
+              "that",
+              "would",
+              "enable"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:e1b8c63dce35e1a5cecdcb97",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:784e5c6cd3ad950f84f22e6084fa99d0d730ce442bf5282473769b1a922d2246",
+            "publication_id": "sha256:784e5c6cd3ad950f84f22e6084fa99d0d730ce442bf5282473769b1a922d2246",
+            "office_id": "Y000064",
+            "family_id": "dfam:0b0ed625e74c0233b95721f7",
+            "family_revision": "dfrev:f821a126b8a8958115c62389",
+            "support_unit_id": "Y000064",
+            "party": "R",
+            "start_char": 1622,
+            "end_char": 1662,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 1599,
+            "sentence_end_char": 1945,
+            "sentence_offset_start": 23,
+            "sentence_offset_end": 63,
+            "clause_start_char": 1590,
+            "clause_end_char": 1754,
+            "clause_offset_start": 32,
+            "clause_offset_end": 72,
+            "adjacent_tokens_before": [
+              "ceo",
+              "advamed",
+              "the",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "would",
+              "put",
+              "into",
+              "law"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:337cf36d834c4915652ceb63",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:784e5c6cd3ad950f84f22e6084fa99d0d730ce442bf5282473769b1a922d2246",
+            "publication_id": "sha256:784e5c6cd3ad950f84f22e6084fa99d0d730ce442bf5282473769b1a922d2246",
+            "office_id": "Y000064",
+            "family_id": "dfam:0b0ed625e74c0233b95721f7",
+            "family_revision": "dfrev:f821a126b8a8958115c62389",
+            "support_unit_id": "Y000064",
+            "party": "R",
+            "start_char": 3105,
+            "end_char": 3145,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 3063,
+            "sentence_end_char": 3378,
+            "sentence_offset_start": 42,
+            "sentence_offset_end": 82,
+            "clause_start_char": 3083,
+            "clause_end_char": 3155,
+            "clause_offset_start": 22,
+            "clause_offset_end": 62,
+            "adjacent_tokens_before": [
+              "more",
+              "specifically",
+              "the",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "would",
+              "codify",
+              "the",
+              "proposed"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:85ac5f3e148c3198b2ba31d1",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:a64039816c0903a76e77eebb3596ddbfe31faa29691839d4a53d40d026d2790b",
+            "publication_id": "sha256:a64039816c0903a76e77eebb3596ddbfe31faa29691839d4a53d40d026d2790b",
+            "office_id": "B001257",
+            "family_id": "dfam:674a07de11622ba8642b7ca5",
+            "family_revision": "dfrev:db162ffd2e2c8807d137a172",
+            "support_unit_id": "B001257",
+            "party": "R",
+            "start_char": 204,
+            "end_char": 244,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 17,
+            "sentence_end_char": 338,
+            "sentence_offset_start": 187,
+            "sentence_offset_end": 227,
+            "clause_start_char": 137,
+            "clause_end_char": 627,
+            "clause_offset_start": 67,
+            "clause_offset_end": 107,
+            "adjacent_tokens_before": [
+              "introduced",
+              "the",
+              "bipartisan",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "of",
+              "2026",
+              "to",
+              "help"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:70c35af0b1d84b7e05ff17ff",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:a64039816c0903a76e77eebb3596ddbfe31faa29691839d4a53d40d026d2790b",
+            "publication_id": "sha256:a64039816c0903a76e77eebb3596ddbfe31faa29691839d4a53d40d026d2790b",
+            "office_id": "B001257",
+            "family_id": "dfam:674a07de11622ba8642b7ca5",
+            "family_revision": "dfrev:db162ffd2e2c8807d137a172",
+            "support_unit_id": "B001257",
+            "party": "R",
+            "start_char": 1086,
+            "end_char": 1126,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 1064,
+            "sentence_end_char": 1344,
+            "sentence_offset_start": 22,
+            "sentence_offset_end": 62,
+            "clause_start_char": 1042,
+            "clause_end_char": 1197,
+            "clause_offset_start": 44,
+            "clause_offset_end": 84,
+            "adjacent_tokens_before": [
+              "moment",
+              "matters",
+              "the",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "is",
+              "designed",
+              "to",
+              "streamline"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:2d01e09e10799e3940408e0f",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:a64039816c0903a76e77eebb3596ddbfe31faa29691839d4a53d40d026d2790b",
+            "publication_id": "sha256:a64039816c0903a76e77eebb3596ddbfe31faa29691839d4a53d40d026d2790b",
+            "office_id": "B001257",
+            "family_id": "dfam:674a07de11622ba8642b7ca5",
+            "family_revision": "dfrev:db162ffd2e2c8807d137a172",
+            "support_unit_id": "B001257",
+            "party": "R",
+            "start_char": 2212,
+            "end_char": 2252,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 2189,
+            "sentence_end_char": 2526,
+            "sentence_offset_start": 23,
+            "sentence_offset_end": 63,
+            "clause_start_char": 2169,
+            "clause_end_char": 2371,
+            "clause_offset_start": 43,
+            "clause_offset_end": 83,
+            "adjacent_tokens_before": [
+              "rep",
+              "delbene",
+              "the",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "will",
+              "modernize",
+              "outdated",
+              "policies"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:b086f7d8df3f8511fa210a83",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:a64039816c0903a76e77eebb3596ddbfe31faa29691839d4a53d40d026d2790b",
+            "publication_id": "sha256:a64039816c0903a76e77eebb3596ddbfe31faa29691839d4a53d40d026d2790b",
+            "office_id": "B001257",
+            "family_id": "dfam:674a07de11622ba8642b7ca5",
+            "family_revision": "dfrev:db162ffd2e2c8807d137a172",
+            "support_unit_id": "B001257",
+            "party": "R",
+            "start_char": 2902,
+            "end_char": 2942,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 2879,
+            "sentence_end_char": 3030,
+            "sentence_offset_start": 23,
+            "sentence_offset_end": 63,
+            "clause_start_char": 2861,
+            "clause_end_char": 2995,
+            "clause_offset_start": 41,
+            "clause_offset_end": 81,
+            "adjacent_tokens_before": [
+              "rep",
+              "yakym",
+              "the",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "gets",
+              "fda",
+              "and",
+              "cms"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:d644bd164fd0d705d39cf5c0",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:a64039816c0903a76e77eebb3596ddbfe31faa29691839d4a53d40d026d2790b",
+            "publication_id": "sha256:a64039816c0903a76e77eebb3596ddbfe31faa29691839d4a53d40d026d2790b",
+            "office_id": "B001257",
+            "family_id": "dfam:674a07de11622ba8642b7ca5",
+            "family_revision": "dfrev:db162ffd2e2c8807d137a172",
+            "support_unit_id": "B001257",
+            "party": "R",
+            "start_char": 3205,
+            "end_char": 3245,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 3182,
+            "sentence_end_char": 3397,
+            "sentence_offset_start": 23,
+            "sentence_offset_end": 63,
+            "clause_start_char": 3163,
+            "clause_end_char": 3624,
+            "clause_offset_start": 42,
+            "clause_offset_end": 82,
+            "adjacent_tokens_before": [
+              "rep",
+              "sewell",
+              "the",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "will",
+              "help",
+              "close",
+              "this"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:ddb6bb8f5eadf89f9fc4ed49",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "publication_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "office_id": "Y000067",
+            "family_id": "dfam:b0b119a9cccde628bd14598e",
+            "family_revision": "dfrev:1c25b30e3ab986878e5e457b",
+            "support_unit_id": "Y000067",
+            "party": "R",
+            "start_char": 314,
+            "end_char": 354,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 291,
+            "sentence_end_char": 431,
+            "sentence_offset_start": 23,
+            "sentence_offset_end": 63,
+            "clause_start_char": 192,
+            "clause_end_char": 854,
+            "clause_offset_start": 122,
+            "clause_offset_end": 162,
+            "adjacent_tokens_before": [
+              "patients",
+              "faster",
+              "the",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "of",
+              "2026",
+              "would",
+              "write"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:8255e1b3d29deb8356cc36bb",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "publication_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "office_id": "Y000067",
+            "family_id": "dfam:b0b119a9cccde628bd14598e",
+            "family_revision": "dfrev:1c25b30e3ab986878e5e457b",
+            "support_unit_id": "Y000067",
+            "party": "R",
+            "start_char": 896,
+            "end_char": 936,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 873,
+            "sentence_end_char": 1024,
+            "sentence_offset_start": 23,
+            "sentence_offset_end": 63,
+            "clause_start_char": 855,
+            "clause_end_char": 989,
+            "clause_offset_start": 41,
+            "clause_offset_end": 81,
+            "adjacent_tokens_before": [
+              "rep",
+              "yakym",
+              "the",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "gets",
+              "fda",
+              "and",
+              "cms"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:65945a6d80ef98a483d4c8b9",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "publication_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "office_id": "Y000067",
+            "family_id": "dfam:b0b119a9cccde628bd14598e",
+            "family_revision": "dfrev:1c25b30e3ab986878e5e457b",
+            "support_unit_id": "Y000067",
+            "party": "R",
+            "start_char": 2036,
+            "end_char": 2076,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 2013,
+            "sentence_end_char": 2350,
+            "sentence_offset_start": 23,
+            "sentence_offset_end": 63,
+            "clause_start_char": 1993,
+            "clause_end_char": 2195,
+            "clause_offset_start": 43,
+            "clause_offset_end": 83,
+            "adjacent_tokens_before": [
+              "rep",
+              "delbene",
+              "the",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "will",
+              "modernize",
+              "outdated",
+              "policies"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:4058d07909a353d7febc6862",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "publication_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "office_id": "Y000067",
+            "family_id": "dfam:b0b119a9cccde628bd14598e",
+            "family_revision": "dfrev:1c25b30e3ab986878e5e457b",
+            "support_unit_id": "Y000067",
+            "party": "R",
+            "start_char": 2622,
+            "end_char": 2662,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 2599,
+            "sentence_end_char": 2814,
+            "sentence_offset_start": 23,
+            "sentence_offset_end": 63,
+            "clause_start_char": 2574,
+            "clause_end_char": 3041,
+            "clause_offset_start": 48,
+            "clause_offset_end": 88,
+            "adjacent_tokens_before": [
+              "terri",
+              "sewell",
+              "the",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "will",
+              "help",
+              "close",
+              "this"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:eb3c6e60d754c86ae6a67931",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "publication_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "office_id": "Y000067",
+            "family_id": "dfam:b0b119a9cccde628bd14598e",
+            "family_revision": "dfrev:1c25b30e3ab986878e5e457b",
+            "support_unit_id": "Y000067",
+            "party": "R",
+            "start_char": 3244,
+            "end_char": 3284,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 3221,
+            "sentence_end_char": 3502,
+            "sentence_offset_start": 23,
+            "sentence_offset_end": 63,
+            "clause_start_char": 3199,
+            "clause_end_char": 3355,
+            "clause_offset_start": 45,
+            "clause_offset_end": 85,
+            "adjacent_tokens_before": [
+              "rep",
+              "bilirakis",
+              "the",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "is",
+              "designed",
+              "to",
+              "streamline"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:38bcdc2e55ad134e4cd194ed",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "publication_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "office_id": "Y000067",
+            "family_id": "dfam:b0b119a9cccde628bd14598e",
+            "family_revision": "dfrev:1c25b30e3ab986878e5e457b",
+            "support_unit_id": "Y000067",
+            "party": "R",
+            "start_char": 5221,
+            "end_char": 5261,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 5198,
+            "sentence_end_char": 5400,
+            "sentence_offset_start": 23,
+            "sentence_offset_end": 63,
+            "clause_start_char": 4887,
+            "clause_end_char": 5296,
+            "clause_offset_start": 334,
+            "clause_offset_end": 374,
+            "adjacent_tokens_before": [
+              "watch",
+              "here",
+              "the",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "of",
+              "2026",
+              "is",
+              "endorsed"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:c283b19f59704273001c5090",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "publication_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "office_id": "Y000067",
+            "family_id": "dfam:b0b119a9cccde628bd14598e",
+            "family_revision": "dfrev:1c25b30e3ab986878e5e457b",
+            "support_unit_id": "Y000067",
+            "party": "R",
+            "start_char": 5635,
+            "end_char": 5675,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 5613,
+            "sentence_end_char": 5966,
+            "sentence_offset_start": 22,
+            "sentence_offset_end": 62,
+            "clause_start_char": 5484,
+            "clause_end_char": 5775,
+            "clause_offset_start": 151,
+            "clause_offset_end": 191,
+            "adjacent_tokens_before": [
+              "and",
+              "effective",
+              "the",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "of",
+              "2026",
+              "would",
+              "put"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:f6fd2332721e5d29dfd75f96",
+            "claim_id": "2026-12-15-R-00",
+            "statement_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "publication_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "office_id": "Y000067",
+            "family_id": "dfam:b0b119a9cccde628bd14598e",
+            "family_revision": "dfrev:1c25b30e3ab986878e5e457b",
+            "support_unit_id": "Y000067",
+            "party": "R",
+            "start_char": 6448,
+            "end_char": 6488,
+            "surface_text": "Access to Critical Breakthrough Products",
+            "normalized_phrase": "access to critical breakthrough products",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 6368,
+            "sentence_end_char": 6500,
+            "sentence_offset_start": 80,
+            "sentence_offset_end": 120,
+            "clause_start_char": 6400,
+            "clause_end_char": 6649,
+            "clause_offset_start": 48,
+            "clause_offset_end": 88,
+            "adjacent_tokens_before": [
+              "to",
+              "enact",
+              "the",
+              "ensuring",
+              "patient"
+            ],
+            "adjacent_tokens_after": [
+              "act",
+              "of",
+              "2026",
+              "the",
+              "legislation"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 3,
+          "publications": 3,
+          "families": 3,
+          "support_units": 3
+        },
+        "office_ids": [
+          "B001257",
+          "Y000064",
+          "Y000067"
+        ],
+        "publication_ids": [
+          "sha256:784e5c6cd3ad950f84f22e6084fa99d0d730ce442bf5282473769b1a922d2246",
+          "sha256:a64039816c0903a76e77eebb3596ddbfe31faa29691839d4a53d40d026d2790b",
+          "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907"
+        ],
+        "family_ids": [
+          "dfam:0b0ed625e74c0233b95721f7",
+          "dfam:674a07de11622ba8642b7ca5",
+          "dfam:b0b119a9cccde628bd14598e"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:0b0ed625e74c0233b95721f7",
+            "family_revision": "dfrev:f821a126b8a8958115c62389"
+          },
+          {
+            "family_id": "dfam:674a07de11622ba8642b7ca5",
+            "family_revision": "dfrev:db162ffd2e2c8807d137a172"
+          },
+          {
+            "family_id": "dfam:b0b119a9cccde628bd14598e",
+            "family_revision": "dfrev:1c25b30e3ab986878e5e457b"
+          }
+        ],
+        "support_unit_ids": [
+          "B001257",
+          "Y000064",
+          "Y000067"
+        ],
+        "citation_occurrence_ids": [
+          "occ:d0166101358250e166d061cb",
+          "occ:85ac5f3e148c3198b2ba31d1",
+          "occ:ddb6bb8f5eadf89f9fc4ed49"
+        ],
+        "citations": [
+          {
+            "member": "Todd Young",
+            "party": "R",
+            "state": "IN",
+            "date": "2026-12-15",
+            "url": "https://www.young.senate.gov/newsroom/press-releases/young-padilla-reintroduce-bill-to-improve-access-to-innovative-medical-technologies/",
+            "quote": "ensuring patient access to critical breakthrough products act",
+            "occurrence_id": "occ:d0166101358250e166d061cb",
+            "office_id": "Y000064",
+            "publication_id": "sha256:784e5c6cd3ad950f84f22e6084fa99d0d730ce442bf5282473769b1a922d2246",
+            "family_id": "dfam:0b0ed625e74c0233b95721f7",
+            "family_revision": "dfrev:f821a126b8a8958115c62389"
+          },
+          {
+            "member": "Gus M. Bilirakis",
+            "party": "R",
+            "state": "FL",
+            "date": "2026-12-15",
+            "url": "https://bilirakis.house.gov/media/press-releases/bilirakis-moore-delbene-yakym-sewell-and-trahan-introduce-bipartisan-bill",
+            "quote": "bipartisan ensuring patient access to critical breakthrough products",
+            "occurrence_id": "occ:85ac5f3e148c3198b2ba31d1",
+            "office_id": "B001257",
+            "publication_id": "sha256:a64039816c0903a76e77eebb3596ddbfe31faa29691839d4a53d40d026d2790b",
+            "family_id": "dfam:674a07de11622ba8642b7ca5",
+            "family_revision": "dfrev:db162ffd2e2c8807d137a172"
+          },
+          {
+            "member": "Rudy Yakym III",
+            "party": "R",
+            "state": "IN",
+            "date": "2026-12-15",
+            "url": "https://yakym.house.gov/media-center/press-releases/yakym-colleagues-introduce-bipartisan-bill-to-expand-seniors-access-to-breakthrough-medical-devices",
+            "quote": "ensuring patient access to critical breakthrough products act",
+            "occurrence_id": "occ:ddb6bb8f5eadf89f9fc4ed49",
+            "office_id": "Y000067",
+            "publication_id": "sha256:c090cea731718a1a20d7f3fbafb593f39458415b7af4296e04df0ee58d9f6907",
+            "family_id": "dfam:b0b119a9cccde628bd14598e",
+            "family_revision": "dfrev:1c25b30e3ab986878e5e457b"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      },
+      {
+        "id": "2026-12-15-R-01",
+        "party": "R",
+        "day": "2026-12-15",
+        "label": "to the president’s desk",
+        "member_count": 3,
+        "statements": [
+          "sha256:371dba2ed92cd30a52f8bd150fcaf53dadf85162f58f39cd66c34eba67fd94eb",
+          "sha256:578ad0d3a6846550f19d19d6eaec7ffdc16eb0ac5a944406458cdeefe71ab497",
+          "sha256:f5e1c2e638fd83cabb19fc54d2cb108069516cf4b0107fb7e44c393b0bf52167"
+        ],
+        "fragments": [
+          {
+            "text": "the bill now heads to the president’s desk to",
+            "statement": "sha256:371dba2ed92cd30a52f8bd150fcaf53dadf85162f58f39cd66c34eba67fd94eb"
+          },
+          {
+            "text": "its way to the president’s desk for signing",
+            "statement": "sha256:f5e1c2e638fd83cabb19fc54d2cb108069516cf4b0107fb7e44c393b0bf52167"
+          },
+          {
+            "text": "the legislation now heads to the president’s desk to",
+            "statement": "sha256:578ad0d3a6846550f19d19d6eaec7ffdc16eb0ac5a944406458cdeefe71ab497"
+          }
+        ],
+        "topics": [
+          "other"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-15-R-01",
+        "support_phrase": {
+          "normalized": "to the president’s desk",
+          "text": "to the President’s desk",
+          "occurrence_id": "occ:7281093796cfeedda9a193dd"
+        },
+        "display_quote": "to the President’s desk",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:7281093796cfeedda9a193dd",
+            "claim_id": "2026-12-15-R-01",
+            "statement_id": "sha256:371dba2ed92cd30a52f8bd150fcaf53dadf85162f58f39cd66c34eba67fd94eb",
+            "publication_id": "sha256:371dba2ed92cd30a52f8bd150fcaf53dadf85162f58f39cd66c34eba67fd94eb",
+            "office_id": "C001098",
+            "family_id": "dfam:f45832f383cd4635c0b09ddf",
+            "family_revision": "dfrev:b50e0e761e6f65b002bf7ec6",
+            "support_unit_id": "C001098",
+            "party": "R",
+            "start_char": 489,
+            "end_char": 512,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 469,
+            "sentence_end_char": 534,
+            "sentence_offset_start": 20,
+            "sentence_offset_end": 43,
+            "clause_start_char": 115,
+            "clause_end_char": 551,
+            "clause_offset_start": 374,
+            "clause_offset_end": 397,
+            "adjacent_tokens_before": [
+              "era",
+              "the",
+              "bill",
+              "now",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:dd76d700abdb038a729744e1",
+            "claim_id": "2026-12-15-R-01",
+            "statement_id": "sha256:578ad0d3a6846550f19d19d6eaec7ffdc16eb0ac5a944406458cdeefe71ab497",
+            "publication_id": "sha256:578ad0d3a6846550f19d19d6eaec7ffdc16eb0ac5a944406458cdeefe71ab497",
+            "office_id": "M001240",
+            "family_id": "dfam:44cdd9537fd10a1c8d991338",
+            "family_revision": "dfrev:631f0bf6370a762ddd07e3fe",
+            "support_unit_id": "M001240",
+            "party": "R",
+            "start_char": 256,
+            "end_char": 279,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 229,
+            "sentence_end_char": 301,
+            "sentence_offset_start": 27,
+            "sentence_offset_end": 50,
+            "clause_start_char": 118,
+            "clause_end_char": 314,
+            "clause_offset_start": 138,
+            "clause_offset_end": 161,
+            "adjacent_tokens_before": [
+              "scams",
+              "the",
+              "legislation",
+              "now",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:a85d139c70cad05e46d39d17",
+            "claim_id": "2026-12-15-R-01",
+            "statement_id": "sha256:f5e1c2e638fd83cabb19fc54d2cb108069516cf4b0107fb7e44c393b0bf52167",
+            "publication_id": "sha256:f5e1c2e638fd83cabb19fc54d2cb108069516cf4b0107fb7e44c393b0bf52167",
+            "office_id": "K000403",
+            "family_id": "dfam:640ebe640b5f9ef5d3beefb2",
+            "family_revision": "dfrev:762469a51fcb722e88709d40",
+            "support_unit_id": "K000403",
+            "party": "R",
+            "start_char": 156,
+            "end_char": 179,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 16,
+            "sentence_end_char": 191,
+            "sentence_offset_start": 140,
+            "sentence_offset_end": 163,
+            "clause_start_char": 11,
+            "clause_end_char": 662,
+            "clause_offset_start": 145,
+            "clause_offset_end": 168,
+            "adjacent_tokens_before": [
+              "and",
+              "is",
+              "on",
+              "its",
+              "way"
+            ],
+            "adjacent_tokens_after": [
+              "for",
+              "signing",
+              "the",
+              "indian",
+              "health"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 3,
+          "publications": 3,
+          "families": 3,
+          "support_units": 3
+        },
+        "office_ids": [
+          "C001098",
+          "K000403",
+          "M001240"
+        ],
+        "publication_ids": [
+          "sha256:371dba2ed92cd30a52f8bd150fcaf53dadf85162f58f39cd66c34eba67fd94eb",
+          "sha256:578ad0d3a6846550f19d19d6eaec7ffdc16eb0ac5a944406458cdeefe71ab497",
+          "sha256:f5e1c2e638fd83cabb19fc54d2cb108069516cf4b0107fb7e44c393b0bf52167"
+        ],
+        "family_ids": [
+          "dfam:44cdd9537fd10a1c8d991338",
+          "dfam:640ebe640b5f9ef5d3beefb2",
+          "dfam:f45832f383cd4635c0b09ddf"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:44cdd9537fd10a1c8d991338",
+            "family_revision": "dfrev:631f0bf6370a762ddd07e3fe"
+          },
+          {
+            "family_id": "dfam:640ebe640b5f9ef5d3beefb2",
+            "family_revision": "dfrev:762469a51fcb722e88709d40"
+          },
+          {
+            "family_id": "dfam:f45832f383cd4635c0b09ddf",
+            "family_revision": "dfrev:b50e0e761e6f65b002bf7ec6"
+          }
+        ],
+        "support_unit_ids": [
+          "C001098",
+          "K000403",
+          "M001240"
+        ],
+        "citation_occurrence_ids": [
+          "occ:7281093796cfeedda9a193dd",
+          "occ:dd76d700abdb038a729744e1",
+          "occ:a85d139c70cad05e46d39d17"
+        ],
+        "citations": [
+          {
+            "member": "Ted Cruz",
+            "party": "R",
+            "state": "TX",
+            "date": "2026-12-15",
+            "url": "https://www.cruz.senate.gov/newsroom/press-releases/sens-cruz-ossoff-bipartisan-bill-to-reauthorize-civil-rights-cold-case-records-review-board-heads-to-presidents-desk",
+            "quote": "the bill now heads to the president’s desk to",
+            "occurrence_id": "occ:7281093796cfeedda9a193dd",
+            "office_id": "C001098",
+            "publication_id": "sha256:371dba2ed92cd30a52f8bd150fcaf53dadf85162f58f39cd66c34eba67fd94eb",
+            "family_id": "dfam:f45832f383cd4635c0b09ddf",
+            "family_revision": "dfrev:b50e0e761e6f65b002bf7ec6"
+          },
+          {
+            "member": "Addison P. McDowell",
+            "party": "R",
+            "state": "NC",
+            "date": "2026-12-15",
+            "url": "https://mcdowell.house.gov/media/press-releases/mcdowells-foreign-robocall-elimination-act-passes-congress-heads-presidents-0",
+            "quote": "the legislation now heads to the president’s desk to",
+            "occurrence_id": "occ:dd76d700abdb038a729744e1",
+            "office_id": "M001240",
+            "publication_id": "sha256:578ad0d3a6846550f19d19d6eaec7ffdc16eb0ac5a944406458cdeefe71ab497",
+            "family_id": "dfam:44cdd9537fd10a1c8d991338",
+            "family_revision": "dfrev:631f0bf6370a762ddd07e3fe"
+          },
+          {
+            "member": "Mike Kennedy",
+            "party": "R",
+            "state": "UT",
+            "date": "2026-12-15",
+            "url": "https://mikekennedy.house.gov/media/press-releases/rep-kennedy-advances-legislation-reduce-medical-billing-burden-native-0",
+            "quote": "its way to the president’s desk for signing",
+            "occurrence_id": "occ:a85d139c70cad05e46d39d17",
+            "office_id": "K000403",
+            "publication_id": "sha256:f5e1c2e638fd83cabb19fc54d2cb108069516cf4b0107fb7e44c393b0bf52167",
+            "family_id": "dfam:640ebe640b5f9ef5d3beefb2",
+            "family_revision": "dfrev:762469a51fcb722e88709d40"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      }
+    ]
+  },
+  "participation": {
+    "D": {
+      "schema_version": 1,
+      "method_version": "participation-measures-v1",
+      "party": "D",
+      "day": "2026-12-15",
+      "measures": {
+        "office_participation": {
+          "label": "Office participation",
+          "numerator": 16,
+          "numerator_unit": "offices",
+          "denominator": 80,
+          "denominator_unit": "offices",
+          "share": 0.2,
+          "window": "party-day 2026-12-15",
+          "method_version": "participation-measures-v1"
+        },
+        "publication_participation": {
+          "label": "Publication participation",
+          "numerator": 17,
+          "numerator_unit": "publications",
+          "denominator": 111,
+          "denominator_unit": "publications",
+          "share": 0.153153,
+          "window": "party-day 2026-12-15",
+          "method_version": "participation-measures-v1"
+        },
+        "family_participation": {
+          "label": "Document-family participation",
+          "numerator": 15,
+          "numerator_unit": "document families",
+          "denominator": 100,
+          "denominator_unit": "document families",
+          "share": 0.15,
+          "window": "party-day 2026-12-15",
+          "method_version": "participation-measures-v1"
+        }
+      }
+    },
+    "R": {
+      "schema_version": 1,
+      "method_version": "participation-measures-v1",
+      "party": "R",
+      "day": "2026-12-15",
+      "measures": {
+        "office_participation": {
+          "label": "Office participation",
+          "numerator": 6,
+          "numerator_unit": "offices",
+          "denominator": 61,
+          "denominator_unit": "offices",
+          "share": 0.098361,
+          "window": "party-day 2026-12-15",
+          "method_version": "participation-measures-v1"
+        },
+        "publication_participation": {
+          "label": "Publication participation",
+          "numerator": 6,
+          "numerator_unit": "publications",
+          "denominator": 88,
+          "denominator_unit": "publications",
+          "share": 0.068182,
+          "window": "party-day 2026-12-15",
+          "method_version": "participation-measures-v1"
+        },
+        "family_participation": {
+          "label": "Document-family participation",
+          "numerator": 6,
+          "numerator_unit": "document families",
+          "denominator": 87,
+          "denominator_unit": "document families",
+          "share": 0.068966,
+          "window": "party-day 2026-12-15",
+          "method_version": "participation-measures-v1"
+        }
+      }
+    }
+  },
+  "rejected_keys": {
+    "D": [
+      {
+        "label": "house energy and commerce committee",
+        "reason": "REJECT_FAMILY_QUORUM",
+        "member_count": 2
+      },
+      {
+        "label": "senate passage of his bipartisan",
+        "reason": "REJECT_FAMILY_QUORUM",
+        "member_count": 2
+      }
+    ],
+    "R": [
+      {
+        "label": "health care extenders and improvement",
+        "reason": "REJECT_FAMILY_QUORUM",
+        "member_count": 2
+      },
+      {
+        "label": "we are one step closer",
+        "reason": "REJECT_FAMILY_QUORUM",
+        "member_count": 2
+      }
+    ]
+  },
+  "sync_by_party": {
+    "D": [
+      {
+        "ngram": "million in federal",
+        "slug": "b04cb6da38f47ab4",
+        "n": 3,
+        "day_peak": 8,
+        "party": "D",
+        "counts": {
+          "D": 8,
+          "R": 1,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 8,
+          "R": 1,
+          "I": null
+        },
+        "family_count": 8,
+        "velocity": 3.11,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "D000230",
+          "statement": "sha256:6ecd229d548f20bdc004beb83e7644fa41eca73dd786c69fdc40f205b2db420b",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.973,
+        "series": [
+          3,
+          1,
+          1,
+          1,
+          1,
+          2,
+          5,
+          6,
+          1,
+          2,
+          4,
+          2,
+          5,
+          8
+        ]
+      },
+      {
+        "ngram": "in federal funding",
+        "slug": "27d5305fed92a475",
+        "n": 3,
+        "day_peak": 8,
+        "party": "D",
+        "counts": {
+          "D": 8,
+          "R": 1,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 8,
+          "R": 1,
+          "I": null
+        },
+        "family_count": 8,
+        "velocity": 2.33,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "D000622",
+          "statement": "sha256:ba6245bd047bfa8da6ebd0ca8233615a98299139b7fa0233820526e447338313",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.965,
+        "series": [
+          2,
+          1,
+          1,
+          4,
+          2,
+          6,
+          8,
+          4,
+          2,
+          4,
+          3,
+          1,
+          5,
+          8
+        ]
+      },
+      {
+        "ngram": "the president’s desk",
+        "slug": "6029b574412e9a5f",
+        "n": 3,
+        "day_peak": 7,
+        "party": "D",
+        "counts": {
+          "D": 7,
+          "R": 7,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 7,
+          "R": 7,
+          "I": null
+        },
+        "family_count": 7,
+        "velocity": 1.53,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "C001133",
+          "statement": "sha256:b822b8f23045c92c8d3a25718a821ba1086adaecab366863553734f2813ea992",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.985,
+        "series": [
+          1,
+          3,
+          5,
+          5,
+          3,
+          3,
+          3,
+          2,
+          10,
+          10,
+          11,
+          1,
+          6,
+          7
+        ]
+      },
+      {
+        "ngram": "million in federal funding",
+        "slug": "3edf9fb2999b89ff",
+        "n": 4,
+        "day_peak": 6,
+        "party": "D",
+        "counts": {
+          "D": 6,
+          "R": 1,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 6,
+          "R": 1,
+          "I": null
+        },
+        "family_count": 6,
+        "velocity": 2.9,
+        "first_seen": {
+          "date": "2025-01-06",
+          "bioguide": "H001061",
+          "statement": "sha256:3430233dea8a365ea1f4851a6362bdb5fa0f3417ac8dfdb8e6035561eff67402",
+          "tie": [
+            "S000148"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.98,
+        "series": [
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          5,
+          5,
+          1,
+          1,
+          3,
+          2,
+          3,
+          6
+        ]
+      },
+      {
+        "ngram": "house and senate",
+        "slug": "85580fe45e159220",
+        "n": 3,
+        "day_peak": 6,
+        "party": "D",
+        "counts": {
+          "D": 6,
+          "R": 1,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 6,
+          "R": 1,
+          "I": null
+        },
+        "family_count": 6,
+        "velocity": 2.62,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "F000459",
+          "statement": "sha256:92a928fc598070cc182d7ee9251b349894f32bda67fbebac21fef30962073363",
+          "tie": [
+            "C001096",
+            "M001215",
+            "R000395",
+            "S001188",
+            "W000795"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.989,
+        "series": [
+          1,
+          2,
+          5,
+          4,
+          4,
+          1,
+          1,
+          3,
+          1,
+          3,
+          2,
+          2,
+          2,
+          6
+        ]
+      },
+      {
+        "ngram": "now heads to",
+        "slug": "21dc5c04405f1349",
+        "n": 3,
+        "day_peak": 6,
+        "party": "D",
+        "counts": {
+          "D": 6,
+          "R": 5,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 6,
+          "R": 5,
+          "I": null
+        },
+        "family_count": 6,
+        "velocity": 1.14,
+        "first_seen": {
+          "date": "2025-01-07",
+          "bioguide": "R000395",
+          "statement": "sha256:036504c4dac0bc730ea3e4aa347ea4c1e301ee6dbb5a5b76344e2f56835acb54",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.984,
+        "series": [
+          1,
+          3,
+          9,
+          6,
+          2,
+          2,
+          1,
+          4,
+          12,
+          10,
+          11,
+          1,
+          6,
+          6
+        ]
+      },
+      {
+        "ngram": "an important step",
+        "slug": "79f874be4a2748ec",
+        "n": 3,
+        "day_peak": 8,
+        "party": "R",
+        "counts": {
+          "D": 6,
+          "R": 8,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 6,
+          "R": 8,
+          "I": null
+        },
+        "family_count": 8,
+        "velocity": 1.84,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "C001129",
+          "statement": "sha256:00bab941bd6cd2d9a928ec701f089b626358aba5ae658dd3def8d3aa518fed9a",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.971,
+        "series": [
+          3,
+          2,
+          6,
+          3,
+          7,
+          3,
+          1,
+          1,
+          3,
+          11,
+          4,
+          9,
+          6,
+          8
+        ]
+      },
+      {
+        "ngram": "president’s desk to be signed",
+        "slug": "77c10b5835aea552",
+        "n": 5,
+        "day_peak": 5,
+        "party": "D",
+        "counts": {
+          "D": 5,
+          "R": 2,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 5,
+          "R": 2,
+          "I": null
+        },
+        "family_count": 5,
+        "velocity": 2.26,
+        "first_seen": {
+          "date": "2025-01-08",
+          "bioguide": "H001067",
+          "statement": "sha256:3c9d61598723221c9c104b9613b88045a917ea01188c0e5a159c07d0fee350bf",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.997,
+        "series": [
+          1,
+          1,
+          3,
+          2,
+          1,
+          1,
+          1,
+          1,
+          4,
+          6,
+          2,
+          1,
+          6,
+          5
+        ]
+      },
+      {
+        "ngram": "desk to be signed into law",
+        "slug": "f978a1c8c2fba445",
+        "n": 6,
+        "day_peak": 5,
+        "party": "D",
+        "counts": {
+          "D": 5,
+          "R": 2,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 5,
+          "R": 2,
+          "I": null
+        },
+        "family_count": 5,
+        "velocity": 1.67,
+        "first_seen": {
+          "date": "2025-01-01",
+          "bioguide": "E000297",
+          "statement": "sha256:517c2b3697fe0669018c9c906bb0827ae73c6dbbcf84f356acf5baaa5a9d1a17",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.994,
+        "series": [
+          1,
+          1,
+          3,
+          6,
+          1,
+          3,
+          1,
+          1,
+          5,
+          7,
+          5,
+          1,
+          6,
+          5
+        ]
+      },
+      {
+        "ngram": "senate passage of",
+        "slug": "9157bd29f5c26b28",
+        "n": 3,
+        "day_peak": 5,
+        "party": "D",
+        "counts": {
+          "D": 5,
+          "R": 1,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 5,
+          "R": 1,
+          "I": null
+        },
+        "family_count": 5,
+        "velocity": 2.12,
+        "first_seen": {
+          "date": "2025-01-07",
+          "bioguide": "F000474",
+          "statement": "sha256:435a9a7a46187eca79c058114737bcafadddf6de17bd5edf705283bc5d32bdb2",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.996,
+        "series": [
+          3,
+          3,
+          1,
+          2,
+          1,
+          2,
+          2,
+          1,
+          5,
+          2,
+          4,
+          2,
+          2,
+          5
+        ]
+      }
+    ],
+    "R": [
+      {
+        "ngram": "important step toward",
+        "slug": "3060ca3cd5d89ce4",
+        "n": 3,
+        "day_peak": 8,
+        "party": "R",
+        "counts": {
+          "D": 4,
+          "R": 8,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 4,
+          "R": 8,
+          "I": null
+        },
+        "family_count": 8,
+        "velocity": 2.43,
+        "first_seen": {
+          "date": "2025-01-06",
+          "bioguide": "E000246",
+          "statement": "sha256:c22319edde8a08cfff810bc47eeac6ffb5d5846848e991bb00e4d4e01363f6d5",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.989,
+        "series": [
+          1,
+          3,
+          5,
+          1,
+          6,
+          2,
+          1,
+          1,
+          2,
+          10,
+          3,
+          5,
+          4,
+          8
+        ]
+      },
+      {
+        "ngram": "an important step",
+        "slug": "79f874be4a2748ec",
+        "n": 3,
+        "day_peak": 8,
+        "party": "R",
+        "counts": {
+          "D": 6,
+          "R": 8,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 6,
+          "R": 8,
+          "I": null
+        },
+        "family_count": 8,
+        "velocity": 1.84,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "C001129",
+          "statement": "sha256:00bab941bd6cd2d9a928ec701f089b626358aba5ae658dd3def8d3aa518fed9a",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.971,
+        "series": [
+          3,
+          2,
+          6,
+          3,
+          7,
+          3,
+          1,
+          1,
+          3,
+          11,
+          4,
+          9,
+          6,
+          8
+        ]
+      },
+      {
+        "ngram": "look forward to working",
+        "slug": "4d9f2b9ca81f4bba",
+        "n": 4,
+        "day_peak": 7,
+        "party": "R",
+        "counts": {
+          "D": 3,
+          "R": 7,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": 7,
+          "I": null
+        },
+        "family_count": 7,
+        "velocity": 1.46,
+        "first_seen": {
+          "date": "2025-01-01",
+          "bioguide": "K000400",
+          "statement": "sha256:9c5c076ac62bac4cc95fd1059719cb1bdba3a6526a0621eb10e329b327be1427",
+          "tie": [
+            "H001089"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.955,
+        "series": [
+          1,
+          3,
+          10,
+          5,
+          6,
+          2,
+          2,
+          2,
+          6,
+          9,
+          8,
+          8,
+          3,
+          7
+        ]
+      },
+      {
+        "ngram": "the president’s desk",
+        "slug": "6029b574412e9a5f",
+        "n": 3,
+        "day_peak": 7,
+        "party": "D",
+        "counts": {
+          "D": 7,
+          "R": 7,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 7,
+          "R": 7,
+          "I": null
+        },
+        "family_count": 7,
+        "velocity": 1.53,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "C001133",
+          "statement": "sha256:b822b8f23045c92c8d3a25718a821ba1086adaecab366863553734f2813ea992",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.985,
+        "series": [
+          1,
+          3,
+          5,
+          5,
+          3,
+          3,
+          3,
+          2,
+          10,
+          10,
+          11,
+          1,
+          6,
+          7
+        ]
+      },
+      {
+        "ngram": "passed the house",
+        "slug": "5fdd08ccb514c98e",
+        "n": 3,
+        "day_peak": 6,
+        "party": "R",
+        "counts": {
+          "D": 5,
+          "R": 6,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 5,
+          "R": 6,
+          "I": null
+        },
+        "family_count": 6,
+        "velocity": 1.35,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "D000230",
+          "statement": "sha256:290fb868d7e59018b55f3bab60242f3d542214496edf1fcf2880ab9b4f86929a",
+          "tie": [
+            "T000478"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.974,
+        "series": [
+          1,
+          1,
+          1,
+          3,
+          8,
+          6,
+          4,
+          1,
+          1,
+          10,
+          7,
+          14,
+          4,
+          6
+        ]
+      },
+      {
+        "ngram": "name image and likeness nil",
+        "slug": "06a6814f1838937e",
+        "n": 5,
+        "day_peak": 5,
+        "party": "R",
+        "counts": {
+          "D": 1,
+          "R": 5,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 1,
+          "R": 5,
+          "I": null
+        },
+        "family_count": 5,
+        "velocity": 3.89,
+        "first_seen": {
+          "date": "2025-01-17",
+          "bioguide": "A000370",
+          "statement": "sha256:79c7d7515ffcb54ba1fdfa1d3a2736ff6af7b7d45ae6b48652ad5c71d37b9df0",
+          "tie": [
+            "T000482"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.999,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3,
+          2,
+          1,
+          1,
+          1,
+          2,
+          5
+        ]
+      },
+      {
+        "ngram": "the package includes",
+        "slug": "4b2fe1f74d4e0b8f",
+        "n": 3,
+        "day_peak": 5,
+        "party": "R",
+        "counts": {
+          "D": 0,
+          "R": 5,
+          "I": 0
+        },
+        "family_counts": {
+          "D": null,
+          "R": 5,
+          "I": null
+        },
+        "family_count": 5,
+        "velocity": 4.38,
+        "first_seen": {
+          "date": "2025-03-25",
+          "bioguide": "M001223",
+          "statement": "sha256:b1d0c7c66af8f5688f564b3934f72e8fe9564f3703e46a71e83e750fe5f25ef0",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.999,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          2,
+          5
+        ]
+      },
+      {
+        "ngram": "every single day",
+        "slug": "0f810a234c16bd75",
+        "n": 3,
+        "day_peak": 5,
+        "party": "R",
+        "counts": {
+          "D": 0,
+          "R": 5,
+          "I": 0
+        },
+        "family_counts": {
+          "D": null,
+          "R": 6,
+          "I": null
+        },
+        "family_count": 6,
+        "velocity": 3.68,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "T000165",
+          "statement": "sha256:92d50f9abdecfefee9e290f74dd7de1189253498087e5549e2cc942f891cc341",
+          "tie": [
+            "B001243",
+            "W000808"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.99,
+        "series": [
+          1,
+          1,
+          2,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3,
+          1,
+          5
+        ]
+      },
+      {
+        "ngram": "now heads to",
+        "slug": "21dc5c04405f1349",
+        "n": 3,
+        "day_peak": 6,
+        "party": "D",
+        "counts": {
+          "D": 6,
+          "R": 5,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 6,
+          "R": 5,
+          "I": null
+        },
+        "family_count": 6,
+        "velocity": 1.14,
+        "first_seen": {
+          "date": "2025-01-07",
+          "bioguide": "R000395",
+          "statement": "sha256:036504c4dac0bc730ea3e4aa347ea4c1e301ee6dbb5a5b76344e2f56835acb54",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.984,
+        "series": [
+          1,
+          3,
+          9,
+          6,
+          2,
+          2,
+          1,
+          4,
+          12,
+          10,
+          11,
+          1,
+          6,
+          6
+        ]
+      },
+      {
+        "ngram": "to work together",
+        "slug": "0b58f2697213ca24",
+        "n": 3,
+        "day_peak": 5,
+        "party": "R",
+        "counts": {
+          "D": 2,
+          "R": 5,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 2,
+          "R": 5,
+          "I": null
+        },
+        "family_count": 5,
+        "velocity": 3.89,
+        "first_seen": {
+          "date": "2025-01-01",
+          "bioguide": "S001201",
+          "statement": "sha256:a5b03a0a9b348afab983442c76abf8ade051f799aa9b205ff6fdcc58f35cf7e0",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.978,
+        "series": [
+          1,
+          1,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          1,
+          5
+        ]
+      }
+    ]
+  },
+  "duets": [
+    {
+      "ngram": "the president’s desk",
+      "slug": "6029b574412e9a5f",
+      "n": 3,
+      "both": 7,
+      "day_peak": 7,
+      "counts": {
+        "D": 7,
+        "R": 7,
+        "I": 0
+      },
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "C001133",
+        "statement": "sha256:b822b8f23045c92c8d3a25718a821ba1086adaecab366863553734f2813ea992",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.985,
+      "velocity": 1.53,
+      "sides": {
+        "D": [
+          {
+            "member": "Judy Chu",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-15",
+            "url": "https://chu.house.gov/media-center/press-releases/rep-chu-celebrates-senate-passage-fostering-future-act-including-her",
+            "quote": "The Senate passed the package by unanimous consent on Monday, December 14, 2026, sending it to the President’s Desk."
+          },
+          {
+            "member": "Edward J. Markey",
+            "party": "D",
+            "state": "MA",
+            "date": "2026-12-15",
+            "url": "https://www.markey.senate.gov/news/press-releases/house-passes-markey-amendments-to-crack-down-on-illegal-robocalls",
+            "quote": "I'm proud that my amendments to strengthen call tracing, crack down on sham phone companies, and expose the networks enabling these scams are now headed to the President’s desk."
+          },
+          {
+            "member": "Jon Ossoff",
+            "party": "D",
+            "state": "GA",
+            "date": "2026-12-15",
+            "url": "https://www.ossoff.senate.gov/press-releases/news-u-s-house-passes-sen-ossoffs-bipartisan-bill-to-help-solve-civil-rights-cold-cases-bill-now-heads-to-presidents-desk/",
+            "quote": "The bipartisan bill will now head to the President’s desk to become law."
+          }
+        ],
+        "R": [
+          {
+            "member": "Gus M. Bilirakis",
+            "party": "R",
+            "state": "FL",
+            "date": "2026-12-15",
+            "url": "https://bilirakis.house.gov/media/press-releases/house-passes-bipartisan-health-package-8-bilirakis-authored-provisions-expand",
+            "quote": "Bilirakis urged swift Senate passage so the measure can reach the President’s desk before the end of the year."
+          },
+          {
+            "member": "Katie Boyd Britt",
+            "party": "R",
+            "state": "AL",
+            "date": "2026-12-15",
+            "url": "https://www.britt.senate.gov/news/press-releases/u-s-senator-katie-britt-leads-representative-gary-palmers-legislation-through-senate-passage-to-make-closed-door-government-settlements-and-consent-decrees-publicly-available/",
+            "quote": "The bill now heads to the President’s desk."
+          },
+          {
+            "member": "Ted Cruz",
+            "party": "R",
+            "state": "TX",
+            "date": "2026-12-15",
+            "url": "https://www.cruz.senate.gov/newsroom/press-releases/sens-cruz-ossoff-bipartisan-bill-to-reauthorize-civil-rights-cold-case-records-review-board-heads-to-presidents-desk",
+            "quote": "The bill now heads to the President’s desk to be signed into law."
+          }
+        ]
+      }
+    },
+    {
+      "ngram": "an important step",
+      "slug": "79f874be4a2748ec",
+      "n": 3,
+      "both": 6,
+      "day_peak": 6,
+      "counts": {
+        "D": 6,
+        "R": 8,
+        "I": 0
+      },
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "C001129",
+        "statement": "sha256:00bab941bd6cd2d9a928ec701f089b626358aba5ae658dd3def8d3aa518fed9a",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.971,
+      "velocity": 1.84,
+      "sides": {
+        "D": [
+          {
+            "member": "Maggie Goodlander",
+            "party": "D",
+            "state": "NH",
+            "date": "2026-12-15",
+            "url": "https://goodlander.house.gov/media/press-releases/house-passes-goodlander-wins-for-new-hampshire-patients-real-price-tags-less-red-tape-and-a-lifeline-for-rural-health-care/",
+            "quote": "Today we took an important step toward ending that."
+          },
+          {
+            "member": "Johnny Olszewski, Jr.",
+            "party": "D",
+            "state": "MD",
+            "date": "2026-12-15",
+            "url": "https://olszewski.house.gov/media/press-releases/maryland-delegation-members-statement-doge-settlement",
+            "quote": "While there is more work to be done to undo the chaos and corruption inflicted by DOGE in order to rebuild an even stronger civil service, this settlement represents an important step in correcting course."
+          },
+          {
+            "member": "Scott H. Peters",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-15",
+            "url": "https://scottpeters.house.gov/press-releases/peters-ellzey-introduce-bill-to-help-the-us-stay-ahead-of-critical-technology-risks",
+            "quote": "Institutionalizing strategic foresight within the federal government is an important step toward strengthening American competitiveness, enhancing national resilience, and ensuring that we are actively shaping our future rather than simply responding to it.” — Robin Champ, SMP, Vice President, Strategic Foresight, LBL Strategies"
+          }
+        ],
+        "R": [
+          {
+            "member": "Kat Cammack",
+            "party": "R",
+            "state": "FL",
+            "date": "2026-12-15",
+            "url": "https://cammack.house.gov/media/press-releases/rep-cammack-leads-fight-rein-fcc-overreach-restore-due-process-and",
+            "quote": "The FCC Enforcement Reform Act of 2026 represents an important step toward a more transparent, predictable, and accountable regulatory environment that protects consumers, upholds constitutional principles, and strengthens American leadership in the communications and technology sectors."
+          },
+          {
+            "member": "Riley M. Moore",
+            "party": "R",
+            "state": "WV",
+            "date": "2026-12-15",
+            "url": "https://rileymoore.house.gov/media/press-releases/congressman-riley-m-moore-votes-pass-protect-college-sports-act-supporting-wvu",
+            "quote": "The Protect College Sports Act is an important step toward restoring integrity and protecting the future of college athletics."
+          },
+          {
+            "member": "Addison P. McDowell",
+            "party": "R",
+            "state": "NC",
+            "date": "2026-12-15",
+            "url": "https://mcdowell.house.gov/media/press-releases/mcdowells-foreign-robocall-elimination-act-passes-congress-heads-presidents-0",
+            "quote": "The passage of the Foreign Robocall Elimination Act is an important step toward protecting Americans from these scams."
+          }
+        ]
+      }
+    },
+    {
+      "ngram": "passed the house",
+      "slug": "5fdd08ccb514c98e",
+      "n": 3,
+      "both": 5,
+      "day_peak": 5,
+      "counts": {
+        "D": 5,
+        "R": 6,
+        "I": 0
+      },
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "D000230",
+        "statement": "sha256:290fb868d7e59018b55f3bab60242f3d542214496edf1fcf2880ab9b4f86929a",
+        "tie": [
+          "T000478"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.974,
+      "velocity": 1.35,
+      "sides": {
+        "D": [
+          {
+            "member": "Ami Bera",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-15",
+            "url": "https://bera.house.gov/news/press-releases/rep-bera-applauds-house-passage-of-health-care-extenders-and-improvement-act",
+            "quote": "The legislation passed the House on Monday by an overwhelming bipartisan vote of 358-6."
+          },
+          {
+            "member": "Maggie Goodlander",
+            "party": "D",
+            "state": "NH",
+            "date": "2026-12-15",
+            "url": "https://goodlander.house.gov/media/press-releases/house-passes-goodlander-wins-for-new-hampshire-patients-real-price-tags-less-red-tape-and-a-lifeline-for-rural-health-care/",
+            "quote": "The healthcare package that passed the House today delivers real wins for New Hampshire:"
+          },
+          {
+            "member": "Gary C. Peters",
+            "party": "D",
+            "state": "MI",
+            "date": "2026-12-15",
+            "url": "https://www.peters.senate.gov/newsroom/press-releases/senate-unanimously-passes-peters-bipartisan-bill-to-strengthen-us-semiconductor-manufacturing",
+            "quote": "I’m pleased the bill passed the House and Senate with strong bipartisan support, and I look forward to seeing it become law."
+          }
+        ],
+        "R": [
+          {
+            "member": "Katie Boyd Britt",
+            "party": "R",
+            "state": "AL",
+            "date": "2026-12-15",
+            "url": "https://www.britt.senate.gov/news/press-releases/u-s-senator-katie-britt-leads-representative-gary-palmers-legislation-through-senate-passage-to-make-closed-door-government-settlements-and-consent-decrees-publicly-available/",
+            "quote": "The SAID Act passed the House by a voice vote in November."
+          },
+          {
+            "member": "James Comer",
+            "party": "R",
+            "state": "KY",
+            "date": "2026-12-15",
+            "url": "https://comer.house.gov/2026/12/15/congressman-comer-applauds-passage-of-the-good-act-bipartisan-government-transparency-legislation/",
+            "quote": "The bipartisan House companion, sponsored by Chairman Comer, passed the House by voice vote on March 3, 2025."
+          },
+          {
+            "member": "Ron Estes",
+            "party": "R",
+            "state": "KS",
+            "date": "2026-12-15",
+            "url": "https://estes.house.gov/news/documentsingle.aspx?DocumentID=7714",
+            "quote": "Last night, Rep. Ron Estes (R-Kansas) voted in favor of H.R. 11373, a bipartisan tax administration package that passed the House 355-9."
+          }
+        ]
+      }
+    },
+    {
+      "ngram": "and the american people",
+      "slug": "cb3bf395c094188f",
+      "n": 4,
+      "both": 4,
+      "day_peak": 4,
+      "counts": {
+        "D": 4,
+        "R": 4,
+        "I": 0
+      },
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "T000250",
+        "statement": "sha256:65e75acc520ef51787133a7104c630ca4841abcdc73857cad87bcf392cd41a37",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.984,
+      "velocity": 1.93,
+      "sides": {
+        "D": [
+          {
+            "member": "Jon Ossoff",
+            "party": "D",
+            "state": "GA",
+            "date": "2026-12-15",
+            "url": "https://www.ossoff.senate.gov/press-releases/news-u-s-house-passes-sen-ossoffs-bipartisan-bill-to-help-solve-civil-rights-cold-cases-bill-now-heads-to-presidents-desk/",
+            "quote": "These families deserve answers, and the American people deserve to know the truth."
+          },
+          {
+            "member": "Johnny Olszewski, Jr.",
+            "party": "D",
+            "state": "MD",
+            "date": "2026-12-15",
+            "url": "https://olszewski.house.gov/media/press-releases/maryland-delegation-members-statement-doge-settlement",
+            "quote": "Federal services were cut and diminished, and the American people are worse off because of it."
+          },
+          {
+            "member": "Adam B. Schiff",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-15",
+            "url": "https://www.schiff.senate.gov/news/press-releases/news-sen-schiff-senate-judiciary-democrats-launch-investigation-into-abuse-of-doj-judgement-fund-by-demanding-records-from-todd-blanche-on-continued-abuse-of-taxpayer-funds-to-reward-political-alli/",
+            "quote": "In August 2026, Senator Schiff led every other Democratic member of the Senate Judiciary Committee in demanding answers from Attorney General Todd Blanche on the Trump administration’s abuse of taxpayer funds to reward President Trump’s political allies – despite repeatedly assuring Congress, federal courts, and the American people that the DOJ no longer intended to pay out settlements through any slush fund."
+          }
+        ],
+        "R": [
+          {
+            "member": "Ted Cruz",
+            "party": "R",
+            "state": "TX",
+            "date": "2026-12-15",
+            "url": "https://www.cruz.senate.gov/newsroom/press-releases/sens-cruz-ossoff-bipartisan-bill-to-reauthorize-civil-rights-cold-case-records-review-board-heads-to-presidents-desk",
+            "quote": "These families deserve answers, and the American people deserve to know the truth."
+          },
+          {
+            "member": "James Comer",
+            "party": "R",
+            "state": "KY",
+            "date": "2026-12-15",
+            "url": "https://comer.house.gov/2026/12/15/congressman-comer-applauds-passage-of-the-good-act-bipartisan-government-transparency-legislation/",
+            "quote": "The passage of the GOOD Act is a win for government transparency and the American people."
+          },
+          {
+            "member": "Gary J. Palmer",
+            "party": "R",
+            "state": "AL",
+            "date": "2026-12-15",
+            "url": "https://palmer.house.gov/media-center/press-releases/palmers-said-act-passes-senate",
+            "quote": "This legislation will provide Congress and the American people with an important tool to conduct oversight and hold federal agencies accountable."
+          }
+        ]
+      }
+    },
+    {
+      "ngram": "the next generation",
+      "slug": "6158281d917beb8e",
+      "n": 3,
+      "both": 4,
+      "day_peak": 4,
+      "counts": {
+        "D": 4,
+        "R": 4,
+        "I": 0
+      },
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "F000469",
+        "statement": "sha256:90f989fb12ab60e9ab6c2f4b6d0144f92259770c2a8f92c80423512e82d0eeee",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.967,
+      "velocity": 0.98,
+      "sides": {
+        "D": [
+          {
+            "member": "Ami Bera",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-15",
+            "url": "https://bera.house.gov/news/press-releases/rep-bera-applauds-house-passage-of-health-care-extenders-and-improvement-act",
+            "quote": "Addressing the physician shortage: Adds 325 Medicare-supported medical residency positions to help train the next generation of physicians, including primary care doctors and psychiatrists."
+          },
+          {
+            "member": "Kirsten E. Gillibrand",
+            "party": "D",
+            "state": "NY",
+            "date": "2026-12-15",
+            "url": "https://www.gillibrand.senate.gov/news/press/release/gillibrand-schumer-announce-25-million-for-fort-drum-automated-record-fire-plus-range/",
+            "quote": "By strengthening these critical skills, we are reinforcing Fort Drum’s standing as one of our nation’s premier installations for preparing the next generation of infantry personnel."
+          },
+          {
+            "member": "Alex Padilla",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-15",
+            "url": "https://www.padilla.senate.gov/newsroom/press-releases/senate-passes-bipartisan-padilla-bill-supporting-upcoming-olympic-and-paralympic-games-in-los-angeles-and-salt-lake-city/",
+            "quote": "Let’s ensure that the legacy of these Games reaches beyond the stadiums and arenas and into the lives of the next generation of young Americans."
+          }
+        ],
+        "R": [
+          {
+            "member": "John R. Curtis",
+            "party": "R",
+            "state": "UT",
+            "date": "2026-12-15",
+            "url": "https://www.curtis.senate.gov/newsroom/press-releases/senate-passes-bipartisan-curtis-bill-honoring-upcoming-salt-lake-city-olympic-paralympic-games/",
+            "quote": "The 2028 and 2034 Olympic and Paralympic Games are an opportunity not only to showcase America to the world, but to invest in the next generation of Team USA athletes"
+          },
+          {
+            "member": "Mike Johnson",
+            "party": "R",
+            "state": "LA",
+            "date": "2026-12-15",
+            "url": "https://mikejohnson.house.gov/news/documentsingle.aspx?DocumentID=2961",
+            "quote": "He reminded us it's got to be fought for and protected and taught, passed along to the next generation or they will lose it."
+          },
+          {
+            "member": "David McCormick",
+            "party": "R",
+            "state": "PA",
+            "date": "2026-12-15",
+            "url": "https://www.mccormick.senate.gov/news/press-releases/senator-mccormick-releases-statement-on-the-farm-bill/",
+            "quote": "This is not the Farm Bill I had hoped to see, but Pennsylvania’s farmers have waited long enough, and there are important provisions in this legislation that strengthen the farm safety net, invest in the next generation of farmers, and reduce unnecessary regulatory burdens"
+          }
+        ]
+      }
+    }
+  ],
+  "service_status": {
+    "rule": "R-36.5",
+    "conditions": {
+      "force_finalized": false,
+      "anomalously_low_volume": false,
+      "zero_eligible_claims_both_parties": false
+    }
+  },
+  "instrument_fingerprint": {
+    "fingerprint_version": "instrument-v1",
+    "component_hashes": {
+      "code_tree": "062059045a74d93644cb97fc9081171557e9d527878bfaabc423c0f5a3147d8f",
+      "schema_versions": "fbcb0521ab39fdd697817c023f8cff8edfdfc071086190e43622d943fe365af8",
+      "method_versions": "b2c28f81b04dba2b6dd92aa4c537c709b625efff6bfdbdc5eada0eb66c973705",
+      "live_thresholds": "96949bf1af33cc0155196eb1b592d6b0f419c2e0262a758b8acc0bd1eb660033",
+      "prompts": "dc3912235b9cf859bd035a6f32160c31b7c56623c6f711b5846e06b2857d918e",
+      "privacy_forms": "18224ec8f9bdffa5af76e58cfd2b1a7a975b940247e13ea33525ecb9033697fc",
+      "nomenclature_index": "860cc931f2746b53b7ef28ab1cbfbfb3340695f47990c74420cbd95368a5e60c"
+    },
+    "sha256": "0b993b0ed8e269dc88b82a15bbee958d0b84abe35f48e0421c8cdbad244f5996",
+    "thresholds_sha": "0291ebf51640f3935241a50dd1066c7221b17caea87cae6cf49085cedf57d376"
+  }
 }
