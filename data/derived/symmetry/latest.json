@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "day": "2026-12-15",
+  "day": "2026-12-16",
   "day_scoped": true,
   "statement": "Both parties use the same pipeline, prompts, thresholds, and publication checks. The nightly audit publishes the shared fingerprints.",
   "prompts_sha": {
@@ -34,11 +34,11 @@
   },
   "parties": {
     "D": {
-      "statements_ingested": 111,
-      "members_covered": 80,
+      "statements_ingested": 137,
+      "members_covered": 90,
       "caucus_size": 263,
-      "coverage_pct": 30.4,
-      "observed_publishing_offices": 80,
+      "coverage_pct": 34.2,
+      "observed_publishing_offices": 90,
       "observed_offices_outside_roster": 0,
       "eligible_caucus_offices": 263,
       "date_effective_eligible_caucus_offices": 262,
@@ -46,26 +46,26 @@
       "roster_horizon": "2027-01-02",
       "voting_caucus_offices": 259,
       "source_supported_offices": 0,
-      "publications": 111,
-      "document_families": 100,
+      "publications": 137,
+      "document_families": 130,
       "office_source_states": {
         "source_supported": 0,
         "source_unsupported": 0,
         "unattestable": 262
       },
       "denominator_method_version": "date-effective-denominators-v2",
-      "denominator_window": "party-day 2026-12-15",
+      "denominator_window": "party-day 2026-12-16",
       "date_effective_denominators": {
         "method_version": "date-effective-denominators-v2",
-        "window": "party-day 2026-12-15",
+        "window": "party-day 2026-12-16",
         "roster_horizon": "2027-01-02",
-        "publications": 111,
-        "document_families": 100,
+        "publications": 137,
+        "document_families": 130,
         "denominator_state": "date_effective",
         "eligible_caucus_offices": 262,
         "voting_caucus_offices": 259,
         "source_supported_offices": 0,
-        "observed_publishing_offices": 80,
+        "observed_publishing_offices": 90,
         "observed_offices_outside_roster": 0,
         "office_source_states": {
           "source_supported": 0,
@@ -74,19 +74,19 @@
         }
       },
       "source_collection_health": "not_attested",
-      "tokens_in": 3143,
-      "tokens_out": 112,
-      "claims_published": 4,
+      "tokens_in": 3150,
+      "tokens_out": 155,
+      "claims_published": 6,
       "claims_dropped": 2,
       "claims_quorum_short": 2,
       "nomenclature_tagged": 0,
-      "nomenclature_total": 112,
+      "nomenclature_total": 205,
       "nomenclature_rate": 0.0,
       "nomenclature_index_version": "2026-11-23",
-      "nomenclature_index_age_days": 22
+      "nomenclature_index_age_days": 23
     },
     "R": {
-      "statements_ingested": 88,
+      "statements_ingested": 84,
       "members_covered": 61,
       "caucus_size": 276,
       "coverage_pct": 22.1,
@@ -98,21 +98,21 @@
       "roster_horizon": "2027-01-02",
       "voting_caucus_offices": 270,
       "source_supported_offices": 0,
-      "publications": 88,
-      "document_families": 87,
+      "publications": 84,
+      "document_families": 83,
       "office_source_states": {
         "source_supported": 0,
         "source_unsupported": 0,
         "unattestable": 273
       },
       "denominator_method_version": "date-effective-denominators-v2",
-      "denominator_window": "party-day 2026-12-15",
+      "denominator_window": "party-day 2026-12-16",
       "date_effective_denominators": {
         "method_version": "date-effective-denominators-v2",
-        "window": "party-day 2026-12-15",
+        "window": "party-day 2026-12-16",
         "roster_horizon": "2027-01-02",
-        "publications": 88,
-        "document_families": 87,
+        "publications": 84,
+        "document_families": 83,
         "denominator_state": "date_effective",
         "eligible_caucus_offices": 273,
         "voting_caucus_offices": 270,
@@ -126,16 +126,16 @@
         }
       },
       "source_collection_health": "not_attested",
-      "tokens_in": 2922,
-      "tokens_out": 117,
+      "tokens_in": 2199,
+      "tokens_out": 126,
       "claims_published": 2,
       "claims_dropped": 2,
       "claims_quorum_short": 2,
       "nomenclature_tagged": 0,
-      "nomenclature_total": 94,
+      "nomenclature_total": 60,
       "nomenclature_rate": 0.0,
       "nomenclature_index_version": "2026-11-23",
-      "nomenclature_index_age_days": 22
+      "nomenclature_index_age_days": 23
     }
   }
 }

@@ -952,5 +952,5073 @@
       }
     }
   },
-  "daily_lines": null
+  "daily_lines": {
+    "D": {
+      "schema_version": 2,
+      "day": "2026-12-16",
+      "party": "D",
+      "composite": "Across 137 statements today, our dominant shared phrase is \"for the 120th Congress,\" appearing among 6 of us. We also repeat the phrase \"focused on lowering costs,\" shared by 4 of us. The most synchronized phrase of the day is the 120th congress, measured at 13 of us, first recorded in our corpus from Robert P. Bresnahan, Jr. (R-PA). Beyond these, no other phrase reaches a comparable level of repetition today.",
+      "measurement_lead": "Measurement: 137 publications were observed for the Democratic party on 2026-12-16.",
+      "composite_state": "generated_verified",
+      "structured_request": {
+        "method": "structured-composite-v3",
+        "party": "D",
+        "day": "2026-12-16",
+        "prompt": {
+          "id": "P2",
+          "version": "1.3",
+          "sha256": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7"
+        },
+        "stats_sha256": "a8190bcfea3425aec6d9162ca238533665f217d12fafd923a2f80860b1724ed1",
+        "claim_ids": [
+          "2026-12-16-D-00",
+          "2026-12-16-D-04"
+        ]
+      },
+      "structured_output": {
+        "composite": "Across 137 statements today, our dominant shared phrase is \"for the 120th Congress,\" appearing among 6 of us. We also repeat the phrase \"focused on lowering costs,\" shared by 4 of us. The most synchronized phrase of the day is the 120th congress, measured at 13 of us, first recorded in our corpus from Robert P. Bresnahan, Jr. (R-PA). Beyond these, no other phrase reaches a comparable level of repetition today.",
+        "sentence_claims": [
+          {
+            "sentence_idx": 0,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 1,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 2,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 3,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 4,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 5,
+            "claim_ids": []
+          }
+        ]
+      },
+      "generation_hashes": {
+        "method": "structured-composite-v3",
+        "request_sha256": "ae424dc5057fb429d25a19151a3c31aca04d2222278afc8d16becf96c610da03",
+        "response_sha256": "7431c4afe038b1d5885ca022bd9ebaba630accbbf3cce9ccb1049cca795cc410",
+        "model_response_sha256": "2e5a279ff9772a32fc935475a6ed7935a8977a0624e9ce307deb4997f4999116"
+      },
+      "quiet": false,
+      "fallback": false,
+      "sentence_receipts": [
+        {
+          "sentence_idx": 0,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 2,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 3,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 4,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 5,
+          "talking_points": [],
+          "claim_ids": []
+        }
+      ],
+      "sentence_claims": [
+        {
+          "sentence_idx": 0,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 2,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 3,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 4,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 5,
+          "claim_ids": []
+        }
+      ],
+      "model": "claude-sonnet-5",
+      "generator": "sonnet_direct",
+      "prompt_version": "1.3",
+      "prompt_sha": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7",
+      "stats": {
+        "schema_version": 2,
+        "party": "D",
+        "day": "2026-12-16",
+        "statements": 137,
+        "talking_points": [
+          {
+            "label": "for the 120th congress",
+            "members": 6,
+            "quote": "for the 120th Congress",
+            "topics": [
+              "other",
+              "tech_ai"
+            ],
+            "claim_id": "2026-12-16-D-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              },
+              {
+                "topic_id": "tech_ai",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 7,
+              "publications": 7,
+              "families": 6,
+              "support_units": 6
+            }
+          },
+          {
+            "label": "focused on lowering costs",
+            "members": 4,
+            "quote": "focused on lowering costs",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-16-D-04",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 4,
+              "publications": 4,
+              "families": 4,
+              "support_units": 4
+            }
+          }
+        ],
+        "top_phrase": {
+          "text": "the 120th congress",
+          "members": 13,
+          "family_count": 13,
+          "first_sayer": "Robert P. Bresnahan, Jr.",
+          "first_sayer_party": "R",
+          "first_sayer_state": "PA"
+        },
+        "selected_claims": [
+          {
+            "label": "for the 120th congress",
+            "members": 6,
+            "quote": "for the 120th Congress",
+            "topics": [
+              "other",
+              "tech_ai"
+            ],
+            "claim_id": "2026-12-16-D-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              },
+              {
+                "topic_id": "tech_ai",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 7,
+              "publications": 7,
+              "families": 6,
+              "support_units": 6
+            }
+          },
+          {
+            "label": "focused on lowering costs",
+            "members": 4,
+            "quote": "focused on lowering costs",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-16-D-04",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 4,
+              "publications": 4,
+              "families": 4,
+              "support_units": 4
+            }
+          }
+        ],
+        "shared_nomenclature": [],
+        "surface_class_counts": {
+          "message": 5,
+          "unknown": 1,
+          "nomenclature": 0,
+          "procedural": 0,
+          "biographical": 0,
+          "private": 0
+        },
+        "eligibility_withheld_count": 1,
+        "top_phrase_classification": {
+          "surface_class": "message",
+          "surface_eligible": true,
+          "classifier": {
+            "name": "surface-eligibility-v3",
+            "method": "deterministic",
+            "rule": "affirmative-deterministic-floor"
+          }
+        },
+        "claim_ids": [
+          "2026-12-16-D-00",
+          "2026-12-16-D-04"
+        ],
+        "sync_min": 3
+      },
+      "verifier": {
+        "checked": true,
+        "passed": true,
+        "reasons": [],
+        "talking_points_published": 6
+      },
+      "usage": {
+        "tokens_in": 3150,
+        "tokens_out": 155,
+        "model": "claude-sonnet-5"
+      }
+    },
+    "R": {
+      "schema_version": 2,
+      "day": "2026-12-16",
+      "party": "R",
+      "composite": "Today 84 of us released statements. 5 of us carried \"to the President’s desk\". Our most synchronized phrase, used by 7 of us: the president’s desk.",
+      "measurement_lead": "Measurement: 84 publications were observed for the Republican party on 2026-12-16.",
+      "composite_state": "deterministic_fallback",
+      "structured_request": {
+        "method": "structured-composite-v3",
+        "party": "R",
+        "day": "2026-12-16",
+        "prompt": {
+          "id": "P2",
+          "version": "1.3",
+          "sha256": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7"
+        },
+        "stats_sha256": "b2285e72e9f6e574e3e3b144b942ba27b73d577723bccfe7818bd3a465d3b484",
+        "claim_ids": [
+          "2026-12-16-R-00"
+        ]
+      },
+      "structured_output": {
+        "composite": "Today 84 of us released statements. 5 of us carried \"to the President’s desk\". Our most synchronized phrase, used by 7 of us: the president’s desk.",
+        "sentence_claims": [
+          {
+            "sentence_idx": 0,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 1,
+            "claim_ids": [
+              "2026-12-16-R-00"
+            ]
+          },
+          {
+            "sentence_idx": 2,
+            "claim_ids": []
+          }
+        ]
+      },
+      "generation_hashes": {
+        "method": "structured-composite-v3",
+        "request_sha256": "862f74f73eceb6eb693a25c6867e38b4127934311481d4aa8ee1608fedae57d7",
+        "response_sha256": "b263e82315cc4351033a29b7f15c81d8b804c973a8bf8bea920363e810b0ce2d",
+        "model_response_sha256": "c97d8161d64db7b35c1d0dd141aa1d0b7b112e9162e2603fd1aa04c703aba97f"
+      },
+      "quiet": false,
+      "fallback": false,
+      "rejection": {
+        "model_text": [
+          "uncounted-number"
+        ],
+        "model_text_sha256": "c97d8161d64db7b35c1d0dd141aa1d0b7b112e9162e2603fd1aa04c703aba97f"
+      },
+      "sentence_receipts": [
+        {
+          "sentence_idx": 0,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "talking_points": [
+            "2026-12-16-R-00"
+          ],
+          "claim_ids": [
+            "2026-12-16-R-00"
+          ]
+        },
+        {
+          "sentence_idx": 2,
+          "talking_points": [],
+          "claim_ids": []
+        }
+      ],
+      "sentence_claims": [
+        {
+          "sentence_idx": 0,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "claim_ids": [
+            "2026-12-16-R-00"
+          ]
+        },
+        {
+          "sentence_idx": 2,
+          "claim_ids": []
+        }
+      ],
+      "model": "P2:deterministic",
+      "generator": "deterministic",
+      "prompt_version": "1.3",
+      "prompt_sha": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7",
+      "stats": {
+        "schema_version": 2,
+        "party": "R",
+        "day": "2026-12-16",
+        "statements": 84,
+        "talking_points": [
+          {
+            "label": "to the president’s desk",
+            "members": 5,
+            "quote": "to the President’s desk",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-16-R-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 5,
+              "publications": 5,
+              "families": 5,
+              "support_units": 5
+            }
+          }
+        ],
+        "top_phrase": {
+          "text": "the president’s desk",
+          "members": 7,
+          "family_count": 7,
+          "first_sayer": "Juan Ciscomani",
+          "first_sayer_party": "R",
+          "first_sayer_state": "AZ"
+        },
+        "selected_claims": [
+          {
+            "label": "to the president’s desk",
+            "members": 5,
+            "quote": "to the President’s desk",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-16-R-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 5,
+              "publications": 5,
+              "families": 5,
+              "support_units": 5
+            }
+          }
+        ],
+        "shared_nomenclature": [
+          {
+            "claim_id": "2026-12-16-R-01",
+            "label": "care of america’s veterans act",
+            "counts": {
+              "offices": 4,
+              "publications": 4,
+              "families": 4,
+              "support_units": 4
+            },
+            "surface_class": "nomenclature",
+            "classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "bill:hr9237"
+            }
+          }
+        ],
+        "surface_class_counts": {
+          "message": 1,
+          "unknown": 0,
+          "nomenclature": 1,
+          "procedural": 0,
+          "biographical": 0,
+          "private": 0
+        },
+        "eligibility_withheld_count": 0,
+        "top_phrase_classification": {
+          "surface_class": "message",
+          "surface_eligible": true,
+          "classifier": {
+            "name": "surface-eligibility-v3",
+            "method": "deterministic",
+            "rule": "affirmative-deterministic-floor"
+          }
+        },
+        "claim_ids": [
+          "2026-12-16-R-00"
+        ],
+        "sync_min": 3
+      },
+      "verifier": {
+        "checked": true,
+        "passed": true,
+        "reasons": [],
+        "talking_points_published": 2
+      },
+      "usage": {
+        "tokens_in": 2199,
+        "tokens_out": 126,
+        "model": "P2:deterministic"
+      }
+    }
+  },
+  "schema_version": 2,
+  "talking_points": {
+    "D": [
+      {
+        "id": "2026-12-16-D-00",
+        "party": "D",
+        "day": "2026-12-16",
+        "label": "for the 120th congress",
+        "member_count": 6,
+        "statements": [
+          "sha256:1ed33850399618ed7d17734e02b1f40169c0f387b7f0a8b33914feb61fd79de0",
+          "sha256:3d8ac9ab5c272ba9cdc76bb588b13f6bba849ecbc412fd4e84b62fbe1d1f6528",
+          "sha256:5952f015bd3186bfb0582e801d7437210303f029becfcd3ab712eb226e53a367",
+          "sha256:999a0be8677a941a033f1a378123bd031e04ad3bd1ae2d6fb300816758dde6cf",
+          "sha256:9a6609a40aca7f7013f9952b10195a81e9602eacbfe7bed1b6a834d91939f159",
+          "sha256:d45895f16666a8aab448d0929af26a544e5a2da51350fbda24464d602975f4ba",
+          "sha256:d87c2ff6886f297b0d28e0f8dadde20a7b7ac354ef7a826b0c03bc38271abe07"
+        ],
+        "fragments": [
+          {
+            "text": "leaders for the 120th congress",
+            "statement": "sha256:d87c2ff6886f297b0d28e0f8dadde20a7b7ac354ef7a826b0c03bc38271abe07"
+          },
+          {
+            "text": "chairman for the 120th congress and grateful for",
+            "statement": "sha256:1ed33850399618ed7d17734e02b1f40169c0f387b7f0a8b33914feb61fd79de0"
+          },
+          {
+            "text": "chair for the 120th congress",
+            "statement": "sha256:3d8ac9ab5c272ba9cdc76bb588b13f6bba849ecbc412fd4e84b62fbe1d1f6528"
+          },
+          {
+            "text": "leadership for the 120th congress",
+            "statement": "sha256:5952f015bd3186bfb0582e801d7437210303f029becfcd3ab712eb226e53a367"
+          },
+          {
+            "text": "on intelligence for the 120th congress",
+            "statement": "sha256:9a6609a40aca7f7013f9952b10195a81e9602eacbfe7bed1b6a834d91939f159"
+          },
+          {
+            "text": "approach for the 120th congress and will help",
+            "statement": "sha256:999a0be8677a941a033f1a378123bd031e04ad3bd1ae2d6fb300816758dde6cf"
+          }
+        ],
+        "topics": [
+          "other",
+          "tech_ai"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-16-D-00",
+        "support_phrase": {
+          "normalized": "for the 120th congress",
+          "text": "for the 120th Congress",
+          "occurrence_id": "occ:f26ccddcd0940c6635c74b94"
+        },
+        "display_quote": "for the 120th Congress",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:f26ccddcd0940c6635c74b94",
+            "claim_id": "2026-12-16-D-00",
+            "statement_id": "sha256:1ed33850399618ed7d17734e02b1f40169c0f387b7f0a8b33914feb61fd79de0",
+            "publication_id": "sha256:1ed33850399618ed7d17734e02b1f40169c0f387b7f0a8b33914feb61fd79de0",
+            "office_id": "K000384",
+            "family_id": "dfam:290303b65b085dea0426d403",
+            "family_revision": "dfrev:4a91b3712dcc1d466305e453",
+            "support_unit_id": "K000384",
+            "party": "D",
+            "start_char": 261,
+            "end_char": 283,
+            "surface_text": "for the 120th Congress",
+            "normalized_phrase": "for the 120th congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 128,
+            "sentence_end_char": 347,
+            "sentence_offset_start": 133,
+            "sentence_offset_end": 155,
+            "clause_start_char": 192,
+            "clause_end_char": 599,
+            "clause_offset_start": 69,
+            "clause_offset_end": 91,
+            "adjacent_tokens_before": [
+              "elected",
+              "senate",
+              "budget",
+              "committee",
+              "chairman"
+            ],
+            "adjacent_tokens_after": [
+              "and",
+              "grateful",
+              "for",
+              "the",
+              "confidence"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:4fa6a20151b6a09c4af00f62",
+            "claim_id": "2026-12-16-D-00",
+            "statement_id": "sha256:3d8ac9ab5c272ba9cdc76bb588b13f6bba849ecbc412fd4e84b62fbe1d1f6528",
+            "publication_id": "sha256:3d8ac9ab5c272ba9cdc76bb588b13f6bba849ecbc412fd4e84b62fbe1d1f6528",
+            "office_id": "M001220",
+            "family_id": "dfam:1d00429f705b4cb9298b8b55",
+            "family_revision": "dfrev:f762f76b013464c91929a885",
+            "support_unit_id": "M001220",
+            "party": "D",
+            "start_char": 293,
+            "end_char": 315,
+            "surface_text": "for the 120th Congress",
+            "normalized_phrase": "for the 120th congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 135,
+            "sentence_end_char": 315,
+            "sentence_offset_start": 158,
+            "sentence_offset_end": 180,
+            "clause_start_char": 169,
+            "clause_end_char": 376,
+            "clause_offset_start": 124,
+            "clause_offset_end": 146,
+            "adjacent_tokens_before": [
+              "serve",
+              "as",
+              "a",
+              "vice",
+              "chair"
+            ],
+            "adjacent_tokens_after": [
+              "he",
+              "will",
+              "help",
+              "lead",
+              "the"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:b7a1e6356fd2dc54ef878050",
+            "claim_id": "2026-12-16-D-00",
+            "statement_id": "sha256:3d8ac9ab5c272ba9cdc76bb588b13f6bba849ecbc412fd4e84b62fbe1d1f6528",
+            "publication_id": "sha256:3d8ac9ab5c272ba9cdc76bb588b13f6bba849ecbc412fd4e84b62fbe1d1f6528",
+            "office_id": "M001220",
+            "family_id": "dfam:1d00429f705b4cb9298b8b55",
+            "family_revision": "dfrev:f762f76b013464c91929a885",
+            "support_unit_id": "M001220",
+            "party": "D",
+            "start_char": 1429,
+            "end_char": 1451,
+            "surface_text": "for the 120th Congress",
+            "normalized_phrase": "for the 120th congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 1391,
+            "sentence_end_char": 1502,
+            "sentence_offset_start": 38,
+            "sentence_offset_end": 60,
+            "clause_start_char": 957,
+            "clause_end_char": 1451,
+            "clause_offset_start": 472,
+            "clause_offset_end": 494,
+            "adjacent_tokens_before": [
+              "mcgarvey",
+              "joining",
+              "my",
+              "leader’s",
+              "council"
+            ],
+            "adjacent_tokens_after": [
+              "said",
+              "house",
+              "majority",
+              "leader-elect",
+              "katherine"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": true,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:9862d5245f93e7d7a277d350",
+            "claim_id": "2026-12-16-D-00",
+            "statement_id": "sha256:5952f015bd3186bfb0582e801d7437210303f029becfcd3ab712eb226e53a367",
+            "publication_id": "sha256:5952f015bd3186bfb0582e801d7437210303f029becfcd3ab712eb226e53a367",
+            "office_id": "M001246",
+            "family_id": "dfam:1c25de9d135b09d14ba840d6",
+            "family_revision": "dfrev:5b084c3e122185e3496249e4",
+            "support_unit_id": "M001246",
+            "party": "D",
+            "start_char": 281,
+            "end_char": 303,
+            "surface_text": "for the 120th Congress",
+            "normalized_phrase": "for the 120th congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 112,
+            "sentence_end_char": 303,
+            "sentence_offset_start": 169,
+            "sentence_offset_end": 191,
+            "clause_start_char": 243,
+            "clause_end_char": 449,
+            "clause_offset_start": 38,
+            "clause_offset_end": 60,
+            "adjacent_tokens_before": [
+              "of",
+              "the",
+              "new",
+              "caucus",
+              "leadership"
+            ],
+            "adjacent_tokens_after": [
+              "the",
+              "team",
+              "will",
+              "lead",
+              "the"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:57e28fef84d8ea3b4cb62bd5",
+            "claim_id": "2026-12-16-D-00",
+            "statement_id": "sha256:999a0be8677a941a033f1a378123bd031e04ad3bd1ae2d6fb300816758dde6cf",
+            "publication_id": "sha256:999a0be8677a941a033f1a378123bd031e04ad3bd1ae2d6fb300816758dde6cf",
+            "office_id": "J000294",
+            "family_id": "njoint:f20992bd238f473325452582",
+            "family_revision": "dfrev:4990c137ad0ea06be5f79881",
+            "support_unit_id": "njoint:f20992bd238f473325452582",
+            "party": "D",
+            "start_char": 291,
+            "end_char": 313,
+            "surface_text": "for the 120th Congress",
+            "normalized_phrase": "for the 120th congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 156,
+            "sentence_end_char": 383,
+            "sentence_offset_start": 135,
+            "sentence_offset_end": 157,
+            "clause_start_char": 6,
+            "clause_end_char": 602,
+            "clause_offset_start": 285,
+            "clause_offset_end": 307,
+            "adjacent_tokens_before": [
+              "outlines",
+              "a",
+              "broad",
+              "policy",
+              "approach"
+            ],
+            "adjacent_tokens_after": [
+              "and",
+              "will",
+              "help",
+              "drive",
+              "the"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:f65d1f669b531bd3719033d0",
+            "claim_id": "2026-12-16-D-00",
+            "statement_id": "sha256:9a6609a40aca7f7013f9952b10195a81e9602eacbfe7bed1b6a834d91939f159",
+            "publication_id": "sha256:9a6609a40aca7f7013f9952b10195a81e9602eacbfe7bed1b6a834d91939f159",
+            "office_id": "W000805",
+            "family_id": "dfam:571be99dc13b777cfbe4526a",
+            "family_revision": "dfrev:6deaa3725b3df606ad0b0714",
+            "support_unit_id": "W000805",
+            "party": "D",
+            "start_char": 316,
+            "end_char": 338,
+            "surface_text": "for the 120th Congress",
+            "normalized_phrase": "for the 120th congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 191,
+            "sentence_end_char": 338,
+            "sentence_offset_start": 125,
+            "sentence_offset_end": 147,
+            "clause_start_char": 19,
+            "clause_end_char": 539,
+            "clause_offset_start": 297,
+            "clause_offset_end": 319,
+            "adjacent_tokens_before": [
+              "senate",
+              "select",
+              "committee",
+              "on",
+              "intelligence"
+            ],
+            "adjacent_tokens_after": [
+              "i",
+              "am",
+              "eager",
+              "to",
+              "build"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:e22ed041a436731407439d88",
+            "claim_id": "2026-12-16-D-00",
+            "statement_id": "sha256:d45895f16666a8aab448d0929af26a544e5a2da51350fbda24464d602975f4ba",
+            "publication_id": "sha256:d45895f16666a8aab448d0929af26a544e5a2da51350fbda24464d602975f4ba",
+            "office_id": "F000477",
+            "family_id": "njoint:f20992bd238f473325452582",
+            "family_revision": "dfrev:4990c137ad0ea06be5f79881",
+            "support_unit_id": "njoint:f20992bd238f473325452582",
+            "party": "D",
+            "start_char": 328,
+            "end_char": 350,
+            "surface_text": "for the 120th Congress",
+            "normalized_phrase": "for the 120th congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 193,
+            "sentence_end_char": 420,
+            "sentence_offset_start": 135,
+            "sentence_offset_end": 157,
+            "clause_start_char": 43,
+            "clause_end_char": 639,
+            "clause_offset_start": 285,
+            "clause_offset_end": 307,
+            "adjacent_tokens_before": [
+              "outlines",
+              "a",
+              "broad",
+              "policy",
+              "approach"
+            ],
+            "adjacent_tokens_after": [
+              "and",
+              "will",
+              "help",
+              "drive",
+              "the"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:fbb1bde0bb7023f444880467",
+            "claim_id": "2026-12-16-D-00",
+            "statement_id": "sha256:d87c2ff6886f297b0d28e0f8dadde20a7b7ac354ef7a826b0c03bc38271abe07",
+            "publication_id": "sha256:d87c2ff6886f297b0d28e0f8dadde20a7b7ac354ef7a826b0c03bc38271abe07",
+            "office_id": "D000635",
+            "family_id": "dfam:c87fcd63ec41d8d75a371f6b",
+            "family_revision": "dfrev:811a414b41af9a5df9edf654",
+            "support_unit_id": "D000635",
+            "party": "D",
+            "start_char": 114,
+            "end_char": 136,
+            "surface_text": "for the 120th Congress",
+            "normalized_phrase": "for the 120th congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 35,
+            "sentence_end_char": 136,
+            "sentence_offset_start": 79,
+            "sentence_offset_end": 101,
+            "clause_start_char": 39,
+            "clause_end_char": 165,
+            "clause_offset_start": 75,
+            "clause_offset_end": 97,
+            "adjacent_tokens_before": [
+              "caucus",
+              "cpc",
+              "elected",
+              "new",
+              "leaders"
+            ],
+            "adjacent_tokens_after": [
+              "congresswoman",
+              "maxine",
+              "dexter",
+              "m",
+              "d"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 7,
+          "publications": 7,
+          "families": 6,
+          "support_units": 6
+        },
+        "office_ids": [
+          "D000635",
+          "F000477",
+          "J000294",
+          "K000384",
+          "M001220",
+          "M001246",
+          "W000805"
+        ],
+        "publication_ids": [
+          "sha256:1ed33850399618ed7d17734e02b1f40169c0f387b7f0a8b33914feb61fd79de0",
+          "sha256:3d8ac9ab5c272ba9cdc76bb588b13f6bba849ecbc412fd4e84b62fbe1d1f6528",
+          "sha256:5952f015bd3186bfb0582e801d7437210303f029becfcd3ab712eb226e53a367",
+          "sha256:999a0be8677a941a033f1a378123bd031e04ad3bd1ae2d6fb300816758dde6cf",
+          "sha256:9a6609a40aca7f7013f9952b10195a81e9602eacbfe7bed1b6a834d91939f159",
+          "sha256:d45895f16666a8aab448d0929af26a544e5a2da51350fbda24464d602975f4ba",
+          "sha256:d87c2ff6886f297b0d28e0f8dadde20a7b7ac354ef7a826b0c03bc38271abe07"
+        ],
+        "family_ids": [
+          "dfam:1c25de9d135b09d14ba840d6",
+          "dfam:1d00429f705b4cb9298b8b55",
+          "dfam:290303b65b085dea0426d403",
+          "dfam:571be99dc13b777cfbe4526a",
+          "dfam:c87fcd63ec41d8d75a371f6b",
+          "njoint:f20992bd238f473325452582"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:1c25de9d135b09d14ba840d6",
+            "family_revision": "dfrev:5b084c3e122185e3496249e4"
+          },
+          {
+            "family_id": "dfam:1d00429f705b4cb9298b8b55",
+            "family_revision": "dfrev:f762f76b013464c91929a885"
+          },
+          {
+            "family_id": "dfam:290303b65b085dea0426d403",
+            "family_revision": "dfrev:4a91b3712dcc1d466305e453"
+          },
+          {
+            "family_id": "dfam:571be99dc13b777cfbe4526a",
+            "family_revision": "dfrev:6deaa3725b3df606ad0b0714"
+          },
+          {
+            "family_id": "dfam:c87fcd63ec41d8d75a371f6b",
+            "family_revision": "dfrev:811a414b41af9a5df9edf654"
+          },
+          {
+            "family_id": "njoint:f20992bd238f473325452582",
+            "family_revision": "dfrev:4990c137ad0ea06be5f79881"
+          }
+        ],
+        "support_unit_ids": [
+          "D000635",
+          "K000384",
+          "M001220",
+          "M001246",
+          "W000805",
+          "njoint:f20992bd238f473325452582"
+        ],
+        "citation_occurrence_ids": [
+          "occ:f26ccddcd0940c6635c74b94",
+          "occ:4fa6a20151b6a09c4af00f62",
+          "occ:9862d5245f93e7d7a277d350"
+        ],
+        "citations": [
+          {
+            "member": "Tim Kaine",
+            "party": "D",
+            "state": "VA",
+            "date": "2026-12-16",
+            "url": "https://www.kaine.senate.gov/press-releases/kaine-statement-on-election-as-chair-of-senate-budget-committee",
+            "quote": "chairman for the 120th congress and grateful for",
+            "occurrence_id": "occ:f26ccddcd0940c6635c74b94",
+            "office_id": "K000384",
+            "publication_id": "sha256:1ed33850399618ed7d17734e02b1f40169c0f387b7f0a8b33914feb61fd79de0",
+            "family_id": "dfam:290303b65b085dea0426d403",
+            "family_revision": "dfrev:4a91b3712dcc1d466305e453"
+          },
+          {
+            "member": "Morgan McGarvey",
+            "party": "D",
+            "state": "KY",
+            "date": "2026-12-16",
+            "url": "https://mcgarvey.house.gov/media/press-releases/congressman-morgan-mcgarvey-elected-to-vice-chair-of-the-congressional-progressive-caucus-next-congress",
+            "quote": "chair for the 120th congress",
+            "occurrence_id": "occ:4fa6a20151b6a09c4af00f62",
+            "office_id": "M001220",
+            "publication_id": "sha256:3d8ac9ab5c272ba9cdc76bb588b13f6bba849ecbc412fd4e84b62fbe1d1f6528",
+            "family_id": "dfam:1d00429f705b4cb9298b8b55",
+            "family_revision": "dfrev:f762f76b013464c91929a885"
+          },
+          {
+            "member": "Analilia Mejia",
+            "party": "D",
+            "state": "NJ",
+            "date": "2026-12-16",
+            "url": "https://mejia.house.gov/media/press-releases/congressional-progressive-caucus-elects-mejia-as-deputy-chair-whip",
+            "quote": "leadership for the 120th congress",
+            "occurrence_id": "occ:9862d5245f93e7d7a277d350",
+            "office_id": "M001246",
+            "publication_id": "sha256:5952f015bd3186bfb0582e801d7437210303f029becfcd3ab712eb226e53a367",
+            "family_id": "dfam:1c25de9d135b09d14ba840d6",
+            "family_revision": "dfrev:5b084c3e122185e3496249e4"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          },
+          {
+            "topic_id": "tech_ai",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      },
+      {
+        "id": "2026-12-16-D-01",
+        "party": "D",
+        "day": "2026-12-16",
+        "label": "the house of representatives",
+        "member_count": 5,
+        "statements": [
+          "sha256:45f036f0b1197dbe86134428344bce08dba8048f130503492ce54e72266d0e11",
+          "sha256:5fbef7c806cf02e3d270c19c30f5b1be0f3a5cbe4e2649c1fce487f67e8c9fc4",
+          "sha256:9ceda47db9c39870cab94ed3978842b575f88ce09f2fab2e784bc1cd9083a923",
+          "sha256:a2136c245bdfc26abe3463e89b6495f6377380d6f7de82e1f28470c54466425e",
+          "sha256:a6d51d73a464b8a7ec5fed3017d3bd283851bfec16e434516fc5a5af87a5b5a3"
+        ],
+        "fragments": [
+          {
+            "text": "on the floor of the house of representatives to praise",
+            "statement": "sha256:45f036f0b1197dbe86134428344bce08dba8048f130503492ce54e72266d0e11"
+          },
+          {
+            "text": "legislation in the house of representatives",
+            "statement": "sha256:a6d51d73a464b8a7ec5fed3017d3bd283851bfec16e434516fc5a5af87a5b5a3"
+          },
+          {
+            "text": "in the house of representatives this evening",
+            "statement": "sha256:5fbef7c806cf02e3d270c19c30f5b1be0f3a5cbe4e2649c1fce487f67e8c9fc4"
+          },
+          {
+            "text": "the house of representatives voted to pass h",
+            "statement": "sha256:9ceda47db9c39870cab94ed3978842b575f88ce09f2fab2e784bc1cd9083a923"
+          },
+          {
+            "text": "passed by the house of representatives",
+            "statement": "sha256:a2136c245bdfc26abe3463e89b6495f6377380d6f7de82e1f28470c54466425e"
+          }
+        ],
+        "topics": [
+          "other",
+          "tech_ai"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-16-D-01",
+        "support_phrase": {
+          "normalized": "the house of representatives",
+          "text": "the House of Representatives",
+          "occurrence_id": "occ:7ea5d438d8e5205b0428beb4"
+        },
+        "display_quote": "the House of Representatives",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:7ea5d438d8e5205b0428beb4",
+            "claim_id": "2026-12-16-D-01",
+            "statement_id": "sha256:45f036f0b1197dbe86134428344bce08dba8048f130503492ce54e72266d0e11",
+            "publication_id": "sha256:45f036f0b1197dbe86134428344bce08dba8048f130503492ce54e72266d0e11",
+            "office_id": "A000380",
+            "family_id": "dfam:aba0d9a55d0008cbcf273754",
+            "family_revision": "dfrev:f0a3f3d4d210b96ca69e9355",
+            "support_unit_id": "A000380",
+            "party": "D",
+            "start_char": 74,
+            "end_char": 102,
+            "surface_text": "the House of Representatives",
+            "normalized_phrase": "the house of representatives",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 0,
+            "sentence_end_char": 213,
+            "sentence_offset_start": 74,
+            "sentence_offset_end": 102,
+            "clause_start_char": 23,
+            "clause_end_char": 222,
+            "clause_offset_start": 51,
+            "clause_offset_end": 79,
+            "adjacent_tokens_before": [
+              "spoke",
+              "on",
+              "the",
+              "floor",
+              "of"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "praise",
+              "passage",
+              "of",
+              "the"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:5fbd30c17d53371a2234b457",
+            "claim_id": "2026-12-16-D-01",
+            "statement_id": "sha256:5fbef7c806cf02e3d270c19c30f5b1be0f3a5cbe4e2649c1fce487f67e8c9fc4",
+            "publication_id": "sha256:5fbef7c806cf02e3d270c19c30f5b1be0f3a5cbe4e2649c1fce487f67e8c9fc4",
+            "office_id": "G000604",
+            "family_id": "dfam:0238cdabfd26ad3294810050",
+            "family_revision": "dfrev:781aee0c43b50a12230a7832",
+            "support_unit_id": "G000604",
+            "party": "D",
+            "start_char": 247,
+            "end_char": 275,
+            "surface_text": "the House of Representatives",
+            "normalized_phrase": "the house of representatives",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 237,
+            "sentence_end_char": 288,
+            "sentence_offset_start": 10,
+            "sentence_offset_end": 38,
+            "clause_start_char": 150,
+            "clause_end_char": 301,
+            "clause_offset_start": 97,
+            "clause_offset_end": 125,
+            "adjacent_tokens_before": [
+              "sports",
+              "act",
+              "s",
+              "4668",
+              "in"
+            ],
+            "adjacent_tokens_after": [
+              "this",
+              "evening",
+              "for",
+              "years",
+              "a"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:2d2b1fc2a334414abe5165f6",
+            "claim_id": "2026-12-16-D-01",
+            "statement_id": "sha256:9ceda47db9c39870cab94ed3978842b575f88ce09f2fab2e784bc1cd9083a923",
+            "publication_id": "sha256:9ceda47db9c39870cab94ed3978842b575f88ce09f2fab2e784bc1cd9083a923",
+            "office_id": "R000620",
+            "family_id": "dfam:c85128d3e588b1eb56538da3",
+            "family_revision": "dfrev:f9d08e13e8c64d2d4a386a80",
+            "support_unit_id": "R000620",
+            "party": "D",
+            "start_char": 130,
+            "end_char": 158,
+            "surface_text": "the House of Representatives",
+            "normalized_phrase": "the house of representatives",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 16,
+            "sentence_end_char": 174,
+            "sentence_offset_start": 114,
+            "sentence_offset_end": 142,
+            "clause_start_char": 90,
+            "clause_end_char": 182,
+            "clause_offset_start": 40,
+            "clause_offset_end": 68,
+            "adjacent_tokens_before": [
+              "released",
+              "the",
+              "following",
+              "statement",
+              "after"
+            ],
+            "adjacent_tokens_after": [
+              "voted",
+              "to",
+              "pass",
+              "h",
+              "r"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:3f5a31f1d44ec5d96f77862f",
+            "claim_id": "2026-12-16-D-01",
+            "statement_id": "sha256:a2136c245bdfc26abe3463e89b6495f6377380d6f7de82e1f28470c54466425e",
+            "publication_id": "sha256:a2136c245bdfc26abe3463e89b6495f6377380d6f7de82e1f28470c54466425e",
+            "office_id": "S001225",
+            "family_id": "dfam:ca66be4549909d45b512b58f",
+            "family_revision": "dfrev:1638b0102dc703a5834faccd",
+            "support_unit_id": "S001225",
+            "party": "D",
+            "start_char": 126,
+            "end_char": 154,
+            "surface_text": "the House of Representatives",
+            "normalized_phrase": "the house of representatives",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 0,
+            "sentence_end_char": 154,
+            "sentence_offset_start": 126,
+            "sentence_offset_end": 154,
+            "clause_start_char": 6,
+            "clause_end_char": 316,
+            "clause_offset_start": 120,
+            "clause_offset_end": 148,
+            "adjacent_tokens_before": [
+              "in",
+              "a",
+              "resolution",
+              "passed",
+              "by"
+            ],
+            "adjacent_tokens_after": [
+              "too",
+              "many",
+              "people",
+              "are",
+              "being"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:9df939ce421cc74559efb402",
+            "claim_id": "2026-12-16-D-01",
+            "statement_id": "sha256:a6d51d73a464b8a7ec5fed3017d3bd283851bfec16e434516fc5a5af87a5b5a3",
+            "publication_id": "sha256:a6d51d73a464b8a7ec5fed3017d3bd283851bfec16e434516fc5a5af87a5b5a3",
+            "office_id": "A000382",
+            "family_id": "dfam:92d2a4b78415cec477e44094",
+            "family_revision": "dfrev:421552718023cd0df4d39a5e",
+            "support_unit_id": "A000382",
+            "party": "D",
+            "start_char": 389,
+            "end_char": 417,
+            "surface_text": "the House of Representatives",
+            "normalized_phrase": "the house of representatives",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 348,
+            "sentence_end_char": 417,
+            "sentence_offset_start": 41,
+            "sentence_offset_end": 69,
+            "clause_start_char": 180,
+            "clause_end_char": 431,
+            "clause_offset_start": 209,
+            "clause_offset_end": 237,
+            "adjacent_tokens_before": [
+              "02",
+              "introduced",
+              "companion",
+              "legislation",
+              "in"
+            ],
+            "adjacent_tokens_after": [
+              "last",
+              "month",
+              "i",
+              "called",
+              "on"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 5,
+          "publications": 5,
+          "families": 5,
+          "support_units": 5
+        },
+        "office_ids": [
+          "A000380",
+          "A000382",
+          "G000604",
+          "R000620",
+          "S001225"
+        ],
+        "publication_ids": [
+          "sha256:45f036f0b1197dbe86134428344bce08dba8048f130503492ce54e72266d0e11",
+          "sha256:5fbef7c806cf02e3d270c19c30f5b1be0f3a5cbe4e2649c1fce487f67e8c9fc4",
+          "sha256:9ceda47db9c39870cab94ed3978842b575f88ce09f2fab2e784bc1cd9083a923",
+          "sha256:a2136c245bdfc26abe3463e89b6495f6377380d6f7de82e1f28470c54466425e",
+          "sha256:a6d51d73a464b8a7ec5fed3017d3bd283851bfec16e434516fc5a5af87a5b5a3"
+        ],
+        "family_ids": [
+          "dfam:0238cdabfd26ad3294810050",
+          "dfam:92d2a4b78415cec477e44094",
+          "dfam:aba0d9a55d0008cbcf273754",
+          "dfam:c85128d3e588b1eb56538da3",
+          "dfam:ca66be4549909d45b512b58f"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:0238cdabfd26ad3294810050",
+            "family_revision": "dfrev:781aee0c43b50a12230a7832"
+          },
+          {
+            "family_id": "dfam:92d2a4b78415cec477e44094",
+            "family_revision": "dfrev:421552718023cd0df4d39a5e"
+          },
+          {
+            "family_id": "dfam:aba0d9a55d0008cbcf273754",
+            "family_revision": "dfrev:f0a3f3d4d210b96ca69e9355"
+          },
+          {
+            "family_id": "dfam:c85128d3e588b1eb56538da3",
+            "family_revision": "dfrev:f9d08e13e8c64d2d4a386a80"
+          },
+          {
+            "family_id": "dfam:ca66be4549909d45b512b58f",
+            "family_revision": "dfrev:1638b0102dc703a5834faccd"
+          }
+        ],
+        "support_unit_ids": [
+          "A000380",
+          "A000382",
+          "G000604",
+          "R000620",
+          "S001225"
+        ],
+        "citation_occurrence_ids": [
+          "occ:7ea5d438d8e5205b0428beb4",
+          "occ:5fbd30c17d53371a2234b457",
+          "occ:2d2b1fc2a334414abe5165f6"
+        ],
+        "citations": [
+          {
+            "member": "Gabe Amo",
+            "party": "D",
+            "state": "RI",
+            "date": "2026-12-16",
+            "url": "https://amo.house.gov/press-release/amo-applauds-passage-of-rotor-act-to-make-skies-safer-and-honor-lives-lost-in-flight-5342-tragedy",
+            "quote": "on the floor of the house of representatives to praise",
+            "occurrence_id": "occ:7ea5d438d8e5205b0428beb4",
+            "office_id": "A000380",
+            "publication_id": "sha256:45f036f0b1197dbe86134428344bce08dba8048f130503492ce54e72266d0e11",
+            "family_id": "dfam:aba0d9a55d0008cbcf273754",
+            "family_revision": "dfrev:f0a3f3d4d210b96ca69e9355"
+          },
+          {
+            "member": "Maggie Goodlander",
+            "party": "D",
+            "state": "NH",
+            "date": "2026-12-16",
+            "url": "https://goodlander.house.gov/media/press-releases/goodlander-statement-on-the-protect-college-sports-act/",
+            "quote": "in the house of representatives this evening",
+            "occurrence_id": "occ:5fbd30c17d53371a2234b457",
+            "office_id": "G000604",
+            "publication_id": "sha256:5fbef7c806cf02e3d270c19c30f5b1be0f3a5cbe4e2649c1fce487f67e8c9fc4",
+            "family_id": "dfam:0238cdabfd26ad3294810050",
+            "family_revision": "dfrev:781aee0c43b50a12230a7832"
+          },
+          {
+            "member": "Luz M. Rivas",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-16",
+            "url": "https://rivas.house.gov/media/press-releases/congresswoman-luz-rivas-amendments-improve-stem-education-and-space-technology",
+            "quote": "the house of representatives voted to pass h",
+            "occurrence_id": "occ:2d2b1fc2a334414abe5165f6",
+            "office_id": "R000620",
+            "publication_id": "sha256:9ceda47db9c39870cab94ed3978842b575f88ce09f2fab2e784bc1cd9083a923",
+            "family_id": "dfam:c85128d3e588b1eb56538da3",
+            "family_revision": "dfrev:f9d08e13e8c64d2d4a386a80"
+          }
+        ],
+        "surface_class": "unknown",
+        "surface_eligible": false,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "title-reference-only"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          },
+          {
+            "topic_id": "tech_ai",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      },
+      {
+        "id": "2026-12-16-D-02",
+        "party": "D",
+        "day": "2026-12-16",
+        "label": "on the house floor",
+        "member_count": 4,
+        "statements": [
+          "sha256:0c2ef54ef14b15bab0fa7038725abae89c0ead0ea2572df857f7a93be5380200",
+          "sha256:a81edda5e22e6739e467c77d54185bf4acfa6af19d125b78431de16ac404ce9e",
+          "sha256:af5d314d33360b42d1d70b6b9e6728b1788837c053360ee3640348e3f788af48",
+          "sha256:bceab086c0757b3ccfa7f3deeee6f06b8abb485c1869888a2962d7f479698997"
+        ],
+        "fragments": [
+          {
+            "text": "spoke on the house floor this evening in",
+            "statement": "sha256:a81edda5e22e6739e467c77d54185bf4acfa6af19d125b78431de16ac404ce9e"
+          },
+          {
+            "text": "on the house floor in july",
+            "statement": "sha256:0c2ef54ef14b15bab0fa7038725abae89c0ead0ea2572df857f7a93be5380200"
+          },
+          {
+            "text": "on the house floor for the final time",
+            "statement": "sha256:bceab086c0757b3ccfa7f3deeee6f06b8abb485c1869888a2962d7f479698997"
+          },
+          {
+            "text": "on the house floor to congratulate the parker",
+            "statement": "sha256:af5d314d33360b42d1d70b6b9e6728b1788837c053360ee3640348e3f788af48"
+          }
+        ],
+        "topics": [
+          "other"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-16-D-02",
+        "support_phrase": {
+          "normalized": "on the house floor",
+          "text": "on the House floor",
+          "occurrence_id": "occ:b9e2633befe63989938cc663"
+        },
+        "display_quote": "on the House floor",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:b9e2633befe63989938cc663",
+            "claim_id": "2026-12-16-D-02",
+            "statement_id": "sha256:0c2ef54ef14b15bab0fa7038725abae89c0ead0ea2572df857f7a93be5380200",
+            "publication_id": "sha256:0c2ef54ef14b15bab0fa7038725abae89c0ead0ea2572df857f7a93be5380200",
+            "office_id": "E000301",
+            "family_id": "dfam:b59bd27dab26c4d179dcbb38",
+            "family_revision": "dfrev:d0f88782528f8912a7cb384f",
+            "support_unit_id": "E000301",
+            "party": "D",
+            "start_char": 277,
+            "end_char": 295,
+            "surface_text": "on the House floor",
+            "normalized_phrase": "on the house floor",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 195,
+            "sentence_end_char": 303,
+            "sentence_offset_start": 82,
+            "sentence_offset_end": 100,
+            "clause_start_char": 134,
+            "clause_end_char": 313,
+            "clause_offset_start": 143,
+            "clause_offset_end": 161,
+            "adjacent_tokens_before": [
+              "services",
+              "committee",
+              "in",
+              "june",
+              "and"
+            ],
+            "adjacent_tokens_after": [
+              "in",
+              "july",
+              "in",
+              "total",
+              "41"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:9f9e53129412e5868b466814",
+            "claim_id": "2026-12-16-D-02",
+            "statement_id": "sha256:a81edda5e22e6739e467c77d54185bf4acfa6af19d125b78431de16ac404ce9e",
+            "publication_id": "sha256:a81edda5e22e6739e467c77d54185bf4acfa6af19d125b78431de16ac404ce9e",
+            "office_id": "B001292",
+            "family_id": "dfam:6c7b3286057ec3727b7f4dfb",
+            "family_revision": "dfrev:0b9f7fa99d314574726da7b9",
+            "support_unit_id": "B001292",
+            "party": "D",
+            "start_char": 150,
+            "end_char": 168,
+            "surface_text": "on the House floor",
+            "normalized_phrase": "on the house floor",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 85,
+            "sentence_end_char": 365,
+            "sentence_offset_start": 65,
+            "sentence_offset_end": 83,
+            "clause_start_char": 143,
+            "clause_end_char": 235,
+            "clause_offset_start": 7,
+            "clause_offset_end": 25,
+            "adjacent_tokens_before": [
+              "reagan",
+              "national",
+              "airport",
+              "dca",
+              "spoke"
+            ],
+            "adjacent_tokens_after": [
+              "this",
+              "evening",
+              "in",
+              "support",
+              "of"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:41b6bc5ef0f675a76a10dc0d",
+            "claim_id": "2026-12-16-D-02",
+            "statement_id": "sha256:af5d314d33360b42d1d70b6b9e6728b1788837c053360ee3640348e3f788af48",
+            "publication_id": "sha256:af5d314d33360b42d1d70b6b9e6728b1788837c053360ee3640348e3f788af48",
+            "office_id": "S001185",
+            "family_id": "dfam:a92c63f467937900a31665ef",
+            "family_revision": "dfrev:4bf6a50481dc8b58a0e69d14",
+            "support_unit_id": "S001185",
+            "party": "D",
+            "start_char": 62,
+            "end_char": 80,
+            "surface_text": "on the House floor",
+            "normalized_phrase": "on the house floor",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 34,
+            "sentence_end_char": 233,
+            "sentence_offset_start": 28,
+            "sentence_offset_end": 46,
+            "clause_start_char": 24,
+            "clause_end_char": 392,
+            "clause_offset_start": 38,
+            "clause_offset_end": 56,
+            "adjacent_tokens_before": [
+              "rep",
+              "terri",
+              "sewell",
+              "al-07",
+              "spoke"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "congratulate",
+              "the",
+              "parker",
+              "high"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:17afb7e2fa3e89e37b13b190",
+            "claim_id": "2026-12-16-D-02",
+            "statement_id": "sha256:bceab086c0757b3ccfa7f3deeee6f06b8abb485c1869888a2962d7f479698997",
+            "publication_id": "sha256:bceab086c0757b3ccfa7f3deeee6f06b8abb485c1869888a2962d7f479698997",
+            "office_id": "N000147",
+            "family_id": "dfam:4c745e7815adbc6b75453719",
+            "family_revision": "dfrev:e078c93891055df9449f5d84",
+            "support_unit_id": "N000147",
+            "party": "D",
+            "start_char": 99,
+            "end_char": 117,
+            "surface_text": "on the House floor",
+            "normalized_phrase": "on the house floor",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 16,
+            "sentence_end_char": 204,
+            "sentence_offset_start": 83,
+            "sentence_offset_end": 101,
+            "clause_start_char": 19,
+            "clause_end_char": 164,
+            "clause_offset_start": 80,
+            "clause_offset_end": 98,
+            "adjacent_tokens_before": [
+              "released",
+              "her",
+              "remarks",
+              "before",
+              "speaking"
+            ],
+            "adjacent_tokens_after": [
+              "for",
+              "the",
+              "final",
+              "time",
+              "in"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 4,
+          "publications": 4,
+          "families": 4,
+          "support_units": 4
+        },
+        "office_ids": [
+          "B001292",
+          "E000301",
+          "N000147",
+          "S001185"
+        ],
+        "publication_ids": [
+          "sha256:0c2ef54ef14b15bab0fa7038725abae89c0ead0ea2572df857f7a93be5380200",
+          "sha256:a81edda5e22e6739e467c77d54185bf4acfa6af19d125b78431de16ac404ce9e",
+          "sha256:af5d314d33360b42d1d70b6b9e6728b1788837c053360ee3640348e3f788af48",
+          "sha256:bceab086c0757b3ccfa7f3deeee6f06b8abb485c1869888a2962d7f479698997"
+        ],
+        "family_ids": [
+          "dfam:4c745e7815adbc6b75453719",
+          "dfam:6c7b3286057ec3727b7f4dfb",
+          "dfam:a92c63f467937900a31665ef",
+          "dfam:b59bd27dab26c4d179dcbb38"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:4c745e7815adbc6b75453719",
+            "family_revision": "dfrev:e078c93891055df9449f5d84"
+          },
+          {
+            "family_id": "dfam:6c7b3286057ec3727b7f4dfb",
+            "family_revision": "dfrev:0b9f7fa99d314574726da7b9"
+          },
+          {
+            "family_id": "dfam:a92c63f467937900a31665ef",
+            "family_revision": "dfrev:4bf6a50481dc8b58a0e69d14"
+          },
+          {
+            "family_id": "dfam:b59bd27dab26c4d179dcbb38",
+            "family_revision": "dfrev:d0f88782528f8912a7cb384f"
+          }
+        ],
+        "support_unit_ids": [
+          "B001292",
+          "E000301",
+          "N000147",
+          "S001185"
+        ],
+        "citation_occurrence_ids": [
+          "occ:b9e2633befe63989938cc663",
+          "occ:9f9e53129412e5868b466814",
+          "occ:41b6bc5ef0f675a76a10dc0d"
+        ],
+        "citations": [
+          {
+            "member": "Sarah Elfreth",
+            "party": "D",
+            "state": "MD",
+            "date": "2026-12-16",
+            "url": "https://elfreth.house.gov/media/press-releases/elfreth-votes-against-annual-defense-bill-no-guardrails-iran-war",
+            "quote": "on the house floor in july",
+            "occurrence_id": "occ:b9e2633befe63989938cc663",
+            "office_id": "E000301",
+            "publication_id": "sha256:0c2ef54ef14b15bab0fa7038725abae89c0ead0ea2572df857f7a93be5380200",
+            "family_id": "dfam:b59bd27dab26c4d179dcbb38",
+            "family_revision": "dfrev:d0f88782528f8912a7cb384f"
+          },
+          {
+            "member": "Donald S. Beyer, Jr.",
+            "party": "D",
+            "state": "VA",
+            "date": "2026-12-16",
+            "url": "https://beyer.house.gov/news/documentsingle.aspx?DocumentID=9332",
+            "quote": "spoke on the house floor this evening in",
+            "occurrence_id": "occ:9f9e53129412e5868b466814",
+            "office_id": "B001292",
+            "publication_id": "sha256:a81edda5e22e6739e467c77d54185bf4acfa6af19d125b78431de16ac404ce9e",
+            "family_id": "dfam:6c7b3286057ec3727b7f4dfb",
+            "family_revision": "dfrev:0b9f7fa99d314574726da7b9"
+          },
+          {
+            "member": "Terri A. Sewell",
+            "party": "D",
+            "state": "AL",
+            "date": "2026-12-16",
+            "url": "https://sewell.house.gov/2026/12/rep-sewell-congratulates-parker-high-school-and-hoover-high-school-on-fall-2026-state-championship-victories",
+            "quote": "on the house floor to congratulate the parker",
+            "occurrence_id": "occ:41b6bc5ef0f675a76a10dc0d",
+            "office_id": "S001185",
+            "publication_id": "sha256:af5d314d33360b42d1d70b6b9e6728b1788837c053360ee3640348e3f788af48",
+            "family_id": "dfam:a92c63f467937900a31665ef",
+            "family_revision": "dfrev:4bf6a50481dc8b58a0e69d14"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      },
+      {
+        "id": "2026-12-16-D-03",
+        "party": "D",
+        "day": "2026-12-16",
+        "label": "in the next congress",
+        "member_count": 4,
+        "statements": [
+          "sha256:17a00c543f0ec874cd1ca48f6196e30495ed401a2dc590db48980996d0e13965",
+          "sha256:181395d28e6c1b57c3d7848617e87655d80037a2fe44a72fe461fd9252c8e449",
+          "sha256:94057cb56968f9b83feca9a33547cedac05b1ce0f84c470c8a42527a0c88cd80",
+          "sha256:d87c2ff6886f297b0d28e0f8dadde20a7b7ac354ef7a826b0c03bc38271abe07"
+        ],
+        "fragments": [
+          {
+            "text": "committee in the next congress",
+            "statement": "sha256:181395d28e6c1b57c3d7848617e87655d80037a2fe44a72fe461fd9252c8e449"
+          },
+          {
+            "text": "to deliver for working families in the next congress",
+            "statement": "sha256:d87c2ff6886f297b0d28e0f8dadde20a7b7ac354ef7a826b0c03bc38271abe07"
+          },
+          {
+            "text": "holman rule in the next congress to eliminate the",
+            "statement": "sha256:94057cb56968f9b83feca9a33547cedac05b1ce0f84c470c8a42527a0c88cd80"
+          },
+          {
+            "text": "gavel in the next congress",
+            "statement": "sha256:17a00c543f0ec874cd1ca48f6196e30495ed401a2dc590db48980996d0e13965"
+          }
+        ],
+        "topics": [
+          "other"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-16-D-03",
+        "support_phrase": {
+          "normalized": "in the next congress",
+          "text": "in the next Congress",
+          "occurrence_id": "occ:fe18af1f1a44a060a5eaae09"
+        },
+        "display_quote": "in the next Congress",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:fe18af1f1a44a060a5eaae09",
+            "claim_id": "2026-12-16-D-03",
+            "statement_id": "sha256:17a00c543f0ec874cd1ca48f6196e30495ed401a2dc590db48980996d0e13965",
+            "publication_id": "sha256:17a00c543f0ec874cd1ca48f6196e30495ed401a2dc590db48980996d0e13965",
+            "office_id": "W000802",
+            "family_id": "dfam:48fa85008335d6a0a7b210c4",
+            "family_revision": "dfrev:b2e0e16bfc0e5efc03e2bace",
+            "support_unit_id": "W000802",
+            "party": "D",
+            "start_char": 352,
+            "end_char": 372,
+            "surface_text": "in the next Congress",
+            "normalized_phrase": "in the next congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 278,
+            "sentence_end_char": 372,
+            "sentence_offset_start": 74,
+            "sentence_offset_end": 94,
+            "clause_start_char": 17,
+            "clause_end_char": 744,
+            "clause_offset_start": 335,
+            "clause_offset_end": 355,
+            "adjacent_tokens_before": [
+              "the",
+              "senate",
+              "judiciary",
+              "committee",
+              "gavel"
+            ],
+            "adjacent_tokens_after": [
+              "the",
+              "committee",
+              "has",
+              "been",
+              "at"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:20b2581c518b398a286b247a",
+            "claim_id": "2026-12-16-D-03",
+            "statement_id": "sha256:181395d28e6c1b57c3d7848617e87655d80037a2fe44a72fe461fd9252c8e449",
+            "publication_id": "sha256:181395d28e6c1b57c3d7848617e87655d80037a2fe44a72fe461fd9252c8e449",
+            "office_id": "C001088",
+            "family_id": "dfam:79164a8d13881d54cd52befb",
+            "family_revision": "dfrev:eaa064d982f6b97cd4e38c95",
+            "support_unit_id": "C001088",
+            "party": "D",
+            "start_char": 330,
+            "end_char": 350,
+            "surface_text": "in the next Congress",
+            "normalized_phrase": "in the next congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 52,
+            "sentence_end_char": 350,
+            "sentence_offset_start": 278,
+            "sentence_offset_end": 298,
+            "clause_start_char": 192,
+            "clause_end_char": 469,
+            "clause_offset_start": 138,
+            "clause_offset_end": 158,
+            "adjacent_tokens_before": [
+              "the",
+              "senate’s",
+              "foreign",
+              "policy",
+              "committee"
+            ],
+            "adjacent_tokens_after": [
+              "i",
+              "also",
+              "want",
+              "to",
+              "thank"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:20ebe450b5830c6fb9ae12ca",
+            "claim_id": "2026-12-16-D-03",
+            "statement_id": "sha256:94057cb56968f9b83feca9a33547cedac05b1ce0f84c470c8a42527a0c88cd80",
+            "publication_id": "sha256:94057cb56968f9b83feca9a33547cedac05b1ce0f84c470c8a42527a0c88cd80",
+            "office_id": "N000191",
+            "family_id": "dfam:e7760fbc7b5353c7caa35c92",
+            "family_revision": "dfrev:bbdaf4b70b2c86aa68b0605c",
+            "support_unit_id": "N000191",
+            "party": "D",
+            "start_char": 389,
+            "end_char": 409,
+            "surface_text": "in the next Congress",
+            "normalized_phrase": "in the next congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 0,
+            "sentence_end_char": 524,
+            "sentence_offset_start": 389,
+            "sentence_offset_end": 409,
+            "clause_start_char": 334,
+            "clause_end_char": 451,
+            "clause_offset_start": 55,
+            "clause_offset_end": 75,
+            "adjacent_tokens_before": [
+              "to",
+              "invoke",
+              "the",
+              "holman",
+              "rule"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "eliminate",
+              "the",
+              "salary",
+              "of"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:0f6c8751d765c2b441563abc",
+            "claim_id": "2026-12-16-D-03",
+            "statement_id": "sha256:94057cb56968f9b83feca9a33547cedac05b1ce0f84c470c8a42527a0c88cd80",
+            "publication_id": "sha256:94057cb56968f9b83feca9a33547cedac05b1ce0f84c470c8a42527a0c88cd80",
+            "office_id": "N000191",
+            "family_id": "dfam:e7760fbc7b5353c7caa35c92",
+            "family_revision": "dfrev:bbdaf4b70b2c86aa68b0605c",
+            "support_unit_id": "N000191",
+            "party": "D",
+            "start_char": 1537,
+            "end_char": 1557,
+            "surface_text": "in the next Congress",
+            "normalized_phrase": "in the next congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 1474,
+            "sentence_end_char": 1654,
+            "sentence_offset_start": 63,
+            "sentence_offset_end": 83,
+            "clause_start_char": 1532,
+            "clause_end_char": 1557,
+            "clause_offset_start": 5,
+            "clause_offset_end": 25,
+            "adjacent_tokens_before": [
+              "coming",
+              "to",
+              "a",
+              "close",
+              "and"
+            ],
+            "adjacent_tokens_after": [
+              "we",
+              "will",
+              "use",
+              "every",
+              "tool"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:36027c5cf9a142767f8842c8",
+            "claim_id": "2026-12-16-D-03",
+            "statement_id": "sha256:d87c2ff6886f297b0d28e0f8dadde20a7b7ac354ef7a826b0c03bc38271abe07",
+            "publication_id": "sha256:d87c2ff6886f297b0d28e0f8dadde20a7b7ac354ef7a826b0c03bc38271abe07",
+            "office_id": "D000635",
+            "family_id": "dfam:c87fcd63ec41d8d75a371f6b",
+            "family_revision": "dfrev:811a414b41af9a5df9edf654",
+            "support_unit_id": "D000635",
+            "party": "D",
+            "start_char": 350,
+            "end_char": 370,
+            "surface_text": "in the next Congress",
+            "normalized_phrase": "in the next congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 300,
+            "sentence_end_char": 449,
+            "sentence_offset_start": 50,
+            "sentence_offset_end": 70,
+            "clause_start_char": 180,
+            "clause_end_char": 421,
+            "clause_offset_start": 170,
+            "clause_offset_end": 190,
+            "adjacent_tokens_before": [
+              "to",
+              "deliver",
+              "for",
+              "working",
+              "families"
+            ],
+            "adjacent_tokens_after": [
+              "is",
+              "an",
+              "extraordinary",
+              "opportunity",
+              "and"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": true,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 4,
+          "publications": 4,
+          "families": 4,
+          "support_units": 4
+        },
+        "office_ids": [
+          "C001088",
+          "D000635",
+          "N000191",
+          "W000802"
+        ],
+        "publication_ids": [
+          "sha256:17a00c543f0ec874cd1ca48f6196e30495ed401a2dc590db48980996d0e13965",
+          "sha256:181395d28e6c1b57c3d7848617e87655d80037a2fe44a72fe461fd9252c8e449",
+          "sha256:94057cb56968f9b83feca9a33547cedac05b1ce0f84c470c8a42527a0c88cd80",
+          "sha256:d87c2ff6886f297b0d28e0f8dadde20a7b7ac354ef7a826b0c03bc38271abe07"
+        ],
+        "family_ids": [
+          "dfam:48fa85008335d6a0a7b210c4",
+          "dfam:79164a8d13881d54cd52befb",
+          "dfam:c87fcd63ec41d8d75a371f6b",
+          "dfam:e7760fbc7b5353c7caa35c92"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:48fa85008335d6a0a7b210c4",
+            "family_revision": "dfrev:b2e0e16bfc0e5efc03e2bace"
+          },
+          {
+            "family_id": "dfam:79164a8d13881d54cd52befb",
+            "family_revision": "dfrev:eaa064d982f6b97cd4e38c95"
+          },
+          {
+            "family_id": "dfam:c87fcd63ec41d8d75a371f6b",
+            "family_revision": "dfrev:811a414b41af9a5df9edf654"
+          },
+          {
+            "family_id": "dfam:e7760fbc7b5353c7caa35c92",
+            "family_revision": "dfrev:bbdaf4b70b2c86aa68b0605c"
+          }
+        ],
+        "support_unit_ids": [
+          "C001088",
+          "D000635",
+          "N000191",
+          "W000802"
+        ],
+        "citation_occurrence_ids": [
+          "occ:fe18af1f1a44a060a5eaae09",
+          "occ:20b2581c518b398a286b247a",
+          "occ:20ebe450b5830c6fb9ae12ca"
+        ],
+        "citations": [
+          {
+            "member": "Sheldon Whitehouse",
+            "party": "D",
+            "state": "RI",
+            "date": "2026-12-16",
+            "url": "https://www.whitehouse.senate.gov/news/release/whitehouse-to-serve-as-chairman-of-the-senate-judiciary-committee-in-120th-congress/",
+            "quote": "gavel in the next congress",
+            "occurrence_id": "occ:fe18af1f1a44a060a5eaae09",
+            "office_id": "W000802",
+            "publication_id": "sha256:17a00c543f0ec874cd1ca48f6196e30495ed401a2dc590db48980996d0e13965",
+            "family_id": "dfam:48fa85008335d6a0a7b210c4",
+            "family_revision": "dfrev:b2e0e16bfc0e5efc03e2bace"
+          },
+          {
+            "member": "Christopher A. Coons",
+            "party": "D",
+            "state": "DE",
+            "date": "2026-12-16",
+            "url": "https://www.coons.senate.gov/news/press-releases/senator-coons-statement-on-being-selected-as-next-chair-of-the-senate-foreign-relations-committee/",
+            "quote": "committee in the next congress",
+            "occurrence_id": "occ:20b2581c518b398a286b247a",
+            "office_id": "C001088",
+            "publication_id": "sha256:181395d28e6c1b57c3d7848617e87655d80037a2fe44a72fe461fd9252c8e449",
+            "family_id": "dfam:79164a8d13881d54cd52befb",
+            "family_revision": "dfrev:eaa064d982f6b97cd4e38c95"
+          },
+          {
+            "member": "Joe Neguse",
+            "party": "D",
+            "state": "CO",
+            "date": "2026-12-16",
+            "url": "https://neguse.house.gov/media/press-releases/rep-neguse-announces-plan-eliminate-interior-deputy-secretarys-salary-after",
+            "quote": "holman rule in the next congress to eliminate the",
+            "occurrence_id": "occ:20ebe450b5830c6fb9ae12ca",
+            "office_id": "N000191",
+            "publication_id": "sha256:94057cb56968f9b83feca9a33547cedac05b1ce0f84c470c8a42527a0c88cd80",
+            "family_id": "dfam:e7760fbc7b5353c7caa35c92",
+            "family_revision": "dfrev:bbdaf4b70b2c86aa68b0605c"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      },
+      {
+        "id": "2026-12-16-D-04",
+        "party": "D",
+        "day": "2026-12-16",
+        "label": "focused on lowering costs",
+        "member_count": 4,
+        "statements": [
+          "sha256:077034b4c5fbf94c7976a0e5d08488736a4aa8ba192947f0651f08493868ff45",
+          "sha256:1af3f550415ab1bb964d00ad20a350a9e4d698ac6f0031fd2e3e1e328a9e91e7",
+          "sha256:3d8ac9ab5c272ba9cdc76bb588b13f6bba849ecbc412fd4e84b62fbe1d1f6528",
+          "sha256:6d174f26b3707fbad664b3c3c4949581c914ee8142852afda5d820270cc44df8"
+        ],
+        "fragments": [
+          {
+            "text": "agenda focused on lowering costs for american families",
+            "statement": "sha256:077034b4c5fbf94c7976a0e5d08488736a4aa8ba192947f0651f08493868ff45"
+          },
+          {
+            "text": "will focus on lowering costs for hardworking americans",
+            "statement": "sha256:1af3f550415ab1bb964d00ad20a350a9e4d698ac6f0031fd2e3e1e328a9e91e7"
+          },
+          {
+            "text": "house members focused on lowering costs in the",
+            "statement": "sha256:3d8ac9ab5c272ba9cdc76bb588b13f6bba849ecbc412fd4e84b62fbe1d1f6528"
+          },
+          {
+            "text": "focused on lowering costs for americans",
+            "statement": "sha256:6d174f26b3707fbad664b3c3c4949581c914ee8142852afda5d820270cc44df8"
+          }
+        ],
+        "topics": [
+          "other"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-16-D-04",
+        "support_phrase": {
+          "normalized": "focused on lowering costs",
+          "text": "focused on lowering costs",
+          "occurrence_id": "occ:d919835a1305c2e66aa4221c"
+        },
+        "display_quote": "focused on lowering costs",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:d919835a1305c2e66aa4221c",
+            "claim_id": "2026-12-16-D-04",
+            "statement_id": "sha256:077034b4c5fbf94c7976a0e5d08488736a4aa8ba192947f0651f08493868ff45",
+            "publication_id": "sha256:077034b4c5fbf94c7976a0e5d08488736a4aa8ba192947f0651f08493868ff45",
+            "office_id": "H001046",
+            "family_id": "dfam:e920e74f06978548a3535b71",
+            "family_revision": "dfrev:7bd4494e762647bc338008f4",
+            "support_unit_id": "H001046",
+            "party": "D",
+            "start_char": 628,
+            "end_char": 653,
+            "surface_text": "focused on lowering costs",
+            "normalized_phrase": "focused on lowering costs",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 570,
+            "sentence_end_char": 831,
+            "sentence_offset_start": 58,
+            "sentence_offset_end": 83,
+            "clause_start_char": 588,
+            "clause_end_char": 675,
+            "clause_offset_start": 40,
+            "clause_offset_end": 65,
+            "adjacent_tokens_before": [
+              "will",
+              "lead",
+              "an",
+              "ambitious",
+              "agenda"
+            ],
+            "adjacent_tokens_after": [
+              "for",
+              "american",
+              "families",
+              "strengthening",
+              "america’s"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:daf7580e6ba239a2bb62a2bf",
+            "claim_id": "2026-12-16-D-04",
+            "statement_id": "sha256:1af3f550415ab1bb964d00ad20a350a9e4d698ac6f0031fd2e3e1e328a9e91e7",
+            "publication_id": "sha256:1af3f550415ab1bb964d00ad20a350a9e4d698ac6f0031fd2e3e1e328a9e91e7",
+            "office_id": "K000377",
+            "family_id": "dfam:f504cc4811e1091503873a8d",
+            "family_revision": "dfrev:bd10fdd936f6725c2ed77166",
+            "support_unit_id": "K000377",
+            "party": "D",
+            "start_char": 682,
+            "end_char": 707,
+            "surface_text": "focused on lowering costs",
+            "normalized_phrase": "focused on lowering costs",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 665,
+            "sentence_end_char": 821,
+            "sentence_offset_start": 17,
+            "sentence_offset_end": 42,
+            "clause_start_char": 471,
+            "clause_end_char": 707,
+            "clause_offset_start": 211,
+            "clause_offset_end": 236,
+            "adjacent_tokens_before": [
+              "by",
+              "i’m",
+              "going",
+              "to",
+              "be"
+            ],
+            "adjacent_tokens_after": [
+              "creating",
+              "good-paying",
+              "jobs",
+              "and",
+              "making"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": true,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:cc4bd818b5907d3e18075e37",
+            "claim_id": "2026-12-16-D-04",
+            "statement_id": "sha256:3d8ac9ab5c272ba9cdc76bb588b13f6bba849ecbc412fd4e84b62fbe1d1f6528",
+            "publication_id": "sha256:3d8ac9ab5c272ba9cdc76bb588b13f6bba849ecbc412fd4e84b62fbe1d1f6528",
+            "office_id": "M001220",
+            "family_id": "dfam:1d00429f705b4cb9298b8b55",
+            "family_revision": "dfrev:f762f76b013464c91929a885",
+            "support_unit_id": "M001220",
+            "party": "D",
+            "start_char": 70,
+            "end_char": 95,
+            "surface_text": "focused on lowering costs",
+            "normalized_phrase": "focused on lowering costs",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 0,
+            "sentence_end_char": 132,
+            "sentence_offset_start": 70,
+            "sentence_offset_end": 95,
+            "clause_start_char": 0,
+            "clause_end_char": 129,
+            "clause_offset_start": 70,
+            "clause_offset_end": 95,
+            "adjacent_tokens_before": [
+              "nearly",
+              "100",
+              "progressive",
+              "house",
+              "members"
+            ],
+            "adjacent_tokens_after": [
+              "in",
+              "the",
+              "120th",
+              "congress",
+              "washington"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:d04b551e8a68dadab48b23cb",
+            "claim_id": "2026-12-16-D-04",
+            "statement_id": "sha256:6d174f26b3707fbad664b3c3c4949581c914ee8142852afda5d820270cc44df8",
+            "publication_id": "sha256:6d174f26b3707fbad664b3c3c4949581c914ee8142852afda5d820270cc44df8",
+            "office_id": "S001150",
+            "family_id": "dfam:be81965b19285ed71707d5e7",
+            "family_revision": "dfrev:fb82f99442ef6dec37b00a26",
+            "support_unit_id": "S001150",
+            "party": "D",
+            "start_char": 212,
+            "end_char": 237,
+            "surface_text": "focused on lowering costs",
+            "normalized_phrase": "focused on lowering costs",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 53,
+            "sentence_end_char": 251,
+            "sentence_offset_start": 159,
+            "sentence_offset_end": 184,
+            "clause_start_char": 18,
+            "clause_end_char": 757,
+            "clause_offset_start": 194,
+            "clause_offset_end": 219,
+            "adjacent_tokens_before": [
+              "with",
+              "a",
+              "focus",
+              "on",
+              "oversight"
+            ],
+            "adjacent_tokens_after": [
+              "for",
+              "americans",
+              "he",
+              "highlighted",
+              "his"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 4,
+          "publications": 4,
+          "families": 4,
+          "support_units": 4
+        },
+        "office_ids": [
+          "H001046",
+          "K000377",
+          "M001220",
+          "S001150"
+        ],
+        "publication_ids": [
+          "sha256:077034b4c5fbf94c7976a0e5d08488736a4aa8ba192947f0651f08493868ff45",
+          "sha256:1af3f550415ab1bb964d00ad20a350a9e4d698ac6f0031fd2e3e1e328a9e91e7",
+          "sha256:3d8ac9ab5c272ba9cdc76bb588b13f6bba849ecbc412fd4e84b62fbe1d1f6528",
+          "sha256:6d174f26b3707fbad664b3c3c4949581c914ee8142852afda5d820270cc44df8"
+        ],
+        "family_ids": [
+          "dfam:1d00429f705b4cb9298b8b55",
+          "dfam:be81965b19285ed71707d5e7",
+          "dfam:e920e74f06978548a3535b71",
+          "dfam:f504cc4811e1091503873a8d"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:1d00429f705b4cb9298b8b55",
+            "family_revision": "dfrev:f762f76b013464c91929a885"
+          },
+          {
+            "family_id": "dfam:be81965b19285ed71707d5e7",
+            "family_revision": "dfrev:fb82f99442ef6dec37b00a26"
+          },
+          {
+            "family_id": "dfam:e920e74f06978548a3535b71",
+            "family_revision": "dfrev:7bd4494e762647bc338008f4"
+          },
+          {
+            "family_id": "dfam:f504cc4811e1091503873a8d",
+            "family_revision": "dfrev:bd10fdd936f6725c2ed77166"
+          }
+        ],
+        "support_unit_ids": [
+          "H001046",
+          "K000377",
+          "M001220",
+          "S001150"
+        ],
+        "citation_occurrence_ids": [
+          "occ:d919835a1305c2e66aa4221c",
+          "occ:cc4bd818b5907d3e18075e37",
+          "occ:d04b551e8a68dadab48b23cb"
+        ],
+        "citations": [
+          {
+            "member": "Martin Heinrich",
+            "party": "D",
+            "state": "NM",
+            "date": "2026-12-16",
+            "url": "https://www.heinrich.senate.gov/newsroom/press-releases/heinrich-named-chairman-of-us-senate-energy-and-natural-resources-committee",
+            "quote": "agenda focused on lowering costs for american families",
+            "occurrence_id": "occ:d919835a1305c2e66aa4221c",
+            "office_id": "H001046",
+            "publication_id": "sha256:077034b4c5fbf94c7976a0e5d08488736a4aa8ba192947f0651f08493868ff45",
+            "family_id": "dfam:e920e74f06978548a3535b71",
+            "family_revision": "dfrev:7bd4494e762647bc338008f4"
+          },
+          {
+            "member": "Morgan McGarvey",
+            "party": "D",
+            "state": "KY",
+            "date": "2026-12-16",
+            "url": "https://mcgarvey.house.gov/media/press-releases/congressman-morgan-mcgarvey-elected-to-vice-chair-of-the-congressional-progressive-caucus-next-congress",
+            "quote": "house members focused on lowering costs in the",
+            "occurrence_id": "occ:cc4bd818b5907d3e18075e37",
+            "office_id": "M001220",
+            "publication_id": "sha256:3d8ac9ab5c272ba9cdc76bb588b13f6bba849ecbc412fd4e84b62fbe1d1f6528",
+            "family_id": "dfam:1d00429f705b4cb9298b8b55",
+            "family_revision": "dfrev:f762f76b013464c91929a885"
+          },
+          {
+            "member": "Adam B. Schiff",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-16",
+            "url": "https://www.schiff.senate.gov/news/press-releases/watch-sen-schiff-explains-his-probe-into-doj-tiktok-for-settlement-funds-being-used-to-fund-trumps-vanity-arch-warns-about-preventing-billionaire-bailout-if-ai-bubble-bursts-on-ms-nows/",
+            "quote": "focused on lowering costs for americans",
+            "occurrence_id": "occ:d04b551e8a68dadab48b23cb",
+            "office_id": "S001150",
+            "publication_id": "sha256:6d174f26b3707fbad664b3c3c4949581c914ee8142852afda5d820270cc44df8",
+            "family_id": "dfam:be81965b19285ed71707d5e7",
+            "family_revision": "dfrev:fb82f99442ef6dec37b00a26"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      },
+      {
+        "id": "2026-12-16-D-05",
+        "party": "D",
+        "day": "2026-12-16",
+        "label": "in the 120th congress",
+        "member_count": 4,
+        "statements": [
+          "sha256:17a00c543f0ec874cd1ca48f6196e30495ed401a2dc590db48980996d0e13965",
+          "sha256:6922b06aceaf8e14268c42c4e00cebca32d28b711a7ff72424035df0ba7c304f",
+          "sha256:76fe98a74e2db0e9831bdc7be3d4ec2c9c27facfebf2df5d0c810d760c96533a",
+          "sha256:9a6609a40aca7f7013f9952b10195a81e9602eacbfe7bed1b6a834d91939f159"
+        ],
+        "fragments": [
+          {
+            "text": "country in the 120th congress",
+            "statement": "sha256:76fe98a74e2db0e9831bdc7be3d4ec2c9c27facfebf2df5d0c810d760c96533a"
+          },
+          {
+            "text": "committee in the 120th congress",
+            "statement": "sha256:6922b06aceaf8e14268c42c4e00cebca32d28b711a7ff72424035df0ba7c304f"
+          },
+          {
+            "text": "committee in the 120th congress",
+            "statement": "sha256:17a00c543f0ec874cd1ca48f6196e30495ed401a2dc590db48980996d0e13965"
+          },
+          {
+            "text": "intelligence in the 120th congress",
+            "statement": "sha256:9a6609a40aca7f7013f9952b10195a81e9602eacbfe7bed1b6a834d91939f159"
+          }
+        ],
+        "topics": [
+          "other"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-16-D-05",
+        "support_phrase": {
+          "normalized": "in the 120th congress",
+          "text": "in the 120th Congress",
+          "occurrence_id": "occ:48022473fa28a84445374ad9"
+        },
+        "display_quote": "in the 120th Congress",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:48022473fa28a84445374ad9",
+            "claim_id": "2026-12-16-D-05",
+            "statement_id": "sha256:17a00c543f0ec874cd1ca48f6196e30495ed401a2dc590db48980996d0e13965",
+            "publication_id": "sha256:17a00c543f0ec874cd1ca48f6196e30495ed401a2dc590db48980996d0e13965",
+            "office_id": "W000802",
+            "family_id": "dfam:48fa85008335d6a0a7b210c4",
+            "family_revision": "dfrev:b2e0e16bfc0e5efc03e2bace",
+            "support_unit_id": "W000802",
+            "party": "D",
+            "start_char": 130,
+            "end_char": 151,
+            "surface_text": "in the 120th Congress",
+            "normalized_phrase": "in the 120th congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 21,
+            "sentence_end_char": 151,
+            "sentence_offset_start": 109,
+            "sentence_offset_end": 130,
+            "clause_start_char": 17,
+            "clause_end_char": 744,
+            "clause_offset_start": 113,
+            "clause_offset_end": 134,
+            "adjacent_tokens_before": [
+              "of",
+              "the",
+              "senate",
+              "judiciary",
+              "committee"
+            ],
+            "adjacent_tokens_after": [
+              "the",
+              "senate",
+              "judiciary",
+              "committee",
+              "was"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:82626a178f7073ed48760f97",
+            "claim_id": "2026-12-16-D-05",
+            "statement_id": "sha256:6922b06aceaf8e14268c42c4e00cebca32d28b711a7ff72424035df0ba7c304f",
+            "publication_id": "sha256:6922b06aceaf8e14268c42c4e00cebca32d28b711a7ff72424035df0ba7c304f",
+            "office_id": "M001111",
+            "family_id": "dfam:f62ab684e0953993a85cae0a",
+            "family_revision": "dfrev:0d56f447364cb62dac5718e0",
+            "support_unit_id": "M001111",
+            "party": "D",
+            "start_char": 233,
+            "end_char": 254,
+            "surface_text": "in the 120th Congress",
+            "normalized_phrase": "in the 120th congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 30,
+            "sentence_end_char": 254,
+            "sentence_offset_start": 203,
+            "sentence_offset_end": 224,
+            "clause_start_char": 103,
+            "clause_end_char": 443,
+            "clause_offset_start": 130,
+            "clause_offset_end": 151,
+            "adjacent_tokens_before": [
+              "lead",
+              "the",
+              "senate",
+              "appropriations",
+              "committee"
+            ],
+            "adjacent_tokens_after": [
+              "i’m",
+              "honored",
+              "my",
+              "colleagues",
+              "have"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:53362d3749a4f0c9dec1704d",
+            "claim_id": "2026-12-16-D-05",
+            "statement_id": "sha256:76fe98a74e2db0e9831bdc7be3d4ec2c9c27facfebf2df5d0c810d760c96533a",
+            "publication_id": "sha256:76fe98a74e2db0e9831bdc7be3d4ec2c9c27facfebf2df5d0c810d760c96533a",
+            "office_id": "G000555",
+            "family_id": "dfam:f510e504fbf6a0e3160fe926",
+            "family_revision": "dfrev:b068dcc440e3ce858935347e",
+            "support_unit_id": "G000555",
+            "party": "D",
+            "start_char": 240,
+            "end_char": 261,
+            "surface_text": "in the 120th Congress",
+            "normalized_phrase": "in the 120th congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 11,
+            "sentence_end_char": 261,
+            "sentence_offset_start": 229,
+            "sentence_offset_end": 250,
+            "clause_start_char": 161,
+            "clause_end_char": 310,
+            "clause_offset_start": 79,
+            "clause_offset_end": 100,
+            "adjacent_tokens_before": [
+              "york",
+              "and",
+              "across",
+              "the",
+              "country"
+            ],
+            "adjacent_tokens_after": [
+              "over",
+              "60",
+              "million",
+              "americans",
+              "are"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:94a8b9d894322381c376e34d",
+            "claim_id": "2026-12-16-D-05",
+            "statement_id": "sha256:9a6609a40aca7f7013f9952b10195a81e9602eacbfe7bed1b6a834d91939f159",
+            "publication_id": "sha256:9a6609a40aca7f7013f9952b10195a81e9602eacbfe7bed1b6a834d91939f159",
+            "office_id": "W000805",
+            "family_id": "dfam:571be99dc13b777cfbe4526a",
+            "family_revision": "dfrev:6deaa3725b3df606ad0b0714",
+            "support_unit_id": "W000805",
+            "party": "D",
+            "start_char": 169,
+            "end_char": 190,
+            "surface_text": "in the 120th Congress",
+            "normalized_phrase": "in the 120th congress",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 128,
+            "sentence_end_char": 190,
+            "sentence_offset_start": 41,
+            "sentence_offset_end": 62,
+            "clause_start_char": 19,
+            "clause_end_char": 539,
+            "clause_offset_start": 150,
+            "clause_offset_end": 171,
+            "adjacent_tokens_before": [
+              "senate",
+              "select",
+              "committee",
+              "on",
+              "intelligence"
+            ],
+            "adjacent_tokens_after": [
+              "i’m",
+              "honored",
+              "to",
+              "have",
+              "been"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 4,
+          "publications": 4,
+          "families": 4,
+          "support_units": 4
+        },
+        "office_ids": [
+          "G000555",
+          "M001111",
+          "W000802",
+          "W000805"
+        ],
+        "publication_ids": [
+          "sha256:17a00c543f0ec874cd1ca48f6196e30495ed401a2dc590db48980996d0e13965",
+          "sha256:6922b06aceaf8e14268c42c4e00cebca32d28b711a7ff72424035df0ba7c304f",
+          "sha256:76fe98a74e2db0e9831bdc7be3d4ec2c9c27facfebf2df5d0c810d760c96533a",
+          "sha256:9a6609a40aca7f7013f9952b10195a81e9602eacbfe7bed1b6a834d91939f159"
+        ],
+        "family_ids": [
+          "dfam:48fa85008335d6a0a7b210c4",
+          "dfam:571be99dc13b777cfbe4526a",
+          "dfam:f510e504fbf6a0e3160fe926",
+          "dfam:f62ab684e0953993a85cae0a"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:48fa85008335d6a0a7b210c4",
+            "family_revision": "dfrev:b2e0e16bfc0e5efc03e2bace"
+          },
+          {
+            "family_id": "dfam:571be99dc13b777cfbe4526a",
+            "family_revision": "dfrev:6deaa3725b3df606ad0b0714"
+          },
+          {
+            "family_id": "dfam:f510e504fbf6a0e3160fe926",
+            "family_revision": "dfrev:b068dcc440e3ce858935347e"
+          },
+          {
+            "family_id": "dfam:f62ab684e0953993a85cae0a",
+            "family_revision": "dfrev:0d56f447364cb62dac5718e0"
+          }
+        ],
+        "support_unit_ids": [
+          "G000555",
+          "M001111",
+          "W000802",
+          "W000805"
+        ],
+        "citation_occurrence_ids": [
+          "occ:48022473fa28a84445374ad9",
+          "occ:82626a178f7073ed48760f97",
+          "occ:53362d3749a4f0c9dec1704d"
+        ],
+        "citations": [
+          {
+            "member": "Sheldon Whitehouse",
+            "party": "D",
+            "state": "RI",
+            "date": "2026-12-16",
+            "url": "https://www.whitehouse.senate.gov/news/release/whitehouse-to-serve-as-chairman-of-the-senate-judiciary-committee-in-120th-congress/",
+            "quote": "committee in the 120th congress",
+            "occurrence_id": "occ:48022473fa28a84445374ad9",
+            "office_id": "W000802",
+            "publication_id": "sha256:17a00c543f0ec874cd1ca48f6196e30495ed401a2dc590db48980996d0e13965",
+            "family_id": "dfam:48fa85008335d6a0a7b210c4",
+            "family_revision": "dfrev:b2e0e16bfc0e5efc03e2bace"
+          },
+          {
+            "member": "Patty Murray",
+            "party": "D",
+            "state": "WA",
+            "date": "2026-12-16",
+            "url": "https://www.murray.senate.gov/senator-murray-selected-to-lead-appropriations-committee-next-congress/",
+            "quote": "committee in the 120th congress",
+            "occurrence_id": "occ:82626a178f7073ed48760f97",
+            "office_id": "M001111",
+            "publication_id": "sha256:6922b06aceaf8e14268c42c4e00cebca32d28b711a7ff72424035df0ba7c304f",
+            "family_id": "dfam:f62ab684e0953993a85cae0a",
+            "family_revision": "dfrev:0d56f447364cb62dac5718e0"
+          },
+          {
+            "member": "Kirsten E. Gillibrand",
+            "party": "D",
+            "state": "NY",
+            "date": "2026-12-16",
+            "url": "https://www.gillibrand.senate.gov/news/press/release/gillibrand-statement-on-becoming-chair-of-the-senate-aging-committee/",
+            "quote": "country in the 120th congress",
+            "occurrence_id": "occ:53362d3749a4f0c9dec1704d",
+            "office_id": "G000555",
+            "publication_id": "sha256:76fe98a74e2db0e9831bdc7be3d4ec2c9c27facfebf2df5d0c810d760c96533a",
+            "family_id": "dfam:f510e504fbf6a0e3160fe926",
+            "family_revision": "dfrev:b068dcc440e3ce858935347e"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      }
+    ],
+    "R": [
+      {
+        "id": "2026-12-16-R-00",
+        "party": "R",
+        "day": "2026-12-16",
+        "label": "to the president’s desk",
+        "member_count": 5,
+        "statements": [
+          "sha256:6f0d7ea0d398eb62322f06690c5b80066333f2bddea0976fd6bf9dd25a8dade6",
+          "sha256:7bc19b26d5ea529e66878a8524bf23700ebd10a22c5b3da0e6fc301658bb579e",
+          "sha256:b6059096fedc6bf89920ade364831379e0b13a7ac7c69fade5a365ec3958287c",
+          "sha256:c8949f5f232c0ceb875d3e95cc16b214376d63c15f5ff03c816d98fb6a7b8e88",
+          "sha256:e2d9b1423ea36ab23338e8bfc4fbe8e845ceea0444d1acea1419f2c2ddca068d"
+        ],
+        "fragments": [
+          {
+            "text": "of representatives and now heads to the president’s desk as part",
+            "statement": "sha256:e2d9b1423ea36ab23338e8bfc4fbe8e845ceea0444d1acea1419f2c2ddca068d"
+          },
+          {
+            "text": "heads to the president’s desk to be signed into law",
+            "statement": "sha256:7bc19b26d5ea529e66878a8524bf23700ebd10a22c5b3da0e6fc301658bb579e"
+          },
+          {
+            "text": "it now heads to president trump’s desk",
+            "statement": "sha256:c8949f5f232c0ceb875d3e95cc16b214376d63c15f5ff03c816d98fb6a7b8e88"
+          },
+          {
+            "text": "set to be signed into law",
+            "statement": "sha256:b6059096fedc6bf89920ade364831379e0b13a7ac7c69fade5a365ec3958287c"
+          },
+          {
+            "text": "now heads to the president’s desk",
+            "statement": "sha256:6f0d7ea0d398eb62322f06690c5b80066333f2bddea0976fd6bf9dd25a8dade6"
+          }
+        ],
+        "topics": [
+          "other"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-16-R-00",
+        "support_phrase": {
+          "normalized": "to the president’s desk",
+          "text": "to the President’s desk",
+          "occurrence_id": "occ:32b931bdf4ddba196225d8f1"
+        },
+        "display_quote": "to the President’s desk",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:32b931bdf4ddba196225d8f1",
+            "claim_id": "2026-12-16-R-00",
+            "statement_id": "sha256:6f0d7ea0d398eb62322f06690c5b80066333f2bddea0976fd6bf9dd25a8dade6",
+            "publication_id": "sha256:6f0d7ea0d398eb62322f06690c5b80066333f2bddea0976fd6bf9dd25a8dade6",
+            "office_id": "R000618",
+            "family_id": "dfam:931985242b15c91fedc0f12d",
+            "family_revision": "dfrev:82e4b7184462e9a978ca9dfc",
+            "support_unit_id": "R000618",
+            "party": "R",
+            "start_char": 219,
+            "end_char": 242,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 199,
+            "sentence_end_char": 242,
+            "sentence_offset_start": 20,
+            "sentence_offset_end": 43,
+            "clause_start_char": 25,
+            "clause_end_char": 348,
+            "clause_offset_start": 194,
+            "clause_offset_end": 217,
+            "adjacent_tokens_before": [
+              "act",
+              "the",
+              "bill",
+              "now",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "the",
+              "porcupine",
+              "act",
+              "makes",
+              "it"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:0ceb2c15762d09f9fc27003e",
+            "claim_id": "2026-12-16-R-00",
+            "statement_id": "sha256:7bc19b26d5ea529e66878a8524bf23700ebd10a22c5b3da0e6fc301658bb579e",
+            "publication_id": "sha256:7bc19b26d5ea529e66878a8524bf23700ebd10a22c5b3da0e6fc301658bb579e",
+            "office_id": "C001133",
+            "family_id": "dfam:41969c714ccc60abb7ce7408",
+            "family_revision": "dfrev:1c13968264140e3e7f7a3226",
+            "support_unit_id": "C001133",
+            "party": "R",
+            "start_char": 391,
+            "end_char": 414,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 336,
+            "sentence_end_char": 436,
+            "sentence_offset_start": 55,
+            "sentence_offset_end": 78,
+            "clause_start_char": 372,
+            "clause_end_char": 617,
+            "clause_offset_start": 19,
+            "clause_offset_end": 42,
+            "adjacent_tokens_before": [
+              "the",
+              "house",
+              "the",
+              "package",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:629c55a7c5bde23ac28a99f2",
+            "claim_id": "2026-12-16-R-00",
+            "statement_id": "sha256:b6059096fedc6bf89920ade364831379e0b13a7ac7c69fade5a365ec3958287c",
+            "publication_id": "sha256:b6059096fedc6bf89920ade364831379e0b13a7ac7c69fade5a365ec3958287c",
+            "office_id": "M001244",
+            "family_id": "dfam:0275bc804d03d480152300e3",
+            "family_revision": "dfrev:5edb93134c20e7f140fa4442",
+            "support_unit_id": "M001244",
+            "party": "R",
+            "start_char": 674,
+            "end_char": 697,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 517,
+            "sentence_end_char": 697,
+            "sentence_offset_start": 157,
+            "sentence_offset_end": 180,
+            "clause_start_char": 619,
+            "clause_end_char": 746,
+            "clause_offset_start": 55,
+            "clause_offset_end": 78,
+            "adjacent_tokens_before": [
+              "see",
+              "this",
+              "commonsense",
+              "legislation",
+              "move"
+            ],
+            "adjacent_tokens_after": [
+              "by",
+              "streamlining",
+              "the",
+              "disaster",
+              "assistance"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:fed183fe424de8b689af2da2",
+            "claim_id": "2026-12-16-R-00",
+            "statement_id": "sha256:c8949f5f232c0ceb875d3e95cc16b214376d63c15f5ff03c816d98fb6a7b8e88",
+            "publication_id": "sha256:c8949f5f232c0ceb875d3e95cc16b214376d63c15f5ff03c816d98fb6a7b8e88",
+            "office_id": "F000480",
+            "family_id": "dfam:fc7cbcc2b64f354fe121892c",
+            "family_revision": "dfrev:a6b67eb497e0e84f6ce1b620",
+            "support_unit_id": "F000480",
+            "party": "R",
+            "start_char": 1279,
+            "end_char": 1302,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 1222,
+            "sentence_end_char": 1302,
+            "sentence_offset_start": 57,
+            "sentence_offset_end": 80,
+            "clause_start_char": 1154,
+            "clause_end_char": 1390,
+            "clause_offset_start": 125,
+            "clause_offset_end": 148,
+            "adjacent_tokens_before": [
+              "into",
+              "law",
+              "as",
+              "it",
+              "moves"
+            ],
+            "adjacent_tokens_after": [
+              "california's",
+              "giant",
+              "sequoias",
+              "have",
+              "stood"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:7ab0b98ad571f449409db968",
+            "claim_id": "2026-12-16-R-00",
+            "statement_id": "sha256:e2d9b1423ea36ab23338e8bfc4fbe8e845ceea0444d1acea1419f2c2ddca068d",
+            "publication_id": "sha256:e2d9b1423ea36ab23338e8bfc4fbe8e845ceea0444d1acea1419f2c2ddca068d",
+            "office_id": "C001056",
+            "family_id": "dfam:d5fe9f03f0027ca2f3c2cb31",
+            "family_revision": "dfrev:d1a952f6d8aa4c04b00b97c3",
+            "support_unit_id": "C001056",
+            "party": "R",
+            "start_char": 261,
+            "end_char": 284,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 221,
+            "sentence_end_char": 525,
+            "sentence_offset_start": 40,
+            "sentence_offset_end": 63,
+            "clause_start_char": 205,
+            "clause_end_char": 324,
+            "clause_offset_start": 56,
+            "clause_offset_end": 79,
+            "adjacent_tokens_before": [
+              "of",
+              "representatives",
+              "and",
+              "now",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "as",
+              "part",
+              "of",
+              "the",
+              "fostering"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 5,
+          "publications": 5,
+          "families": 5,
+          "support_units": 5
+        },
+        "office_ids": [
+          "C001056",
+          "C001133",
+          "F000480",
+          "M001244",
+          "R000618"
+        ],
+        "publication_ids": [
+          "sha256:6f0d7ea0d398eb62322f06690c5b80066333f2bddea0976fd6bf9dd25a8dade6",
+          "sha256:7bc19b26d5ea529e66878a8524bf23700ebd10a22c5b3da0e6fc301658bb579e",
+          "sha256:b6059096fedc6bf89920ade364831379e0b13a7ac7c69fade5a365ec3958287c",
+          "sha256:c8949f5f232c0ceb875d3e95cc16b214376d63c15f5ff03c816d98fb6a7b8e88",
+          "sha256:e2d9b1423ea36ab23338e8bfc4fbe8e845ceea0444d1acea1419f2c2ddca068d"
+        ],
+        "family_ids": [
+          "dfam:0275bc804d03d480152300e3",
+          "dfam:41969c714ccc60abb7ce7408",
+          "dfam:931985242b15c91fedc0f12d",
+          "dfam:d5fe9f03f0027ca2f3c2cb31",
+          "dfam:fc7cbcc2b64f354fe121892c"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:0275bc804d03d480152300e3",
+            "family_revision": "dfrev:5edb93134c20e7f140fa4442"
+          },
+          {
+            "family_id": "dfam:41969c714ccc60abb7ce7408",
+            "family_revision": "dfrev:1c13968264140e3e7f7a3226"
+          },
+          {
+            "family_id": "dfam:931985242b15c91fedc0f12d",
+            "family_revision": "dfrev:82e4b7184462e9a978ca9dfc"
+          },
+          {
+            "family_id": "dfam:d5fe9f03f0027ca2f3c2cb31",
+            "family_revision": "dfrev:d1a952f6d8aa4c04b00b97c3"
+          },
+          {
+            "family_id": "dfam:fc7cbcc2b64f354fe121892c",
+            "family_revision": "dfrev:a6b67eb497e0e84f6ce1b620"
+          }
+        ],
+        "support_unit_ids": [
+          "C001056",
+          "C001133",
+          "F000480",
+          "M001244",
+          "R000618"
+        ],
+        "citation_occurrence_ids": [
+          "occ:32b931bdf4ddba196225d8f1",
+          "occ:0ceb2c15762d09f9fc27003e",
+          "occ:7ab0b98ad571f449409db968"
+        ],
+        "citations": [
+          {
+            "member": "Pete Ricketts",
+            "party": "R",
+            "state": "NE",
+            "date": "2026-12-16",
+            "url": "https://www.ricketts.senate.gov/news/press-releases/ricketts-applauds-house-passage-of-his-porcupine-act/",
+            "quote": "now heads to the president’s desk",
+            "occurrence_id": "occ:32b931bdf4ddba196225d8f1",
+            "office_id": "R000618",
+            "publication_id": "sha256:6f0d7ea0d398eb62322f06690c5b80066333f2bddea0976fd6bf9dd25a8dade6",
+            "family_id": "dfam:931985242b15c91fedc0f12d",
+            "family_revision": "dfrev:82e4b7184462e9a978ca9dfc"
+          },
+          {
+            "member": "Juan Ciscomani",
+            "party": "R",
+            "state": "AZ",
+            "date": "2026-12-16",
+            "url": "https://ciscomani.house.gov/media/press-releases/rep-ciscomani-celebrates-passage-historic-veterans-package",
+            "quote": "heads to the president’s desk to be signed into law",
+            "occurrence_id": "occ:0ceb2c15762d09f9fc27003e",
+            "office_id": "C001133",
+            "publication_id": "sha256:7bc19b26d5ea529e66878a8524bf23700ebd10a22c5b3da0e6fc301658bb579e",
+            "family_id": "dfam:41969c714ccc60abb7ce7408",
+            "family_revision": "dfrev:1c13968264140e3e7f7a3226"
+          },
+          {
+            "member": "John Cornyn",
+            "party": "R",
+            "state": "TX",
+            "date": "2026-12-16",
+            "url": "https://www.cornyn.senate.gov/news/cornyn-provision-to-support-youth-aging-out-of-foster-care-heads-to-presidents-desk/",
+            "quote": "of representatives and now heads to the president’s desk as part",
+            "occurrence_id": "occ:7ab0b98ad571f449409db968",
+            "office_id": "C001056",
+            "publication_id": "sha256:e2d9b1423ea36ab23338e8bfc4fbe8e845ceea0444d1acea1419f2c2ddca068d",
+            "family_id": "dfam:d5fe9f03f0027ca2f3c2cb31",
+            "family_revision": "dfrev:d1a952f6d8aa4c04b00b97c3"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      },
+      {
+        "id": "2026-12-16-R-01",
+        "party": "R",
+        "day": "2026-12-16",
+        "label": "care of america’s veterans act",
+        "member_count": 4,
+        "statements": [
+          "sha256:7bc19b26d5ea529e66878a8524bf23700ebd10a22c5b3da0e6fc301658bb579e",
+          "sha256:84e7ff0cb7f40b444ad7c05ef1c43b265d16f27e8af22bc8b3cdc4c785eb35ee",
+          "sha256:e376d95a2b19b5532c3788ad926d2fb96f929caf9f074533c1c3a53c2bd6a826",
+          "sha256:f4330e7de900d76aba451698d63b6bd54fa9b408802d22a3f2c005a161cd7183"
+        ],
+        "fragments": [
+          {
+            "text": "richard star take care of america’s veterans act",
+            "statement": "sha256:7bc19b26d5ea529e66878a8524bf23700ebd10a22c5b3da0e6fc301658bb579e"
+          },
+          {
+            "text": "take care of america’s veterans act",
+            "statement": "sha256:f4330e7de900d76aba451698d63b6bd54fa9b408802d22a3f2c005a161cd7183"
+          },
+          {
+            "text": "take care of america’s veterans act",
+            "statement": "sha256:e376d95a2b19b5532c3788ad926d2fb96f929caf9f074533c1c3a53c2bd6a826"
+          },
+          {
+            "text": "take care of america’s veterans act",
+            "statement": "sha256:84e7ff0cb7f40b444ad7c05ef1c43b265d16f27e8af22bc8b3cdc4c785eb35ee"
+          }
+        ],
+        "topics": [
+          "veterans"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-16-R-01",
+        "support_phrase": {
+          "normalized": "care of america’s veterans act",
+          "text": "Care of America’s Veterans Act",
+          "occurrence_id": "occ:ed1704e88cce2b2bded68e2b"
+        },
+        "display_quote": "Care of America’s Veterans Act",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:ed1704e88cce2b2bded68e2b",
+            "claim_id": "2026-12-16-R-01",
+            "statement_id": "sha256:7bc19b26d5ea529e66878a8524bf23700ebd10a22c5b3da0e6fc301658bb579e",
+            "publication_id": "sha256:7bc19b26d5ea529e66878a8524bf23700ebd10a22c5b3da0e6fc301658bb579e",
+            "office_id": "C001133",
+            "family_id": "dfam:41969c714ccc60abb7ce7408",
+            "family_revision": "dfrev:1c13968264140e3e7f7a3226",
+            "support_unit_id": "C001133",
+            "party": "R",
+            "start_char": 142,
+            "end_char": 172,
+            "surface_text": "Care of America’s Veterans Act",
+            "normalized_phrase": "care of america’s veterans act",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 107,
+            "sentence_end_char": 215,
+            "sentence_offset_start": 35,
+            "sentence_offset_end": 65,
+            "clause_start_char": 113,
+            "clause_end_char": 184,
+            "clause_offset_start": 29,
+            "clause_offset_end": 59,
+            "adjacent_tokens_before": [
+              "the",
+              "major",
+              "richard",
+              "star",
+              "take"
+            ],
+            "adjacent_tokens_after": [
+              "mrs",
+              "tcava",
+              "which",
+              "passed",
+              "in"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:da462e2b52c255eda88e4e03",
+            "claim_id": "2026-12-16-R-01",
+            "statement_id": "sha256:84e7ff0cb7f40b444ad7c05ef1c43b265d16f27e8af22bc8b3cdc4c785eb35ee",
+            "publication_id": "sha256:84e7ff0cb7f40b444ad7c05ef1c43b265d16f27e8af22bc8b3cdc4c785eb35ee",
+            "office_id": "V000139",
+            "family_id": "dfam:f2e362cf994e2d06d3cd2286",
+            "family_revision": "dfrev:bba6a9752fc073d450b36764",
+            "support_unit_id": "V000139",
+            "party": "R",
+            "start_char": 110,
+            "end_char": 140,
+            "surface_text": "Care of America’s Veterans Act",
+            "normalized_phrase": "care of america’s veterans act",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 28,
+            "sentence_end_char": 140,
+            "sentence_offset_start": 82,
+            "sentence_offset_end": 112,
+            "clause_start_char": 81,
+            "clause_end_char": 161,
+            "clause_offset_start": 29,
+            "clause_offset_end": 59,
+            "adjacent_tokens_before": [
+              "the",
+              "major",
+              "richard",
+              "star",
+              "take"
+            ],
+            "adjacent_tokens_after": [
+              "rep",
+              "van",
+              "epps",
+              "said",
+              "today"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:e8198e5bee708192d2b68894",
+            "claim_id": "2026-12-16-R-01",
+            "statement_id": "sha256:84e7ff0cb7f40b444ad7c05ef1c43b265d16f27e8af22bc8b3cdc4c785eb35ee",
+            "publication_id": "sha256:84e7ff0cb7f40b444ad7c05ef1c43b265d16f27e8af22bc8b3cdc4c785eb35ee",
+            "office_id": "V000139",
+            "family_id": "dfam:f2e362cf994e2d06d3cd2286",
+            "family_revision": "dfrev:bba6a9752fc073d450b36764",
+            "support_unit_id": "V000139",
+            "party": "R",
+            "start_char": 233,
+            "end_char": 263,
+            "surface_text": "Care of America’s Veterans Act",
+            "normalized_phrase": "care of america’s veterans act",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 147,
+            "sentence_end_char": 263,
+            "sentence_offset_start": 86,
+            "sentence_offset_end": 116,
+            "clause_start_char": 170,
+            "clause_end_char": 421,
+            "clause_offset_start": 63,
+            "clause_offset_end": 93,
+            "adjacent_tokens_before": [
+              "the",
+              "major",
+              "richard",
+              "star",
+              "take"
+            ],
+            "adjacent_tokens_after": [
+              "this",
+              "legislation",
+              "upholds",
+              "the",
+              "promises"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": true,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:2d6a133fa466934de5651963",
+            "claim_id": "2026-12-16-R-01",
+            "statement_id": "sha256:e376d95a2b19b5532c3788ad926d2fb96f929caf9f074533c1c3a53c2bd6a826",
+            "publication_id": "sha256:e376d95a2b19b5532c3788ad926d2fb96f929caf9f074533c1c3a53c2bd6a826",
+            "office_id": "R000584",
+            "family_id": "dfam:741227c8447069f0440d75cd",
+            "family_revision": "dfrev:8456a9b8321b4fa24edd73ce",
+            "support_unit_id": "R000584",
+            "party": "R",
+            "start_char": 113,
+            "end_char": 143,
+            "surface_text": "Care of America’s Veterans Act",
+            "normalized_phrase": "care of america’s veterans act",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 17,
+            "sentence_end_char": 143,
+            "sentence_offset_start": 96,
+            "sentence_offset_end": 126,
+            "clause_start_char": 13,
+            "clause_end_char": 256,
+            "clause_offset_start": 100,
+            "clause_offset_end": 130,
+            "adjacent_tokens_before": [
+              "the",
+              "major",
+              "richard",
+              "star",
+              "take"
+            ],
+            "adjacent_tokens_after": [
+              "the",
+              "bill",
+              "secures",
+              "critical",
+              "funding"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:86832118ec3ae0f1c69e3865",
+            "claim_id": "2026-12-16-R-01",
+            "statement_id": "sha256:f4330e7de900d76aba451698d63b6bd54fa9b408802d22a3f2c005a161cd7183",
+            "publication_id": "sha256:f4330e7de900d76aba451698d63b6bd54fa9b408802d22a3f2c005a161cd7183",
+            "office_id": "H001101",
+            "family_id": "dfam:45adfebc5f9566a934cbec63",
+            "family_revision": "dfrev:7c5ab254fb2d15ad0e6b4403",
+            "support_unit_id": "H001101",
+            "party": "R",
+            "start_char": 144,
+            "end_char": 174,
+            "surface_text": "Care of America’s Veterans Act",
+            "normalized_phrase": "care of america’s veterans act",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 109,
+            "sentence_end_char": 174,
+            "sentence_offset_start": 35,
+            "sentence_offset_end": 65,
+            "clause_start_char": 115,
+            "clause_end_char": 317,
+            "clause_offset_start": 29,
+            "clause_offset_end": 59,
+            "adjacent_tokens_before": [
+              "the",
+              "major",
+              "richard",
+              "star",
+              "take"
+            ],
+            "adjacent_tokens_after": [
+              "the",
+              "bipartisan",
+              "legislation",
+              "passed",
+              "the"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 4,
+          "publications": 4,
+          "families": 4,
+          "support_units": 4
+        },
+        "office_ids": [
+          "C001133",
+          "H001101",
+          "R000584",
+          "V000139"
+        ],
+        "publication_ids": [
+          "sha256:7bc19b26d5ea529e66878a8524bf23700ebd10a22c5b3da0e6fc301658bb579e",
+          "sha256:84e7ff0cb7f40b444ad7c05ef1c43b265d16f27e8af22bc8b3cdc4c785eb35ee",
+          "sha256:e376d95a2b19b5532c3788ad926d2fb96f929caf9f074533c1c3a53c2bd6a826",
+          "sha256:f4330e7de900d76aba451698d63b6bd54fa9b408802d22a3f2c005a161cd7183"
+        ],
+        "family_ids": [
+          "dfam:41969c714ccc60abb7ce7408",
+          "dfam:45adfebc5f9566a934cbec63",
+          "dfam:741227c8447069f0440d75cd",
+          "dfam:f2e362cf994e2d06d3cd2286"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:41969c714ccc60abb7ce7408",
+            "family_revision": "dfrev:1c13968264140e3e7f7a3226"
+          },
+          {
+            "family_id": "dfam:45adfebc5f9566a934cbec63",
+            "family_revision": "dfrev:7c5ab254fb2d15ad0e6b4403"
+          },
+          {
+            "family_id": "dfam:741227c8447069f0440d75cd",
+            "family_revision": "dfrev:8456a9b8321b4fa24edd73ce"
+          },
+          {
+            "family_id": "dfam:f2e362cf994e2d06d3cd2286",
+            "family_revision": "dfrev:bba6a9752fc073d450b36764"
+          }
+        ],
+        "support_unit_ids": [
+          "C001133",
+          "H001101",
+          "R000584",
+          "V000139"
+        ],
+        "citation_occurrence_ids": [
+          "occ:ed1704e88cce2b2bded68e2b",
+          "occ:da462e2b52c255eda88e4e03",
+          "occ:2d6a133fa466934de5651963"
+        ],
+        "citations": [
+          {
+            "member": "Juan Ciscomani",
+            "party": "R",
+            "state": "AZ",
+            "date": "2026-12-16",
+            "url": "https://ciscomani.house.gov/media/press-releases/rep-ciscomani-celebrates-passage-historic-veterans-package",
+            "quote": "richard star take care of america’s veterans act",
+            "occurrence_id": "occ:ed1704e88cce2b2bded68e2b",
+            "office_id": "C001133",
+            "publication_id": "sha256:7bc19b26d5ea529e66878a8524bf23700ebd10a22c5b3da0e6fc301658bb579e",
+            "family_id": "dfam:41969c714ccc60abb7ce7408",
+            "family_revision": "dfrev:1c13968264140e3e7f7a3226"
+          },
+          {
+            "member": "Matt Van Epps",
+            "party": "R",
+            "state": "TN",
+            "date": "2026-12-16",
+            "url": "https://vanepps.house.gov/media/press-releases/rep-van-epps-applauds-passage-of-the-major-richard-star-take-care-of-america-s-veterans-act",
+            "quote": "take care of america’s veterans act",
+            "occurrence_id": "occ:da462e2b52c255eda88e4e03",
+            "office_id": "V000139",
+            "publication_id": "sha256:84e7ff0cb7f40b444ad7c05ef1c43b265d16f27e8af22bc8b3cdc4c785eb35ee",
+            "family_id": "dfam:f2e362cf994e2d06d3cd2286",
+            "family_revision": "dfrev:bba6a9752fc073d450b36764"
+          },
+          {
+            "member": "James E. Risch",
+            "party": "R",
+            "state": "ID",
+            "date": "2026-12-16",
+            "url": "https://www.risch.senate.gov/news/press-releases/risch-supports-americas-veterans-funding-for-pocatello-veterans-home/",
+            "quote": "take care of america’s veterans act",
+            "occurrence_id": "occ:2d6a133fa466934de5651963",
+            "office_id": "R000584",
+            "publication_id": "sha256:e376d95a2b19b5532c3788ad926d2fb96f929caf9f074533c1c3a53c2bd6a826",
+            "family_id": "dfam:741227c8447069f0440d75cd",
+            "family_revision": "dfrev:8456a9b8321b4fa24edd73ce"
+          }
+        ],
+        "surface_class": "nomenclature",
+        "surface_eligible": false,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "bill:hr9237"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "veterans",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      }
+    ]
+  },
+  "participation": {
+    "D": {
+      "schema_version": 1,
+      "method_version": "participation-measures-v1",
+      "party": "D",
+      "day": "2026-12-16",
+      "measures": {
+        "office_participation": {
+          "label": "Office participation",
+          "numerator": 24,
+          "numerator_unit": "offices",
+          "denominator": 90,
+          "denominator_unit": "offices",
+          "share": 0.266667,
+          "window": "party-day 2026-12-16",
+          "method_version": "participation-measures-v1"
+        },
+        "publication_participation": {
+          "label": "Publication participation",
+          "numerator": 24,
+          "numerator_unit": "publications",
+          "denominator": 137,
+          "denominator_unit": "publications",
+          "share": 0.175182,
+          "window": "party-day 2026-12-16",
+          "method_version": "participation-measures-v1"
+        },
+        "family_participation": {
+          "label": "Document-family participation",
+          "numerator": 23,
+          "numerator_unit": "document families",
+          "denominator": 130,
+          "denominator_unit": "document families",
+          "share": 0.176923,
+          "window": "party-day 2026-12-16",
+          "method_version": "participation-measures-v1"
+        }
+      }
+    },
+    "R": {
+      "schema_version": 1,
+      "method_version": "participation-measures-v1",
+      "party": "R",
+      "day": "2026-12-16",
+      "measures": {
+        "office_participation": {
+          "label": "Office participation",
+          "numerator": 8,
+          "numerator_unit": "offices",
+          "denominator": 61,
+          "denominator_unit": "offices",
+          "share": 0.131148,
+          "window": "party-day 2026-12-16",
+          "method_version": "participation-measures-v1"
+        },
+        "publication_participation": {
+          "label": "Publication participation",
+          "numerator": 8,
+          "numerator_unit": "publications",
+          "denominator": 84,
+          "denominator_unit": "publications",
+          "share": 0.095238,
+          "window": "party-day 2026-12-16",
+          "method_version": "participation-measures-v1"
+        },
+        "family_participation": {
+          "label": "Document-family participation",
+          "numerator": 8,
+          "numerator_unit": "document families",
+          "denominator": 83,
+          "denominator_unit": "document families",
+          "share": 0.096386,
+          "window": "party-day 2026-12-16",
+          "method_version": "participation-measures-v1"
+        }
+      }
+    }
+  },
+  "rejected_keys": {
+    "D": [
+      {
+        "label": "the support they need",
+        "reason": "REJECT_FAMILY_QUORUM",
+        "member_count": 2
+      },
+      {
+        "label": "and now heads to president",
+        "reason": "REJECT_FAMILY_QUORUM",
+        "member_count": 1
+      }
+    ],
+    "R": [
+      {
+        "label": "of the protect college sports",
+        "reason": "REJECT_FAMILY_QUORUM",
+        "member_count": 2
+      },
+      {
+        "label": "on the senate floor",
+        "reason": "REJECT_FAMILY_QUORUM",
+        "member_count": 2
+      }
+    ]
+  },
+  "sync_by_party": {
+    "D": [
+      {
+        "ngram": "the 120th congress",
+        "slug": "14d2b0e24b5ec69f",
+        "n": 3,
+        "day_peak": 13,
+        "party": "D",
+        "counts": {
+          "D": 13,
+          "R": 2,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 13,
+          "R": 2,
+          "I": null
+        },
+        "family_count": 13,
+        "velocity": 2.19,
+        "first_seen": {
+          "date": "2025-05-03",
+          "bioguide": "B001327",
+          "statement": "sha256:a5ecf00f8bbf0d61bd4e94a5ee9dbc461c1308c627c201d8afe7c06fbe99f577",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.997,
+        "series": [
+          1,
+          13,
+          8,
+          9,
+          4,
+          3,
+          7,
+          14,
+          7,
+          9,
+          2,
+          2,
+          3,
+          13
+        ]
+      },
+      {
+        "ngram": "look forward to working",
+        "slug": "4d9f2b9ca81f4bba",
+        "n": 4,
+        "day_peak": 10,
+        "party": "D",
+        "counts": {
+          "D": 10,
+          "R": 5,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 10,
+          "R": 5,
+          "I": null
+        },
+        "family_count": 10,
+        "velocity": 1.94,
+        "first_seen": {
+          "date": "2025-01-01",
+          "bioguide": "K000400",
+          "statement": "sha256:9c5c076ac62bac4cc95fd1059719cb1bdba3a6526a0621eb10e329b327be1427",
+          "tie": [
+            "H001089"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.955,
+        "series": [
+          3,
+          10,
+          5,
+          6,
+          2,
+          2,
+          2,
+          6,
+          9,
+          8,
+          8,
+          3,
+          7,
+          10
+        ]
+      },
+      {
+        "ngram": "an important step",
+        "slug": "79f874be4a2748ec",
+        "n": 3,
+        "day_peak": 9,
+        "party": "D",
+        "counts": {
+          "D": 9,
+          "R": 4,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 9,
+          "R": 4,
+          "I": null
+        },
+        "family_count": 9,
+        "velocity": 1.88,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "C001129",
+          "statement": "sha256:00bab941bd6cd2d9a928ec701f089b626358aba5ae658dd3def8d3aa518fed9a",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.971,
+        "series": [
+          2,
+          6,
+          3,
+          7,
+          3,
+          1,
+          1,
+          3,
+          11,
+          4,
+          9,
+          6,
+          8,
+          9
+        ]
+      },
+      {
+        "ngram": "text of the bill",
+        "slug": "8bd7df08e3dcea59",
+        "n": 4,
+        "day_peak": 9,
+        "party": "D",
+        "counts": {
+          "D": 9,
+          "R": 3,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 11,
+          "R": 3,
+          "I": null
+        },
+        "family_count": 11,
+        "velocity": 2.52,
+        "first_seen": {
+          "date": "2025-01-05",
+          "bioguide": "C001069",
+          "statement": "sha256:d3b13fbafade11b18cd684ddba8d10d51e5f3cbc75e801e4b487649638daad92",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.97,
+        "series": [
+          1,
+          2,
+          1,
+          4,
+          3,
+          1,
+          4,
+          3,
+          7,
+          6,
+          3,
+          8,
+          3,
+          9
+        ]
+      },
+      {
+        "ngram": "for the american people",
+        "slug": "495c7da743c93f81",
+        "n": 4,
+        "day_peak": 8,
+        "party": "D",
+        "counts": {
+          "D": 8,
+          "R": 2,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 8,
+          "R": 2,
+          "I": null
+        },
+        "family_count": 8,
+        "velocity": 2.15,
+        "first_seen": {
+          "date": "2025-01-01",
+          "bioguide": "N000015",
+          "statement": "sha256:995a65c2bcd42442fb90f67402217d6cb39192b60f24fa100a4d4d957f0fb733",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.976,
+        "series": [
+          1,
+          5,
+          5,
+          6,
+          5,
+          1,
+          2,
+          8,
+          5,
+          4,
+          1,
+          3,
+          5,
+          8
+        ]
+      },
+      {
+        "ngram": "passed the house",
+        "slug": "5fdd08ccb514c98e",
+        "n": 3,
+        "day_peak": 8,
+        "party": "D",
+        "counts": {
+          "D": 8,
+          "R": 4,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 8,
+          "R": 4,
+          "I": null
+        },
+        "family_count": 8,
+        "velocity": 1.65,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "D000230",
+          "statement": "sha256:290fb868d7e59018b55f3bab60242f3d542214496edf1fcf2880ab9b4f86929a",
+          "tie": [
+            "T000478"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.974,
+        "series": [
+          1,
+          1,
+          3,
+          8,
+          6,
+          4,
+          1,
+          1,
+          10,
+          7,
+          14,
+          4,
+          7,
+          8
+        ]
+      },
+      {
+        "ngram": "the house floor",
+        "slug": "6360114b9c2c20ee",
+        "n": 3,
+        "day_peak": 7,
+        "party": "D",
+        "counts": {
+          "D": 7,
+          "R": 1,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 8,
+          "R": 1,
+          "I": null
+        },
+        "family_count": 8,
+        "velocity": 2.0,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "C001103",
+          "statement": "sha256:d2568b132bfd2b841ac74de012b3baa61203ebe5c412a7fe2e6d644220df02b6",
+          "tie": [
+            "F000483",
+            "M001215",
+            "P000609"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.983,
+        "series": [
+          2,
+          5,
+          3,
+          3,
+          1,
+          2,
+          7,
+          4,
+          8,
+          9,
+          1,
+          2,
+          1,
+          7
+        ]
+      },
+      {
+        "ngram": "the finish line",
+        "slug": "14780543976d18c8",
+        "n": 3,
+        "day_peak": 7,
+        "party": "D",
+        "counts": {
+          "D": 7,
+          "R": 6,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 7,
+          "R": 6,
+          "I": null
+        },
+        "family_count": 7,
+        "velocity": 1.51,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "B001260",
+          "statement": "sha256:de117e9698e1dd2e853d2c1e184f9584e8f0e59b7207d1e56c613df440c40380",
+          "tie": [
+            "C001133"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.98,
+        "series": [
+          1,
+          7,
+          6,
+          6,
+          1,
+          1,
+          4,
+          4,
+          12,
+          6,
+          8,
+          5,
+          2,
+          7
+        ]
+      },
+      {
+        "ngram": "generations to come",
+        "slug": "e5b2d728d6e0ccb4",
+        "n": 3,
+        "day_peak": 7,
+        "party": "D",
+        "counts": {
+          "D": 7,
+          "R": 3,
+          "I": 1
+        },
+        "family_counts": {
+          "D": 7,
+          "R": 3,
+          "I": 1
+        },
+        "family_count": 7,
+        "velocity": 2.13,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "A000375",
+          "statement": "sha256:66a25d211d70e1884845cf60752a6454fea29973a8b50c7cdfcd5ad5204cc9e4",
+          "tie": [
+            "B001285",
+            "M000194",
+            "M001204"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.976,
+        "series": [
+          1,
+          1,
+          1,
+          5,
+          1,
+          1,
+          2,
+          7,
+          6,
+          8,
+          6,
+          2,
+          3,
+          7
+        ]
+      },
+      {
+        "ngram": "billions of dollars",
+        "slug": "ef73ccf05a80670c",
+        "n": 3,
+        "day_peak": 7,
+        "party": "D",
+        "counts": {
+          "D": 7,
+          "R": 4,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 7,
+          "R": 4,
+          "I": null
+        },
+        "family_count": 7,
+        "velocity": 2.8,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "B001282",
+          "statement": "sha256:b18b410b3dd04f5a5575b23ff81365889ca4aea0dbec6b31083515ebb5ec5bcb",
+          "tie": [
+            "M001163"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.965,
+        "series": [
+          1,
+          1,
+          1,
+          2,
+          3,
+          1,
+          1,
+          1,
+          3,
+          6,
+          4,
+          2,
+          5,
+          7
+        ]
+      }
+    ],
+    "R": [
+      {
+        "ngram": "now heads to",
+        "slug": "21dc5c04405f1349",
+        "n": 3,
+        "day_peak": 9,
+        "party": "R",
+        "counts": {
+          "D": 5,
+          "R": 9,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 5,
+          "R": 9,
+          "I": null
+        },
+        "family_count": 9,
+        "velocity": 1.7,
+        "first_seen": {
+          "date": "2025-01-07",
+          "bioguide": "R000395",
+          "statement": "sha256:036504c4dac0bc730ea3e4aa347ea4c1e301ee6dbb5a5b76344e2f56835acb54",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.98,
+        "series": [
+          3,
+          9,
+          6,
+          2,
+          2,
+          1,
+          4,
+          12,
+          10,
+          11,
+          1,
+          6,
+          6,
+          9
+        ]
+      },
+      {
+        "ngram": "the president’s desk",
+        "slug": "6029b574412e9a5f",
+        "n": 3,
+        "day_peak": 7,
+        "party": "R",
+        "counts": {
+          "D": 4,
+          "R": 7,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 4,
+          "R": 7,
+          "I": null
+        },
+        "family_count": 7,
+        "velocity": 1.36,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "C001133",
+          "statement": "sha256:b822b8f23045c92c8d3a25718a821ba1086adaecab366863553734f2813ea992",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.985,
+        "series": [
+          3,
+          5,
+          5,
+          3,
+          3,
+          3,
+          2,
+          10,
+          10,
+          11,
+          1,
+          7,
+          8,
+          7
+        ]
+      },
+      {
+        "ngram": "the finish line",
+        "slug": "14780543976d18c8",
+        "n": 3,
+        "day_peak": 7,
+        "party": "D",
+        "counts": {
+          "D": 7,
+          "R": 6,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 7,
+          "R": 6,
+          "I": null
+        },
+        "family_count": 7,
+        "velocity": 1.51,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "B001260",
+          "statement": "sha256:de117e9698e1dd2e853d2c1e184f9584e8f0e59b7207d1e56c613df440c40380",
+          "tie": [
+            "C001133"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.98,
+        "series": [
+          1,
+          7,
+          6,
+          6,
+          1,
+          1,
+          4,
+          4,
+          12,
+          6,
+          8,
+          5,
+          2,
+          7
+        ]
+      },
+      {
+        "ngram": "bill now heads",
+        "slug": "574516b78a55be5f",
+        "n": 3,
+        "day_peak": 5,
+        "party": "R",
+        "counts": {
+          "D": 0,
+          "R": 5,
+          "I": 0
+        },
+        "family_counts": {
+          "D": null,
+          "R": 5,
+          "I": null
+        },
+        "family_count": 5,
+        "velocity": 2.12,
+        "first_seen": {
+          "date": "2025-01-07",
+          "bioguide": "R000395",
+          "statement": "sha256:036504c4dac0bc730ea3e4aa347ea4c1e301ee6dbb5a5b76344e2f56835acb54",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.989,
+        "series": [
+          1,
+          2,
+          5,
+          2,
+          2,
+          1,
+          1,
+          2,
+          4,
+          4,
+          3,
+          2,
+          3,
+          5
+        ]
+      },
+      {
+        "ngram": "read the full text",
+        "slug": "9e7f786501c48ef2",
+        "n": 4,
+        "day_peak": 5,
+        "party": "R",
+        "counts": {
+          "D": 1,
+          "R": 5,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 1,
+          "R": 6,
+          "I": null
+        },
+        "family_count": 6,
+        "velocity": 2.33,
+        "first_seen": {
+          "date": "2025-01-06",
+          "bioguide": "R000614",
+          "statement": "sha256:16603276656aee3046bd2a72984e9db4aa57bd32f315a4151b2cdf9fac781fd4",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.987,
+        "series": [
+          1,
+          3,
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          5,
+          3,
+          3,
+          2,
+          1,
+          5
+        ]
+      },
+      {
+        "ngram": "look forward to working",
+        "slug": "4d9f2b9ca81f4bba",
+        "n": 4,
+        "day_peak": 10,
+        "party": "D",
+        "counts": {
+          "D": 10,
+          "R": 5,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 10,
+          "R": 5,
+          "I": null
+        },
+        "family_count": 10,
+        "velocity": 1.94,
+        "first_seen": {
+          "date": "2025-01-01",
+          "bioguide": "K000400",
+          "statement": "sha256:9c5c076ac62bac4cc95fd1059719cb1bdba3a6526a0621eb10e329b327be1427",
+          "tie": [
+            "H001089"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.955,
+        "series": [
+          3,
+          10,
+          5,
+          6,
+          2,
+          2,
+          2,
+          6,
+          9,
+          8,
+          8,
+          3,
+          7,
+          10
+        ]
+      },
+      {
+        "ngram": "desk for his signature",
+        "slug": "d9fd2e8f691b470f",
+        "n": 4,
+        "day_peak": 5,
+        "party": "R",
+        "counts": {
+          "D": 2,
+          "R": 5,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 2,
+          "R": 5,
+          "I": null
+        },
+        "family_count": 5,
+        "velocity": 2.92,
+        "first_seen": {
+          "date": "2025-01-22",
+          "bioguide": "F000446",
+          "statement": "sha256:5391dd2b6b812931916ae69c590229b11b5c8bd2fda2375fe69433344a6b78b8",
+          "tie": [
+            "M001235"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.997,
+        "series": [
+          1,
+          1,
+          2,
+          5,
+          2,
+          1,
+          1,
+          1,
+          4,
+          1,
+          1,
+          2,
+          1,
+          5
+        ]
+      },
+      {
+        "ngram": "under current law",
+        "slug": "1267683aa0b11a1f",
+        "n": 3,
+        "day_peak": 5,
+        "party": "R",
+        "counts": {
+          "D": 3,
+          "R": 5,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 3,
+          "R": 6,
+          "I": null
+        },
+        "family_count": 6,
+        "velocity": 3.33,
+        "first_seen": {
+          "date": "2025-01-08",
+          "bioguide": "P000595",
+          "statement": "sha256:fe9b17bf9d68da4ea9ef65ae7228f007e979389894b87ed915b4e4c6083d8898",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.98,
+        "series": [
+          2,
+          2,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          3,
+          3,
+          1,
+          1,
+          1,
+          5
+        ]
+      },
+      {
+        "ngram": "the next generation",
+        "slug": "6158281d917beb8e",
+        "n": 3,
+        "day_peak": 5,
+        "party": "D",
+        "counts": {
+          "D": 5,
+          "R": 5,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 5,
+          "R": 6,
+          "I": null
+        },
+        "family_count": 5,
+        "velocity": 1.21,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "F000469",
+          "statement": "sha256:90f989fb12ab60e9ab6c2f4b6d0144f92259770c2a8f92c80423512e82d0eeee",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.967,
+        "series": [
+          2,
+          5,
+          3,
+          2,
+          6,
+          3,
+          6,
+          5,
+          5,
+          13,
+          1,
+          2,
+          4,
+          5
+        ]
+      },
+      {
+        "ngram": "name image and likeness nil",
+        "slug": "06a6814f1838937e",
+        "n": 5,
+        "day_peak": 4,
+        "party": "R",
+        "counts": {
+          "D": 0,
+          "R": 4,
+          "I": 0
+        },
+        "family_counts": {
+          "D": null,
+          "R": 4,
+          "I": null
+        },
+        "family_count": 4,
+        "velocity": 2.55,
+        "first_seen": {
+          "date": "2025-01-17",
+          "bioguide": "A000370",
+          "statement": "sha256:79c7d7515ffcb54ba1fdfa1d3a2736ff6af7b7d45ae6b48652ad5c71d37b9df0",
+          "tie": [
+            "T000482"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.999,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3,
+          2,
+          1,
+          1,
+          1,
+          2,
+          5,
+          4
+        ]
+      }
+    ]
+  },
+  "duets": [
+    {
+      "ngram": "the finish line",
+      "slug": "14780543976d18c8",
+      "n": 3,
+      "both": 6,
+      "day_peak": 6,
+      "counts": {
+        "D": 7,
+        "R": 6,
+        "I": 0
+      },
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "B001260",
+        "statement": "sha256:de117e9698e1dd2e853d2c1e184f9584e8f0e59b7207d1e56c613df440c40380",
+        "tie": [
+          "C001133"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.98,
+      "velocity": 1.51,
+      "sides": {
+        "D": [
+          {
+            "member": "Donald S. Beyer, Jr.",
+            "party": "D",
+            "state": "VA",
+            "date": "2026-12-16",
+            "url": "https://beyer.house.gov/news/documentsingle.aspx?DocumentID=9332",
+            "quote": "It has been a privilege to work alongside them, and I want to thank them for the work they’ve done – which I truly believe will save lives – by getting the ROTOR Act over the finish line."
+          },
+          {
+            "member": "Martin Heinrich",
+            "party": "D",
+            "state": "NM",
+            "date": "2026-12-16",
+            "url": "https://www.heinrich.senate.gov/newsroom/press-releases/headed-to-the-white-house-heinrich-legislation-to-transfer-a-portion-of-the-former-albuquerque-indian-school-campus-to-pueblos-for-the-indian-pueblo-cultural-center",
+            "quote": "We are incredibly grateful to Senator Martin Heinrich for his unwavering commitment to this legislation and for helping bring it to the finish line."
+          },
+          {
+            "member": "Jared Huffman",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-16",
+            "url": "https://huffman.house.gov/media-center/press-releases/huffman-welcomes-house-passage-of-bipartisan-bill-to-fund-national-park-restoration",
+            "quote": "But it is great that, thanks to the hard work of our staffs and our partners in the Senate and you, Chair Westerman, we’re able to finish now shoulder to shoulder and get this over the finish line tonight"
+          }
+        ],
+        "R": [
+          {
+            "member": "Cliff Bentz",
+            "party": "R",
+            "state": "OR",
+            "date": "2026-12-16",
+            "url": "https://bentz.house.gov/media/press-releases/congressman-bentz-votes-to-extend-critical-health-care-programs-and-improve-care-access",
+            "quote": "I urge my colleagues in the Senate to support this legislation and get it across the finish line."
+          },
+          {
+            "member": "Chuck Grassley",
+            "party": "R",
+            "state": "IA",
+            "date": "2026-12-16",
+            "url": "https://www.grassley.senate.gov/news/news-releases/grassley-durbin-james-t-woods-act-heads-to-the-presidents-desk",
+            "quote": "I’m extremely proud to have ushered this bipartisan, lifesaving legislation across the finish line,” Grassley said."
+          },
+          {
+            "member": "Ashley Moody",
+            "party": "R",
+            "state": "FL",
+            "date": "2026-12-16",
+            "url": "https://www.moody.senate.gov/press-releases/video-senator-moody-joins-chairman-grassley-on-senate-floor-to-pass-the-james-t-woods-act-by-unanimous-consent/",
+            "quote": "I have confidence Rep. Laurel Lee will fight hard to move this bill across the finish line in the House"
+          }
+        ]
+      }
+    },
+    {
+      "ngram": "look forward to working",
+      "slug": "4d9f2b9ca81f4bba",
+      "n": 4,
+      "both": 5,
+      "day_peak": 5,
+      "counts": {
+        "D": 10,
+        "R": 5,
+        "I": 0
+      },
+      "first_seen": {
+        "date": "2025-01-01",
+        "bioguide": "K000400",
+        "statement": "sha256:9c5c076ac62bac4cc95fd1059719cb1bdba3a6526a0621eb10e329b327be1427",
+        "tie": [
+          "H001089"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.955,
+      "velocity": 1.94,
+      "sides": {
+        "D": [
+          {
+            "member": "Christopher A. Coons",
+            "party": "D",
+            "state": "DE",
+            "date": "2026-12-16",
+            "url": "https://www.coons.senate.gov/news/press-releases/senator-coons-statement-on-being-selected-as-next-chair-of-the-senate-foreign-relations-committee/",
+            "quote": "I look forward to working with my colleagues on the committee to bring their good ideas to the floor to answer the nation’s call for change."
+          },
+          {
+            "member": "Hakeem S. Jeffries",
+            "party": "D",
+            "state": "NY",
+            "date": "2026-12-16",
+            "url": "https://jeffries.house.gov/2026/12/16/speaker-designate-jeffries-incoming-chairs-raskin-and-himes-statement-on-fisa-legislation/",
+            "quote": "We will vote yes on this short-term extension and look forward to working with the new Democratic Majority to institute overdue meaningful reform to this program next year."
+          },
+          {
+            "member": "Analilia Mejia",
+            "party": "D",
+            "state": "NJ",
+            "date": "2026-12-16",
+            "url": "https://mejia.house.gov/media/press-releases/congressional-progressive-caucus-elects-mejia-as-deputy-chair-whip",
+            "quote": "I look forward to working with Chair Casar and my colleagues to turn the change people voted for into real gains for working families."
+          }
+        ],
+        "R": [
+          {
+            "member": "Stephanie I. Bice",
+            "party": "R",
+            "state": "OK",
+            "date": "2026-12-16",
+            "url": "https://bice.house.gov/media/press-releases/bice-selected-house-administration-ranking-member",
+            "quote": "I want to thank Leader Jordan for appointing me to this position, and I look forward to working alongside him as a liaison to Republican members across our conference."
+          },
+          {
+            "member": "Rand Paul",
+            "party": "R",
+            "state": "KY",
+            "date": "2026-12-16",
+            "url": "https://www.paul.senate.gov/senate-unanimously-passes-chairman-rand-pauls-royalty-transparency-act/",
+            "quote": "I’m pleased the Senate has acted and I look forward to working with our colleagues in the House to send this to the President’s desk."
+          },
+          {
+            "member": "Maria Elvira Salazar",
+            "party": "R",
+            "state": "FL",
+            "date": "2026-12-16",
+            "url": "https://salazar.house.gov/media/press-releases/congresswoman-salazar-elected-vice-chair-bipartisan-problem-solvers-caucus",
+            "quote": "I look forward to working with my colleagues on both sides of the aisle to advance solutions that are good for the American people without compromising the principles we were elected to uphold."
+          }
+        ]
+      }
+    },
+    {
+      "ngram": "the president’s desk",
+      "slug": "6029b574412e9a5f",
+      "n": 3,
+      "both": 4,
+      "day_peak": 4,
+      "counts": {
+        "D": 4,
+        "R": 7,
+        "I": 0
+      },
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "C001133",
+        "statement": "sha256:b822b8f23045c92c8d3a25718a821ba1086adaecab366863553734f2813ea992",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.985,
+      "velocity": 1.36,
+      "sides": {
+        "D": [
+          {
+            "member": "Donald S. Beyer, Jr.",
+            "party": "D",
+            "state": "VA",
+            "date": "2026-12-16",
+            "url": "https://beyer.house.gov/news/documentsingle.aspx?DocumentID=9332",
+            "quote": "The measure has already passed in the Senate, so the expected House passage would send it to the President’s desk for signature."
+          },
+          {
+            "member": "Margaret Wood Hassan",
+            "party": "D",
+            "state": "NH",
+            "date": "2026-12-16",
+            "url": "https://www.hassan.senate.gov/news/press-releases/passed-the-senate-major-bipartisan-veterans-package-pushed-by-senator-hassan-to-strengthen-veterans-health-care-improve-manchester-va-medical-center",
+            "quote": "The House is expected to vote on the legislative package later today and send it to the President’s desk."
+          },
+          {
+            "member": "Alex Padilla",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-16",
+            "url": "https://www.padilla.senate.gov/newsroom/press-releases/padilla-bills-to-protect-giant-sequoias-support-the-lower-colorado-river-multi-species-conservation-program-to-be-signed-into-law/",
+            "quote": "The bills now head to the President’s desk to be signed into law."
+          }
+        ],
+        "R": [
+          {
+            "member": "Ted Cruz",
+            "party": "R",
+            "state": "TX",
+            "date": "2026-12-16",
+            "url": "https://www.cruz.senate.gov/newsroom/press-releases/sens-cruz-merkley-bipartisan-bill-against-china-forced-organ-harvesting-heads-to-presidents-desk",
+            "quote": "The bill now heads to the President’s desk to be signed into law."
+          },
+          {
+            "member": "Juan Ciscomani",
+            "party": "R",
+            "state": "AZ",
+            "date": "2026-12-16",
+            "url": "https://ciscomani.house.gov/media/press-releases/rep-ciscomani-celebrates-passage-historic-veterans-package",
+            "quote": "After today’s passage in the House, the package heads to the President’s desk to be signed into law."
+          },
+          {
+            "member": "Vince Fong",
+            "party": "R",
+            "state": "CA",
+            "date": "2026-12-16",
+            "url": "https://fong.house.gov/media/press-releases/senate-passes-congressman-fongs-save-our-sequoias-act-heads-presidents-desk",
+            "quote": "I look forward to seeing it signed into law as it moves to the President’s desk."
+          }
+        ]
+      }
+    },
+    {
+      "ngram": "passed the house",
+      "slug": "5fdd08ccb514c98e",
+      "n": 3,
+      "both": 4,
+      "day_peak": 4,
+      "counts": {
+        "D": 8,
+        "R": 4,
+        "I": 0
+      },
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "D000230",
+        "statement": "sha256:290fb868d7e59018b55f3bab60242f3d542214496edf1fcf2880ab9b4f86929a",
+        "tie": [
+          "T000478"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.974,
+      "velocity": 1.65,
+      "sides": {
+        "D": [
+          {
+            "member": "Suzan K. DelBene",
+            "party": "D",
+            "state": "WA",
+            "date": "2026-12-16",
+            "url": "https://delbene.house.gov/news/documentsingle.aspx?DocumentID=4524",
+            "quote": "Today, Representatives Suzan DelBene (WA-01), Rudy Yakym (IN-02), Blake Moore (UT-01), Terri Sewell (AL-07), Gus Bilirakis (FL-12), and Lori Trahan (MA-03) announced their Ensuring Patient Access to Critical Breakthrough Products Act of 2026 passed the House as part of the Health Care Extenders and Improvement Act."
+          },
+          {
+            "member": "Rick Larsen",
+            "party": "D",
+            "state": "WA",
+            "date": "2026-12-16",
+            "url": "https://larsen.house.gov/news/documentsingle.aspx?DocumentID=4317",
+            "quote": "The Major Richard Star Take Care of America’s Veterans Act (TCAVA) passed the House of Representatives by a final vote of 372 to 51 today."
+          },
+          {
+            "member": "Greg Landsman",
+            "party": "D",
+            "state": "OH",
+            "date": "2026-12-16",
+            "url": "https://landsman.house.gov/media/press-releases/landsman-bills-to-lower-prescription-drug-costs-pass-house",
+            "quote": "Cincinnati, OH – This week, Congressman Greg Landsman (OH-01) announced that two bipartisan healthcare bills he co-led have passed the House as part of the Healthcare Extenders and Improvement Act."
+          }
+        ],
+        "R": [
+          {
+            "member": "Pat Harrigan",
+            "party": "R",
+            "state": "NC",
+            "date": "2026-12-16",
+            "url": "https://harrigan.house.gov/media/press-releases/congressman-pat-harrigan-votes-deliver-long-overdue-benefits-americas-veterans",
+            "quote": "The bipartisan legislation passed the House and delivers some of the most significant reforms to Veterans benefits and health care in decades, including full concurrent retirement and disability payments for eligible combat-injured Veterans."
+          },
+          {
+            "member": "Harold Rogers",
+            "party": "R",
+            "state": "KY",
+            "date": "2026-12-16",
+            "url": "https://halrogers.house.gov/press-releases?ID=4BDCFA0B-BCA3-46EB-9BD5-D3C2105156DB",
+            "quote": "The amended bill passed the House on Tuesday evening and now heads back to the Senate for final passage."
+          },
+          {
+            "member": "Tim Walberg",
+            "party": "R",
+            "state": "MI",
+            "date": "2026-12-16",
+            "url": "https://walberg.house.gov/media/press-releases/senate-unanimously-passes-walbergs-legislation-protect-great-lakes-fisheries",
+            "quote": "The Responsible Cormorant Management and Control Act had previously passed the House unanimously in November."
+          }
+        ]
+      }
+    },
+    {
+      "ngram": "an important step",
+      "slug": "79f874be4a2748ec",
+      "n": 3,
+      "both": 4,
+      "day_peak": 4,
+      "counts": {
+        "D": 9,
+        "R": 4,
+        "I": 0
+      },
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "C001129",
+        "statement": "sha256:00bab941bd6cd2d9a928ec701f089b626358aba5ae658dd3def8d3aa518fed9a",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.971,
+      "velocity": 1.88,
+      "sides": {
+        "D": [
+          {
+            "member": "Debbie Dingell",
+            "party": "D",
+            "state": "MI",
+            "date": "2026-12-16",
+            "url": "https://debbiedingell.house.gov/news/documentsingle.aspx?DocumentID=7695",
+            "quote": "The Rosies mean so much to me, and the World War II Women’s Memorial Location Act takes an important step in ensuring their patriotism, bravery, and service to our nation receive the recognition they deserve."
+          },
+          {
+            "member": "Hakeem S. Jeffries",
+            "party": "D",
+            "state": "NY",
+            "date": "2026-12-16",
+            "url": "https://jeffries.house.gov/2026/12/16/speaker-designate-jeffries-incoming-chairs-raskin-and-himes-statement-on-fisa-legislation/",
+            "quote": "The short-term extension also requires the Trump administration to declassify a consequential Foreign Intelligence Surveillance Court opinion, an important step for transparency that will highlight the need for change."
+          },
+          {
+            "member": "Scott H. Peters",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-16",
+            "url": "https://scottpeters.house.gov/press-releases/peters-unveils-new-bill-to-keep-the-cost-of-forever-chemical-cleanup-on-polluters",
+            "quote": "APWA applauds Congressman Peters for introducing the PFAS Polluter Pays Act, which takes an important step toward protecting local governments, utilities, and their ratepayers while holding those responsible for PFAS contamination accountable.” — American Public Works Association CEO Scott D. Grayson, CAE."
+          }
+        ],
+        "R": [
+          {
+            "member": "Juan Ciscomani",
+            "party": "R",
+            "state": "AZ",
+            "date": "2026-12-16",
+            "url": "https://ciscomani.house.gov/media/press-releases/ciscomani-commends-passage-legislation-protecting-college-sports",
+            "quote": "The bipartisan Protect College Sports Act is an important step in the right direction."
+          },
+          {
+            "member": "Mark Harris",
+            "party": "R",
+            "state": "NC",
+            "date": "2026-12-16",
+            "url": "https://markharris.house.gov/media/press-releases/harris-smith-introduce-legislation-expand-educational-opportunities-homeschool",
+            "quote": "My Federal Scholarship Tax Credit was an important step in expanding educational opportunities for students nationwide, but its true impact is measured by how many are able to pursue an education that best meets their individual needs."
+          },
+          {
+            "member": "Adrian Smith",
+            "party": "R",
+            "state": "NE",
+            "date": "2026-12-16",
+            "url": "https://adriansmith.house.gov/media/press-releases/smith-introduces-educational-opportunities-package",
+            "quote": "My Federal Scholarship Tax Credit was an important step in expanding educational opportunities for students nationwide, but its true impact is measured by how many are able to pursue an education that best meets their individual needs."
+          }
+        ]
+      }
+    }
+  ],
+  "service_status": {
+    "rule": "R-36.5",
+    "conditions": {
+      "force_finalized": false,
+      "anomalously_low_volume": false,
+      "zero_eligible_claims_both_parties": false
+    }
+  },
+  "instrument_fingerprint": {
+    "fingerprint_version": "instrument-v1",
+    "component_hashes": {
+      "code_tree": "062059045a74d93644cb97fc9081171557e9d527878bfaabc423c0f5a3147d8f",
+      "schema_versions": "fbcb0521ab39fdd697817c023f8cff8edfdfc071086190e43622d943fe365af8",
+      "method_versions": "b2c28f81b04dba2b6dd92aa4c537c709b625efff6bfdbdc5eada0eb66c973705",
+      "live_thresholds": "96949bf1af33cc0155196eb1b592d6b0f419c2e0262a758b8acc0bd1eb660033",
+      "prompts": "dc3912235b9cf859bd035a6f32160c31b7c56623c6f711b5846e06b2857d918e",
+      "privacy_forms": "18224ec8f9bdffa5af76e58cfd2b1a7a975b940247e13ea33525ecb9033697fc",
+      "nomenclature_index": "860cc931f2746b53b7ef28ab1cbfbfb3340695f47990c74420cbd95368a5e60c"
+    },
+    "sha256": "0b993b0ed8e269dc88b82a15bbee958d0b84abe35f48e0421c8cdbad244f5996",
+    "thresholds_sha": "0291ebf51640f3935241a50dd1066c7221b17caea87cae6cf49085cedf57d376"
+  }
 }
