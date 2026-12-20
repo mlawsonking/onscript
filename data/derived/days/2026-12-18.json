@@ -927,5 +927,4361 @@
       }
     }
   },
-  "daily_lines": null
+  "daily_lines": {
+    "D": {
+      "schema_version": 2,
+      "day": "2026-12-18",
+      "party": "D",
+      "composite": "We note today that our dominant message is \"to the President’s desk,\" raised by 9 of us. A secondary message, \"passage of the bipartisan,\" appears among 4 of us. The most synchronized phrase of the day, measured across our statements, is a two-year delay, recorded 13 times, first recorded in our corpus from Dan Sullivan (R-AK). We report these patterns as observed, nothing more.",
+      "measurement_lead": "Measurement: 115 publications were observed for the Democratic party on 2026-12-18.",
+      "composite_state": "generated_verified",
+      "structured_request": {
+        "method": "structured-composite-v3",
+        "party": "D",
+        "day": "2026-12-18",
+        "prompt": {
+          "id": "P2",
+          "version": "1.3",
+          "sha256": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7"
+        },
+        "stats_sha256": "0dca3fdfdfa0cd97342735adcc8d9679190715ab731da4d91ce45ce8f913299e",
+        "claim_ids": [
+          "2026-12-18-D-00",
+          "2026-12-18-D-01"
+        ]
+      },
+      "structured_output": {
+        "composite": "We note today that our dominant message is \"to the President’s desk,\" raised by 9 of us. A secondary message, \"passage of the bipartisan,\" appears among 4 of us. The most synchronized phrase of the day, measured across our statements, is a two-year delay, recorded 13 times, first recorded in our corpus from Dan Sullivan (R-AK). We report these patterns as observed, nothing more.",
+        "sentence_claims": [
+          {
+            "sentence_idx": 0,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 1,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 2,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 3,
+            "claim_ids": []
+          }
+        ]
+      },
+      "generation_hashes": {
+        "method": "structured-composite-v3",
+        "request_sha256": "147124285e53d2c15e4e883a336bb42079f860071afb7afb080a2da95e17d761",
+        "response_sha256": "0d065772d651e8e691f31da9fbc8137b9aa299f0db460349610ac653af80e084",
+        "model_response_sha256": "6b06cdc15af9e27e2cfac69d76b6bb01c31fd553653f0312094089452d68cb61"
+      },
+      "quiet": false,
+      "fallback": false,
+      "sentence_receipts": [
+        {
+          "sentence_idx": 0,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 2,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 3,
+          "talking_points": [],
+          "claim_ids": []
+        }
+      ],
+      "sentence_claims": [
+        {
+          "sentence_idx": 0,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 2,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 3,
+          "claim_ids": []
+        }
+      ],
+      "model": "claude-sonnet-5",
+      "generator": "sonnet_direct",
+      "prompt_version": "1.3",
+      "prompt_sha": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7",
+      "stats": {
+        "schema_version": 2,
+        "party": "D",
+        "day": "2026-12-18",
+        "statements": 115,
+        "talking_points": [
+          {
+            "label": "to the president’s desk",
+            "members": 9,
+            "quote": "to the President’s desk",
+            "topics": [
+              "other",
+              "agriculture"
+            ],
+            "claim_id": "2026-12-18-D-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              },
+              {
+                "topic_id": "agriculture",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 8,
+              "publications": 9,
+              "families": 9,
+              "support_units": 9
+            }
+          },
+          {
+            "label": "passage of the bipartisan",
+            "members": 4,
+            "quote": "passage of the bipartisan",
+            "topics": [
+              "agriculture",
+              "other"
+            ],
+            "claim_id": "2026-12-18-D-01",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "agriculture",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              },
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 4,
+              "publications": 4,
+              "families": 4,
+              "support_units": 4
+            }
+          }
+        ],
+        "top_phrase": {
+          "text": "a two-year delay",
+          "members": 13,
+          "family_count": 13,
+          "first_sayer": "Dan Sullivan",
+          "first_sayer_party": "R",
+          "first_sayer_state": "AK"
+        },
+        "selected_claims": [
+          {
+            "label": "to the president’s desk",
+            "members": 9,
+            "quote": "to the President’s desk",
+            "topics": [
+              "other",
+              "agriculture"
+            ],
+            "claim_id": "2026-12-18-D-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              },
+              {
+                "topic_id": "agriculture",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 8,
+              "publications": 9,
+              "families": 9,
+              "support_units": 9
+            }
+          },
+          {
+            "label": "passage of the bipartisan",
+            "members": 4,
+            "quote": "passage of the bipartisan",
+            "topics": [
+              "agriculture",
+              "other"
+            ],
+            "claim_id": "2026-12-18-D-01",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "agriculture",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              },
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 4,
+              "publications": 4,
+              "families": 4,
+              "support_units": 4
+            }
+          }
+        ],
+        "shared_nomenclature": [],
+        "surface_class_counts": {
+          "message": 2,
+          "unknown": 0,
+          "nomenclature": 0,
+          "procedural": 0,
+          "biographical": 0,
+          "private": 0
+        },
+        "eligibility_withheld_count": 0,
+        "top_phrase_classification": {
+          "surface_class": "message",
+          "surface_eligible": true,
+          "classifier": {
+            "name": "surface-eligibility-v3",
+            "method": "deterministic",
+            "rule": "affirmative-deterministic-floor"
+          }
+        },
+        "claim_ids": [
+          "2026-12-18-D-00",
+          "2026-12-18-D-01"
+        ],
+        "sync_min": 3
+      },
+      "verifier": {
+        "checked": true,
+        "passed": true,
+        "reasons": [],
+        "talking_points_published": 2
+      },
+      "usage": {
+        "tokens_in": 3370,
+        "tokens_out": 131,
+        "model": "claude-sonnet-5"
+      }
+    },
+    "R": {
+      "schema_version": 2,
+      "day": "2026-12-18",
+      "party": "R",
+      "composite": "Today 96 of us released statements. 9 of us carried \"to the president’s desk\". 3 of us carried \"on the Senate floor\". Our most synchronized phrase, used by 15 of us: farmers and ranchers.",
+      "measurement_lead": "Measurement: 96 publications were observed for the Republican party on 2026-12-18.",
+      "composite_state": "deterministic_fallback",
+      "structured_request": {
+        "method": "structured-composite-v3",
+        "party": "R",
+        "day": "2026-12-18",
+        "prompt": {
+          "id": "P2",
+          "version": "1.3",
+          "sha256": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7"
+        },
+        "stats_sha256": "6a17a626a65b38961512f0cac7b59b1da9299b458d522f7681b2e07f8526ab28",
+        "claim_ids": [
+          "2026-12-18-R-00",
+          "2026-12-18-R-02"
+        ]
+      },
+      "structured_output": {
+        "composite": "Today 96 of us released statements. 9 of us carried \"to the president’s desk\". 3 of us carried \"on the Senate floor\". Our most synchronized phrase, used by 15 of us: farmers and ranchers.",
+        "sentence_claims": [
+          {
+            "sentence_idx": 0,
+            "claim_ids": []
+          },
+          {
+            "sentence_idx": 1,
+            "claim_ids": [
+              "2026-12-18-R-00"
+            ]
+          },
+          {
+            "sentence_idx": 2,
+            "claim_ids": [
+              "2026-12-18-R-02"
+            ]
+          },
+          {
+            "sentence_idx": 3,
+            "claim_ids": []
+          }
+        ]
+      },
+      "generation_hashes": {
+        "method": "structured-composite-v3",
+        "request_sha256": "f014ff300748982a4a034e2fac66dd1a1adaa044d0da45e80602b2cb61d3d56e",
+        "response_sha256": "f36756a9faeb27178df5672fc16d9d8ff87cd748ee1b7551ee7be2663be288f6",
+        "model_response_sha256": "37a243756f70967988a4083c05f67912ad5ba92bf3d0d54c789e814c649d844a"
+      },
+      "quiet": false,
+      "fallback": false,
+      "rejection": {
+        "model_text": [
+          "counted-phrase",
+          "sentence-mapping",
+          "unbound-quote"
+        ],
+        "model_text_sha256": "37a243756f70967988a4083c05f67912ad5ba92bf3d0d54c789e814c649d844a"
+      },
+      "sentence_receipts": [
+        {
+          "sentence_idx": 0,
+          "talking_points": [],
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "talking_points": [
+            "2026-12-18-R-00"
+          ],
+          "claim_ids": [
+            "2026-12-18-R-00"
+          ]
+        },
+        {
+          "sentence_idx": 2,
+          "talking_points": [
+            "2026-12-18-R-02"
+          ],
+          "claim_ids": [
+            "2026-12-18-R-02"
+          ]
+        },
+        {
+          "sentence_idx": 3,
+          "talking_points": [],
+          "claim_ids": []
+        }
+      ],
+      "sentence_claims": [
+        {
+          "sentence_idx": 0,
+          "claim_ids": []
+        },
+        {
+          "sentence_idx": 1,
+          "claim_ids": [
+            "2026-12-18-R-00"
+          ]
+        },
+        {
+          "sentence_idx": 2,
+          "claim_ids": [
+            "2026-12-18-R-02"
+          ]
+        },
+        {
+          "sentence_idx": 3,
+          "claim_ids": []
+        }
+      ],
+      "model": "P2:deterministic",
+      "generator": "deterministic",
+      "prompt_version": "1.3",
+      "prompt_sha": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7",
+      "stats": {
+        "schema_version": 2,
+        "party": "R",
+        "day": "2026-12-18",
+        "statements": 96,
+        "talking_points": [
+          {
+            "label": "to the president’s desk",
+            "members": 9,
+            "quote": "to the president’s desk",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-18-R-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 9,
+              "publications": 9,
+              "families": 9,
+              "support_units": 9
+            }
+          },
+          {
+            "label": "on the senate floor",
+            "members": 3,
+            "quote": "on the Senate floor",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-18-R-02",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 3,
+              "publications": 4,
+              "families": 4,
+              "support_units": 3
+            }
+          }
+        ],
+        "top_phrase": {
+          "text": "farmers and ranchers",
+          "members": 15,
+          "family_count": 17,
+          "first_sayer": "Tom Cole",
+          "first_sayer_party": "R",
+          "first_sayer_state": "OK"
+        },
+        "selected_claims": [
+          {
+            "label": "to the president’s desk",
+            "members": 9,
+            "quote": "to the president’s desk",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-18-R-00",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 9,
+              "publications": 9,
+              "families": 9,
+              "support_units": 9
+            }
+          },
+          {
+            "label": "on the senate floor",
+            "members": 3,
+            "quote": "on the Senate floor",
+            "topics": [
+              "other"
+            ],
+            "claim_id": "2026-12-18-R-02",
+            "claim_type": "phrase_claim",
+            "object_type": "phrase_claim",
+            "surface_class": "message",
+            "surface_eligible": true,
+            "surface_classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "affirmative-deterministic-floor"
+            },
+            "topic_provenance": [
+              {
+                "topic_id": "other",
+                "classifier": {
+                  "name": "taxonomy-seed-match-v1",
+                  "method": "deterministic"
+                },
+                "epistemic_label": "classifier output, not an observed fact"
+              }
+            ],
+            "counts": {
+              "offices": 3,
+              "publications": 4,
+              "families": 4,
+              "support_units": 3
+            }
+          }
+        ],
+        "shared_nomenclature": [
+          {
+            "claim_id": "2026-12-18-R-01",
+            "label": "of the farm bill",
+            "counts": {
+              "offices": 3,
+              "publications": 3,
+              "families": 3,
+              "support_units": 3
+            },
+            "surface_class": "nomenclature",
+            "classifier": {
+              "name": "surface-eligibility-v3",
+              "method": "deterministic",
+              "rule": "bill:hr2642"
+            }
+          }
+        ],
+        "surface_class_counts": {
+          "message": 2,
+          "unknown": 0,
+          "nomenclature": 1,
+          "procedural": 0,
+          "biographical": 0,
+          "private": 0
+        },
+        "eligibility_withheld_count": 0,
+        "top_phrase_classification": {
+          "surface_class": "message",
+          "surface_eligible": true,
+          "classifier": {
+            "name": "surface-eligibility-v3",
+            "method": "deterministic",
+            "rule": "affirmative-deterministic-floor"
+          }
+        },
+        "claim_ids": [
+          "2026-12-18-R-00",
+          "2026-12-18-R-02"
+        ],
+        "sync_min": 3
+      },
+      "verifier": {
+        "checked": true,
+        "passed": true,
+        "reasons": [],
+        "talking_points_published": 3
+      },
+      "usage": {
+        "tokens_in": 3013,
+        "tokens_out": 127,
+        "model": "P2:deterministic"
+      }
+    }
+  },
+  "schema_version": 2,
+  "talking_points": {
+    "D": [
+      {
+        "id": "2026-12-18-D-00",
+        "party": "D",
+        "day": "2026-12-18",
+        "label": "to the president’s desk",
+        "member_count": 9,
+        "statements": [
+          "sha256:246e3d07d0c6a3e539f2e86e1e67fb8666a43e43d3145c903d89e33782b89a8c",
+          "sha256:51c50d2dd943e2225ec50f7b1f3e90df0a80cc984e6c3cee0318be91886dfcb0",
+          "sha256:58fa5373ebb917af97fa61c06f7b396f6b04d88c14af385a11b7dc3f1eb8aa29",
+          "sha256:758f4d89fe370dc6c6db8870ae34a86e0e874da968a065076644127c29339d94",
+          "sha256:96fdf32eebf43aaa629e5d5fb1ad88736cdc0de756f934bea8cfb78a2e8d2411",
+          "sha256:9854b5a24fbf69cade40c2cd9c1204a93c637f4505c9f8d0237b0aca35834837",
+          "sha256:9e436f2a2a35a7dfc2f267ce8144714a44e76dfc653a1f0a545ff00561e53735",
+          "sha256:ecebeb381bc633aaf93af289f86834a67d57e271be72abbedf946ffd4fede519",
+          "sha256:fa10d51e60da590f812996cef4736414fe94bc9b0df5f58425eeb51ee14cc150"
+        ],
+        "fragments": [
+          {
+            "text": "now heads to the president’s desk",
+            "statement": "sha256:51c50d2dd943e2225ec50f7b1f3e90df0a80cc984e6c3cee0318be91886dfcb0"
+          },
+          {
+            "text": "to the president’s desk to be signed into law",
+            "statement": "sha256:58fa5373ebb917af97fa61c06f7b396f6b04d88c14af385a11b7dc3f1eb8aa29"
+          },
+          {
+            "text": "and send it to the president’s desk",
+            "statement": "sha256:246e3d07d0c6a3e539f2e86e1e67fb8666a43e43d3145c903d89e33782b89a8c"
+          },
+          {
+            "text": "bill to the president’s desk",
+            "statement": "sha256:ecebeb381bc633aaf93af289f86834a67d57e271be72abbedf946ffd4fede519"
+          },
+          {
+            "text": "to the president’s desk to be signed into law",
+            "statement": "sha256:9854b5a24fbf69cade40c2cd9c1204a93c637f4505c9f8d0237b0aca35834837"
+          },
+          {
+            "text": "the bill now heads to the president’s desk to",
+            "statement": "sha256:96fdf32eebf43aaa629e5d5fb1ad88736cdc0de756f934bea8cfb78a2e8d2411"
+          },
+          {
+            "text": "to the president’s desk for his signature",
+            "statement": "sha256:758f4d89fe370dc6c6db8870ae34a86e0e874da968a065076644127c29339d94"
+          },
+          {
+            "text": "to the president’s desk to become law",
+            "statement": "sha256:9e436f2a2a35a7dfc2f267ce8144714a44e76dfc653a1f0a545ff00561e53735"
+          },
+          {
+            "text": "it to the president’s desk to become law",
+            "statement": "sha256:fa10d51e60da590f812996cef4736414fe94bc9b0df5f58425eeb51ee14cc150"
+          }
+        ],
+        "topics": [
+          "other",
+          "agriculture"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-18-D-00",
+        "support_phrase": {
+          "normalized": "to the president’s desk",
+          "text": "to the President’s desk",
+          "occurrence_id": "occ:2493ec0373233f1148b76a09"
+        },
+        "display_quote": "to the President’s desk",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:2493ec0373233f1148b76a09",
+            "claim_id": "2026-12-18-D-00",
+            "statement_id": "sha256:246e3d07d0c6a3e539f2e86e1e67fb8666a43e43d3145c903d89e33782b89a8c",
+            "publication_id": "sha256:246e3d07d0c6a3e539f2e86e1e67fb8666a43e43d3145c903d89e33782b89a8c",
+            "office_id": "C001080",
+            "family_id": "dfam:de05990b67f6f8f7cd6d12e7",
+            "family_revision": "dfrev:db8686958a2819531a00131f",
+            "support_unit_id": "C001080",
+            "party": "D",
+            "start_char": 1179,
+            "end_char": 1202,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 851,
+            "sentence_end_char": 1202,
+            "sentence_offset_start": 328,
+            "sentence_offset_end": 351,
+            "clause_start_char": 1100,
+            "clause_end_char": 1545,
+            "clause_offset_start": 79,
+            "clause_offset_end": 102,
+            "adjacent_tokens_before": [
+              "this",
+              "congress",
+              "and",
+              "send",
+              "it"
+            ],
+            "adjacent_tokens_after": [
+              "the",
+              "overwhelming",
+              "house",
+              "vote",
+              "shows"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:7b7464645aee97c88665bf3a",
+            "claim_id": "2026-12-18-D-00",
+            "statement_id": "sha256:51c50d2dd943e2225ec50f7b1f3e90df0a80cc984e6c3cee0318be91886dfcb0",
+            "publication_id": "sha256:51c50d2dd943e2225ec50f7b1f3e90df0a80cc984e6c3cee0318be91886dfcb0",
+            "office_id": "B001230",
+            "family_id": "dfam:ccdbafc21f277914083d7575",
+            "family_revision": "dfrev:fb709e3ea8526d9a7ec2b712",
+            "support_unit_id": "B001230",
+            "party": "D",
+            "start_char": 232,
+            "end_char": 255,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 205,
+            "sentence_end_char": 255,
+            "sentence_offset_start": 27,
+            "sentence_offset_end": 50,
+            "clause_start_char": 182,
+            "clause_end_char": 268,
+            "clause_offset_start": 50,
+            "clause_offset_end": 73,
+            "adjacent_tokens_before": [
+              "communities",
+              "the",
+              "legislation",
+              "now",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "right",
+              "now",
+              "wisconsin",
+              "farmers",
+              "ranchers"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:3c6938243cea57e51ecf1cbe",
+            "claim_id": "2026-12-18-D-00",
+            "statement_id": "sha256:58fa5373ebb917af97fa61c06f7b396f6b04d88c14af385a11b7dc3f1eb8aa29",
+            "publication_id": "sha256:58fa5373ebb917af97fa61c06f7b396f6b04d88c14af385a11b7dc3f1eb8aa29",
+            "office_id": "C001059",
+            "family_id": "dfam:2aa7f5114752f1b1b38fbf20",
+            "family_revision": "dfrev:95b7b986f9526310941e2219",
+            "support_unit_id": "C001059",
+            "party": "D",
+            "start_char": 246,
+            "end_char": 269,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 0,
+            "sentence_end_char": 291,
+            "sentence_offset_start": 246,
+            "sentence_offset_end": 269,
+            "clause_start_char": 221,
+            "clause_end_char": 351,
+            "clause_offset_start": 25,
+            "clause_offset_end": 48,
+            "adjacent_tokens_before": [
+              "of",
+              "2026",
+              "sending",
+              "the",
+              "legislation"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:e0c84183765d3b28dc440306",
+            "claim_id": "2026-12-18-D-00",
+            "statement_id": "sha256:758f4d89fe370dc6c6db8870ae34a86e0e874da968a065076644127c29339d94",
+            "publication_id": "sha256:758f4d89fe370dc6c6db8870ae34a86e0e874da968a065076644127c29339d94",
+            "office_id": "R000608",
+            "family_id": "dfam:078af11af9faf84a9a7cc257",
+            "family_revision": "dfrev:fb686818b0669d995e3845bc",
+            "support_unit_id": "R000608",
+            "party": "D",
+            "start_char": 277,
+            "end_char": 300,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 131,
+            "sentence_end_char": 318,
+            "sentence_offset_start": 146,
+            "sentence_offset_end": 169,
+            "clause_start_char": 265,
+            "clause_end_char": 335,
+            "clause_offset_start": 12,
+            "clause_offset_end": 35,
+            "adjacent_tokens_before": [
+              "in",
+              "the",
+              "senate",
+              "sending",
+              "it"
+            ],
+            "adjacent_tokens_after": [
+              "for",
+              "his",
+              "signature",
+              "the",
+              "legislation"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:826c95a96d709df1cea4fae7",
+            "claim_id": "2026-12-18-D-00",
+            "statement_id": "sha256:96fdf32eebf43aaa629e5d5fb1ad88736cdc0de756f934bea8cfb78a2e8d2411",
+            "publication_id": "sha256:96fdf32eebf43aaa629e5d5fb1ad88736cdc0de756f934bea8cfb78a2e8d2411",
+            "office_id": "K000377",
+            "family_id": "dfam:f0a7e79a8b05cd985b18d79d",
+            "family_revision": "dfrev:cd95a9eeacb446870d1786fc",
+            "support_unit_id": "K000377",
+            "party": "D",
+            "start_char": 536,
+            "end_char": 559,
+            "surface_text": "to the president’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 516,
+            "sentence_end_char": 581,
+            "sentence_offset_start": 20,
+            "sentence_offset_end": 43,
+            "clause_start_char": 228,
+            "clause_end_char": 669,
+            "clause_offset_start": 308,
+            "clause_offset_end": 331,
+            "adjacent_tokens_before": [
+              "concern",
+              "the",
+              "bill",
+              "now",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:2c3abdff90ee9ccd1d16995e",
+            "claim_id": "2026-12-18-D-00",
+            "statement_id": "sha256:9854b5a24fbf69cade40c2cd9c1204a93c637f4505c9f8d0237b0aca35834837",
+            "publication_id": "sha256:9854b5a24fbf69cade40c2cd9c1204a93c637f4505c9f8d0237b0aca35834837",
+            "office_id": "K000367",
+            "family_id": "dfam:1bd6cc9c4d383376dd232b0d",
+            "family_revision": "dfrev:d3ebaeff1b062fbf83eee01f",
+            "support_unit_id": "K000367",
+            "party": "D",
+            "start_char": 270,
+            "end_char": 293,
+            "surface_text": "to the president’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 17,
+            "sentence_end_char": 315,
+            "sentence_offset_start": 253,
+            "sentence_offset_end": 276,
+            "clause_start_char": 243,
+            "clause_end_char": 324,
+            "clause_offset_start": 27,
+            "clause_offset_end": 50,
+            "adjacent_tokens_before": [
+              "to",
+              "9",
+              "advancing",
+              "the",
+              "legislation"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:3450adf5ed6f2352ff5e9454",
+            "claim_id": "2026-12-18-D-00",
+            "statement_id": "sha256:9e436f2a2a35a7dfc2f267ce8144714a44e76dfc653a1f0a545ff00561e53735",
+            "publication_id": "sha256:9e436f2a2a35a7dfc2f267ce8144714a44e76dfc653a1f0a545ff00561e53735",
+            "office_id": "S001150",
+            "family_id": "dfam:b05b83a4d73738b98aef0dfe",
+            "family_revision": "dfrev:c1b7f1883e33fa19bedf1a96",
+            "support_unit_id": "S001150",
+            "party": "D",
+            "start_char": 493,
+            "end_char": 516,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 370,
+            "sentence_end_char": 530,
+            "sentence_offset_start": 123,
+            "sentence_offset_end": 146,
+            "clause_start_char": 481,
+            "clause_end_char": 544,
+            "clause_offset_start": 12,
+            "clause_offset_end": 35,
+            "adjacent_tokens_before": [
+              "for",
+              "wildland",
+              "firefighters",
+              "sending",
+              "it"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "become",
+              "law",
+              "for",
+              "decades"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:2db4c7477ac8e5207527bdf5",
+            "claim_id": "2026-12-18-D-00",
+            "statement_id": "sha256:ecebeb381bc633aaf93af289f86834a67d57e271be72abbedf946ffd4fede519",
+            "publication_id": "sha256:ecebeb381bc633aaf93af289f86834a67d57e271be72abbedf946ffd4fede519",
+            "office_id": "G000605",
+            "family_id": "dfam:f7070ab2d3c6b23aef2e35e9",
+            "family_revision": "dfrev:ad82b5c46c7734419a727d5c",
+            "support_unit_id": "G000605",
+            "party": "D",
+            "start_char": 63,
+            "end_char": 86,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 0,
+            "sentence_end_char": 86,
+            "sentence_offset_start": 63,
+            "sentence_offset_end": 86,
+            "clause_start_char": 0,
+            "clause_end_char": 197,
+            "clause_offset_start": 63,
+            "clause_offset_end": 86,
+            "adjacent_tokens_before": [
+              "send",
+              "the",
+              "five-year",
+              "farm",
+              "bill"
+            ],
+            "adjacent_tokens_after": [
+              "the",
+              "final",
+              "bill",
+              "includes",
+              "all"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:cba6df8d7054f35964a598e1",
+            "claim_id": "2026-12-18-D-00",
+            "statement_id": "sha256:fa10d51e60da590f812996cef4736414fe94bc9b0df5f58425eeb51ee14cc150",
+            "publication_id": "sha256:fa10d51e60da590f812996cef4736414fe94bc9b0df5f58425eeb51ee14cc150",
+            "office_id": "R000608",
+            "family_id": "njoint:6b0efe405be7ad2f9e189745",
+            "family_revision": "dfrev:12df682d1a261250cf190f41",
+            "support_unit_id": "njoint:6b0efe405be7ad2f9e189745",
+            "party": "D",
+            "start_char": 284,
+            "end_char": 307,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 77,
+            "sentence_end_char": 321,
+            "sentence_offset_start": 207,
+            "sentence_offset_end": 230,
+            "clause_start_char": 272,
+            "clause_end_char": 391,
+            "clause_offset_start": 12,
+            "clause_offset_end": 35,
+            "adjacent_tokens_before": [
+              "for",
+              "northern",
+              "nevada",
+              "sending",
+              "it"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "become",
+              "law",
+              "this",
+              "is"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 8,
+          "publications": 9,
+          "families": 9,
+          "support_units": 9
+        },
+        "office_ids": [
+          "B001230",
+          "C001059",
+          "C001080",
+          "G000605",
+          "K000367",
+          "K000377",
+          "R000608",
+          "S001150"
+        ],
+        "publication_ids": [
+          "sha256:246e3d07d0c6a3e539f2e86e1e67fb8666a43e43d3145c903d89e33782b89a8c",
+          "sha256:51c50d2dd943e2225ec50f7b1f3e90df0a80cc984e6c3cee0318be91886dfcb0",
+          "sha256:58fa5373ebb917af97fa61c06f7b396f6b04d88c14af385a11b7dc3f1eb8aa29",
+          "sha256:758f4d89fe370dc6c6db8870ae34a86e0e874da968a065076644127c29339d94",
+          "sha256:96fdf32eebf43aaa629e5d5fb1ad88736cdc0de756f934bea8cfb78a2e8d2411",
+          "sha256:9854b5a24fbf69cade40c2cd9c1204a93c637f4505c9f8d0237b0aca35834837",
+          "sha256:9e436f2a2a35a7dfc2f267ce8144714a44e76dfc653a1f0a545ff00561e53735",
+          "sha256:ecebeb381bc633aaf93af289f86834a67d57e271be72abbedf946ffd4fede519",
+          "sha256:fa10d51e60da590f812996cef4736414fe94bc9b0df5f58425eeb51ee14cc150"
+        ],
+        "family_ids": [
+          "dfam:078af11af9faf84a9a7cc257",
+          "dfam:1bd6cc9c4d383376dd232b0d",
+          "dfam:2aa7f5114752f1b1b38fbf20",
+          "dfam:b05b83a4d73738b98aef0dfe",
+          "dfam:ccdbafc21f277914083d7575",
+          "dfam:de05990b67f6f8f7cd6d12e7",
+          "dfam:f0a7e79a8b05cd985b18d79d",
+          "dfam:f7070ab2d3c6b23aef2e35e9",
+          "njoint:6b0efe405be7ad2f9e189745"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:078af11af9faf84a9a7cc257",
+            "family_revision": "dfrev:fb686818b0669d995e3845bc"
+          },
+          {
+            "family_id": "dfam:1bd6cc9c4d383376dd232b0d",
+            "family_revision": "dfrev:d3ebaeff1b062fbf83eee01f"
+          },
+          {
+            "family_id": "dfam:2aa7f5114752f1b1b38fbf20",
+            "family_revision": "dfrev:95b7b986f9526310941e2219"
+          },
+          {
+            "family_id": "dfam:b05b83a4d73738b98aef0dfe",
+            "family_revision": "dfrev:c1b7f1883e33fa19bedf1a96"
+          },
+          {
+            "family_id": "dfam:ccdbafc21f277914083d7575",
+            "family_revision": "dfrev:fb709e3ea8526d9a7ec2b712"
+          },
+          {
+            "family_id": "dfam:de05990b67f6f8f7cd6d12e7",
+            "family_revision": "dfrev:db8686958a2819531a00131f"
+          },
+          {
+            "family_id": "dfam:f0a7e79a8b05cd985b18d79d",
+            "family_revision": "dfrev:cd95a9eeacb446870d1786fc"
+          },
+          {
+            "family_id": "dfam:f7070ab2d3c6b23aef2e35e9",
+            "family_revision": "dfrev:ad82b5c46c7734419a727d5c"
+          },
+          {
+            "family_id": "njoint:6b0efe405be7ad2f9e189745",
+            "family_revision": "dfrev:12df682d1a261250cf190f41"
+          }
+        ],
+        "support_unit_ids": [
+          "B001230",
+          "C001059",
+          "C001080",
+          "G000605",
+          "K000367",
+          "K000377",
+          "R000608",
+          "S001150",
+          "njoint:6b0efe405be7ad2f9e189745"
+        ],
+        "citation_occurrence_ids": [
+          "occ:2493ec0373233f1148b76a09",
+          "occ:7b7464645aee97c88665bf3a",
+          "occ:3c6938243cea57e51ecf1cbe"
+        ],
+        "citations": [
+          {
+            "member": "Judy Chu",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-18",
+            "url": "https://chu.house.gov/media-center/press-releases/planetary-science-caucus-co-chairs-reps-chu-and-bacon-applaud-house",
+            "quote": "and send it to the president’s desk",
+            "occurrence_id": "occ:2493ec0373233f1148b76a09",
+            "office_id": "C001080",
+            "publication_id": "sha256:246e3d07d0c6a3e539f2e86e1e67fb8666a43e43d3145c903d89e33782b89a8c",
+            "family_id": "dfam:de05990b67f6f8f7cd6d12e7",
+            "family_revision": "dfrev:db8686958a2819531a00131f"
+          },
+          {
+            "member": "Tammy Baldwin",
+            "party": "D",
+            "state": "WI",
+            "date": "2026-12-18",
+            "url": "https://www.baldwin.senate.gov/news/press-releases/baldwin-votes-to-send-farm-bill-to-presidents-desk",
+            "quote": "now heads to the president’s desk",
+            "occurrence_id": "occ:7b7464645aee97c88665bf3a",
+            "office_id": "B001230",
+            "publication_id": "sha256:51c50d2dd943e2225ec50f7b1f3e90df0a80cc984e6c3cee0318be91886dfcb0",
+            "family_id": "dfam:ccdbafc21f277914083d7575",
+            "family_revision": "dfrev:fb709e3ea8526d9a7ec2b712"
+          },
+          {
+            "member": "Jim Costa",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-18",
+            "url": "https://costa.house.gov/media/press-releases/costa-secures-major-wins-california-agriculture-farm-bill-heads-presidents",
+            "quote": "to the president’s desk to be signed into law",
+            "occurrence_id": "occ:3c6938243cea57e51ecf1cbe",
+            "office_id": "C001059",
+            "publication_id": "sha256:58fa5373ebb917af97fa61c06f7b396f6b04d88c14af385a11b7dc3f1eb8aa29",
+            "family_id": "dfam:2aa7f5114752f1b1b38fbf20",
+            "family_revision": "dfrev:95b7b986f9526310941e2219"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          },
+          {
+            "topic_id": "agriculture",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      },
+      {
+        "id": "2026-12-18-D-01",
+        "party": "D",
+        "day": "2026-12-18",
+        "label": "passage of the bipartisan",
+        "member_count": 4,
+        "statements": [
+          "sha256:0cdd8c3c4df321450841ed6813a2bfb81b223e2b24e08c6d0f2c69152b6e7bd3",
+          "sha256:310e1966926e33eba363fe9c84c44dc957deeb022558ad7918ddc6ee4ea95445",
+          "sha256:896ada5b7c09f37d76fd46add83af239dfe459aefbd1d1cf79e4f018cf32feea",
+          "sha256:f603fc6933dc7afc58301942ef16d4200642a6fbc8670ee63ac1e8e290955c1a"
+        ],
+        "fragments": [
+          {
+            "text": "celebrated the final passage of the bipartisan major",
+            "statement": "sha256:f603fc6933dc7afc58301942ef16d4200642a6fbc8670ee63ac1e8e290955c1a"
+          },
+          {
+            "text": "hickenlooper cheered the final passage of the bipartisan america the",
+            "statement": "sha256:310e1966926e33eba363fe9c84c44dc957deeb022558ad7918ddc6ee4ea95445"
+          },
+          {
+            "text": "celebrated senate passage of the bipartisan farm bill she",
+            "statement": "sha256:0cdd8c3c4df321450841ed6813a2bfb81b223e2b24e08c6d0f2c69152b6e7bd3"
+          },
+          {
+            "text": "celebrated the senate passage of the bipartisan farm",
+            "statement": "sha256:896ada5b7c09f37d76fd46add83af239dfe459aefbd1d1cf79e4f018cf32feea"
+          }
+        ],
+        "topics": [
+          "agriculture",
+          "other"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-18-D-01",
+        "support_phrase": {
+          "normalized": "passage of the bipartisan",
+          "text": "passage of the bipartisan",
+          "occurrence_id": "occ:0e166210527ff6c3e588930d"
+        },
+        "display_quote": "passage of the bipartisan",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:0e166210527ff6c3e588930d",
+            "claim_id": "2026-12-18-D-01",
+            "statement_id": "sha256:0cdd8c3c4df321450841ed6813a2bfb81b223e2b24e08c6d0f2c69152b6e7bd3",
+            "publication_id": "sha256:0cdd8c3c4df321450841ed6813a2bfb81b223e2b24e08c6d0f2c69152b6e7bd3",
+            "office_id": "S001181",
+            "family_id": "dfam:10922af219bb0ef2d3d1ba96",
+            "family_revision": "dfrev:76387d37ea73f39f718ab02d",
+            "support_unit_id": "S001181",
+            "party": "D",
+            "start_char": 415,
+            "end_char": 440,
+            "surface_text": "passage of the bipartisan",
+            "normalized_phrase": "passage of the bipartisan",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 363,
+            "sentence_end_char": 594,
+            "sentence_offset_start": 52,
+            "sentence_offset_end": 77,
+            "clause_start_char": 396,
+            "clause_end_char": 495,
+            "clause_offset_start": 19,
+            "clause_offset_end": 44,
+            "adjacent_tokens_before": [
+              "senate",
+              "appropriations",
+              "committee",
+              "celebrated",
+              "senate"
+            ],
+            "adjacent_tokens_after": [
+              "farm",
+              "bill",
+              "she",
+              "helped",
+              "craft"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:00db1febe3ddb6ad7fb014f0",
+            "claim_id": "2026-12-18-D-01",
+            "statement_id": "sha256:310e1966926e33eba363fe9c84c44dc957deeb022558ad7918ddc6ee4ea95445",
+            "publication_id": "sha256:310e1966926e33eba363fe9c84c44dc957deeb022558ad7918ddc6ee4ea95445",
+            "office_id": "H000273",
+            "family_id": "dfam:451f2b402333f582c8780d95",
+            "family_revision": "dfrev:34bbcfad9986944625bc6ff8",
+            "support_unit_id": "H000273",
+            "party": "D",
+            "start_char": 198,
+            "end_char": 223,
+            "surface_text": "passage of the bipartisan",
+            "normalized_phrase": "passage of the bipartisan",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 153,
+            "sentence_end_char": 420,
+            "sentence_offset_start": 45,
+            "sentence_offset_end": 70,
+            "clause_start_char": 148,
+            "clause_end_char": 249,
+            "clause_offset_start": 50,
+            "clause_offset_end": 75,
+            "adjacent_tokens_before": [
+              "john",
+              "hickenlooper",
+              "cheered",
+              "the",
+              "final"
+            ],
+            "adjacent_tokens_after": [
+              "america",
+              "the",
+              "beautiful",
+              "act",
+              "which"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:0b3060a9f3027dd850094256",
+            "claim_id": "2026-12-18-D-01",
+            "statement_id": "sha256:896ada5b7c09f37d76fd46add83af239dfe459aefbd1d1cf79e4f018cf32feea",
+            "publication_id": "sha256:896ada5b7c09f37d76fd46add83af239dfe459aefbd1d1cf79e4f018cf32feea",
+            "office_id": "S001226",
+            "family_id": "dfam:e9131f72410c0e67c4d12476",
+            "family_revision": "dfrev:4ae6bfef47903f8fcd555809",
+            "support_unit_id": "S001226",
+            "party": "D",
+            "start_char": 191,
+            "end_char": 216,
+            "surface_text": "passage of the bipartisan",
+            "normalized_phrase": "passage of the bipartisan",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 30,
+            "sentence_end_char": 293,
+            "sentence_offset_start": 161,
+            "sentence_offset_end": 186,
+            "clause_start_char": 168,
+            "clause_end_char": 221,
+            "clause_offset_start": 23,
+            "clause_offset_end": 48,
+            "adjacent_tokens_before": [
+              "on",
+              "forestry",
+              "celebrated",
+              "the",
+              "senate"
+            ],
+            "adjacent_tokens_after": [
+              "farm",
+              "food",
+              "and",
+              "national",
+              "security"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:0be46c0c42e7343e71eb8d77",
+            "claim_id": "2026-12-18-D-01",
+            "statement_id": "sha256:f603fc6933dc7afc58301942ef16d4200642a6fbc8670ee63ac1e8e290955c1a",
+            "publication_id": "sha256:f603fc6933dc7afc58301942ef16d4200642a6fbc8670ee63ac1e8e290955c1a",
+            "office_id": "C001088",
+            "family_id": "dfam:b6c59b71efe4ffb0a9d68eed",
+            "family_revision": "dfrev:59af9d78a25edacf8d3755a6",
+            "support_unit_id": "C001088",
+            "party": "D",
+            "start_char": 73,
+            "end_char": 98,
+            "surface_text": "passage of the bipartisan",
+            "normalized_phrase": "passage of the bipartisan",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 51,
+            "sentence_end_char": 238,
+            "sentence_offset_start": 22,
+            "sentence_offset_end": 47,
+            "clause_start_char": 11,
+            "clause_end_char": 153,
+            "clause_offset_start": 62,
+            "clause_offset_end": 87,
+            "adjacent_tokens_before": [
+              "coons",
+              "d-del",
+              "celebrated",
+              "the",
+              "final"
+            ],
+            "adjacent_tokens_after": [
+              "major",
+              "richard",
+              "star",
+              "take",
+              "care"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 4,
+          "publications": 4,
+          "families": 4,
+          "support_units": 4
+        },
+        "office_ids": [
+          "C001088",
+          "H000273",
+          "S001181",
+          "S001226"
+        ],
+        "publication_ids": [
+          "sha256:0cdd8c3c4df321450841ed6813a2bfb81b223e2b24e08c6d0f2c69152b6e7bd3",
+          "sha256:310e1966926e33eba363fe9c84c44dc957deeb022558ad7918ddc6ee4ea95445",
+          "sha256:896ada5b7c09f37d76fd46add83af239dfe459aefbd1d1cf79e4f018cf32feea",
+          "sha256:f603fc6933dc7afc58301942ef16d4200642a6fbc8670ee63ac1e8e290955c1a"
+        ],
+        "family_ids": [
+          "dfam:10922af219bb0ef2d3d1ba96",
+          "dfam:451f2b402333f582c8780d95",
+          "dfam:b6c59b71efe4ffb0a9d68eed",
+          "dfam:e9131f72410c0e67c4d12476"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:10922af219bb0ef2d3d1ba96",
+            "family_revision": "dfrev:76387d37ea73f39f718ab02d"
+          },
+          {
+            "family_id": "dfam:451f2b402333f582c8780d95",
+            "family_revision": "dfrev:34bbcfad9986944625bc6ff8"
+          },
+          {
+            "family_id": "dfam:b6c59b71efe4ffb0a9d68eed",
+            "family_revision": "dfrev:59af9d78a25edacf8d3755a6"
+          },
+          {
+            "family_id": "dfam:e9131f72410c0e67c4d12476",
+            "family_revision": "dfrev:4ae6bfef47903f8fcd555809"
+          }
+        ],
+        "support_unit_ids": [
+          "C001088",
+          "H000273",
+          "S001181",
+          "S001226"
+        ],
+        "citation_occurrence_ids": [
+          "occ:0e166210527ff6c3e588930d",
+          "occ:00db1febe3ddb6ad7fb014f0",
+          "occ:0b3060a9f3027dd850094256"
+        ],
+        "citations": [
+          {
+            "member": "Jeanne Shaheen",
+            "party": "D",
+            "state": "NH",
+            "date": "2026-12-18",
+            "url": "https://www.shaheen.senate.gov/news/press/shaheen-highlights-priorities-she-spearheaded-in-senate-passed-farm-bill-to-lower-costs-for-families-and-small-businesses-invest-in-new-hampshires-rural-communities",
+            "quote": "celebrated senate passage of the bipartisan farm bill she",
+            "occurrence_id": "occ:0e166210527ff6c3e588930d",
+            "office_id": "S001181",
+            "publication_id": "sha256:0cdd8c3c4df321450841ed6813a2bfb81b223e2b24e08c6d0f2c69152b6e7bd3",
+            "family_id": "dfam:10922af219bb0ef2d3d1ba96",
+            "family_revision": "dfrev:76387d37ea73f39f718ab02d"
+          },
+          {
+            "member": "John W. Hickenlooper",
+            "party": "D",
+            "state": "CO",
+            "date": "2026-12-18",
+            "url": "https://www.hickenlooper.senate.gov/press_releases/hickenlooper-celebrates-final-passage-of-america-the-beautiful-act/",
+            "quote": "hickenlooper cheered the final passage of the bipartisan america the",
+            "occurrence_id": "occ:00db1febe3ddb6ad7fb014f0",
+            "office_id": "H000273",
+            "publication_id": "sha256:310e1966926e33eba363fe9c84c44dc957deeb022558ad7918ddc6ee4ea95445",
+            "family_id": "dfam:451f2b402333f582c8780d95",
+            "family_revision": "dfrev:34bbcfad9986944625bc6ff8"
+          },
+          {
+            "member": "Andrea Salinas",
+            "party": "D",
+            "state": "OR",
+            "date": "2026-12-18",
+            "url": "https://salinas.house.gov/media/press-releases/rep-salinas-celebrates-senate-passage-farm-bill",
+            "quote": "celebrated the senate passage of the bipartisan farm",
+            "occurrence_id": "occ:0b3060a9f3027dd850094256",
+            "office_id": "S001226",
+            "publication_id": "sha256:896ada5b7c09f37d76fd46add83af239dfe459aefbd1d1cf79e4f018cf32feea",
+            "family_id": "dfam:e9131f72410c0e67c4d12476",
+            "family_revision": "dfrev:4ae6bfef47903f8fcd555809"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "agriculture",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          },
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      }
+    ],
+    "R": [
+      {
+        "id": "2026-12-18-R-00",
+        "party": "R",
+        "day": "2026-12-18",
+        "label": "to the president’s desk",
+        "member_count": 9,
+        "statements": [
+          "sha256:17b0b5d14c707d143d854236cc1d72b6fc7fb99a8cd6bad265a4c557cb15b3e0",
+          "sha256:4d1cd9b6d49dc097f38ac0e5934b6308e770662c251dbcd30057db09a64a5ba3",
+          "sha256:7993e0c373298c580f16bb7ef4bcaa7313ac92e436be6726d34d3fa6592a2b9b",
+          "sha256:7c643df53898f9622d094743f22669b60fd6ab910c86933373d59aba3bf55ab7",
+          "sha256:a673ea9930dcd99eb07695bcb3b2940f42968f73272366a02e0e99a2f257c8be",
+          "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828",
+          "sha256:d57421635e23835c39daa9f7bae9116728a1c75f312936cc4a87ccd63c5eb378",
+          "sha256:e291117f09d5d813f6c78439147ba6c711169f6deeb26741a3ec3dce421344a8",
+          "sha256:ec33ff2be905a5c13f0bc12803230e5f3ac7b70b708a2e2443a4b3070f3b3459"
+        ],
+        "fragments": [
+          {
+            "text": "now heads to the president’s desk to be signed into",
+            "statement": "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828"
+          },
+          {
+            "text": "on its way to the president’s desk",
+            "statement": "sha256:4d1cd9b6d49dc097f38ac0e5934b6308e770662c251dbcd30057db09a64a5ba3"
+          },
+          {
+            "text": "the legislation passed the house of representatives last",
+            "statement": "sha256:17b0b5d14c707d143d854236cc1d72b6fc7fb99a8cd6bad265a4c557cb15b3e0"
+          },
+          {
+            "text": "to the president’s desk to be signed into law",
+            "statement": "sha256:a673ea9930dcd99eb07695bcb3b2940f42968f73272366a02e0e99a2f257c8be"
+          },
+          {
+            "text": "its way to the president’s desk for signing",
+            "statement": "sha256:e291117f09d5d813f6c78439147ba6c711169f6deeb26741a3ec3dce421344a8"
+          },
+          {
+            "text": "headed to the president’s desk makes year-round e15",
+            "statement": "sha256:7c643df53898f9622d094743f22669b60fd6ab910c86933373d59aba3bf55ab7"
+          },
+          {
+            "text": "to the president’s desk to be signed into law",
+            "statement": "sha256:d57421635e23835c39daa9f7bae9116728a1c75f312936cc4a87ccd63c5eb378"
+          },
+          {
+            "text": "heads to the president’s desk to be signed into law",
+            "statement": "sha256:7993e0c373298c580f16bb7ef4bcaa7313ac92e436be6726d34d3fa6592a2b9b"
+          },
+          {
+            "text": "to the president’s desk to become law",
+            "statement": "sha256:ec33ff2be905a5c13f0bc12803230e5f3ac7b70b708a2e2443a4b3070f3b3459"
+          }
+        ],
+        "topics": [
+          "other"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-18-R-00",
+        "support_phrase": {
+          "normalized": "to the president’s desk",
+          "text": "to the president’s desk",
+          "occurrence_id": "occ:4fff15b8d29a0c7e8d399491"
+        },
+        "display_quote": "to the president’s desk",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:4fff15b8d29a0c7e8d399491",
+            "claim_id": "2026-12-18-R-00",
+            "statement_id": "sha256:17b0b5d14c707d143d854236cc1d72b6fc7fb99a8cd6bad265a4c557cb15b3e0",
+            "publication_id": "sha256:17b0b5d14c707d143d854236cc1d72b6fc7fb99a8cd6bad265a4c557cb15b3e0",
+            "office_id": "H001061",
+            "family_id": "dfam:d1accf4ed3604a02d599f241",
+            "family_revision": "dfrev:84e0da4d0ca6b88d452ecec8",
+            "support_unit_id": "H001061",
+            "party": "R",
+            "start_char": 4973,
+            "end_char": 4996,
+            "surface_text": "to the president’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 4913,
+            "sentence_end_char": 5018,
+            "sentence_offset_start": 60,
+            "sentence_offset_end": 83,
+            "clause_start_char": 4773,
+            "clause_end_char": 5027,
+            "clause_offset_start": 200,
+            "clause_offset_end": 223,
+            "adjacent_tokens_before": [
+              "to",
+              "advance",
+              "the",
+              "farm",
+              "bill"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:1c09e091b93566f0147b8e92",
+            "claim_id": "2026-12-18-R-00",
+            "statement_id": "sha256:4d1cd9b6d49dc097f38ac0e5934b6308e770662c251dbcd30057db09a64a5ba3",
+            "publication_id": "sha256:4d1cd9b6d49dc097f38ac0e5934b6308e770662c251dbcd30057db09a64a5ba3",
+            "office_id": "G000386",
+            "family_id": "dfam:c6d6d751ca0c19675aa822c2",
+            "family_revision": "dfrev:7f08b78ffbf3e6b2442cbe0d",
+            "support_unit_id": "G000386",
+            "party": "R",
+            "start_char": 534,
+            "end_char": 557,
+            "surface_text": "to the president’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 500,
+            "sentence_end_char": 557,
+            "sentence_offset_start": 34,
+            "sentence_offset_end": 57,
+            "clause_start_char": 468,
+            "clause_end_char": 582,
+            "clause_offset_start": 66,
+            "clause_offset_end": 89,
+            "adjacent_tokens_before": [
+              "is",
+              "now",
+              "on",
+              "its",
+              "way"
+            ],
+            "adjacent_tokens_after": [
+              "unlocking",
+              "the",
+              "voluntary",
+              "permanent",
+              "sale"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:19165949ab1e0526b29a9dca",
+            "claim_id": "2026-12-18-R-00",
+            "statement_id": "sha256:7993e0c373298c580f16bb7ef4bcaa7313ac92e436be6726d34d3fa6592a2b9b",
+            "publication_id": "sha256:7993e0c373298c580f16bb7ef4bcaa7313ac92e436be6726d34d3fa6592a2b9b",
+            "office_id": "Y000064",
+            "family_id": "dfam:c741b4c218de8f89dac16b0a",
+            "family_revision": "dfrev:94ff49bc74f12040b76ea11f",
+            "support_unit_id": "Y000064",
+            "party": "R",
+            "start_char": 188,
+            "end_char": 211,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 139,
+            "sentence_end_char": 233,
+            "sentence_offset_start": 49,
+            "sentence_offset_end": 72,
+            "clause_start_char": 112,
+            "clause_end_char": 399,
+            "clause_offset_start": 76,
+            "clause_offset_end": 99,
+            "adjacent_tokens_before": [
+              "the",
+              "senate",
+              "and",
+              "now",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:6775294c538fdc6b038cd8d3",
+            "claim_id": "2026-12-18-R-00",
+            "statement_id": "sha256:7c643df53898f9622d094743f22669b60fd6ab910c86933373d59aba3bf55ab7",
+            "publication_id": "sha256:7c643df53898f9622d094743f22669b60fd6ab910c86933373d59aba3bf55ab7",
+            "office_id": "N000193",
+            "family_id": "dfam:49dcc8350d7d5683e1680787",
+            "family_revision": "dfrev:2ebdd337f816726f0a86469e",
+            "support_unit_id": "N000193",
+            "party": "R",
+            "start_char": 303,
+            "end_char": 326,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 226,
+            "sentence_end_char": 472,
+            "sentence_offset_start": 77,
+            "sentence_offset_end": 100,
+            "clause_start_char": 286,
+            "clause_end_char": 357,
+            "clause_offset_start": 17,
+            "clause_offset_end": 40,
+            "adjacent_tokens_before": [
+              "21",
+              "counties",
+              "the",
+              "bill",
+              "headed"
+            ],
+            "adjacent_tokens_after": [
+              "makes",
+              "year-round",
+              "e15",
+              "permanent",
+              "gives"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:4fc5b4a4bde4dfabb4d2e6a6",
+            "claim_id": "2026-12-18-R-00",
+            "statement_id": "sha256:a673ea9930dcd99eb07695bcb3b2940f42968f73272366a02e0e99a2f257c8be",
+            "publication_id": "sha256:a673ea9930dcd99eb07695bcb3b2940f42968f73272366a02e0e99a2f257c8be",
+            "office_id": "J000312",
+            "family_id": "dfam:95cbcd00f920c86e9243b5a6",
+            "family_revision": "dfrev:25835a40f3f9fd155c104e70",
+            "support_unit_id": "J000312",
+            "party": "R",
+            "start_char": 163,
+            "end_char": 186,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 0,
+            "sentence_end_char": 208,
+            "sentence_offset_start": 163,
+            "sentence_offset_end": 186,
+            "clause_start_char": 23,
+            "clause_end_char": 256,
+            "clause_offset_start": 140,
+            "clause_offset_end": 163,
+            "adjacent_tokens_before": [
+              "passing",
+              "it",
+              "and",
+              "sending",
+              "it"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:4598ebc52bb7b8212cb285cf",
+            "claim_id": "2026-12-18-R-00",
+            "statement_id": "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828",
+            "publication_id": "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828",
+            "office_id": "F000463",
+            "family_id": "dfam:471f2379f392357918dcb02b",
+            "family_revision": "dfrev:5e98efd58b81421d07fb1cdd",
+            "support_unit_id": "F000463",
+            "party": "R",
+            "start_char": 329,
+            "end_char": 352,
+            "surface_text": "to the president’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 158,
+            "sentence_end_char": 545,
+            "sentence_offset_start": 171,
+            "sentence_offset_end": 194,
+            "clause_start_char": 314,
+            "clause_end_char": 374,
+            "clause_offset_start": 15,
+            "clause_offset_end": 38,
+            "adjacent_tokens_before": [
+              "farm",
+              "bill",
+              "that",
+              "now",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:ae8e339f853ed010ac8729fb",
+            "claim_id": "2026-12-18-R-00",
+            "statement_id": "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828",
+            "publication_id": "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828",
+            "office_id": "F000463",
+            "family_id": "dfam:471f2379f392357918dcb02b",
+            "family_revision": "dfrev:5e98efd58b81421d07fb1cdd",
+            "support_unit_id": "F000463",
+            "party": "R",
+            "start_char": 492,
+            "end_char": 515,
+            "surface_text": "to the president’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 158,
+            "sentence_end_char": 545,
+            "sentence_offset_start": 334,
+            "sentence_offset_end": 357,
+            "clause_start_char": 472,
+            "clause_end_char": 580,
+            "clause_offset_start": 20,
+            "clause_offset_end": 43,
+            "adjacent_tokens_before": [
+              "words",
+              "my",
+              "bill",
+              "is",
+              "heading"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "become",
+              "the",
+              "law",
+              "of"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:e33dffa5635c5ed1ed7b9759",
+            "claim_id": "2026-12-18-R-00",
+            "statement_id": "sha256:d57421635e23835c39daa9f7bae9116728a1c75f312936cc4a87ccd63c5eb378",
+            "publication_id": "sha256:d57421635e23835c39daa9f7bae9116728a1c75f312936cc4a87ccd63c5eb378",
+            "office_id": "S001172",
+            "family_id": "dfam:d5a246b5c03bd3ccfbd2c4ec",
+            "family_revision": "dfrev:a310c3fc9ecce4864de338a9",
+            "support_unit_id": "S001172",
+            "party": "R",
+            "start_char": 456,
+            "end_char": 479,
+            "surface_text": "to the president’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 394,
+            "sentence_end_char": 501,
+            "sentence_offset_start": 62,
+            "sentence_offset_end": 85,
+            "clause_start_char": 441,
+            "clause_end_char": 555,
+            "clause_offset_start": 15,
+            "clause_offset_end": 38,
+            "adjacent_tokens_before": [
+              "11",
+              "2026",
+              "and",
+              "now",
+              "heads"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "be",
+              "signed",
+              "into",
+              "law"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:5f4968adbcde7bc7778b8b2e",
+            "claim_id": "2026-12-18-R-00",
+            "statement_id": "sha256:e291117f09d5d813f6c78439147ba6c711169f6deeb26741a3ec3dce421344a8",
+            "publication_id": "sha256:e291117f09d5d813f6c78439147ba6c711169f6deeb26741a3ec3dce421344a8",
+            "office_id": "K000403",
+            "family_id": "dfam:d6ea21db49655f3e90058472",
+            "family_revision": "dfrev:b9cc84021df8dc6ac6c9180c",
+            "support_unit_id": "K000403",
+            "party": "R",
+            "start_char": 154,
+            "end_char": 177,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 28,
+            "sentence_end_char": 189,
+            "sentence_offset_start": 126,
+            "sentence_offset_end": 149,
+            "clause_start_char": 19,
+            "clause_end_char": 502,
+            "clause_offset_start": 135,
+            "clause_offset_end": 158,
+            "adjacent_tokens_before": [
+              "and",
+              "is",
+              "on",
+              "its",
+              "way"
+            ],
+            "adjacent_tokens_after": [
+              "for",
+              "signing",
+              "the",
+              "bonneville",
+              "shoreline"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:6f0c5fed352e2504875a52bc",
+            "claim_id": "2026-12-18-R-00",
+            "statement_id": "sha256:ec33ff2be905a5c13f0bc12803230e5f3ac7b70b708a2e2443a4b3070f3b3459",
+            "publication_id": "sha256:ec33ff2be905a5c13f0bc12803230e5f3ac7b70b708a2e2443a4b3070f3b3459",
+            "office_id": "A000369",
+            "family_id": "njoint:6b0efe405be7ad2f9e189745",
+            "family_revision": "dfrev:12df682d1a261250cf190f41",
+            "support_unit_id": "njoint:6b0efe405be7ad2f9e189745",
+            "party": "R",
+            "start_char": 237,
+            "end_char": 260,
+            "surface_text": "to the President’s desk",
+            "normalized_phrase": "to the president’s desk",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 30,
+            "sentence_end_char": 274,
+            "sentence_offset_start": 207,
+            "sentence_offset_end": 230,
+            "clause_start_char": 225,
+            "clause_end_char": 344,
+            "clause_offset_start": 12,
+            "clause_offset_end": 35,
+            "adjacent_tokens_before": [
+              "for",
+              "northern",
+              "nevada",
+              "sending",
+              "it"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "become",
+              "law",
+              "this",
+              "is"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 9,
+          "publications": 9,
+          "families": 9,
+          "support_units": 9
+        },
+        "office_ids": [
+          "A000369",
+          "F000463",
+          "G000386",
+          "H001061",
+          "J000312",
+          "K000403",
+          "N000193",
+          "S001172",
+          "Y000064"
+        ],
+        "publication_ids": [
+          "sha256:17b0b5d14c707d143d854236cc1d72b6fc7fb99a8cd6bad265a4c557cb15b3e0",
+          "sha256:4d1cd9b6d49dc097f38ac0e5934b6308e770662c251dbcd30057db09a64a5ba3",
+          "sha256:7993e0c373298c580f16bb7ef4bcaa7313ac92e436be6726d34d3fa6592a2b9b",
+          "sha256:7c643df53898f9622d094743f22669b60fd6ab910c86933373d59aba3bf55ab7",
+          "sha256:a673ea9930dcd99eb07695bcb3b2940f42968f73272366a02e0e99a2f257c8be",
+          "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828",
+          "sha256:d57421635e23835c39daa9f7bae9116728a1c75f312936cc4a87ccd63c5eb378",
+          "sha256:e291117f09d5d813f6c78439147ba6c711169f6deeb26741a3ec3dce421344a8",
+          "sha256:ec33ff2be905a5c13f0bc12803230e5f3ac7b70b708a2e2443a4b3070f3b3459"
+        ],
+        "family_ids": [
+          "dfam:471f2379f392357918dcb02b",
+          "dfam:49dcc8350d7d5683e1680787",
+          "dfam:95cbcd00f920c86e9243b5a6",
+          "dfam:c6d6d751ca0c19675aa822c2",
+          "dfam:c741b4c218de8f89dac16b0a",
+          "dfam:d1accf4ed3604a02d599f241",
+          "dfam:d5a246b5c03bd3ccfbd2c4ec",
+          "dfam:d6ea21db49655f3e90058472",
+          "njoint:6b0efe405be7ad2f9e189745"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:471f2379f392357918dcb02b",
+            "family_revision": "dfrev:5e98efd58b81421d07fb1cdd"
+          },
+          {
+            "family_id": "dfam:49dcc8350d7d5683e1680787",
+            "family_revision": "dfrev:2ebdd337f816726f0a86469e"
+          },
+          {
+            "family_id": "dfam:95cbcd00f920c86e9243b5a6",
+            "family_revision": "dfrev:25835a40f3f9fd155c104e70"
+          },
+          {
+            "family_id": "dfam:c6d6d751ca0c19675aa822c2",
+            "family_revision": "dfrev:7f08b78ffbf3e6b2442cbe0d"
+          },
+          {
+            "family_id": "dfam:c741b4c218de8f89dac16b0a",
+            "family_revision": "dfrev:94ff49bc74f12040b76ea11f"
+          },
+          {
+            "family_id": "dfam:d1accf4ed3604a02d599f241",
+            "family_revision": "dfrev:84e0da4d0ca6b88d452ecec8"
+          },
+          {
+            "family_id": "dfam:d5a246b5c03bd3ccfbd2c4ec",
+            "family_revision": "dfrev:a310c3fc9ecce4864de338a9"
+          },
+          {
+            "family_id": "dfam:d6ea21db49655f3e90058472",
+            "family_revision": "dfrev:b9cc84021df8dc6ac6c9180c"
+          },
+          {
+            "family_id": "njoint:6b0efe405be7ad2f9e189745",
+            "family_revision": "dfrev:12df682d1a261250cf190f41"
+          }
+        ],
+        "support_unit_ids": [
+          "F000463",
+          "G000386",
+          "H001061",
+          "J000312",
+          "K000403",
+          "N000193",
+          "S001172",
+          "Y000064",
+          "njoint:6b0efe405be7ad2f9e189745"
+        ],
+        "citation_occurrence_ids": [
+          "occ:1c09e091b93566f0147b8e92",
+          "occ:19165949ab1e0526b29a9dca",
+          "occ:6775294c538fdc6b038cd8d3"
+        ],
+        "citations": [
+          {
+            "member": "Chuck Grassley",
+            "party": "R",
+            "state": "IA",
+            "date": "2026-12-18",
+            "url": "https://www.grassley.senate.gov/news/news-releases/video-grassley-votes-to-deliver-a-new-farm-bill-for-iowa-family-farmers-permanently-authorize-year-round-nationwide-e15",
+            "quote": "on its way to the president’s desk",
+            "occurrence_id": "occ:1c09e091b93566f0147b8e92",
+            "office_id": "G000386",
+            "publication_id": "sha256:4d1cd9b6d49dc097f38ac0e5934b6308e770662c251dbcd30057db09a64a5ba3",
+            "family_id": "dfam:c6d6d751ca0c19675aa822c2",
+            "family_revision": "dfrev:7f08b78ffbf3e6b2442cbe0d"
+          },
+          {
+            "member": "Todd Young",
+            "party": "R",
+            "state": "IN",
+            "date": "2026-12-18",
+            "url": "https://www.young.senate.gov/newsroom/press-releases/young-applauds-passage-of-farm-bill/",
+            "quote": "heads to the president’s desk to be signed into law",
+            "occurrence_id": "occ:19165949ab1e0526b29a9dca",
+            "office_id": "Y000064",
+            "publication_id": "sha256:7993e0c373298c580f16bb7ef4bcaa7313ac92e436be6726d34d3fa6592a2b9b",
+            "family_id": "dfam:c741b4c218de8f89dac16b0a",
+            "family_revision": "dfrev:94ff49bc74f12040b76ea11f"
+          },
+          {
+            "member": "Zachary Nunn",
+            "party": "R",
+            "state": "IA",
+            "date": "2026-12-18",
+            "url": "https://nunn.house.gov/2026/12/18/farm-bill-heads-to-presidents-desk-with-year-round-e15-and-nunn-wins-for-iowa-farmers/",
+            "quote": "headed to the president’s desk makes year-round e15",
+            "occurrence_id": "occ:6775294c538fdc6b038cd8d3",
+            "office_id": "N000193",
+            "publication_id": "sha256:7c643df53898f9622d094743f22669b60fd6ab910c86933373d59aba3bf55ab7",
+            "family_id": "dfam:49dcc8350d7d5683e1680787",
+            "family_revision": "dfrev:2ebdd337f816726f0a86469e"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      },
+      {
+        "id": "2026-12-18-R-01",
+        "party": "R",
+        "day": "2026-12-18",
+        "label": "of the farm bill",
+        "member_count": 3,
+        "statements": [
+          "sha256:5ae94ab66f1131d508f158eac3b0298102ed8e53329115d5040a933c62993d52",
+          "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828",
+          "sha256:dc6fc368739c068c879f7b0d03c1d5935808097dfc90797b2090edf4987f3d85"
+        ],
+        "fragments": [
+          {
+            "text": "presides over senate passage of the farm bill",
+            "statement": "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828"
+          },
+          {
+            "text": "extension of the farm bill",
+            "statement": "sha256:dc6fc368739c068c879f7b0d03c1d5935808097dfc90797b2090edf4987f3d85"
+          },
+          {
+            "text": "is welcoming final passage of the farm bill",
+            "statement": "sha256:5ae94ab66f1131d508f158eac3b0298102ed8e53329115d5040a933c62993d52"
+          }
+        ],
+        "topics": [
+          "agriculture"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-18-R-01",
+        "support_phrase": {
+          "normalized": "of the farm bill",
+          "text": "of the Farm Bill",
+          "occurrence_id": "occ:1dbd86e6f547dbc819282e41"
+        },
+        "display_quote": "of the Farm Bill",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:1dbd86e6f547dbc819282e41",
+            "claim_id": "2026-12-18-R-01",
+            "statement_id": "sha256:5ae94ab66f1131d508f158eac3b0298102ed8e53329115d5040a933c62993d52",
+            "publication_id": "sha256:5ae94ab66f1131d508f158eac3b0298102ed8e53329115d5040a933c62993d52",
+            "office_id": "R000600",
+            "family_id": "dfam:abc3bc2b8f724f29b30d7354",
+            "family_revision": "dfrev:c34c54c5ad1b555066c2ba3d",
+            "support_unit_id": "R000600",
+            "party": "R",
+            "start_char": 77,
+            "end_char": 93,
+            "surface_text": "of the Farm Bill",
+            "normalized_phrase": "of the farm bill",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 16,
+            "sentence_end_char": 127,
+            "sentence_offset_start": 61,
+            "sentence_offset_end": 77,
+            "clause_start_char": 19,
+            "clause_end_char": 93,
+            "clause_offset_start": 58,
+            "clause_offset_end": 74,
+            "adjacent_tokens_before": [
+              "amata",
+              "is",
+              "welcoming",
+              "final",
+              "passage"
+            ],
+            "adjacent_tokens_after": [
+              "following",
+              "a",
+              "friday",
+              "vote",
+              "in"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:9dcb3a45d066bff608f92a38",
+            "claim_id": "2026-12-18-R-01",
+            "statement_id": "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828",
+            "publication_id": "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828",
+            "office_id": "F000463",
+            "family_id": "dfam:471f2379f392357918dcb02b",
+            "family_revision": "dfrev:5e98efd58b81421d07fb1cdd",
+            "support_unit_id": "F000463",
+            "party": "R",
+            "start_char": 103,
+            "end_char": 119,
+            "surface_text": "of the Farm Bill",
+            "normalized_phrase": "of the farm bill",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 0,
+            "sentence_end_char": 155,
+            "sentence_offset_start": 103,
+            "sentence_offset_end": 119,
+            "clause_start_char": 0,
+            "clause_end_char": 144,
+            "clause_offset_start": 103,
+            "clause_offset_end": 119,
+            "adjacent_tokens_before": [
+              "fischer",
+              "presides",
+              "over",
+              "senate",
+              "passage"
+            ],
+            "adjacent_tokens_after": [
+              "12",
+              "18",
+              "2026",
+              "washington",
+              "today"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:37458a7169585c5bd9f78572",
+            "claim_id": "2026-12-18-R-01",
+            "statement_id": "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828",
+            "publication_id": "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828",
+            "office_id": "F000463",
+            "family_id": "dfam:471f2379f392357918dcb02b",
+            "family_revision": "dfrev:5e98efd58b81421d07fb1cdd",
+            "support_unit_id": "F000463",
+            "party": "R",
+            "start_char": 790,
+            "end_char": 806,
+            "surface_text": "of the Farm Bill",
+            "normalized_phrase": "of the farm bill",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 681,
+            "sentence_end_char": 806,
+            "sentence_offset_start": 109,
+            "sentence_offset_end": 125,
+            "clause_start_char": 581,
+            "clause_end_char": 996,
+            "clause_offset_start": 209,
+            "clause_offset_end": 225,
+            "adjacent_tokens_before": [
+              "the",
+              "finish",
+              "line",
+              "as",
+              "part"
+            ],
+            "adjacent_tokens_after": [
+              "nebraska’s",
+              "producers",
+              "will",
+              "finally",
+              "have"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:d86469e58ad90e1f6cd9cf2d",
+            "claim_id": "2026-12-18-R-01",
+            "statement_id": "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828",
+            "publication_id": "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828",
+            "office_id": "F000463",
+            "family_id": "dfam:471f2379f392357918dcb02b",
+            "family_revision": "dfrev:5e98efd58b81421d07fb1cdd",
+            "support_unit_id": "F000463",
+            "party": "R",
+            "start_char": 5205,
+            "end_char": 5221,
+            "surface_text": "of the farm bill",
+            "normalized_phrase": "of the farm bill",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 5106,
+            "sentence_end_char": 5405,
+            "sentence_offset_start": 99,
+            "sentence_offset_end": 115,
+            "clause_start_char": 5185,
+            "clause_end_char": 5288,
+            "clause_offset_start": 20,
+            "clause_offset_end": 36,
+            "adjacent_tokens_before": [
+              "farmer",
+              "matt",
+              "frostic",
+              "securing",
+              "passage"
+            ],
+            "adjacent_tokens_after": [
+              "and",
+              "year-round",
+              "e15",
+              "has",
+              "been"
+            ],
+            "is_quoted": true,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:344430246098595d603133c4",
+            "claim_id": "2026-12-18-R-01",
+            "statement_id": "sha256:dc6fc368739c068c879f7b0d03c1d5935808097dfc90797b2090edf4987f3d85",
+            "publication_id": "sha256:dc6fc368739c068c879f7b0d03c1d5935808097dfc90797b2090edf4987f3d85",
+            "office_id": "R000584",
+            "family_id": "dfam:4d5973d39952cba225c85717",
+            "family_revision": "dfrev:a576a43a1d91202e7ce2b871",
+            "support_unit_id": "R000584",
+            "party": "R",
+            "start_char": 117,
+            "end_char": 133,
+            "surface_text": "of the Farm Bill",
+            "normalized_phrase": "of the farm bill",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 17,
+            "sentence_end_char": 133,
+            "sentence_offset_start": 100,
+            "sentence_offset_end": 116,
+            "clause_start_char": 13,
+            "clause_end_char": 213,
+            "clause_offset_start": 104,
+            "clause_offset_end": 120,
+            "adjacent_tokens_before": [
+              "passage",
+              "of",
+              "a",
+              "five-year",
+              "extension"
+            ],
+            "adjacent_tokens_after": [
+              "idaho’s",
+              "farmers",
+              "and",
+              "ranchers",
+              "work"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 3,
+          "publications": 3,
+          "families": 3,
+          "support_units": 3
+        },
+        "office_ids": [
+          "F000463",
+          "R000584",
+          "R000600"
+        ],
+        "publication_ids": [
+          "sha256:5ae94ab66f1131d508f158eac3b0298102ed8e53329115d5040a933c62993d52",
+          "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828",
+          "sha256:dc6fc368739c068c879f7b0d03c1d5935808097dfc90797b2090edf4987f3d85"
+        ],
+        "family_ids": [
+          "dfam:471f2379f392357918dcb02b",
+          "dfam:4d5973d39952cba225c85717",
+          "dfam:abc3bc2b8f724f29b30d7354"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:471f2379f392357918dcb02b",
+            "family_revision": "dfrev:5e98efd58b81421d07fb1cdd"
+          },
+          {
+            "family_id": "dfam:4d5973d39952cba225c85717",
+            "family_revision": "dfrev:a576a43a1d91202e7ce2b871"
+          },
+          {
+            "family_id": "dfam:abc3bc2b8f724f29b30d7354",
+            "family_revision": "dfrev:c34c54c5ad1b555066c2ba3d"
+          }
+        ],
+        "support_unit_ids": [
+          "F000463",
+          "R000584",
+          "R000600"
+        ],
+        "citation_occurrence_ids": [
+          "occ:1dbd86e6f547dbc819282e41",
+          "occ:9dcb3a45d066bff608f92a38",
+          "occ:344430246098595d603133c4"
+        ],
+        "citations": [
+          {
+            "member": "Aumua Amata Coleman Radewagen",
+            "party": "R",
+            "state": "AS",
+            "date": "2026-12-18",
+            "url": "https://radewagen.house.gov/media-center/press-releases/amata-welcomes-five-year-farm-bill-nutrition-authorizations",
+            "quote": "is welcoming final passage of the farm bill",
+            "occurrence_id": "occ:1dbd86e6f547dbc819282e41",
+            "office_id": "R000600",
+            "publication_id": "sha256:5ae94ab66f1131d508f158eac3b0298102ed8e53329115d5040a933c62993d52",
+            "family_id": "dfam:abc3bc2b8f724f29b30d7354",
+            "family_revision": "dfrev:c34c54c5ad1b555066c2ba3d"
+          },
+          {
+            "member": "Deb Fischer",
+            "party": "R",
+            "state": "NE",
+            "date": "2026-12-18",
+            "url": "https://www.fischer.senate.gov/newsroom/press-releases/fischer-delivers-year-round-e15-bill-heads-to-presidents-desk-to-be-signed-into-law/",
+            "quote": "presides over senate passage of the farm bill",
+            "occurrence_id": "occ:9dcb3a45d066bff608f92a38",
+            "office_id": "F000463",
+            "publication_id": "sha256:acbfb7b1871a3cf83b84cf58784f53154e3e440b511e889ca8f3060a928a5828",
+            "family_id": "dfam:471f2379f392357918dcb02b",
+            "family_revision": "dfrev:5e98efd58b81421d07fb1cdd"
+          },
+          {
+            "member": "James E. Risch",
+            "party": "R",
+            "state": "ID",
+            "date": "2026-12-18",
+            "url": "https://www.risch.senate.gov/news/press-releases/risch-supports-farmers-and-ranchers/",
+            "quote": "extension of the farm bill",
+            "occurrence_id": "occ:344430246098595d603133c4",
+            "office_id": "R000584",
+            "publication_id": "sha256:dc6fc368739c068c879f7b0d03c1d5935808097dfc90797b2090edf4987f3d85",
+            "family_id": "dfam:4d5973d39952cba225c85717",
+            "family_revision": "dfrev:a576a43a1d91202e7ce2b871"
+          }
+        ],
+        "surface_class": "nomenclature",
+        "surface_eligible": false,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "bill:hr2642"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "agriculture",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      },
+      {
+        "id": "2026-12-18-R-02",
+        "party": "R",
+        "day": "2026-12-18",
+        "label": "on the senate floor",
+        "member_count": 3,
+        "statements": [
+          "sha256:011a8f6e80798fecd87df133e24e62f51312d5cc2f673a6e50d203f3da6a7aa8",
+          "sha256:2eebd9363799d53a44b295468b80517e453c83519f3bc87e7e2fbdd68e1f1170",
+          "sha256:9cef0a901e7d6fff59568c5ae5f6699a18dcb85996cdf328a14677ae7af46dde",
+          "sha256:b9e6497a0ff4d051f462c65e2d99819bd4b0c29f5f1904d9070e8aca658bb1b9"
+        ],
+        "fragments": [
+          {
+            "text": "today spoke on the senate floor to urge her colleagues",
+            "statement": "sha256:2eebd9363799d53a44b295468b80517e453c83519f3bc87e7e2fbdd68e1f1170"
+          },
+          {
+            "text": "delivered the following remarks on the senate floor",
+            "statement": "sha256:011a8f6e80798fecd87df133e24e62f51312d5cc2f673a6e50d203f3da6a7aa8"
+          },
+          {
+            "text": "today delivered remarks on the senate floor regarding the",
+            "statement": "sha256:9cef0a901e7d6fff59568c5ae5f6699a18dcb85996cdf328a14677ae7af46dde"
+          }
+        ],
+        "topics": [
+          "other"
+        ],
+        "leadership_first": false,
+        "schema_version": 2,
+        "object_type": "phrase_claim",
+        "claim_id": "2026-12-18-R-02",
+        "support_phrase": {
+          "normalized": "on the senate floor",
+          "text": "on the Senate floor",
+          "occurrence_id": "occ:b078e3a2234122c6476593e2"
+        },
+        "display_quote": "on the Senate floor",
+        "occurrences": [
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:b078e3a2234122c6476593e2",
+            "claim_id": "2026-12-18-R-02",
+            "statement_id": "sha256:011a8f6e80798fecd87df133e24e62f51312d5cc2f673a6e50d203f3da6a7aa8",
+            "publication_id": "sha256:011a8f6e80798fecd87df133e24e62f51312d5cc2f673a6e50d203f3da6a7aa8",
+            "office_id": "T000250",
+            "family_id": "dfam:c20c8d452cb2ba63c12eca26",
+            "family_revision": "dfrev:b730f0a03596a832ea805285",
+            "support_unit_id": "T000250",
+            "party": "R",
+            "start_char": 131,
+            "end_char": 150,
+            "surface_text": "on the Senate floor",
+            "normalized_phrase": "on the senate floor",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 92,
+            "sentence_end_char": 326,
+            "sentence_offset_start": 39,
+            "sentence_offset_end": 58,
+            "clause_start_char": 0,
+            "clause_end_char": 150,
+            "clause_offset_start": 131,
+            "clause_offset_end": 150,
+            "adjacent_tokens_before": [
+              "today",
+              "delivered",
+              "the",
+              "following",
+              "remarks"
+            ],
+            "adjacent_tokens_after": [
+              "thune’s",
+              "remarks",
+              "below",
+              "as",
+              "delivered"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:2d109e89bd9ff485a3c90cb3",
+            "claim_id": "2026-12-18-R-02",
+            "statement_id": "sha256:2eebd9363799d53a44b295468b80517e453c83519f3bc87e7e2fbdd68e1f1170",
+            "publication_id": "sha256:2eebd9363799d53a44b295468b80517e453c83519f3bc87e7e2fbdd68e1f1170",
+            "office_id": "B001319",
+            "family_id": "dfam:c9fed431a469b5548f60dbe2",
+            "family_revision": "dfrev:e42802ae4ed10670b3e0499b",
+            "support_unit_id": "B001319",
+            "party": "R",
+            "start_char": 65,
+            "end_char": 84,
+            "surface_text": "on the Senate floor",
+            "normalized_phrase": "on the senate floor",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 52,
+            "sentence_end_char": 289,
+            "sentence_offset_start": 13,
+            "sentence_offset_end": 32,
+            "clause_start_char": 11,
+            "clause_end_char": 148,
+            "clause_offset_start": 54,
+            "clause_offset_end": 73,
+            "adjacent_tokens_before": [
+              "katie",
+              "britt",
+              "r-ala",
+              "today",
+              "spoke"
+            ],
+            "adjacent_tokens_after": [
+              "to",
+              "urge",
+              "her",
+              "colleagues",
+              "to"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:05f4b71cab20711d5e081e41",
+            "claim_id": "2026-12-18-R-02",
+            "statement_id": "sha256:9cef0a901e7d6fff59568c5ae5f6699a18dcb85996cdf328a14677ae7af46dde",
+            "publication_id": "sha256:9cef0a901e7d6fff59568c5ae5f6699a18dcb85996cdf328a14677ae7af46dde",
+            "office_id": "W000437",
+            "family_id": "dfam:93d0df71ca1bcad719aca7c3",
+            "family_revision": "dfrev:297356cf7f71e20ad8e022ce",
+            "support_unit_id": "W000437",
+            "party": "R",
+            "start_char": 122,
+            "end_char": 141,
+            "surface_text": "on the Senate floor",
+            "normalized_phrase": "on the senate floor",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 47,
+            "sentence_end_char": 214,
+            "sentence_offset_start": 75,
+            "sentence_offset_end": 94,
+            "clause_start_char": 97,
+            "clause_end_char": 388,
+            "clause_offset_start": 25,
+            "clause_offset_end": 44,
+            "adjacent_tokens_before": [
+              "services",
+              "committee",
+              "today",
+              "delivered",
+              "remarks"
+            ],
+            "adjacent_tokens_after": [
+              "regarding",
+              "the",
+              "fiscal",
+              "year",
+              "2027"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          },
+          {
+            "schema_version": 2,
+            "object_type": "phrase_occurrence",
+            "occurrence_id": "occ:995799db848789aeeb4854aa",
+            "claim_id": "2026-12-18-R-02",
+            "statement_id": "sha256:b9e6497a0ff4d051f462c65e2d99819bd4b0c29f5f1904d9070e8aca658bb1b9",
+            "publication_id": "sha256:b9e6497a0ff4d051f462c65e2d99819bd4b0c29f5f1904d9070e8aca658bb1b9",
+            "office_id": "T000250",
+            "family_id": "dfam:49a8d0896d50f85e1df0c799",
+            "family_revision": "dfrev:97490723a421a0c9e26b3c48",
+            "support_unit_id": "T000250",
+            "party": "R",
+            "start_char": 131,
+            "end_char": 150,
+            "surface_text": "on the Senate floor",
+            "normalized_phrase": "on the senate floor",
+            "context_version": "occurrence-context-v1",
+            "sentence_start_char": 92,
+            "sentence_end_char": 195,
+            "sentence_offset_start": 39,
+            "sentence_offset_end": 58,
+            "clause_start_char": 0,
+            "clause_end_char": 150,
+            "clause_offset_start": 131,
+            "clause_offset_end": 150,
+            "adjacent_tokens_before": [
+              "today",
+              "delivered",
+              "the",
+              "following",
+              "remarks"
+            ],
+            "adjacent_tokens_after": [
+              "thune’s",
+              "remarks",
+              "below",
+              "as",
+              "delivered"
+            ],
+            "is_quoted": false,
+            "quoted_speaker_detected": false,
+            "stance": "affirmative"
+          }
+        ],
+        "counts": {
+          "offices": 3,
+          "publications": 4,
+          "families": 4,
+          "support_units": 3
+        },
+        "office_ids": [
+          "B001319",
+          "T000250",
+          "W000437"
+        ],
+        "publication_ids": [
+          "sha256:011a8f6e80798fecd87df133e24e62f51312d5cc2f673a6e50d203f3da6a7aa8",
+          "sha256:2eebd9363799d53a44b295468b80517e453c83519f3bc87e7e2fbdd68e1f1170",
+          "sha256:9cef0a901e7d6fff59568c5ae5f6699a18dcb85996cdf328a14677ae7af46dde",
+          "sha256:b9e6497a0ff4d051f462c65e2d99819bd4b0c29f5f1904d9070e8aca658bb1b9"
+        ],
+        "family_ids": [
+          "dfam:49a8d0896d50f85e1df0c799",
+          "dfam:93d0df71ca1bcad719aca7c3",
+          "dfam:c20c8d452cb2ba63c12eca26",
+          "dfam:c9fed431a469b5548f60dbe2"
+        ],
+        "family_revisions": [
+          {
+            "family_id": "dfam:49a8d0896d50f85e1df0c799",
+            "family_revision": "dfrev:97490723a421a0c9e26b3c48"
+          },
+          {
+            "family_id": "dfam:93d0df71ca1bcad719aca7c3",
+            "family_revision": "dfrev:297356cf7f71e20ad8e022ce"
+          },
+          {
+            "family_id": "dfam:c20c8d452cb2ba63c12eca26",
+            "family_revision": "dfrev:b730f0a03596a832ea805285"
+          },
+          {
+            "family_id": "dfam:c9fed431a469b5548f60dbe2",
+            "family_revision": "dfrev:e42802ae4ed10670b3e0499b"
+          }
+        ],
+        "support_unit_ids": [
+          "B001319",
+          "T000250",
+          "W000437"
+        ],
+        "citation_occurrence_ids": [
+          "occ:b078e3a2234122c6476593e2",
+          "occ:2d109e89bd9ff485a3c90cb3",
+          "occ:05f4b71cab20711d5e081e41"
+        ],
+        "citations": [
+          {
+            "member": "John Thune",
+            "party": "R",
+            "state": "SD",
+            "date": "2026-12-18",
+            "url": "https://www.thune.senate.gov/news/press-releases/thune-honors-the-historic-service-of-senator-mitch-mcconnell/",
+            "quote": "delivered the following remarks on the senate floor",
+            "occurrence_id": "occ:b078e3a2234122c6476593e2",
+            "office_id": "T000250",
+            "publication_id": "sha256:011a8f6e80798fecd87df133e24e62f51312d5cc2f673a6e50d203f3da6a7aa8",
+            "family_id": "dfam:c20c8d452cb2ba63c12eca26",
+            "family_revision": "dfrev:b730f0a03596a832ea805285"
+          },
+          {
+            "member": "Katie Boyd Britt",
+            "party": "R",
+            "state": "AL",
+            "date": "2026-12-18",
+            "url": "https://www.britt.senate.gov/news/press-releases/u-s-senator-katie-britt-urges-colleagues-to-pass-the-stopping-insider-trading-act/",
+            "quote": "today spoke on the senate floor to urge her colleagues",
+            "occurrence_id": "occ:2d109e89bd9ff485a3c90cb3",
+            "office_id": "B001319",
+            "publication_id": "sha256:2eebd9363799d53a44b295468b80517e453c83519f3bc87e7e2fbdd68e1f1170",
+            "family_id": "dfam:c9fed431a469b5548f60dbe2",
+            "family_revision": "dfrev:e42802ae4ed10670b3e0499b"
+          },
+          {
+            "member": "Roger F. Wicker",
+            "party": "R",
+            "state": "MS",
+            "date": "2026-12-18",
+            "url": "https://www.wicker.senate.gov/2026/12/18/chairman-wicker-warns-of-expiring-authorities-significant-bipartisan-legislation/",
+            "quote": "today delivered remarks on the senate floor regarding the",
+            "occurrence_id": "occ:05f4b71cab20711d5e081e41",
+            "office_id": "W000437",
+            "publication_id": "sha256:9cef0a901e7d6fff59568c5ae5f6699a18dcb85996cdf328a14677ae7af46dde",
+            "family_id": "dfam:93d0df71ca1bcad719aca7c3",
+            "family_revision": "dfrev:297356cf7f71e20ad8e022ce"
+          }
+        ],
+        "surface_class": "message",
+        "surface_eligible": true,
+        "classifier": {
+          "name": "surface-eligibility-v3",
+          "method": "deterministic",
+          "rule": "affirmative-deterministic-floor"
+        },
+        "topic_provenance": [
+          {
+            "topic_id": "other",
+            "classifier": {
+              "name": "taxonomy-seed-match-v1",
+              "method": "deterministic"
+            },
+            "epistemic_label": "classifier output, not an observed fact"
+          }
+        ]
+      }
+    ]
+  },
+  "participation": {
+    "D": {
+      "schema_version": 1,
+      "method_version": "participation-measures-v1",
+      "party": "D",
+      "day": "2026-12-18",
+      "measures": {
+        "office_participation": {
+          "label": "Office participation",
+          "numerator": 12,
+          "numerator_unit": "offices",
+          "denominator": 77,
+          "denominator_unit": "offices",
+          "share": 0.155844,
+          "window": "party-day 2026-12-18",
+          "method_version": "participation-measures-v1"
+        },
+        "publication_participation": {
+          "label": "Publication participation",
+          "numerator": 13,
+          "numerator_unit": "publications",
+          "denominator": 115,
+          "denominator_unit": "publications",
+          "share": 0.113043,
+          "window": "party-day 2026-12-18",
+          "method_version": "participation-measures-v1"
+        },
+        "family_participation": {
+          "label": "Document-family participation",
+          "numerator": 13,
+          "numerator_unit": "document families",
+          "denominator": 110,
+          "denominator_unit": "document families",
+          "share": 0.118182,
+          "window": "party-day 2026-12-18",
+          "method_version": "participation-measures-v1"
+        }
+      }
+    },
+    "R": {
+      "schema_version": 1,
+      "method_version": "participation-measures-v1",
+      "party": "R",
+      "day": "2026-12-18",
+      "measures": {
+        "office_participation": {
+          "label": "Office participation",
+          "numerator": 14,
+          "numerator_unit": "offices",
+          "denominator": 58,
+          "denominator_unit": "offices",
+          "share": 0.241379,
+          "window": "party-day 2026-12-18",
+          "method_version": "participation-measures-v1"
+        },
+        "publication_participation": {
+          "label": "Publication participation",
+          "numerator": 15,
+          "numerator_unit": "publications",
+          "denominator": 96,
+          "denominator_unit": "publications",
+          "share": 0.15625,
+          "window": "party-day 2026-12-18",
+          "method_version": "participation-measures-v1"
+        },
+        "family_participation": {
+          "label": "Document-family participation",
+          "numerator": 15,
+          "numerator_unit": "document families",
+          "denominator": 96,
+          "denominator_unit": "document families",
+          "share": 0.15625,
+          "window": "party-day 2026-12-18",
+          "method_version": "participation-measures-v1"
+        }
+      }
+    }
+  },
+  "rejected_keys": {
+    "D": [],
+    "R": [
+      {
+        "label": "continues to train the next",
+        "reason": "REJECT_FAMILY_QUORUM",
+        "member_count": 1
+      }
+    ]
+  },
+  "sync_by_party": {
+    "D": [
+      {
+        "ngram": "farm food and",
+        "slug": "056532c5340c95c4",
+        "n": 3,
+        "day_peak": 20,
+        "party": "D",
+        "counts": {
+          "D": 20,
+          "R": 16,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 20,
+          "R": 18,
+          "I": null
+        },
+        "family_count": 20,
+        "velocity": 5.28,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "R000622",
+          "statement": "sha256:1d07e7967c9cce430937025c76c8e3ecf2cb991cfbcce1eafb3a7ec472e964d1",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.996,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          39,
+          1,
+          1,
+          1,
+          1,
+          20
+        ]
+      },
+      {
+        "ngram": "the farm food",
+        "slug": "60449d0a81129c52",
+        "n": 3,
+        "day_peak": 16,
+        "party": "R",
+        "counts": {
+          "D": 14,
+          "R": 16,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 14,
+          "R": 18,
+          "I": null
+        },
+        "family_count": 18,
+        "velocity": 4.39,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "R000622",
+          "statement": "sha256:1d07e7967c9cce430937025c76c8e3ecf2cb991cfbcce1eafb3a7ec472e964d1",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.996,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          37,
+          1,
+          1,
+          1,
+          16
+        ]
+      },
+      {
+        "ngram": "a two-year delay",
+        "slug": "374ca0b704a5dcd7",
+        "n": 3,
+        "day_peak": 13,
+        "party": "D",
+        "counts": {
+          "D": 13,
+          "R": 0,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 13,
+          "R": null,
+          "I": null
+        },
+        "family_count": 13,
+        "velocity": 7.58,
+        "first_seen": {
+          "date": "2025-07-01",
+          "bioguide": "S001198",
+          "statement": "sha256:7170414179207e9a4a3401a44d40a2d9dca42812105fa6665b73f6e7e7fc15b7",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.999,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          10,
+          1,
+          1,
+          1,
+          1,
+          13
+        ]
+      },
+      {
+        "ngram": "the president’s desk",
+        "slug": "6029b574412e9a5f",
+        "n": 3,
+        "day_peak": 13,
+        "party": "D",
+        "counts": {
+          "D": 13,
+          "R": 13,
+          "I": 1
+        },
+        "family_counts": {
+          "D": 13,
+          "R": 17,
+          "I": 1
+        },
+        "family_count": 13,
+        "velocity": 1.98,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "C001133",
+          "statement": "sha256:b822b8f23045c92c8d3a25718a821ba1086adaecab366863553734f2813ea992",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.984,
+        "series": [
+          5,
+          3,
+          3,
+          3,
+          2,
+          10,
+          10,
+          11,
+          1,
+          7,
+          9,
+          7,
+          16,
+          13
+        ]
+      },
+      {
+        "ngram": "farmers and ranchers",
+        "slug": "fc10f0af5a69262b",
+        "n": 3,
+        "day_peak": 15,
+        "party": "R",
+        "counts": {
+          "D": 13,
+          "R": 15,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 13,
+          "R": 17,
+          "I": null
+        },
+        "family_count": 17,
+        "velocity": 4.47,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "C001053",
+          "statement": "sha256:4d096a4d790b7a827c559313bac02d4d402dc71575d7440c890d22ef240a9370",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.981,
+        "series": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          22,
+          1,
+          4,
+          4,
+          3,
+          1,
+          15
+        ]
+      },
+      {
+        "ngram": "and rural communities",
+        "slug": "4a5d5e9349c224f0",
+        "n": 3,
+        "day_peak": 11,
+        "party": "D",
+        "counts": {
+          "D": 11,
+          "R": 9,
+          "I": 1
+        },
+        "family_counts": {
+          "D": 11,
+          "R": 9,
+          "I": 1
+        },
+        "family_count": 11,
+        "velocity": 4.81,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "F000446",
+          "statement": "sha256:31a85bc7fa38cdb6795c9a7e6c14b748e734305628985e57279a4f5ae9e91e7f",
+          "tie": [
+            "R000622"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.989,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          3,
+          12,
+          1,
+          2,
+          3,
+          1,
+          11
+        ]
+      },
+      {
+        "ngram": "now heads to",
+        "slug": "21dc5c04405f1349",
+        "n": 3,
+        "day_peak": 11,
+        "party": "D",
+        "counts": {
+          "D": 11,
+          "R": 10,
+          "I": 1
+        },
+        "family_counts": {
+          "D": 11,
+          "R": 13,
+          "I": 1
+        },
+        "family_count": 11,
+        "velocity": 1.51,
+        "first_seen": {
+          "date": "2025-01-07",
+          "bioguide": "R000395",
+          "statement": "sha256:036504c4dac0bc730ea3e4aa347ea4c1e301ee6dbb5a5b76344e2f56835acb54",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.978,
+        "series": [
+          6,
+          2,
+          2,
+          1,
+          5,
+          12,
+          10,
+          11,
+          1,
+          6,
+          7,
+          10,
+          20,
+          11
+        ]
+      },
+      {
+        "ngram": "put food on the table",
+        "slug": "310f038818aa1e17",
+        "n": 5,
+        "day_peak": 10,
+        "party": "D",
+        "counts": {
+          "D": 10,
+          "R": 0,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 10,
+          "R": null,
+          "I": null
+        },
+        "family_count": 10,
+        "velocity": 4.0,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "T000487",
+          "statement": "sha256:3d3e634b889cf59de305f31e8982f8fa4c6fd6c903ebc8336b4fe23f1b2f4018",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.987,
+        "series": [
+          2,
+          1,
+          1,
+          1,
+          1,
+          2,
+          5,
+          12,
+          1,
+          1,
+          1,
+          4,
+          1,
+          10
+        ]
+      },
+      {
+        "ngram": "for specialty crop",
+        "slug": "62b8de05ecb0b8e4",
+        "n": 3,
+        "day_peak": 9,
+        "party": "D",
+        "counts": {
+          "D": 9,
+          "R": 1,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 9,
+          "R": 1,
+          "I": null
+        },
+        "family_count": 9,
+        "velocity": 6.3,
+        "first_seen": {
+          "date": "2025-02-26",
+          "bioguide": "H001079",
+          "statement": "sha256:e13d2186d2bac44987d6b8bb6378f92c65a6eb1c9550a5adfcfef7d084cf104f",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.993,
+        "series": [
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          6,
+          1,
+          1,
+          9
+        ]
+      },
+      {
+        "ngram": "senate passage of",
+        "slug": "9157bd29f5c26b28",
+        "n": 3,
+        "day_peak": 9,
+        "party": "D",
+        "counts": {
+          "D": 9,
+          "R": 5,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 9,
+          "R": 5,
+          "I": null
+        },
+        "family_count": 9,
+        "velocity": 3.6,
+        "first_seen": {
+          "date": "2025-01-07",
+          "bioguide": "F000474",
+          "statement": "sha256:435a9a7a46187eca79c058114737bcafadddf6de17bd5edf705283bc5d32bdb2",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.991,
+        "series": [
+          2,
+          1,
+          2,
+          2,
+          1,
+          5,
+          2,
+          4,
+          2,
+          2,
+          5,
+          2,
+          4,
+          9
+        ]
+      }
+    ],
+    "R": [
+      {
+        "ngram": "farm food and",
+        "slug": "056532c5340c95c4",
+        "n": 3,
+        "day_peak": 20,
+        "party": "D",
+        "counts": {
+          "D": 20,
+          "R": 16,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 20,
+          "R": 18,
+          "I": null
+        },
+        "family_count": 20,
+        "velocity": 5.28,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "R000622",
+          "statement": "sha256:1d07e7967c9cce430937025c76c8e3ecf2cb991cfbcce1eafb3a7ec472e964d1",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.996,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          39,
+          1,
+          1,
+          1,
+          1,
+          20
+        ]
+      },
+      {
+        "ngram": "the farm food",
+        "slug": "60449d0a81129c52",
+        "n": 3,
+        "day_peak": 16,
+        "party": "R",
+        "counts": {
+          "D": 14,
+          "R": 16,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 14,
+          "R": 18,
+          "I": null
+        },
+        "family_count": 18,
+        "velocity": 4.39,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "R000622",
+          "statement": "sha256:1d07e7967c9cce430937025c76c8e3ecf2cb991cfbcce1eafb3a7ec472e964d1",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.996,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          37,
+          1,
+          1,
+          1,
+          16
+        ]
+      },
+      {
+        "ngram": "farmers and ranchers",
+        "slug": "fc10f0af5a69262b",
+        "n": 3,
+        "day_peak": 15,
+        "party": "R",
+        "counts": {
+          "D": 13,
+          "R": 15,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 13,
+          "R": 17,
+          "I": null
+        },
+        "family_count": 17,
+        "velocity": 4.47,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "C001053",
+          "statement": "sha256:4d096a4d790b7a827c559313bac02d4d402dc71575d7440c890d22ef240a9370",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.981,
+        "series": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          22,
+          1,
+          4,
+          4,
+          3,
+          1,
+          15
+        ]
+      },
+      {
+        "ngram": "be signed into law",
+        "slug": "9b985d594c4891d3",
+        "n": 4,
+        "day_peak": 13,
+        "party": "R",
+        "counts": {
+          "D": 7,
+          "R": 13,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 7,
+          "R": 16,
+          "I": null
+        },
+        "family_count": 16,
+        "velocity": 2.3,
+        "first_seen": {
+          "date": "2025-01-01",
+          "bioguide": "E000297",
+          "statement": "sha256:517c2b3697fe0669018c9c906bb0827ae73c6dbbcf84f356acf5baaa5a9d1a17",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.989,
+        "series": [
+          1,
+          4,
+          3,
+          1,
+          2,
+          7,
+          8,
+          6,
+          2,
+          7,
+          7,
+          5,
+          19,
+          13
+        ]
+      },
+      {
+        "ngram": "the president’s desk",
+        "slug": "6029b574412e9a5f",
+        "n": 3,
+        "day_peak": 13,
+        "party": "D",
+        "counts": {
+          "D": 13,
+          "R": 13,
+          "I": 1
+        },
+        "family_counts": {
+          "D": 13,
+          "R": 17,
+          "I": 1
+        },
+        "family_count": 13,
+        "velocity": 1.98,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "C001133",
+          "statement": "sha256:b822b8f23045c92c8d3a25718a821ba1086adaecab366863553734f2813ea992",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.984,
+        "series": [
+          5,
+          3,
+          3,
+          3,
+          2,
+          10,
+          10,
+          11,
+          1,
+          7,
+          9,
+          7,
+          16,
+          13
+        ]
+      },
+      {
+        "ngram": "farm safety net",
+        "slug": "9bcefafec64e4fc9",
+        "n": 3,
+        "day_peak": 11,
+        "party": "R",
+        "counts": {
+          "D": 2,
+          "R": 11,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 2,
+          "R": 11,
+          "I": null
+        },
+        "family_count": 11,
+        "velocity": 6.16,
+        "first_seen": {
+          "date": "2025-01-13",
+          "bioguide": "D000216",
+          "statement": "sha256:1f648684487a6b7cc67fc8423196b5225247318b9347e620d71bee4eb5fccb59",
+          "tie": [
+            "L000557",
+            "M001169"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.996,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          10,
+          1,
+          1,
+          1,
+          2,
+          11
+        ]
+      },
+      {
+        "ngram": "desk to be signed into law",
+        "slug": "f978a1c8c2fba445",
+        "n": 6,
+        "day_peak": 10,
+        "party": "R",
+        "counts": {
+          "D": 5,
+          "R": 10,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 5,
+          "R": 13,
+          "I": null
+        },
+        "family_count": 13,
+        "velocity": 2.06,
+        "first_seen": {
+          "date": "2025-01-01",
+          "bioguide": "E000297",
+          "statement": "sha256:517c2b3697fe0669018c9c906bb0827ae73c6dbbcf84f356acf5baaa5a9d1a17",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.993,
+        "series": [
+          6,
+          1,
+          3,
+          1,
+          1,
+          5,
+          7,
+          5,
+          1,
+          7,
+          6,
+          4,
+          18,
+          10
+        ]
+      },
+      {
+        "ngram": "now heads to",
+        "slug": "21dc5c04405f1349",
+        "n": 3,
+        "day_peak": 11,
+        "party": "D",
+        "counts": {
+          "D": 11,
+          "R": 10,
+          "I": 1
+        },
+        "family_counts": {
+          "D": 11,
+          "R": 13,
+          "I": 1
+        },
+        "family_count": 11,
+        "velocity": 1.51,
+        "first_seen": {
+          "date": "2025-01-07",
+          "bioguide": "R000395",
+          "statement": "sha256:036504c4dac0bc730ea3e4aa347ea4c1e301ee6dbb5a5b76344e2f56835acb54",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.978,
+        "series": [
+          6,
+          2,
+          2,
+          1,
+          5,
+          12,
+          10,
+          11,
+          1,
+          6,
+          7,
+          10,
+          20,
+          11
+        ]
+      },
+      {
+        "ngram": "of agriculture usda",
+        "slug": "ce8944d4e94c5db9",
+        "n": 3,
+        "day_peak": 10,
+        "party": "R",
+        "counts": {
+          "D": 9,
+          "R": 10,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 9,
+          "R": 11,
+          "I": null
+        },
+        "family_count": 11,
+        "velocity": 4.52,
+        "first_seen": {
+          "date": "2025-01-03",
+          "bioguide": "R000622",
+          "statement": "sha256:1d07e7967c9cce430937025c76c8e3ecf2cb991cfbcce1eafb3a7ec472e964d1",
+          "tie": [],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.972,
+        "series": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          2,
+          12,
+          1,
+          3,
+          2,
+          1,
+          2,
+          10
+        ]
+      },
+      {
+        "ngram": "across the finish line",
+        "slug": "1f9e80c8ead4e0cc",
+        "n": 4,
+        "day_peak": 9,
+        "party": "R",
+        "counts": {
+          "D": 6,
+          "R": 9,
+          "I": 0
+        },
+        "family_counts": {
+          "D": 6,
+          "R": 9,
+          "I": null
+        },
+        "family_count": 9,
+        "velocity": 1.97,
+        "first_seen": {
+          "date": "2025-01-02",
+          "bioguide": "B001260",
+          "statement": "sha256:de117e9698e1dd2e853d2c1e184f9584e8f0e59b7207d1e56c613df440c40380",
+          "tie": [
+            "C001133"
+          ],
+          "precision": "day",
+          "lane": 1,
+          "corpus_start": "2025-01-01"
+        },
+        "df_weight": 0.984,
+        "series": [
+          6,
+          4,
+          1,
+          1,
+          4,
+          2,
+          9,
+          5,
+          6,
+          5,
+          3,
+          7,
+          6,
+          9
+        ]
+      }
+    ]
+  },
+  "duets": [
+    {
+      "ngram": "the president’s desk",
+      "slug": "6029b574412e9a5f",
+      "n": 3,
+      "both": 13,
+      "day_peak": 13,
+      "counts": {
+        "D": 13,
+        "R": 13,
+        "I": 1
+      },
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "C001133",
+        "statement": "sha256:b822b8f23045c92c8d3a25718a821ba1086adaecab366863553734f2813ea992",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.984,
+      "velocity": 1.98,
+      "sides": {
+        "D": [
+          {
+            "member": "Tammy Baldwin",
+            "party": "D",
+            "state": "WI",
+            "date": "2026-12-18",
+            "url": "https://www.baldwin.senate.gov/news/press-releases/baldwin-votes-to-send-farm-bill-to-presidents-desk",
+            "quote": "The legislation now heads to the President’s desk."
+          },
+          {
+            "member": "Judy Chu",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-18",
+            "url": "https://chu.house.gov/media-center/press-releases/planetary-science-caucus-co-chairs-reps-chu-and-bacon-applaud-house",
+            "quote": "We thank House Science Committee Chairman Babin and Ranking Member Lofgren and Senate Commerce, Science, and Transportation Committee Chairman Cruz and Ranking Member Cantwell for their leadership in negotiating this strong bipartisan legislation, and we urge the Senate to pass it before the end of this Congress and send it to the President’s desk."
+          },
+          {
+            "member": "Kirsten E. Gillibrand",
+            "party": "D",
+            "state": "NY",
+            "date": "2026-12-18",
+            "url": "https://www.gillibrand.senate.gov/news/press/release/gillibrand-announces-major-wins-for-new-york-in-2026-farm-bill/",
+            "quote": "I fought to make sure this bill is a win for New York, and I am proud to send it to the president’s desk."
+          }
+        ],
+        "R": [
+          {
+            "member": "Susan M. Collins",
+            "party": "R",
+            "state": "ME",
+            "date": "2026-12-18",
+            "url": "https://www.collins.senate.gov/newsroom/senator-collins-highlights-wins-for-maines-specialty-crop-producers-in-farm-bill",
+            "quote": "The bill, which passed the House of Representatives last week by a vote of 376 to 43, now heads to the President’s desk to be signed into law."
+          },
+          {
+            "member": "Kevin Cramer",
+            "party": "R",
+            "state": "ND",
+            "date": "2026-12-18",
+            "url": "https://www.cramer.senate.gov/news/press-releases/cramer-applauds-passage-of-long-term-farm-bill",
+            "quote": "It now heads to the President’s desk for his signature."
+          },
+          {
+            "member": "Deb Fischer",
+            "party": "R",
+            "state": "NE",
+            "date": "2026-12-18",
+            "url": "https://www.fischer.senate.gov/newsroom/press-releases/fischer-delivers-year-round-e15-bill-heads-to-presidents-desk-to-be-signed-into-law/",
+            "quote": "After more than a decade of fighting for year-round E15, I’m proud to finally say these words: My bill is heading to the president’s desk to become the law of the land."
+          }
+        ]
+      }
+    },
+    {
+      "ngram": "farmers and ranchers",
+      "slug": "fc10f0af5a69262b",
+      "n": 3,
+      "both": 13,
+      "day_peak": 13,
+      "counts": {
+        "D": 13,
+        "R": 15,
+        "I": 0
+      },
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "C001053",
+        "statement": "sha256:4d096a4d790b7a827c559313bac02d4d402dc71575d7440c890d22ef240a9370",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.981,
+      "velocity": 4.47,
+      "sides": {
+        "D": [
+          {
+            "member": "Michael F. Bennet",
+            "party": "D",
+            "state": "CO",
+            "date": "2026-12-18",
+            "url": "https://www.bennet.senate.gov/2026/12/18/bennet-statement-on-senate-passage-of-bipartisan-farm-bill/",
+            "quote": "Help farmers and ranchers put conservation practices to work by expanding and streamlining certification of technical service providers who assist with conservation planning and implementation."
+          },
+          {
+            "member": "Lisa Blunt Rochester",
+            "party": "D",
+            "state": "DE",
+            "date": "2026-12-18",
+            "url": "https://www.bluntrochester.senate.gov/news/press-releases/statement-senator-blunt-rochester-supports-farm-bill-passage/",
+            "quote": "Streamlines the FSA program to make loans more accessible to young, new, and small farmers and ranchers."
+          },
+          {
+            "member": "Shontel M. Brown",
+            "party": "D",
+            "state": "OH",
+            "date": "2026-12-18",
+            "url": "https://shontelbrown.house.gov/media/press-releases/chair-elect-brown-applauds-senate-passage-farm-bill",
+            "quote": "The 2026 Farm Bill delays the H.R. 1 SNAP benefit cost shift to states by two years, supports farmers and ranchers with significant investments in conservation and research, invests in the next generation of farmers with increased funding for 1890s scholarships, and protects access to renewable energy funding and lowers prices at the pump with year-round E15."
+          }
+        ],
+        "R": [
+          {
+            "member": "John Barrasso",
+            "party": "R",
+            "state": "WY",
+            "date": "2026-12-18",
+            "url": "https://www.barrasso.senate.gov/barrasso-applauds-senator-marshalls-commitment-to-kansas/",
+            "quote": "We worked together to protect our farmers and ranchers, to promote American beef, which, of course, is the best in the world."
+          },
+          {
+            "member": "Mike Crapo",
+            "party": "R",
+            "state": "ID",
+            "date": "2026-12-18",
+            "url": "https://www.crapo.senate.gov/media/newsreleases/crapo-supports-senate-passage-of-five-year-farm-bill",
+            "quote": "After years of short-term extensions, passage of a comprehensive Farm Bill marks an important step toward providing Idaho's farmers and ranchers with the long-term certainty they need to plan and invest in the future"
+          },
+          {
+            "member": "Tom Cotton",
+            "party": "R",
+            "state": "AR",
+            "date": "2026-12-18",
+            "url": "https://www.cotton.senate.gov/news/press-releases/what-the-farm-bill-means-for-arkansas/",
+            "quote": "I’ll continue working with Senator Boozman to ensure our farmers and ranchers have the resources they need to operate for generations to come"
+          }
+        ]
+      }
+    },
+    {
+      "ngram": "and rural communities",
+      "slug": "4a5d5e9349c224f0",
+      "n": 3,
+      "both": 9,
+      "day_peak": 9,
+      "counts": {
+        "D": 11,
+        "R": 9,
+        "I": 1
+      },
+      "first_seen": {
+        "date": "2025-01-03",
+        "bioguide": "F000446",
+        "statement": "sha256:31a85bc7fa38cdb6795c9a7e6c14b748e734305628985e57279a4f5ae9e91e7f",
+        "tie": [
+          "R000622"
+        ],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.989,
+      "velocity": 4.81,
+      "sides": {
+        "D": [
+          {
+            "member": "Michael F. Bennet",
+            "party": "D",
+            "state": "CO",
+            "date": "2026-12-18",
+            "url": "https://www.bennet.senate.gov/2026/12/18/bennet-statement-on-senate-passage-of-bipartisan-farm-bill/",
+            "quote": "After years of uncertainty, today Congress came together to pass a bipartisan Farm Bill that gives America’s farmers and ranchers some much-needed stability, helps families keep food on the table, and lays a stronger foundation for the future of American agriculture and rural communities."
+          },
+          {
+            "member": "Jim Costa",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-18",
+            "url": "https://costa.house.gov/media/press-releases/costa-secures-major-wins-california-agriculture-farm-bill-heads-presidents",
+            "quote": "It also makes important investments in water infrastructure to improve water reliability for our farmers and rural communities."
+          },
+          {
+            "member": "Adam Gray",
+            "party": "D",
+            "state": "CA",
+            "date": "2026-12-18",
+            "url": "https://gray.house.gov/media/press-releases/gray-secures-three-amendments-central-valley-bipartisan-farm-bill",
+            "quote": "The final bill includes all three amendments Congressman Adam Gray (CA-13) secured for Central Valley farmers, ranchers and rural communities."
+          }
+        ],
+        "R": [
+          {
+            "member": "Shelley Moore Capito",
+            "party": "R",
+            "state": "WV",
+            "date": "2026-12-18",
+            "url": "https://www.capito.senate.gov/news/press-releases/capito-votes-for-key-priorities-in-farm-bill",
+            "quote": "Today’s passage of the Farm Bill is a long-overdue and significant victory for our farmers, producers, and rural communities in West Virginia and across the country."
+          },
+          {
+            "member": "Joni Ernst",
+            "party": "R",
+            "state": "IA",
+            "date": "2026-12-18",
+            "url": "https://www.ernst.senate.gov/news/press-releases/ernst-secures-year-round-e15-farmland-protections-in-senate-passed-farm-bill",
+            "quote": "Expanding Access to Rural Childcare Act: Improves availability, quality, and affordability of childcare in agricultural and rural communities."
+          },
+          {
+            "member": "Deb Fischer",
+            "party": "R",
+            "state": "NE",
+            "date": "2026-12-18",
+            "url": "https://www.fischer.senate.gov/newsroom/press-releases/fischer-delivers-year-round-e15-bill-heads-to-presidents-desk-to-be-signed-into-law/",
+            "quote": "The Nebraska Farm Bureau applauds the inclusion and passage of the year-round E15 provision in the Farm Bill, a significant step forward for Nebraska’s farmers, ethanol producers, and rural communities."
+          }
+        ]
+      }
+    },
+    {
+      "ngram": "be signed into law",
+      "slug": "9b985d594c4891d3",
+      "n": 4,
+      "both": 7,
+      "day_peak": 7,
+      "counts": {
+        "D": 7,
+        "R": 13,
+        "I": 0
+      },
+      "first_seen": {
+        "date": "2025-01-01",
+        "bioguide": "E000297",
+        "statement": "sha256:517c2b3697fe0669018c9c906bb0827ae73c6dbbcf84f356acf5baaa5a9d1a17",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.989,
+      "velocity": 2.3,
+      "sides": {
+        "D": [
+          {
+            "member": "Catherine Cortez Masto",
+            "party": "D",
+            "state": "NV",
+            "date": "2026-12-18",
+            "url": "https://www.cortezmasto.senate.gov/news/press-releases/cortez-masto-votes-to-pass-farm-bill-into-law-delaying-harmful-snap-cuts-and-delivering-for-rural-nevada-communities/",
+            "quote": "The bill now heads to President Trump’s desk to be signed into law."
+          },
+          {
+            "member": "Mark Kelly",
+            "party": "D",
+            "state": "AZ",
+            "date": "2026-12-18",
+            "url": "https://www.kelly.senate.gov/newsroom/press-releases/kellys-bipartisan-bill-to-protect-american-chip-manufacturing-set-to-become-law/",
+            "quote": "The bill now heads to the president’s desk to be signed into law."
+          },
+          {
+            "member": "Andy Kim",
+            "party": "D",
+            "state": "NJ",
+            "date": "2026-12-18",
+            "url": "https://www.kim.senate.gov/press_release/senator-kim-delivers-200-million-in-hunger-relief-for-new-jersey-as-farm-bill-clears-senate/",
+            "quote": "This the first farm bill to pass both chambers since 2018 and is expected to be signed into law by President Trump."
+          }
+        ],
+        "R": [
+          {
+            "member": "Jim Banks",
+            "party": "R",
+            "state": "IN",
+            "date": "2026-12-18",
+            "url": "https://www.banks.senate.gov/news/press-releases/sen-banks-applauds-passage-of-farm-bill/",
+            "quote": "The bill passed the Senate with an 88-9 vote and is now headed to President Trump’s desk to be signed into law."
+          },
+          {
+            "member": "Katie Boyd Britt",
+            "party": "R",
+            "state": "AL",
+            "date": "2026-12-18",
+            "url": "https://www.britt.senate.gov/news/press-releases/u-s-senator-katie-britt-secures-wins-for-alabama-farmers-as-farm-bill-heads-to-president-trumps-desk/",
+            "quote": "Now that it has passed both the U.S. House of Representatives and Senate under Republican leadership, it heads to President Trump’s desk to be signed into law."
+          },
+          {
+            "member": "Susan M. Collins",
+            "party": "R",
+            "state": "ME",
+            "date": "2026-12-18",
+            "url": "https://www.collins.senate.gov/newsroom/senator-collins-highlights-wins-for-maines-specialty-crop-producers-in-farm-bill",
+            "quote": "The bill, which passed the House of Representatives last week by a vote of 376 to 43, now heads to the President’s desk to be signed into law."
+          }
+        ]
+      }
+    },
+    {
+      "ngram": "the next generation",
+      "slug": "6158281d917beb8e",
+      "n": 3,
+      "both": 7,
+      "day_peak": 7,
+      "counts": {
+        "D": 7,
+        "R": 9,
+        "I": 1
+      },
+      "first_seen": {
+        "date": "2025-01-02",
+        "bioguide": "F000469",
+        "statement": "sha256:90f989fb12ab60e9ab6c2f4b6d0144f92259770c2a8f92c80423512e82d0eeee",
+        "tie": [],
+        "precision": "day",
+        "lane": 1,
+        "corpus_start": "2025-01-01"
+      },
+      "df_weight": 0.967,
+      "velocity": 1.85,
+      "sides": {
+        "D": [
+          {
+            "member": "Michael F. Bennet",
+            "party": "D",
+            "state": "CO",
+            "date": "2026-12-18",
+            "url": "https://www.bennet.senate.gov/2026/12/18/bennet-statement-on-senate-passage-of-bipartisan-farm-bill/",
+            "quote": "We still have a lot of work to do to build a future where farmers and ranchers can make a decent living, every American family can afford nutritious food, and the next generation can see a future for themselves in rural America."
+          },
+          {
+            "member": "Shontel M. Brown",
+            "party": "D",
+            "state": "OH",
+            "date": "2026-12-18",
+            "url": "https://shontelbrown.house.gov/media/press-releases/chair-elect-brown-applauds-senate-passage-farm-bill",
+            "quote": "The 2026 Farm Bill delays the H.R. 1 SNAP benefit cost shift to states by two years, supports farmers and ranchers with significant investments in conservation and research, invests in the next generation of farmers with increased funding for 1890s scholarships, and protects access to renewable energy funding and lowers prices at the pump with year-round E15."
+          },
+          {
+            "member": "Ed Case",
+            "party": "D",
+            "state": "HI",
+            "date": "2026-12-18",
+            "url": "https://case.house.gov/news/documentsingle.aspx?DocumentID=5006",
+            "quote": "And results of this year’s Challenge prove once again that Hawai‘i’s youth have the skill set, imagination and resolve to compete against the best of our young people nationwide in science, technology, engineering and math, along with the potential to lead the next generations of computer science and technology."
+          }
+        ],
+        "R": [
+          {
+            "member": "John Barrasso",
+            "party": "R",
+            "state": "WY",
+            "date": "2026-12-18",
+            "url": "https://www.barrasso.senate.gov/barrasso-honors-senator-cassidys-career-of-service-to-louisiana-and-america/",
+            "quote": "Today, he continues to train the next generation of doctors."
+          },
+          {
+            "member": "Mike Crapo",
+            "party": "R",
+            "state": "ID",
+            "date": "2026-12-18",
+            "url": "https://www.crapo.senate.gov/media/newsreleases/from-legislation-to-criticality-crapo-welcomes-major-nuclear-energy-milestones-at-inl",
+            "quote": "When Congress passed NEICA eight years ago, we envisioned Idaho serving as the launchpad for the next generation of American nuclear energy"
+          },
+          {
+            "member": "Vince Fong",
+            "party": "R",
+            "state": "CA",
+            "date": "2026-12-18",
+            "url": "https://fong.house.gov/media/press-releases/fong-secures-key-local-aerospace-advancements-nasa-authorization-act",
+            "quote": "I’m proud that this legislation advances my MACH Act to get NASA payloads flying on commercial hypersonic aircraft, develops the next generation of aviation advancements and incorporates my ACERO Act to bring NASA technology to the fight against wildfires."
+          }
+        ]
+      }
+    }
+  ],
+  "service_status": {
+    "rule": "R-36.5",
+    "conditions": {
+      "force_finalized": false,
+      "anomalously_low_volume": false,
+      "zero_eligible_claims_both_parties": false
+    }
+  },
+  "instrument_fingerprint": {
+    "fingerprint_version": "instrument-v1",
+    "component_hashes": {
+      "code_tree": "062059045a74d93644cb97fc9081171557e9d527878bfaabc423c0f5a3147d8f",
+      "schema_versions": "fbcb0521ab39fdd697817c023f8cff8edfdfc071086190e43622d943fe365af8",
+      "method_versions": "b2c28f81b04dba2b6dd92aa4c537c709b625efff6bfdbdc5eada0eb66c973705",
+      "live_thresholds": "96949bf1af33cc0155196eb1b592d6b0f419c2e0262a758b8acc0bd1eb660033",
+      "prompts": "dc3912235b9cf859bd035a6f32160c31b7c56623c6f711b5846e06b2857d918e",
+      "privacy_forms": "18224ec8f9bdffa5af76e58cfd2b1a7a975b940247e13ea33525ecb9033697fc",
+      "nomenclature_index": "860cc931f2746b53b7ef28ab1cbfbfb3340695f47990c74420cbd95368a5e60c"
+    },
+    "sha256": "0b993b0ed8e269dc88b82a15bbee958d0b84abe35f48e0421c8cdbad244f5996",
+    "thresholds_sha": "0291ebf51640f3935241a50dd1066c7221b17caea87cae6cf49085cedf57d376"
+  }
 }
