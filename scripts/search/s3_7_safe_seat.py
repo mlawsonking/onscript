@@ -55,9 +55,10 @@ except Exception:
 
 from pipeline import alexandria, build, config, normalize, roster, util  # noqa: E402
 from pipeline.search import harness as H  # noqa: E402
+from pipeline.dataroot import DATA_ROOT  # noqa: E402
 
 MOV = Path(__file__).resolve().parents[2] / "data" / "reference" / "search" / "mov-by-member.json"
-EVID = Path("X:/onscript-data/elections/derived")
+EVID = DATA_ROOT / "elections" / "derived"
 RESULT = Path(__file__).resolve().parent / "evidence" / "s3_7_safe_seat.result.json"
 
 PEAK_FLOOR = 15          # registration (== CONCORDANCE_PEAK_FLOOR)

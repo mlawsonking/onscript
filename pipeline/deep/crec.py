@@ -155,7 +155,8 @@ def to_statement(pkg: str, granule: dict, author: dict, title: str, text: str) -
 
 # --- the resumable Extensions crawl --------------------------------------------------------------
 def crawl_extensions(years, *, limit_days=None, progress=True) -> dict:
-    """Crawl Extensions-of-Remarks granules for `years` into X:\\onscript-data\\crec\\. Resumable
+    """Crawl Extensions-of-Remarks granules for `years` into crec\\ under the onscript-data
+    root (`ONSCRIPT_DATA_ROOT`, default `H:\\onscript-data`). Resumable
     (skips manifested days/granules), polite (POLITE interval), immutable (raw MODS kept). Emits
     tagged statements to crec/state/E/statements-{year}.jsonl. Returns a stats summary."""
     import json

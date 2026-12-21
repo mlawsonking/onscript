@@ -6,7 +6,8 @@ name: ANNOUNCE — one-off house-account post
 # first (and only) brand announce is Michael's act; an announce that can fire on a cron is the exact
 # "cron accident" the whole POSTING_ENABLED gate exists to prevent.
 #
-# The approved text is NOT stored in this repo. It is drafted to X:\onscript-data\drafts\, approved
+# The approved text is NOT stored in this repo. It is drafted to drafts\ under
+# the onscript-data root (`ONSCRIPT_DATA_ROOT`, default `H:\onscript-data`), approved
 # by Michael, and pasted into the `text` input below — so the act of pasting IS the approval, and the
 # posted bytes are the approved bytes. `confirm` must be typed as POST: a dispatch with the text but
 # without the confirmation is a DRY RUN that prints the thread and touches no network.

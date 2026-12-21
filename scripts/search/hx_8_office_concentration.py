@@ -41,9 +41,10 @@ except Exception:
 
 from pipeline import util  # noqa: E402
 from pipeline.search import harness as H  # noqa: E402
+from pipeline.dataroot import DATA_ROOT  # noqa: E402
 
 RESULT = Path(__file__).resolve().parent / "evidence" / "hx_8_office_concentration.result.json"
-EVID = Path("X:/onscript-data/elections/derived")
+EVID = DATA_ROOT / "elections" / "derived"
 LANES = ("propublica", "scraped")
 MIN_STMTS = 10       # floor: an office enters the rho computation only with >=10 statements
 MIN_OFFICES = 30     # floor: a cell reports rho only with >=30 qualifying offices

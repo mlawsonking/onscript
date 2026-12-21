@@ -15,7 +15,7 @@ What it does, per docs/34:
   corpus encodes in minutes either way, and half-precision matmul would buy speed nobody needs at
   the cost of a numerical difference in the one artifact every later exhibit reads. The manifest
   records both dtypes rather than letting "fp16" stand for two different things.
-- Writes one shard per (lane, congress) to the append-only store on X:, never into the
+- Writes one shard per (lane, congress) to the append-only store under the onscript-data root (`ONSCRIPT_DATA_ROOT`, default `H:\\onscript-data`), never into the
   repository working tree and never into site/public or data/derived.
 - Records a manifest per shard (model id, model revision sha, dimension, dtype, row count,
   sha256 of the id list, max sequence length, wall time) so a reader can prove which model
@@ -33,7 +33,7 @@ torch and sentence-transformers live in a dedicated venv OUTSIDE this repository
 section 3.1). This module imports them lazily so the repository suite imports it with no GPU
 stack installed at all.
 
-  X:\\...\\onscript-embed\\Scripts\\python.exe scripts/deep/alexandria_embed.py --out-root X:/onscript-data
+  H:\\...\\onscript-embed\\Scripts\\python.exe scripts/deep/alexandria_embed.py --out-root H:/onscript-data
 """
 import argparse
 import hashlib
@@ -102,7 +102,7 @@ def model_revision() -> str | None:
 # --- output layout ------------------------------------------------------------------
 
 def store_root(out_root: Path | None = None) -> Path:
-    """The append-only vector store on X:. Never the repository working tree."""
+    """The append-only vector store under the onscript-data root. Never the repository working tree."""
     return (Path(out_root) if out_root else lanes.DEEP_ROOT) / "alexandria" / "embeddings"
 
 
@@ -144,7 +144,7 @@ def _congress_of(day: str):
 def mirror_files_for(congress: int) -> list[Path]:
     """The mirror shards that can hold a Congress, by filename, not by reading them.
 
-    The mirror is 2.38 GB of month-named JSONL on X:, and a Congress spans about 25 of its 303
+    The mirror is 2.38 GB of month-named JSONL under the data root, and a Congress spans about 25 of its 303
     files. Scanning all 303 once per Congress meant reading roughly 31 GB across the corpus,
     which is what actually dominated the first run: the GPU sat mostly idle behind disk. The
     file name carries the month, so the range is decidable without opening anything. The
@@ -207,7 +207,7 @@ def crec_files_for(congress: int, e_dir: Path) -> list[Path]:
 
 
 def crec_units(congress: int):
-    """CREC Extensions E-statements for one Congress, from the deep lane state on X:."""
+    """CREC Extensions E-statements for one Congress, from the deep lane state under the data root."""
     e_dir = lanes.lane_state("crec") / "E"
     if not e_dir.exists():
         return
@@ -302,7 +302,7 @@ def main() -> int:
     parser.add_argument("--lanes", nargs="*", default=list(LANES), choices=list(LANES))
     parser.add_argument("--congresses", nargs="*", type=int, default=list(CONGRESSES))
     parser.add_argument("--out-root", type=Path, default=None,
-                        help="Store root. Defaults to the deep lane root on X:.")
+                        help="Store root. Defaults to the deep lane root (the onscript-data root).")
     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--report", type=Path, help="Write the run manifest here.")

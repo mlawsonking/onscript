@@ -1,6 +1,7 @@
 """Art. VI: the committed analysis artifacts (citations*.json, era_fingerprints.json) must be
 reproducible from committed code. These tests prove the promoted generators are (a) import-safe —
-importing them runs NO generation and touches NO X:/network — and (b) correct on synthetic data.
+importing them runs NO generation and touches NO network and NO onscript-data root (`ONSCRIPT_DATA_ROOT`, default `H:\\onscript-data`)
+— and (b) correct on synthetic data.
 """
 import json
 import sys
@@ -10,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 # Import must be side-effect-free (no top-level scan/generation). If these run on import, the
-# suite would hang or fail reaching X:; that they import cleanly is half the Art. VI guarantee.
+# suite would hang or fail reaching the onscript-data root; that they import cleanly is half the Art. VI guarantee.
 from scripts.analysis import citations, citations_era, era_fp2  # noqa: E402
 
 

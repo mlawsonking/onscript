@@ -14,8 +14,9 @@ from pathlib import Path
 
 from .. import config
 
-# The onscript-data root (X:), followed through the state junction so it is machine-portable and never
-# hardcodes a drive letter. Overridable for tests/other machines.
+# The onscript-data root (`ONSCRIPT_DATA_ROOT`, default `H:\onscript-data`), followed through
+# the state junction so it is machine-portable and never hardcodes a drive letter. Overridable for
+# tests/other machines.
 DEEP_ROOT = Path(os.environ.get("ONSCRIPT_DEEP_ROOT", "") or os.path.realpath(config.STATE)).parent
 
 # Lane registry. `press` is the spine (untagged; window = ledger-availability, not raw symmetry).

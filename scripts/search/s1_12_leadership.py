@@ -1,7 +1,7 @@
 """S1.12 · Leadership Ignites, Backbenches Amplify — within-lane (docs/12 S1.12; docs/17 §2 lanes).
 
 THE FALSE BLOCK (docs/13:506): the leadership roster is on disk —
-`X:/onscript-data/academic_archive/raw/roster/legislators-{current,historical}.json` carry
+`academic_archive/raw/roster/legislators-{current,historical}.json` under the onscript-data root (`ONSCRIPT_DATA_ROOT`, default `H:\\onscript-data`) carry
 `leadership_roles` (156 dated bioguide-keyed rows, 33 titles). S1 ran the day before it landed and
 recorded the field null. This is the ~30-min offline parse + the pre-registered measurement.
 
@@ -52,8 +52,9 @@ except Exception:
     pass
 
 from pipeline.search import harness as H
+from pipeline.dataroot import DATA_ROOT
 
-ROSTER = Path("X:/onscript-data/academic_archive/raw/roster")
+ROSTER = DATA_ROOT / "academic_archive" / "raw" / "roster"
 
 CORE_9 = {
     "Speaker of the House",

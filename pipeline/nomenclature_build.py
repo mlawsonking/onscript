@@ -145,7 +145,8 @@ def _get(url: str, timeout: int = 180) -> tuple[bytes, str]:
 
 
 def fetch_billstatus(congress: int, bill_type: str, dest: Path | None = None) -> Path:
-    """Mirror one BILLSTATUS bulk zip to X:\\onscript-data\\bills\\raw\\, hash-manifested + resumable.
+    """Mirror one BILLSTATUS bulk zip to bills\\raw\\ under the onscript-data root
+    (`ONSCRIPT_DATA_ROOT`, default `H:\\onscript-data`), hash-manifested + resumable.
 
     MASKED-ERROR GUARD: the bulkdata service answers an error with **HTTP 200 and an HTML error page**,
     so urlopen does not raise and status is a useless signal. Verified live 2026-07-16: the directory

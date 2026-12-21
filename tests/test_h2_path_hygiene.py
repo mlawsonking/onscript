@@ -141,7 +141,7 @@ def test_the_pattern_catches_every_shape_the_tree_produces():
 
     must_not_match = [
         "C:\\ProgramData\\miniconda3\\python.exe",   # the sanctioned interpreter, not a home path
-        "X:\\onscript-data\\alexandria\\embeddings",  # the data volume, deliberately outside
+        "H:\\onscript-data\\alexandria\\embeddings",  # the data volume, deliberately outside
         "data/derived/replay/evidence.jsonl",         # what artifact_path() now writes
         "<embed-venv>/Scripts/python.exe",            # the neutral placeholder
         "the user's home directory",                  # prose about homes is not a path

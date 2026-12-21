@@ -38,11 +38,12 @@ except Exception:
 
 from pipeline import util  # noqa: E402
 from pipeline.search import harness as H  # noqa: E402
+from pipeline.dataroot import DATA_ROOT  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 TAXONOMY = ROOT / "taxonomy_v1.json"
 RESULT = ROOT / "scripts" / "search" / "evidence" / "hx_2_topic_scriptproneness.result.json"
-EVID = Path("X:/onscript-data/elections/derived")
+EVID = DATA_ROOT / "elections" / "derived"
 LANES = ("propublica", "scraped")
 
 
