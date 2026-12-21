@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "kind": "owners-brief",
+  "day": "2026-12-21",
+  "numbers": [
+    {
+      "name": "streak",
+      "value": 163,
+      "status": "green",
+      "last_missed": "2026-07-10",
+      "temporal_state": "today",
+      "measured_day": "2026-12-20",
+      "lag_days": 0,
+      "published_record_days": 163,
+      "unattended_streak": 40,
+      "unattended_since": "2026-11-11",
+      "note": "site today: newest published day 2026-12-20 for product day 2026-12-20 (lag 0); 163 consecutive days with a published record; 40 consecutive clean unattended runs (ops.unattended_streak)"
+    },
+    {
+      "name": "spend",
+      "value": 0.2789,
+      "projected": 0.4117,
+      "status": "green",
+      "governor": "nominal",
+      "ledger_days": 20,
+      "note": "$0.2789 MTD, $0.41 projected month-end (green <= $8); governor nominal"
+    },
+    {
+      "name": "coverage",
+      "day": "2026-12-18",
+      "scored_age_days": 3,
+      "parties": {
+        "D": {
+          "statements": 115,
+          "median": 77.0,
+          "share": 1.494,
+          "status": "green",
+          "baseline_method": "trailing 6-week same-weekday median"
+        },
+        "R": {
+          "statements": 96,
+          "median": 29.0,
+          "share": 3.31,
+          "status": "green",
+          "baseline_method": "trailing 6-week same-weekday median"
+        }
+      },
+      "status": "green",
+      "freshness": {
+        "age_hours": 24.4,
+        "day": "2026-12-21",
+        "status": "green"
+      },
+      "excluded_reports": 0,
+      "skipped_days": [
+        "2026-12-20",
+        "2026-12-19"
+      ],
+      "note": "2026-12-18 (3d): D 115/77=149% R 96/29=331% of own same-weekday baseline (green >= 60%); upstream 24.4h (green < 36h); 2026-12-20, 2026-12-19 skipped, baseline under the 20 a ratio needs"
+    },
+    {
+      "name": "verifier_drop",
+      "value": 0.0,
+      "dropped": 0,
+      "offered": 35,
+      "quorum_short_candidates": 10,
+      "all_candidates": {
+        "dropped": 10,
+        "offered": 45,
+        "rate": 0.2222
+      },
+      "unclassified_rows": [],
+      "unmeasured_rows": 0,
+      "status": "green",
+      "note": "0/35 quorum-eligible claims dropped over 7d (green < 25%); 10 quorum-short candidates not counted (all candidates: 10/45)"
+    },
+    {
+      "name": "reach",
+      "value": null,
+      "status": "manual",
+      "note": "monthly hand count (followers + sessions + citations) — not machine-collected"
+    }
+  ],
+  "reds": [],
+  "unknowns": [],
+  "degraded_days": [],
+  "top_phrase": {
+    "ngram": "farm food and",
+    "party": "D",
+    "day_peak": 20,
+    "day": "2026-12-18"
+  },
+  "shelf": {
+    "dark": [
+      "annotation_packet",
+      "archive",
+      "authors_vessels",
+      "awards",
+      "bill_brand",
+      "concordance",
+      "credit_claim",
+      "duet",
+      "eval_table",
+      "floor",
+      "memo_cadence_flag",
+      "memory_hole",
+      "nomenclature_tags",
+      "off_script_alerts",
+      "public_api",
+      "silence_board",
+      "upstream_graph"
+    ],
+    "released": [
+      "owners_brief",
+      "party_columns",
+      "phrase_search"
+    ]
+  },
+  "headline": "ALL GREEN"
+}
