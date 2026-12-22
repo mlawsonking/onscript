@@ -184,10 +184,10 @@ def main(argv):
             continue
         t = corpus.text_lower(r)
         nw = len(corpus.WORD_RE.findall(t))
-        if nw < 20:
-            continue
         if d < "2013-01-01":
-            pre2013.append((d[:4], bg))
+            pre2013.append((d[:4], bg, nw >= 20))
+            continue
+        if nw < 20:
             continue
         s = {"date": d, "wd": corpus.weekday(d), "half": half(d), "lane": corpus.lane(r),
              "party": p, "bg": bg, "nw": nw,
@@ -202,12 +202,17 @@ def main(argv):
     dr = [s for s in stmts if s["party"] in "DR"]
     put("denominator.all_party", len(stmts), "20+ words, bioguide and any party, 2013-01-01..2026-07-09")
     put("denominator.D_R", len(dr), "ALT: same, D and R only")
-    put("pre2013.releases", len(pre2013), "2001-2012, 20+ words, bioguide and party")
-    offices_by_year = defaultdict(set)
-    for y, bg in pre2013:
-        offices_by_year[y].add(bg)
-    put("pre2013.max_offices_any_year", max(len(v) for v in offices_by_year.values()))
-    put("pre2013.distinct_offices", len({bg for _, bg in pre2013}))
+    # The registration's span note counts the 2001-2012 press lane as "2,321 statements across
+    # 12 distinct offices" with no length condition; the essay restates it. Primary = that
+    # population (bioguide and party, any length); ALT adds the 20-word condition.
+    put("pre2013.releases", len(pre2013), "2001-2012, bioguide and party, any length")
+    put("pre2013.ALT_20words.releases", sum(1 for x in pre2013 if x[2]), "ALT: 20+ words")
+    for lab, rows in (("", pre2013), ("ALT_20words.", [x for x in pre2013 if x[2]])):
+        offices_by_year = defaultdict(set)
+        for y, bg, _ in rows:
+            offices_by_year[y].add(bg)
+        put(f"pre2013.{lab}max_offices_any_year", max(len(v) for v in offices_by_year.values()))
+        put(f"pre2013.{lab}distinct_offices", len({x[1] for x in rows}))
 
     res = {}
     for H in "AB":
@@ -259,12 +264,16 @@ def main(argv):
             qr.append(ratio(day_table(sub, H))[0])
         put(f"{H}.core.len_quartile.min", round(min(qr), 4), "within-length-quartile Friday ratios")
         put(f"{H}.core.len_quartile.max", round(max(qr), 4))
-        # single lane per half: A legacy, B scraper
-        ln = "legacy" if H == "A" else "scraper"
-        other = [s for s in hs if s["lane"] != ln]
+        # single lane per half: A legacy; B the scraped lane. Until 2026-07-27 the scraped lane
+        # held page_html too (provenance-seam essay), and the essay's "25,491 releases from our
+        # scraper" in half A is exactly scraper + page_html, so scraped = scraper + page_html.
+        ln = "legacy" if H == "A" else "scraped"
+        lanes_in = ("legacy",) if H == "A" else ("scraper", "page_html")
+        other = [s for s in hs if s["lane"] not in lanes_in]
         put(f"{H}.other_lane_rows", len(other), f"rows in half {H} not in lane {ln}")
-        put(f"{H}.other_lane_rows.scraper", sum(1 for s in other if s["lane"] == "scraper"))
-        lane_days = day_table([s for s in hs if s["lane"] == ln], H)
+        for o in ("legacy", "scraper", "page_html"):
+            put(f"{H}.other_lane_rows.{o}", sum(1 for s in other if s["lane"] == o))
+        lane_days = day_table([s for s in hs if s["lane"] in lanes_in], H)
         put(f"{H}.lane_{ln}.core.ratio", round(ratio(lane_days)[0], 4))
         llo, lhi = boot(lane_days)
         put(f"{H}.lane_{ln}.core.ci_lo", round(llo, 4))
@@ -286,22 +295,25 @@ def main(argv):
         put(f"{H}.core.dedup.ratio",
             round(ratio(day_table([s for s in collapsed if s["half"] == H], H))[0], 4))
 
-    # leave one form out
+    # leave one form out: re-match only the statements that had a core hit, then adjust the
+    # half's per-day totals by the change (a removed form cannot create hits elsewhere)
     for H in "AB":
         hs, days = res[H]
-        idx = [i for i, s in enumerate(stmts) if s["half"] == H and i in hit_texts]
+        base = {}
+        for s in hs:
+            if s["wd"] < 5:
+                d = base.setdefault(s["date"], {"wd": s["wd"], "n": 0, "core": 0})
+                d["n"] += 1
+                d["core"] += s["core"]
+        idx = [i for i in hit_texts if stmts[i]["half"] == H and stmts[i]["wd"] < 5]
         vals = []
         for f in core_forms:
             rxf = rx([x for x in core_forms if x != f])
-            adj = {i: len(rxf.findall(hit_texts[i])) for i in idx}
-            sub = []
-            for i, s in enumerate(stmts):
-                if s["half"] != H:
-                    continue
-                if i in adj:
-                    s = dict(s, core=adj[i])
-                sub.append(s)
-            vals.append(ratio(day_table(sub, H))[0])
+            adj = {k: dict(v) for k, v in base.items()}
+            for i in idx:
+                s = stmts[i]
+                adj[s["date"]]["core"] += len(rxf.findall(hit_texts[i])) - s["core"]
+            vals.append(ratio(list(adj.values()))[0])
         put(f"{H}.core.loo.min", round(min(vals), 4), f"{len(vals)} leave-one-form-out ratios")
         put(f"{H}.core.loo.max", round(max(vals), 4))
 

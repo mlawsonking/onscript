@@ -14,9 +14,11 @@ What this script recomputes from the monthly files (legacy lane, July snapshot):
   receipts   for the four receipt phrases: use dates (any party), the burst holding the
              printed peak day (a burst ends when the phrase goes unused more than 14 days),
              its start, the peak-day count for the leading party, ignition width and lifespan
-Peak-day count: the essay counts distinct source units, a joint release once. Here a unit is
-a distinct normalized text among the leading party's records that day (a joint release sent
-by several offices has one text); distinct offices (bioguide ids) are printed as ALT.
+Peak-day count: the essay's sentences say "offices"; its estimator counts distinct source
+units with a joint release once, through the project unit key, which needs the member roster
+(not available here). This script prints distinct offices (bioguide ids) as the primary value
+and distinct release texts as ALT. Where a joint release was sent by several offices, the unit
+count can be lower than the office count.
 
 Run: C:/ProgramData/miniconda3/python.exe -I scripts/audit_b/essay_great_intensification.py [--json OUT]
 About 3 minutes.
@@ -97,11 +99,12 @@ def main(argv):
         for d, p, bg, nt in idx.hits[ph]:
             if p == party:
                 units[d].add(nt)
-        top = max(run, key=lambda d: len(units.get(d, ())))
+        top = max(run, key=lambda d: per_day.get(d, 0))
         put(f"receipt.{k}.start", run[0])
-        put(f"receipt.{k}.peak_day", top, "day of most units of the leading party in the burst")
-        put(f"receipt.{k}.peak_units", len(units.get(peak, ())), f"{party} distinct texts on {peak}")
-        put(f"receipt.{k}.ALT_peak_offices", per_day.get(peak, 0), f"{party} offices on {peak}")
+        put(f"receipt.{k}.peak_day", top, "day of most offices of the leading party in the burst")
+        put(f"receipt.{k}.peak_offices", per_day.get(peak, 0), f"{party} offices on {peak}")
+        put(f"receipt.{k}.ALT_peak_distinct_texts", len(units.get(peak, ())),
+            f"{party} distinct release texts on {peak}")
         put(f"receipt.{k}.ignition_days", (date.fromisoformat(peak) - date.fromisoformat(run[0])).days)
         put(f"receipt.{k}.lifespan_days", (date.fromisoformat(run[-1]) - date.fromisoformat(run[0])).days)
 

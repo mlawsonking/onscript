@@ -11,6 +11,7 @@ exactly one bucket, decided in this order by run_all.py:
 FIG entries: (script, key or list of keys to sum, options). Options:
   tol=x      absolute tolerance, used for resampling statistics instead of the rounding rule
   approx=1   the essay says "about"; matches when the value rounds to the printed integer
+  rate=1     a ratio printed as an integer; matches when it rounds to it
   basis=...  "registration" when the check is against the registration file, "day-records"
              when the stated source is the committed day records, not the monthly files
 Matching rule otherwise: counts exact; a printed decimal matches when the recomputed value
@@ -82,15 +83,15 @@ f(E, "body[10]", 17, S, ["max_party_ratio"])  # computed in run_all from the fou
 f(E, "body[10]", 24, S, "A.holiday.placebo_min_per100", tol=BOOT)
 f(E, "body[10]", 25, S, "A.holiday.placebo_max_per100", tol=BOOT)
 f(E, "body[10]", 26, S, "A.holiday.placebo_share_beating_pct", tol=2.0)
-f(E, "body[11]", 1, S, "A.other_lane_rows.scraper")
+f(E, "body[11]", 1, S, "A.other_lane_rows")  # scraped = scraper + page_html
 f(E, "body[11]", 4, S, "A.lane_legacy.core.ratio")
 f(E, "body[11]", 5, S, "A.lane_legacy.core.ci_lo", tol=BOOT)
 f(E, "body[11]", 6, S, "A.lane_legacy.core.ci_hi", tol=BOOT)
-f(E, "body[11]", 8, S, "B.lane_scraper.core.ratio")
-f(E, "body[11]", 9, S, "B.lane_scraper.core.ci_lo", tol=BOOT)
-f(E, "body[11]", 10, S, "B.lane_scraper.core.ci_hi", tol=BOOT)
+f(E, "body[11]", 8, S, "B.lane_scraped.core.ratio")
+f(E, "body[11]", 9, S, "B.lane_scraped.core.ci_lo", tol=BOOT)
+f(E, "body[11]", 10, S, "B.lane_scraped.core.ci_hi", tol=BOOT)
 f(E, "body[11]", 11, S, "A.lane_legacy.pos.ratio")
-f(E, "body[11]", 12, S, "B.lane_scraper.pos.ratio")
+f(E, "body[11]", 12, S, "B.lane_scraped.pos.ratio")
 f(E, "body[17]", 6, S, "A.core.len_quartile.min")
 f(E, "body[17]", 7, S, "A.core.len_quartile.max")
 for fld, ns in (("figures[0].alt", (1, 2, 4, 5, 6, 7)),):
@@ -192,11 +193,11 @@ for fld, n, k in (("body[2]", 1, "mirror.files"), ("provenance.seam evidence", 1
                   ("body[13]", 3, "c117.legacy_records"),
                   ("figures[0].caption", 3, "legacy.2020-12.records"),
                   ("figures[0].caption", 5, "legacy.2021-01-01..03.records")):
-    f(E, fld, n, S, k)
+    f(E, fld, n, S, k, **({"rate": 1} if k.endswith("records_per_office") else {}))
 for fld in ("body[6]", "receipts[8].note"):
     n0 = 2 if fld == "body[6]" else 1
     f(E, fld, n0, S, "halfA.legacy_share_pct", approx=1)
-    f(E, fld, n0 + 1, S, "halfB.scraper_share_pct", approx=1)
+    f(E, fld, n0 + 1, S, "halfB.scraped_share_pct", approx=1)
 E2 = "svg:p8-seam-lanes"
 f(E2, "text[15]", 1, S, "mirror.files")
 f(E2, "text[15]", 2, S, "page_html.monthly_max_2017_2022")
@@ -228,7 +229,7 @@ for fld, n_ign, n_cnt, ph in (("body[19]", 3, 4, "the_employer_mandate"),
                               ("body[21]", 4, 5, "an_additional_13_weeks_of"),
                               ("body[22]", 3, 4, "nomination_of_judge")):
     f(E, fld, n_ign, S, f"receipt.{ph}.ignition_days")
-    f(E, fld, n_cnt, S, f"receipt.{ph}.peak_units")
+    f(E, fld, n_cnt, S, f"receipt.{ph}.peak_offices")
 f(E, "body[19]", 5, S, "receipt.the_employer_mandate.lifespan_days")
 for i in range(12):
     ph = ("the_employer_mandate" if i < 3 else "50th_anniversary_of_the_march_on" if i < 6
@@ -277,7 +278,6 @@ nf("svg:s19-weekly-overlap", "text[16]", (1,), "Congress number (label)")
 
 # ------------------------------------------------------------------ graveyard-2026
 E, S = "graveyard-2026", "graveyard"
-f(E, "body[6]", 21, S, "s37.senate_offices_legacy_2013_2016")
 f(E, "body[9]", 12, S, "s110a.valid_years")
 f(E, "body[9]", 11, S, ["s110a.need"])  # ceil(0.9 n), computed in run_all
 f(E, "body[9]", 13, S, "s110a.years_support")
@@ -341,6 +341,12 @@ nf("svg:p7-daily-statements", "text[17]", (1,), "lane label (Lane 1)")
 
 # ------------------------------------------------------------------ cannot recompute
 LOST = "the per-lane phrase shards and the phrase ledger were lost with the 2026-11-30 drive failure"
+CANT_ID: dict[str, str] = {
+    "graveyard-2026|body[6]|21": "Senate offices in the legacy lane 2013-2016: the mirror's member.chamber "
+    "field is not reliable (audit B checker found a House member's record labelled Senate; the field "
+    "gives 1 office, a lookup on any record gives 247); the S3.7 count used the date-effective roster, "
+    "which is not on disk",
+}
 CANT: list[tuple[str, str, str]] = [
     # (essay, field regex, reason)
     ("friday-night-dump", r".*", "UNMAPPED"),
