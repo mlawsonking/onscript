@@ -26,29 +26,41 @@ the later step of rebuilding derived data from them (see "After the restore").
 
 ## Restore on Windows (stock PowerShell)
 
-Open PowerShell in the `_restore-tools` folder of the backup location and run (one line):
+Open a NEW Windows PowerShell window (Start menu, "Windows PowerShell"; not a PowerShell 7 window),
+go to the `_restore-tools` folder of the backup location, and run (one line):
 
     powershell -NoProfile -ExecutionPolicy Bypass -File .\Restore-OnScriptBackup.ps1 -KeyFile C:\path\daily-backup.key -OutDir C:\restore-here
 
-It picks the newest set (add `-Date 2026-12-21` for another), runs the full check, decrypts, and
-prints each restored file's size and SHA-256. The output folder then holds `raw.tar.gz`,
-`state.tar.gz` and their `.sha256` files, byte-identical to what the release published that day.
+It picks the newest dated set (add `-Date 2026-12-21` for another), runs the full check, decrypts,
+and prints each restored file's size and SHA-256. The output folder then holds `raw.tar.gz`,
+`state.tar.gz` and a `.sha256` file for each, byte-identical to what the release published that day.
 `-VerifyOnly` checks every set and writes nothing. If the set is elsewhere, add `-BackupRoot`.
 
-Exit code 0 means restored and verified. Anything else means nothing trustworthy was written; the
-message names the file and the problem ("WRONG KEY" means the key does not belong to this set).
+It prints nothing while it works. Measured on 2026-12-22 for one 0.36 GB set: about 1 minute on an
+idle desktop, about 3.5 minutes on a busy one; `-VerifyOnly` about 50 seconds per set.
+
+Exit codes: 0 restored and verified; 1 a check or decryption failed and nothing trustworthy was
+written; 2 bad arguments, no dated sets found, or a non-empty output folder. The message names the
+file and the problem. "WRONG KEY (or an altered MANIFEST.json)" means the key id recorded in the set
+is not the key given. If the NEWEST folder is an interrupted or damaged copy, name an older good set
+with `-Date`; `-VerifyOnly` lists which sets pass.
 
 ## Restore with openssl (macOS, Linux, Git Bash)
 
-    cd 2026-12-21
+    set -e                           # stop at the first failure
+    cd 2026-12-21                    # Git Bash on Windows: cd /d/Backups/OnScript-daily/2026-12-21
     sha256sum -c SHA256SUMS          # macOS: shasum -a 256 -c SHA256SUMS
+    openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -pass file:$HOME/daily-backup.key -in MANIFEST.json.enc | cmp - MANIFEST.json
     for f in raw.tar.gz state.tar.gz; do
-      openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -pass file:/path/daily-backup.key -in $f.enc -out /restore/$f
+      openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -pass file:$HOME/daily-backup.key -in $f.enc -out ~/restore/$f
     done
-    sha256sum /restore/*.tar.gz      # compare with "sha256" in MANIFEST.json
+    sha256sum ~/restore/*.tar.gz     # each MUST equal its "sha256" in MANIFEST.json
 
-This path checks the ciphertext against `SHA256SUMS` and the plaintext against `MANIFEST.json`, but
-not `MANIFEST.json` against its encrypted copy; the PowerShell script does all three.
+The `cmp` line proves `MANIFEST.json` was written by the key holder: without it, someone who swaps
+`SHA256SUMS` and edits `MANIFEST.json` consistently can pass the other checks. The last comparison
+is by eye: skip it and a damaged file can go unnoticed. A wrong key makes openssl print "bad
+decrypt" and still leave a garbage output file; `set -e` stops the loop there, and that file must be
+deleted. The PowerShell script does all of this itself.
 
 ## What the checks catch
 

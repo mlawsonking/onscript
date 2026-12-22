@@ -180,7 +180,7 @@ Check (-not (Test-Path (Join-Path $j.s.Primary '2027-01-04'))) 'no dated folder 
 New-FakeRelease $j.s.SourceDir 'recovered'
 Remove-Item (Join-Path $j.s.SourceDir 'raw.tar.gz')
 $r = Run-Job $j '2027-01-04'
-Check ($r.code -ne 0 -and (Same (Sets $j.s.Primary) $n0)) 'a failed download: non-zero exit, nothing made or pruned'
+Check ($r.code -eq 20 -and $r.status.step -eq 'download' -and (Same (Sets $j.s.Primary) $n0)) 'a failed download: exit 20, STATUS failed at download, nothing made or pruned'
 New-FakeRelease $j.s.SourceDir 'recovered'
 $r = Run-Job $j '2027-01-04'
 Check ($r.code -eq 0 -and (Sets $j.s.Primary) -contains '2027-01-04') 'the next good run recovers'
@@ -210,10 +210,35 @@ Remove-Item $secondPath -Recurse -Force; Set-Content $secondPath 'a file where t
 $r = Run-Job $j4 '2026-12-02'
 Check ($r.code -eq 40 -and $r.status.step -eq 'second-copy' -and (Sets $j4.s.Primary) -contains '2026-12-02') 'second copy unreachable: exit 40, STATUS failed, primary still made'
 
+# Retention runs only on real sets, so build them (fast: small files, 1,000 iterations).
+function Add-Sets([string]$root, [string[]]$dates) {
+    foreach ($d in $dates) { $rs = Join-Path $Work "rel-$d"; if (-not (Test-Path $rs)) { New-FakeRelease $rs $d }; New-BackupSet -SourceDir $rs -SetDir (Join-Path $root $d) -Date $d -Passphrase $pass -Iterations $ITER | Out-Null }
+}
 $j5 = New-Job 'cap' @{ MaxDeletesPerRun = 2 }
-foreach ($d in (Days '2026-10-01' 20)) { New-Item -ItemType Directory -Force (Join-Path $j5.s.Primary $d) | Out-Null }
+Add-Sets $j5.s.Primary (Days '2026-10-01' 20)
 $r = Run-Job $j5 '2026-10-21'
 Check ($r.code -eq 0 -and $r.status.primary.deleted.Count -eq 2 -and $r.status.primary.deferred.Count -gt 0) 'deletions per run are capped and the rest deferred, with a warning'
+
+# Review findings (independent checker, 2026-12-22), each now a test:
+$j7 = New-Job 'order' $null
+Add-Sets $j7.s.Primary (Days '2026-10-01' 20)
+$p0 = Sets $j7.s.Primary
+Set-Content $j7.s.SecondCopy.path 'a file where the folder should be'
+$r = Run-Job $j7 '2026-10-21'
+Check ($r.code -eq 40 -and (Same (Sets $j7.s.Primary) ($p0 + '2026-10-21'))) 'second copy fails: the primary is NOT pruned either (second copy now precedes all pruning)'
+$j8 = New-Job 'future' $null
+Add-Sets $j8.s.SecondCopy.path (Days '2026-10-01' 18)
+Add-Sets $j8.s.SecondCopy.path @('2027-06-01')
+$s0 = Sets $j8.s.SecondCopy.path
+$r = Run-Job $j8 '2026-10-21'
+Check ($r.code -eq 50 -and $r.status.step -eq 'prune-second-copy' -and (Same (Sets $j8.s.SecondCopy.path) (@($s0 + '2026-10-21') | Sort-Object))) 'a future-dated set on the second copy refuses its prune (exit 50) and deletes nothing there'
+$j9 = New-Job 'damaged' @{ MaxDeletesPerRun = 20 }
+Add-Sets $j9.s.Primary (Days '2026-10-01' 20)
+Flip (Join-Path $j9.s.Primary '2026-10-20\raw.tar.gz.enc') 77
+$r = Run-Job $j9 '2026-10-21'
+$kept = Sets $j9.s.Primary
+Check ($r.code -eq 0 -and $kept -contains '2026-10-20' -and $kept -contains '2026-10-07' -and $kept -notcontains '2026-10-06' -and $kept.Count -eq 15) 'a damaged older set is left in place, not counted: one more good set is kept in its stead'
+Check (@($r.status.warnings | Where-Object { $_ -match 'damaged set\(s\) left in place.*2026-10-20' }).Count -eq 1) 'the damaged set is reported in STATUS warnings'
 
 if ($isWin -and -not $Quick) {
     Write-Output "== second copy over (fake) SSH =="

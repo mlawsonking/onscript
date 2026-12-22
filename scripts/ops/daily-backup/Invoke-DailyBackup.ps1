@@ -109,7 +109,10 @@ try {
             New-Item -ItemType Directory -Force -Path $src | Out-Null
             foreach ($f in $files) {
                 $out = Join-Path $src $f
-                if ($S.SourceDir) { Copy-Item -LiteralPath (Join-Path $S.SourceDir $f) -Destination $out -ErrorAction Stop }
+                if ($S.SourceDir) {
+                    try { Copy-Item -LiteralPath (Join-Path $S.SourceDir $f) -Destination $out -ErrorAction Stop }
+                    catch { Fail 'download' 20 "copy of $f from the source folder failed" }
+                }
                 else {
                     $url = "https://github.com/$($S.Repo)/releases/download/$($S.Tag)/$f"
                     & curl.exe --fail --location --silent --show-error --retry 4 --retry-delay 15 --output "$out" $url
@@ -175,17 +178,7 @@ try {
     }
     Send-ToolsToLocation $primary $toolStage
 
-    # ---- prune the primary (it holds a verified set for today) --------------------------------
-    $state.step = 'prune-primary'
-    try { $pr = Invoke-LocationPrune $primary $Today ([int]$S.KeepDaily) ([int]$S.KeepMonthly) ([int]$S.MaxDeletesPerRun) }
-    catch { Fail 'prune-primary' 50 $_.Exception.Message }
-    $state.primary = [ordered]@{ path = $S.Primary; sets = $pr.kept.Count; kept = $pr.kept; deleted = $pr.deleted; deferred = $pr.deferred }
-    if ($pr.deleted.Count) { Log "primary: pruned $($pr.deleted -join ', ')" }
-    if ($pr.deferred.Count) { $state.warnings += "primary: $($pr.deferred.Count) set(s) past retention left for later runs (cap $($S.MaxDeletesPerRun) per run)" }
-    $badSets = @(Get-ChildItem -LiteralPath $S.Primary -Directory | Where-Object { $_.Name -like '*.bad-*' } | ForEach-Object Name)
-    if ($badSets.Count) { $state.warnings += "sets kept aside after failing verification: $($badSets -join ', ')" }
-
-    # ---- second copy --------------------------------------------------------------------------
+    # ---- second copy, BEFORE any pruning at either location (review 2026-12-22) ----------------
     if (-not $second) { $state.warnings += 'no second copy is configured'; }
     else {
         $state.step = 'second-copy'
@@ -202,11 +195,25 @@ try {
             if (-not $rc.ok) { throw ("second copy failed verification: " + ($rc.problems -join '; ')) }
             Send-ToolsToLocation $second $toolStage
         } catch { Fail 'second-copy' 40 $_.Exception.Message }
+    }
+
+    # ---- prune, only now that every location holds a verified set for today --------------------
+    $state.step = 'prune-primary'
+    try { $pr = Invoke-LocationPrune $primary $Today ([int]$S.KeepDaily) ([int]$S.KeepMonthly) ([int]$S.MaxDeletesPerRun) }
+    catch { Fail 'prune-primary' 50 $_.Exception.Message }
+    $state.primary = [ordered]@{ path = $S.Primary; sets = $pr.kept.Count; kept = $pr.kept; deleted = $pr.deleted; deferred = $pr.deferred; damaged = $pr.damaged }
+    if ($pr.deleted.Count) { Log "primary: pruned $($pr.deleted -join ', ')" }
+    if ($pr.damaged.Count) { $state.warnings += "primary: damaged set(s) left in place and not counted toward retention: $($pr.damaged -join ', ')" }
+    if ($pr.deferred.Count) { $state.warnings += "primary: $($pr.deferred.Count) set(s) past retention left for later runs (cap $($S.MaxDeletesPerRun) per run)" }
+    $badSets = @(Get-ChildItem -LiteralPath $S.Primary -Directory | Where-Object { $_.Name -like '*.bad-*' } | ForEach-Object Name)
+    if ($badSets.Count) { $state.warnings += "sets kept aside after failing verification (never deleted automatically): $($badSets -join ', ')" }
+    if ($second) {
         $state.step = 'prune-second-copy'
         try { $sr = Invoke-LocationPrune $second $Today ([int]$S.KeepDaily) ([int]$S.KeepMonthly) ([int]$S.MaxDeletesPerRun) }
         catch { Fail 'prune-second-copy' 50 $_.Exception.Message }
-        $state.second_copy = [ordered]@{ kind = $second.kind; path = $second.path; sets = $sr.kept.Count; kept = $sr.kept; deleted = $sr.deleted; deferred = $sr.deferred }
+        $state.second_copy = [ordered]@{ kind = $second.kind; path = $second.path; sets = $sr.kept.Count; kept = $sr.kept; deleted = $sr.deleted; deferred = $sr.deferred; damaged = $sr.damaged }
         if ($sr.deleted.Count) { Log "second copy: pruned $($sr.deleted -join ', ')" }
+        if ($sr.damaged.Count) { $state.warnings += "second copy: damaged set(s) left in place and not counted toward retention: $($sr.damaged -join ', ')" }
     }
     Remove-Item -LiteralPath $toolStage -Recurse -Force -ErrorAction SilentlyContinue
 

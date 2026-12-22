@@ -29,6 +29,7 @@ $script:Assets = @('raw.tar.gz', 'state.tar.gz')
 $script:SetFiles = @('raw.tar.gz.enc', 'state.tar.gz.enc', 'MANIFEST.json', 'MANIFEST.json.enc')
 $script:Utf8 = New-Object System.Text.UTF8Encoding($false)
 $script:DatePattern = '^\d{4}-\d{2}-\d{2}$'
+$script:CheckedOk = @()
 
 # ----------------------------------------------------------------------------------------------
 # Small helpers
@@ -279,7 +280,7 @@ function Test-BackupCopy {
     }
     if ($Passphrase -and $manifest -and $problems.Count -eq 0) {
         if ($manifest.encryption.key_id -ne (Get-KeyId $Passphrase)) {
-            $problems.Add("WRONG KEY: this set was written with key id $($manifest.encryption.key_id), the key given has a different id")
+            $problems.Add("WRONG KEY (or an altered MANIFEST.json): this set records key id $($manifest.encryption.key_id) and the key given has a different id")
             return (& $result $problems)
         }
         $iter = [int]$manifest.encryption.iterations
@@ -471,18 +472,38 @@ function Remove-LocationSet($Loc, [string]$Date) {
 }
 
 function Invoke-LocationPrune($Loc, [string]$Today, [int]$KeepDaily, [int]$KeepMonthly, [int]$MaxDeletes) {
-    <# Called only after this location holds a verified set for $Today. #>
-    $sets = Get-LocationSets $Loc
+    <# Called only after this location holds a verified set for $Today.
+       Two guards from the independent review (2026-12-22):
+       - a set dated after $Today (clock jumped, or a stray folder) would take a daily and a monthly
+         slot and evict good copies, so its presence refuses the prune at EVERY location;
+       - a damaged older set must not count toward 14 + 12 in place of a good one, so every set the
+         plan would keep is checked (keyless: checksums on that location's own disk) and a set that
+         fails is left in place, reported, and not counted; the plan is then recomputed. #>
+    $sets = @(Get-LocationSets $Loc)
     if ($sets -notcontains $Today) { throw "prune refused: no set for $Today at this location" }
-    $plan = Get-RetentionPlan -Dates $sets -KeepDaily $KeepDaily -KeepMonthly $KeepMonthly
+    $future = @($sets | Where-Object { $_ -gt $Today })
+    if ($future.Count) { throw "prune refused: set(s) dated after $Today exist ($($future -join ', ')); check the clock" }
+    $damaged = @()
+    while ($true) {
+        $plan = Get-RetentionPlan -Dates @($sets | Where-Object { $damaged -notcontains $_ }) -KeepDaily $KeepDaily -KeepMonthly $KeepMonthly
+        $newlyBad = @()
+        foreach ($d in $plan.keep) {
+            if ($d -eq $Today -or $script:CheckedOk -contains "$($Loc.path)|$d") { continue }
+            $chk = Test-LocationSet $Loc $d $null
+            if ($chk.ok) { $script:CheckedOk += "$($Loc.path)|$d" } else { $newlyBad += $d }
+        }
+        if (-not $newlyBad.Count) { break }
+        $damaged += $newlyBad
+    }
     if ($plan.keep -notcontains $Today) { throw "prune refused: retention would not keep today's set" }
     $deleted = @(); $deferred = @()
     foreach ($d in @($plan.prune | Sort-Object)) {
+        if ($damaged -contains $d) { continue }
         if ($deleted.Count -ge $MaxDeletes) { $deferred += $d; continue }
         Remove-LocationSet $Loc $d
         $deleted += $d
     }
-    return @{ kept = @($plan.keep); deleted = $deleted; deferred = $deferred }
+    return @{ kept = @($plan.keep); deleted = $deleted; deferred = $deferred; damaged = $damaged }
 }
 
 Export-ModuleMember -Function Get-Sha256Hex, Read-Passphrase, Get-KeyId, New-RandomPassphrase,
