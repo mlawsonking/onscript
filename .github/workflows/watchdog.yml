@@ -169,10 +169,10 @@ jobs:
 
       # Art. XVI, applied to this workflow too: covers an import-time death, a gh api outage, or a
       # bad checkout. Distinct title from the probe's own page so the two are never confused.
-      # Audit C: fires only when the ledger above could not page (a bad checkout, a GitHub API
-      # outage, an undeliverable page), so a broken watchdog is paged once, not twice.
+      # Audit C review: left unconditional on purpose. A failed watchdog may page twice (ledger and
+      # dead-man); a duplicate page is cheaper than a safety net that depends on the new ledger.
       - name: Dead-man — the watchdog itself failed
-        if: failure() && steps.ledger.outcome != 'success'
+        if: failure()
         run: |
           curl -fsS -m 10 \
             -H "Title: OnScript WATCHDOG ITSELF FAILED" \

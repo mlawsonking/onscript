@@ -61,17 +61,14 @@ def test_the_comment_names_the_task_the_blind_spot_and_the_activation_act():
 
 
 def test_the_dead_man_still_runs_after_the_heartbeat():
-    """Audit C changed the dead-man's condition from `failure()` to `failure() && the incident
-    ledger did not succeed`: the ledger now pages for a failed watchdog job (and repeats daily
-    until acknowledged), so the unconditional dead-man would page twice for one failure. The
-    dead-man must still exist, still come after the heartbeat AND the ledger, and still fire on
-    every failure the ledger could not page for."""
+    """The dead-man stays unconditional (`if: failure()`), as before Audit C. The incident
+    ledger added by Audit C pages too, so one failure may page twice; that is accepted."""
     text = _text()
     assert text.index("- name: External heartbeat") < text.index("- name: Dead-man")
     assert text.index("- name: Incident ledger") < text.index("- name: Dead-man")
     dead_man = _step("Dead-man")
-    assert re.search(r"(?m)^\s+if: failure\(\) && steps\.ledger\.outcome != 'success'\s*$", dead_man), (
-        "the dead-man must fire whenever the job failed and the ledger could not page")
+    assert re.search(r"(?m)^\s+if: failure\(\)\s*$", dead_man), (
+        "the heartbeat must not have displaced the watchdog's own dead-man")
     ledger = _step("Incident ledger")
     assert re.search(r"(?m)^\s+id: ledger\s*$", ledger)
     assert re.search(r"(?m)^\s+if: always\(\)\s*$", ledger), "the ledger must judge failed runs too"
