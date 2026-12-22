@@ -84,6 +84,10 @@ jobs:
       # commit step below is what records it, so a restore problem must never cost either. If the
       # restore does not land, site.py logs ROSTER EMPTY and renders exactly what it renders today.
       - name: Restore reference state written by RUN A and RUN B
+        # The threads are already live here and their manifest is not committed yet. The fetch retries
+        # three times, so without a limit a stalled download runs into the job's own 20 minutes, and
+        # a cancelled job neither commits the manifest nor reaches the dead-man.
+        timeout-minutes: 8
         continue-on-error: true
         run: |
           mkdir -p data/state data/raw data/reference
