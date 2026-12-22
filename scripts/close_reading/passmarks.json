@@ -1,0 +1,25 @@
+{
+ "set_on": "2026-12-22, before any statement was read",
+ "applies_to": "pilot; the full run keeps every mark and tightens party_gap to 2 points",
+ "marks": {
+  "agreement_alpha_min": 0.80,
+  "found_by_both_f1_min": 0.80,
+  "opposite_direction_max": 0.01,
+  "party_gap_points_max": 5.0,
+  "chamber_gap_points_max": 5.0,
+  "gap_interval_must_include_zero": true,
+  "party_cue_excess_change_points_max": 2.0,
+  "labels_dropped_for_quote_max": 0.02,
+  "traps_right_min": 0.95,
+  "injection_trap_must_be_right": true,
+  "michael_agrees_min": "54 of 60"
+ },
+ "definitions": {
+  "agreement_alpha": "Krippendorff's alpha, nominal, five answers (supports, opposes, mixed, unclear, not addressed), over every statement x question pair read by both A and B",
+  "found_by_both_f1": "2 x positions found by both readers / (positions found by A + positions found by B), direction ignored",
+  "opposite_direction": "pairs where one reader says supports and the other opposes / pairs where both found a position",
+  "party_gap": "share of statements where A and B differ on any listed question, Democrats minus Republicans, in points, with a 95% Newcombe interval",
+  "party_cue_excess_change": "share of statements whose positions change when the stated party is flipped (T versus F), minus the share that change between two readings with no party stated (A versus B), same statements"
+ },
+ "if_a_mark_fails": "No full run. Rewrite the rules once, retire these statements, and run a second pilot on new ones. A question that fails alone can be removed instead. If the second pilot also fails, stop and report that Claude can't label this reliably. A mark is never lowered."
+}
