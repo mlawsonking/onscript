@@ -190,6 +190,21 @@ WITHOUT_SALT_NOTE = (
     "be recovered."
 )
 
+# The methodology's prompt section. P1's half is chosen by extract.MODEL_EXTRACTION_IN_USE.
+PROMPTS_IN_USE_NOTE = (
+    "P2 and P3 are the exact prompts the composite voice runs on, versioned and public."
+)
+P1_IN_USE_NOTE = "P1 is the exact prompt the extraction step runs on."
+P1_NOT_IN_USE_NOTE = (
+    "P1 is not in use. It was written for a model extraction step that has never run: the fragments "
+    "and topic tags on this site are chosen by deterministic code."
+)
+VOICE_COST_NOTE = (
+    "A day costs nothing only when the model is not called. When the model is called and its text "
+    "fails a publication check, the page shows the deterministic line and the call is still paid for "
+    "and counted here."
+)
+
 BETA_LABEL = "Public beta measurement instrument"
 BETA_LABEL_ENV = "ONSCRIPT_BETA_LABEL_ENABLED"
 

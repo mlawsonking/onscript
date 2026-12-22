@@ -33,7 +33,7 @@ from pathlib import Path
 # Make ``from pipeline import config`` work when run as a script.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline import (boilerplate, build, config, contracts, corrections, denominators, distill,
-                      eligibility, nomenclature, privacy,
+                      eligibility, extract, nomenclature, privacy,
                       public_strings, roster, status_exports, surges, util, verify)  # noqa: E402
 from pipeline.phrase_window import public_phrase_window  # noqa: E402
 
@@ -2739,8 +2739,8 @@ def phrase_page_body(pdata, depth=1, evidence=None):
     parts.append(phrase_evidence_body(pdata, evidence=evidence))
 
     parts.append(
-        f'<p class="muted"><small>Public Stage-1 phrase statistics begin {esc(config.STAGE1_EPOCH)}. '
-        'Coverage for the same window is shown on the '
+        f'<p class="muted"><small>Public Stage-1 phrase statistics begin {esc(config.STAGE1_EPOCH)}; the '
+        'corpus holds a few statements dated before that. Statement counts by year are on the '
         f'<a href="../methodology.html">Methodology</a> page. (The full-history &ldquo;Alexandria&rdquo; '
         "backfill to 2001 is staged for a later phase.)</small></p>"
     )
@@ -2886,7 +2886,7 @@ def methodology_body():
     # empty in production, which is the good outcome for symmetry.
     parts.append(f"<p><strong>{public_strings.LANE_TWO_POPULATION_NOTE}</strong></p>")
     parts.append(
-        f"<p><strong>Public phrase window.</strong> Stage-1 phrase statistics and coverage begin "
+        f"<p><strong>Public phrase window.</strong> Stage-1 phrase statistics begin "
         f"<strong>{esc(config.STAGE1_EPOCH)}</strong>. Earlier retained observations remain out of the public "
         "phrase views until the Archive and its lane disclosures are released.</p>"
     )
@@ -2954,23 +2954,24 @@ def methodology_body():
         parts.append('<dl class="kv">')
         for k in ("P1", "P2", "P3"):
             if psha.get(k):
-                parts.append(f'<dt>{esc(k)} prompt sha</dt><dd class="sha">{esc(psha.get(k))}</dd>')
+                unused = k == "P1" and not extract.MODEL_EXTRACTION_IN_USE
+                parts.append(f'<dt>{esc(k)} prompt sha{" (not in use)" if unused else ""}</dt><dd class="sha">{esc(psha.get(k))}</dd>')
         if tsha:
             parts.append(f'<dt>thresholds sha</dt><dd class="sha">{esc(tsha)}</dd>')
         parts.append(f'<dt>Lane-1 only</dt><dd>{esc(sym.get("lane1_only"))}</dd>')
         parts.append(f'<dt>Degraded</dt><dd>{esc(sym.get("degraded"))}</dd>')
         parts.append("</dl>")
         # Model-voice spend, made public (radical-transparency + a live budget monitor). The composite
-        # voice is a Sonnet call bounded by a $9 code ceiling and the $10 Console cap; on days it is the
-        # deterministic template instead, spend is $0.
+        # voice is a Sonnet call bounded by a $9 code ceiling and the $10 Console cap. A deterministic line
+        # is not proof of $0: a rejected model text was still billed (34 such days to 2026-12-20).
         _month = str(sym.get("day", ""))[:7]
         _cost = _load_json(DERIVED / "cost" / f"{_month}.json") if _month else None
         if isinstance(_cost, dict) and _cost.get("total_usd") is not None:
             parts.append(
                 f'<p class="muted" style="margin-top:12px"><small>Model-voice spend this month '
                 f'({esc(_month)}): <strong>${esc(format(float(_cost["total_usd"]), ".4f"))}</strong> — '
-                f'the composite is a Sonnet call bounded by a $9 code ceiling and a $10 hard cap; on '
-                f'deterministic-template days it is $0.</small></p>'
+                f'the composite is a Sonnet call bounded by a $9 code ceiling and a $10 hard cap. '
+                f'{esc(public_strings.VOICE_COST_NOTE)}</small></p>'
             )
     else:
         parts.append('<p class="muted">No symmetry audit is available yet.</p>')
@@ -2979,7 +2980,8 @@ def methodology_body():
     if coverage:
         parts.append("<h3>Corpus coverage by year</h3>")
         parts.append(
-            f'<p class="subhead">Per-year Lane-1 statement counts in the public phrase window beginning '
+            f'<p class="subhead">Every Lane-1 statement held, by year of publication. The counts cover whole '
+            f'years, so they include the few statements dated before the public phrase window begins on '
             f'{esc(config.STAGE1_EPOCH)}. Cross-era claims remain gated on coverage.</p>'
         )
         years = sorted(y for y in coverage.keys() if str(y) >= config.STAGE1_EPOCH[:4])
@@ -2996,9 +2998,12 @@ def methodology_body():
         parts.append('<div class="scroll"><table>' + f"<thead>{head}</thead><tbody>{''.join(body)}</tbody></table></div>")
 
     # (c) live prompt text, verbatim
-    parts.append("<h2>Live prompt text</h2>")
+    parts.append("<h2>Prompt text</h2>")
+    p1_in_use = extract.MODEL_EXTRACTION_IN_USE
     parts.append(
-        "<p>These are the exact prompts running in the pipeline, versioned and public. The distiller can only "
+        f"<p>{esc(public_strings.PROMPTS_IN_USE_NOTE)} "
+        f"{esc(public_strings.P1_IN_USE_NOTE if p1_in_use else public_strings.P1_NOT_IN_USE_NOTE)} "
+        "The distiller can only "
         "build from code-computed talking-point clusters and code-computed numbers; it cannot introduce a topic, "
         "claim, or number that the deterministic engine did not measure.</p>"
     )
@@ -3007,7 +3012,7 @@ def methodology_body():
     # re-hashes the displayed prompt gets the published value. Never hardcode versions here. §S7 (#8).
     from pipeline import llm as _llm
     prompt_files = [
-        ("P1 — fragment extraction", _llm._PROMPT_FILES["P1"]),
+        ("P1: fragment extraction" + ("" if p1_in_use else " (not in use)"), _llm._PROMPT_FILES["P1"]),
         ("P2 — Daily Line", _llm._PROMPT_FILES["P2"]),
         ("P3 — quiet day", _llm._PROMPT_FILES["P3"]),
     ]
@@ -3155,6 +3160,48 @@ def methodology_body():
     return "".join(parts)
 
 
+VOICE_SHARE_WINDOW_DAYS = 30
+
+
+def voice_share(days) -> dict:
+    """Whose text each party line on the day pages is, counted from the day records through the same
+    render-time corrections the pages apply:
+    {"through", "lines", "model", "withheld", "recent_days", "recent_lines", "recent_model"}."""
+    counted = []
+    for day, data in days:
+        if not has_daily_lines(data):
+            continue
+        shown = []
+        for party in config.COMPOSITE_PARTIES:
+            if not isinstance((data.get("daily_lines") or {}).get(party), dict):
+                continue
+            line, _tps, state = privacy_correct_line(party, data)
+            withheld = (state == "withheld" or not isinstance(line, dict)
+                        or distill.state_for_line(line) == "withheld_verifier_failure")
+            shown.append("withheld" if withheld else
+                         "model" if line.get("generator") in PRODUCTION_GENERATORS else "template")
+        counted.append((day, shown))
+    lines = [kind for _day, shown in counted for kind in shown]
+    recent = [kind for _day, shown in counted[-VOICE_SHARE_WINDOW_DAYS:] for kind in shown]
+    return {
+        "through": counted[-1][0] if counted else None,
+        "lines": len(lines), "model": lines.count("model"), "withheld": lines.count("withheld"),
+        "recent_days": len(counted[-VOICE_SHARE_WINDOW_DAYS:]),
+        "recent_lines": len(recent), "recent_model": recent.count("model"),
+    }
+
+
+def _voice_share_sentence(share: dict) -> str:
+    if not share["lines"]:
+        return ""
+    template = share["lines"] - share["model"] - share["withheld"]
+    return (f'Of the {share["lines"]} party lines on the day pages through {esc(share["through"])}, '
+            f'{share["model"]} ({round(100 * share["model"] / share["lines"])}%) are a language model&rsquo;s '
+            f'text, {template} are a fixed template&rsquo;s, and {share["withheld"]} are withheld. In the '
+            f'latest {share["recent_days"]} published days, {share["recent_model"]} of '
+            f'{share["recent_lines"]} are the model&rsquo;s. ')
+
+
 def about_body():
     parts = ["<h1>About OnScript</h1>"]
     parts.append(f'<p class="subhead">{esc(public_strings.PRODUCT_PROMISE)}</p>')
@@ -3248,9 +3295,12 @@ def about_body():
         f"instrument can be inspected. {esc(public_strings.WITHOUT_SALT_NOTE)}</p>"
     )
     parts.append(
-        '<div class="banner">Honest disclosure: the composite voice is live, but on rare degraded days a line may '
-        "use a <strong>deterministic fallback</strong>. Whenever that happens the day's page is plainly labeled; "
-        "the numbers, quotes, and receipts under every line are always real and verified.</div>"
+        '<div class="banner">Disclosure: the composite voice does not write every line. '
+        f"{_voice_share_sentence(voice_share(all_day_files()))}"
+        "The template is a <strong>deterministic fallback</strong> that code fills with the day's counts and "
+        "quotes. It is used when no phrase qualifies, when the model is not called, when the model's text fails "
+        "a publication check, and when a stored line no longer meets a current rule. Each day's page is plainly labeled with which one "
+        "wrote each line, and the same checks apply to both.</div>"
     )
     return "".join(parts)
 
@@ -4283,7 +4333,7 @@ def build_site():
     # ---- methodology.html ----
     (OUT / "methodology.html").write_text(
         page("OnScript · Methodology", methodology_body(), depth=0,
-             description="The two-lane model, the nightly symmetry audit, and the live prompt text.",
+             description="The two-lane model, the nightly symmetry audit, and the prompt text.",
              path="methodology.html"),
         encoding="utf-8",
     )
