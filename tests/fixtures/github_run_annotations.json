@@ -1,0 +1,158 @@
+{
+ "source": "GitHub REST API, mlawsonking/onscript, read 2026-12-22: /actions/runs, /actions/runs/{id}/jobs and /check-runs/{job id}/annotations. Fields not used here are left out; no value is edited.",
+ "runs": [
+  {
+   "id": 38092594390,
+   "path": ".github/workflows/collect.yml",
+   "event": "schedule",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-10-10T22:45:17Z",
+   "html_url": "https://github.com/mlawsonking/onscript/actions/runs/38092594390",
+   "jobs": [
+    {
+     "id": 114331912773,
+     "name": "collect",
+     "conclusion": "success",
+     "annotations": [
+      {
+       "path": ".github",
+       "start_line": 2,
+       "end_line": 2,
+       "annotation_level": "warning",
+       "title": "",
+       "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01, actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc, actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+       "raw_details": ""
+      },
+      {
+       "path": ".github",
+       "start_line": 1,
+       "end_line": 1,
+       "annotation_level": "notice",
+       "title": "",
+       "message": "\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\"",
+       "raw_details": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 38072261522,
+   "path": ".github/workflows/watchdog.yml",
+   "event": "schedule",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-10-10T17:34:01Z",
+   "html_url": "https://github.com/mlawsonking/onscript/actions/runs/38072261522",
+   "jobs": [
+    {
+     "id": 114271930208,
+     "name": "watchdog",
+     "conclusion": "success",
+     "annotations": [
+      {
+       "path": ".github",
+       "start_line": 2,
+       "end_line": 2,
+       "annotation_level": "warning",
+       "title": "",
+       "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+       "raw_details": ""
+      },
+      {
+       "path": ".github",
+       "start_line": 1,
+       "end_line": 1,
+       "annotation_level": "notice",
+       "title": "",
+       "message": "\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\"",
+       "raw_details": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 42075216416,
+   "path": ".github/workflows/collect.yml",
+   "event": "schedule",
+   "status": "completed",
+   "conclusion": "failure",
+   "created_at": "2026-11-05T17:30:06Z",
+   "html_url": "https://github.com/mlawsonking/onscript/actions/runs/42075216416",
+   "jobs": [
+    {
+     "id": 127413503010,
+     "name": "collect",
+     "conclusion": "failure",
+     "annotations": [
+      {
+       "path": ".github",
+       "start_line": 2,
+       "end_line": 2,
+       "annotation_level": "warning",
+       "title": "",
+       "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+       "raw_details": ""
+      },
+      {
+       "path": ".github",
+       "start_line": 21,
+       "end_line": 21,
+       "annotation_level": "failure",
+       "title": "",
+       "message": "The version '3.12.10' with architecture 'x64' was not found for Ubuntu 26.04.\nThe list of all available versions can be found here: https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json",
+       "raw_details": ""
+      },
+      {
+       "path": ".github",
+       "start_line": 1,
+       "end_line": 1,
+       "annotation_level": "notice",
+       "title": "",
+       "message": "\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\"",
+       "raw_details": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 50657444333,
+   "path": ".github/workflows/watchdog.yml",
+   "event": "schedule",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-20T17:34:11Z",
+   "html_url": "https://github.com/mlawsonking/onscript/actions/runs/50657444333",
+   "jobs": [
+    {
+     "id": 156312449501,
+     "name": "watchdog",
+     "conclusion": "success",
+     "annotations": [
+      {
+       "path": ".github",
+       "start_line": 2,
+       "end_line": 2,
+       "annotation_level": "warning",
+       "title": "",
+       "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+       "raw_details": ""
+      },
+      {
+       "path": ".github",
+       "start_line": 29,
+       "end_line": 29,
+       "annotation_level": "failure",
+       "title": "",
+       "message": "watchdog roster_horizon: the date-effective roster ends 2027-01-02, 14d after product day 2026-12-19 (<=14d): refresh it (docs/07 P13) or pages print bare counts from the day after",
+       "raw_details": ""
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

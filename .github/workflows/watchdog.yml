@@ -27,7 +27,8 @@ concurrency:
 
 permissions:
   contents: read   # read the committed manifests
-  actions: read    # read run history; this workflow never writes anything
+  actions: read    # read run history and this workflow's own record of notices paged
+  checks: read     # read the annotations GitHub writes on our runs; nothing here writes to the repo
 
 jobs:
   watchdog:
@@ -65,6 +66,25 @@ jobs:
             echo "${wf}: $(python -c "import json,sys;print(len(json.load(open(sys.argv[1]))))" "${RUNNER_TEMP}/${wf}-runs.json") run(s)"
           done
 
+      # Which of GitHub's own notices were paged already, so that each pages once and not twice a day.
+      # The record is an artifact of this workflow because the job has no write access to keep it
+      # anywhere else. Only one made on this repository's main counts: a fork's pull request could
+      # upload an artifact with the same name and use it to silence a page. If the record is missing
+      # or cannot be read, the current notices page once more, which is the safe direction.
+      - name: Fetch the record of platform notices already paged
+        run: |
+          mkdir -p "${RUNNER_TEMP}/notices"
+          artifact="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=watchdog-notices&per_page=30" \
+            --jq '[.artifacts[] | select((.expired | not) and .workflow_run.head_branch == "main"
+                   and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].id // empty')" || artifact=""
+          if [ -n "$artifact" ] \
+             && gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact}/zip" > "${RUNNER_TEMP}/notices.zip" \
+             && python -m zipfile -e "${RUNNER_TEMP}/notices.zip" "${RUNNER_TEMP}/notices"; then
+            echo "record read from artifact ${artifact}"
+          else
+            echo "no record; every current notice pages once"
+          fi
+
       # Sends the page itself and exits 0 when it finds an alarm: the probe worked. Letting it exit
       # non-zero would trip the dead-man below and page twice for one incident. The job goes red
       # only when the watchdog itself breaks.
@@ -80,12 +100,27 @@ jobs:
       # ACTIVATION: a scheduled workflow executes the default branch's copy of this file and of
       # pipeline/watchdog.py, so these probes, and any future watchdog change, go live the moment
       # the commit lands on the default branch. That push is the release act (docs/37 rule 14).
-      - name: "Probe: run history, advancing data, and the public edge"
+      # --probe-notices (2026-12-22): GitHub's deprecation and migration notices on our own runs. It
+      # announced the runner image change here 41 days before it broke every workflow.
+      - name: "Probe: run history, advancing data, the public edge, and GitHub's own notices"
         run: |
           python -m pipeline.watchdog \
             --collect-runs "${RUNNER_TEMP}/collect-runs.json" \
             --assemble-runs "${RUNNER_TEMP}/assemble-runs.json" \
-            --probe-domain --probe-rdap
+            --probe-domain --probe-rdap \
+            --probe-notices --paged-notices "${RUNNER_TEMP}/notices/watchdog-notices.json"
+
+      # Losing the upload costs one repeated page, so it must not turn the probe red.
+      - name: Keep the record of platform notices paged
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: watchdog-notices
+          path: ${{ runner.temp }}/notices/watchdog-notices.json
+          if-no-files-found: ignore
+          overwrite: true              # a re-run of the same run would otherwise be refused
+          retention-days: 90
 
       # Vikunja #203. The blind spot this closes: every layer above lives inside GitHub Actions,
       # so nothing here can report GitHub Actions itself being down, or this schedule silently
