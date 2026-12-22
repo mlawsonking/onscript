@@ -9,7 +9,7 @@ The essays print 1,430 numbers. 1,016 are not figures (dates, citation dates, or
 parameters, axis ticks). Of the **414 figures**:
 
 - **228 match**
-  - 201 recomputed from the monthly files
+  - 191 recomputed from the monthly files
   - 24 recomputed from the committed day records
   - 13 are registration constants checked against the registration file
 - **10 differ**: see `b/DRAFT-CORRECTIONS.md`
