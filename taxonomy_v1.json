@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "taxonomy_version": "v1",
-  "note": "Fixed v1 topic taxonomy (gameplan 03 §3). The LLM extractor (prompt P1) is the authority for topic tags; the optional `seeds` are only a deterministic fallback/aid and are NOT the contract. The v2 GDELT theme->taxonomy mapping table joins onto these `id`s.",
+  "note": "Fixed v1 topic taxonomy (gameplan 03 §3). Topic tags are assigned by deterministic code that matches each topic's keyword `seeds`. A model extraction step (prompt P1) was planned as the authority for these tags and has never run. The v2 GDELT theme->taxonomy mapping table joins onto these `id`s.",
   "topics": [
     { "id": "immigration", "label": "Immigration & the border", "seeds": ["border", "immigration", "migrant", "asylum", "deportation"] },
     { "id": "economy_inflation", "label": "Economy & inflation", "seeds": ["inflation", "economy", "prices", "cost of living", "jobs report"] },

@@ -11,10 +11,13 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from . import (claim_rejections, collect_notes, config, corrections, eligibility,
-               instrument_fingerprint, util)
+               instrument_fingerprint, readiness, util)
 
 
-METHOD_VERSION = "status-exports-v1"
+# v2 (2026-12-22): `degraded` in the day exports is read from the assemble manifest that owns it (v1
+# read a field day records never carried, so days.csv said False for every day), and the publication
+# streak is published beside the count of days in a row assembled on time.
+METHOD_VERSION = "status-exports-v2"
 API_VERSION = "v1"
 API_STATUS = "experimental"
 # Owning authority for the published-artifact envelope schema (the fingerprint registry
@@ -47,6 +50,13 @@ VERIFIER_DROP_RECENT_MULTIPLE = 2.0
 VERIFIER_DROP_MIN_OFFERED = 30
 # A measured day trailing the expected latest complete day by more than this is a lag incident.
 PUBLICATION_LAG_MAX_DAYS = 1
+# When a published day counts as caught up rather than on time. Unit: calendar days from the measured
+# day to its assembly. A day can first be read the day after it ends, and the readiness gate may then
+# hold it for MAX_WAIT_DAYS.
+ON_TIME_MAX_DAYS = 1 + readiness.MAX_WAIT_DAYS
+# This many days assembled on one date is a catch-up, whatever each day's own delay. The schedule
+# assembles two on one date in ordinary weeks and has never assembled three.
+CATCH_UP_BATCH_DAYS = 3
 POSTING_STATES = frozenset({"disabled", "not_due", "ready", "held", "partial", "posted", "failed"})
 # Absolute severity precedence: no lower severity ever overrides a higher one (R-36.6).
 SEVERITY_ORDER = ("critical", "red", "amber", "green", "neutral", "unknown")
@@ -104,7 +114,13 @@ def _streak(assemble_history: list[tuple[str, dict]], *, clean: bool) -> tuple[i
         return None, []
     value = 0
     sources = []
+    newer = None
     for name, manifest in reversed(sorted(assemble_history)):
+        # "Consecutive" is by calendar: a day with no manifest ends the count, it is not stepped over.
+        day = _manifest_day(name, manifest)
+        if newer and day and (date.fromisoformat(newer) - date.fromisoformat(day)).days != 1:
+            break
+        newer = day or newer
         fields = [
             _source(name, "unattended", manifest.get("unattended")),
             _source(name, "degraded", manifest.get("degraded")),
@@ -120,6 +136,34 @@ def _streak(assemble_history: list[tuple[str, dict]], *, clean: bool) -> tuple[i
             break
         value += 1
     return value, sources
+
+
+def caught_up_days(assemble_history: list[tuple[str, dict]]) -> set[str]:
+    """Days assembled after the fact: later than ON_TIME_MAX_DAYS, or in one batch with
+    CATCH_UP_BATCH_DAYS or more. A day whose manifest records no assembly time is not judged."""
+    assembled: dict[str, str] = {}
+    for name, manifest in assemble_history:
+        day, stamp = _manifest_day(name, manifest), manifest.get("generated_at")
+        if day and isinstance(stamp, str) and re.match(r"\d{4}-\d{2}-\d{2}", stamp):
+            assembled[day] = stamp[:10]
+    per_date: dict[str, int] = {}
+    for on in assembled.values():
+        per_date[on] = per_date.get(on, 0) + 1
+    return {day for day, on in assembled.items()
+            if (date.fromisoformat(on) - date.fromisoformat(day)).days > ON_TIME_MAX_DAYS
+            or per_date[on] >= CATCH_UP_BATCH_DAYS}
+
+
+def degraded_by_day(assemble_history: list[tuple[str, dict]]) -> dict:
+    """{day: the assemble manifest's recorded degraded flag}. The day record does not carry it."""
+    return {_manifest_day(name, manifest): manifest.get("degraded")
+            for name, manifest in assemble_history if _manifest_day(name, manifest)}
+
+
+def _day_degraded(day: str, payload: dict, degraded: dict | None):
+    """True, False, or None when nothing recorded it. Never a default that reads as healthy."""
+    value = (degraded or {}).get(day, payload.get("degraded"))
+    return value if isinstance(value, bool) else None
 
 
 def _posting_state(post: dict) -> str:
@@ -294,6 +338,14 @@ def build_status(manifests: dict[str, dict], assemble_history: list[tuple[str, d
     history = assemble_history or []
     clean_streak, streak_sources = _streak(history, clean=True)
     publication_streak, publication_sources = _streak(history, clean=False)
+    # The streak counts records, whenever they were assembled. The days inside it that were caught up
+    # after the fact are counted beside it, and so is the run of days published on time.
+    published_days = [day for day in sorted(
+        (_manifest_day(name, manifest) or "" for name, manifest in history), reverse=True) if day
+        ][:publication_streak or 0]
+    caught_up = caught_up_days(history)
+    on_time_streak = next((index for index, day in enumerate(published_days) if day in caught_up),
+                          len(published_days)) if publication_streak is not None else None
     checks.append(_check(
         "streak", "Clean-run streak", clean_streak, "days",
         "green" if clean_streak is not None and clean_streak > 0 else "red", streak_sources,
@@ -430,7 +482,22 @@ def build_status(manifests: dict[str, dict], assemble_history: list[tuple[str, d
         # unmeasured check is healthy.
         "unknown_checks": sum(1 for row in checks if row["status"] == "unknown"),
         "streaks": {
-            "publication": {"value": publication_streak, "unit": "days", "sources": publication_sources},
+            "publication": {
+                "value": publication_streak, "unit": "days", "sources": publication_sources,
+                "first_day": published_days[-1] if published_days else None,
+                "last_day": published_days[0] if published_days else None,
+                "caught_up_days": (sum(1 for day in published_days if day in caught_up)
+                                   if publication_streak is not None else None),
+                "derivation": "count consecutive calendar days whose manifest says published, whenever "
+                              "each was assembled",
+            },
+            "publication_on_time": {
+                "value": on_time_streak, "unit": "days", "on_time_max_days": ON_TIME_MAX_DAYS,
+                "catch_up_batch_days": CATCH_UP_BATCH_DAYS,
+                "derivation": "count back from the latest published day to the last day caught up: "
+                              "assembled more than on_time_max_days after the day it measures, or on "
+                              "one date with catch_up_batch_days or more days",
+            },
             "clean_run": {"value": clean_streak, "unit": "days", "sources": streak_sources},
         },
         "verifier_drop_window": drop_window,
@@ -504,13 +571,13 @@ def verify_envelope(value: dict) -> bool:
     return (value.get("checksums") or {}).get("payload_sha256") == expected
 
 
-def days_csv(days: list[tuple[str, dict]]) -> bytes:
+def days_csv(days: list[tuple[str, dict]], degraded: dict | None = None) -> bytes:
     stream = io.StringIO(newline="")
     writer = csv.writer(stream, lineterminator="\n")
     writer.writerow(["day", "degraded", "daily_line_parties", "top_phrase_rows"])
     for day, payload in days:
         lines = payload.get("daily_lines") or {}
-        writer.writerow([day, bool(payload.get("degraded")),
+        writer.writerow([day, _day_degraded(day, payload, degraded),
                          sum(1 for party in config.COMPOSITE_PARTIES if isinstance(lines.get(party), dict)),
                          len(payload.get("top_synchronized") or [])])
     return stream.getvalue().encode("utf-8")
@@ -600,13 +667,14 @@ def _resource_envelope(resource: str, payload: dict, generated_at: str | None,
 
 def experimental_exports(status: dict, days: list[tuple[str, dict]], phrases: dict,
                          correction_rows: list[dict],
-                         fingerprint: dict | None = None) -> dict[str, bytes]:
+                         fingerprint: dict | None = None, *,
+                         degraded: dict | None = None) -> dict[str, bytes]:
     """Emit experimental resource endpoints and normalized CSV exports."""
     generated_at = status.get("generated_at")
     cycle_fingerprint = fingerprint or instrument_fingerprint.build()
     day_rows = [{
         "day": day,
-        "degraded": payload.get("degraded"),
+        "degraded": _day_degraded(day, payload, degraded),
         "composite_states": {
             party: ((payload.get("daily_lines") or {}).get(party) or {}).get("composite_state")
             for party in config.COMPOSITE_PARTIES
@@ -636,7 +704,7 @@ def experimental_exports(status: dict, days: list[tuple[str, dict]], phrases: di
             _resource_envelope(name, payload, generated_at, cycle_fingerprint)) + b"\n"
         for name, payload in resources.items()
     }
-    out["api/v1/exports/days.csv"] = days_csv(days)
+    out["api/v1/exports/days.csv"] = days_csv(days, degraded)
     out["api/v1/exports/phrases.csv"] = phrases_csv(days)
     out["api/v1/exports/corrections.csv"] = corrections_csv(correction_rows)
     return out
@@ -653,8 +721,13 @@ def api_documentation() -> str:
         # arriving on that link needs is that the files exist and are usable; the provisional
         # contract is the second thing, not the headline. Both facts still appear.
         "<h1>Data and API</h1>"
-        "<p class='subhead'>Every number this site publishes is downloadable here as JSON and CSV, "
-        "under the same citation rules as the pages.</p>"
+        "<p class='subhead'>Downloadable here as JSON and CSV: the list of days, each day's repeated "
+        "phrases, the corrections record, the instrument status, and the instrument fingerprint.</p>"
+        "<p>These files do not hold every number on the site. Claim counts, citations, and participation "
+        "counts are in the day records (<code>data/derived/days</code>); posts and model spend are in "
+        "<code>data/derived/manifest</code> and <code>data/derived/cost</code>. All of them are in the "
+        f"<a href='{html.escape(config.REPO_URL)}'>public source repository</a>. Essay figures name "
+        "their own sources in each essay.</p>"
         "<p class='subhead'>These static resources are experimental. They are not a supported API "
         "commitment before Gate B.</p>"
         "<p>Additive fields may appear. A field removal receives 30 days of notice. A breaking "
@@ -664,11 +737,15 @@ def api_documentation() -> str:
         "<p>Normalized CSV exports: <code>/api/v1/exports/days.csv</code>, "
         "<code>/api/v1/exports/phrases.csv</code>, and "
         "<code>/api/v1/exports/corrections.csv</code>.</p>"
+        "<p>In <code>days.csv</code>, <code>degraded</code> comes from the day's assembly manifest and is "
+        "empty when no manifest recorded it. A row whose <code>daily_line_parties</code> is 0 is a day "
+        "with no published Daily Line.</p>"
     )
 
 
 def static_exports(status: dict, days: list[tuple[str, dict]], phrases: dict,
-                   fingerprint: dict | None = None) -> dict[str, bytes]:
+                   fingerprint: dict | None = None, *,
+                   degraded: dict | None = None) -> dict[str, bytes]:
     generated_at = status.get("generated_at")
     cycle_fingerprint = fingerprint or instrument_fingerprint.build()
     day_payload = []
@@ -677,7 +754,7 @@ def static_exports(status: dict, days: list[tuple[str, dict]], phrases: dict,
         rows = payload.get("top_synchronized") or []
         day_payload.append({
             "day": day,
-            "degraded": payload.get("degraded"),
+            "degraded": _day_degraded(day, payload, degraded),
             "daily_line_parties": [
                 party for party in config.COMPOSITE_PARTIES if isinstance(lines.get(party), dict)
             ],
@@ -704,7 +781,7 @@ def static_exports(status: dict, days: list[tuple[str, dict]], phrases: dict,
         name: _canonical(envelope(payload, generated_at, fingerprint=cycle_fingerprint)) + b"\n"
         for name, payload in payloads.items()
     }
-    out["api/v1/days.csv"] = days_csv(days)
+    out["api/v1/days.csv"] = days_csv(days, degraded)
     return out
 
 

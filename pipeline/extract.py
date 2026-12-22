@@ -69,6 +69,12 @@ def _dry_fragments(stmt: dict, sync: set[str], taxonomy: list[dict]) -> list[dic
     return frags
 
 
+# Whether prompt P1 (the model extraction step) runs. It never has: fragments and topic tags come from
+# the deterministic code above. The methodology page reads this to say which displayed prompts are in
+# use, so whoever connects P1 changes it in the same commit; a test holds it to the code.
+MODEL_EXTRACTION_IN_USE = False
+
+
 def extract(statements: list[dict], sync_ngrams: set[str], taxonomy: list[dict]) -> tuple[dict[str, dict], dict]:
     """Return (extractions_by_statement_id, cost_telemetry). Only new statements are processed."""
     cache = _load_cache()

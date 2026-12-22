@@ -159,6 +159,52 @@ COMPOSITE_STATE_POST_TEXT = {
     "corrected": "Composite: corrected after publication.",
 }
 
+# The deterministic template opened "Today N of us released statements" until 2026-12-22, where N
+# counts press releases. Stored records and posted threads are not rewritten; the pages that show
+# them say what the number counts.
+COUNT_UNIT_CORRECTION_NOTE = (
+    "Corrected on this page: as first published, this line's opening sentence gave its number of "
+    "press releases as a number of members. The number has not changed. The stored day record keeps "
+    "the original wording."
+)
+POSTED_COUNT_UNIT_NOTE = (
+    "Shown as posted. The number in this thread's sentence about members releasing statements "
+    "counts press releases, not members."
+)
+
+# What the public data is and what a reader can do with it. Every surface that describes the release
+# (methodology, about, README, SECURITY, CITATION) says the same two things; tests/test_release_truth.py
+# runs the commands behind them without the salt.
+ROLLING_RELEASE_NOTE = (
+    "The raw statements and the full phrase ledger are in one rolling release. Each run replaces its "
+    "files and keeps no earlier or dated copy. A raw month file is the upstream mirror's copy at the "
+    "latest run, so text edited or withdrawn upstream changes here too. A SHA-256 file sits beside "
+    "each asset, and each run's manifest in the source repository records the upstream commit and the "
+    "SHA-256 of every month file it read."
+)
+WITHOUT_SALT_NOTE = (
+    "Without the project's private key, anyone can verify the checksums, restore the release, "
+    "run the committed-subset reproduction, and count the released statements with their own code. "
+    "The project's own rebuild, site render, and redaction check do not run without that key. They "
+    "stop at the privacy gate, whose key is held back so the list of withheld private names cannot "
+    "be recovered."
+)
+
+# The methodology's prompt section. P1's half is chosen by extract.MODEL_EXTRACTION_IN_USE.
+PROMPTS_IN_USE_NOTE = (
+    "P2 and P3 are the exact prompts the composite voice runs on, versioned and public."
+)
+P1_IN_USE_NOTE = "P1 is the exact prompt the extraction step runs on."
+P1_NOT_IN_USE_NOTE = (
+    "P1 is not in use. It was written for a model extraction step that has never run: the fragments "
+    "and topic tags on this site are chosen by deterministic code."
+)
+VOICE_COST_NOTE = (
+    "A day costs nothing only when the model is not called. When the model is called and its text "
+    "fails a publication check, the page shows the deterministic line and the call is still paid for "
+    "and counted here."
+)
+
 BETA_LABEL = "Public beta measurement instrument"
 BETA_LABEL_ENV = "ONSCRIPT_BETA_LABEL_ENABLED"
 

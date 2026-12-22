@@ -72,7 +72,7 @@ def test_voice_on_calls_sonnet_and_records_real_usage():
     the API's own token usage is captured for the spend ledger."""
     restore = _swap(dry_run=lambda: False,
                     direct_call=lambda model, system, user, **k: {
-                        "text": 'Today 40 of us released statements. 3 of us said "we support border security now".',
+                        "text": 'We released 40 statements today. 3 of us said "we support border security now".',
                         "tokens_in": 1400, "tokens_out": 180})
     try:
         dl = distill.daily_line("D", "2026-07-13", _party_stmts(40), _tps(), None, {}, allow_llm_voice=True)
@@ -129,7 +129,7 @@ def test_fabricated_aggregate_from_a_quote_number_is_rejected():
             "fragments": [{"text": "we voted to cut all 87 wasteful programs", "statement": "s1"}]}]
     restore = _swap(dry_run=lambda: False,
                     direct_call=lambda *a, **k: {
-                        "text": "Today 40 of us released statements. 87 of us stood firm.",  # 87 is fabricated
+                        "text": "We released 40 statements today. 87 of us stood firm.",  # 87 is fabricated
                         "tokens_in": 1400, "tokens_out": 120})
     try:
         dl = distill.daily_line("D", "2026-07-13", _party_stmts(40), tps, None, {}, allow_llm_voice=True)
@@ -160,7 +160,7 @@ def test_quote_dropping_a_leading_negation_is_rejected():
             "fragments": [{"text": "we will never vote to defund the police", "statement": "s1"}]}]
     restore = _swap(dry_run=lambda: False,
                     direct_call=lambda *a, **k: {
-                        "text": 'Today 40 of us released statements. 3 of us said "vote to defund the police".',
+                        "text": 'We released 40 statements today. 3 of us said "vote to defund the police".',
                         "tokens_in": 1400, "tokens_out": 120})
     try:
         dl = distill.daily_line("D", "2026-07-13", _party_stmts(40), tps, None, {}, allow_llm_voice=True)

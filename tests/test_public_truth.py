@@ -14,7 +14,8 @@ def test_about_names_and_links_all_three_live_accounts():
     html = site.about_body()
     for handle in ("onscript.news", "blue.onscript.news", "red.onscript.news"):
         assert f'https://bsky.app/profile/{handle}' in html
-    assert "post daily" in html
+    # Not every published day was posted, so the page does not say "daily".
+    assert "post threads about published days" in html and "post daily" not in html
     assert "At public launch" not in html
     assert "have not begun posting" not in html
 
