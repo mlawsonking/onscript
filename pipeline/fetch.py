@@ -13,6 +13,11 @@ from . import config, util
 
 MIRROR = config.RAW / "congress-press"
 
+# A month file only grows: across the 246 production collects committed through 2026-12-22 no month
+# ever came back with fewer records than the pull before it. So a month that comes back with less
+# than this share of what the mirror already holds is a broken or emptied response, not news.
+MIN_KEPT_SHARE = 0.9
+
 
 def upstream_freshness() -> dict:
     """Return {ok, pushed_at, age_hours} for the congress-press repo (dead-man input)."""
@@ -55,9 +60,17 @@ def _fetch_month(year: int, month: int,
                 records.append(json.loads(line))
             except json.JSONDecodeError:
                 continue
-    # Mirror immutably (append-only; overwrite the month snapshot each pull).
+    # The month snapshot is overwritten by each pull, so the pull has to be at least as complete as
+    # what it replaces. An empty 200, an HTML error page or a truncated file parses to few records
+    # or none, and writing it would erase a month from the only store the pipeline depends on.
+    target = MIRROR / f"{year}-{month:02d}.jsonl"
+    held = sum(1 for _ in util.iter_jsonl(target)) if target.is_file() else 0
+    if len(records) < held * MIN_KEPT_SHARE:
+        print(f"[mirror] REFUSED {year}-{month:02d}: upstream returned {len(records)} record(s), the "
+              f"mirror holds {held}. Keeping the mirror; the month is reported as missing.")
+        return None, None
     MIRROR.mkdir(parents=True, exist_ok=True)
-    util.write_jsonl(MIRROR / f"{year}-{month:02d}.jsonl", records, gzipped=False)
+    util.write_jsonl(target, records, gzipped=False)
     return records, {
         "path": f"data/{year}/{year}-{month:02d}.jsonl",
         "url": url,
