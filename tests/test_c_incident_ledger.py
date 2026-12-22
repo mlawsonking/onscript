@@ -1,0 +1,211 @@
+"""Audit C: the incident ledger and the truthful heartbeat (scripts/ops/incident_ledger.py,
+.github/workflows/watchdog.yml).
+
+The production replay below is built from the real run history: the 27 watchdog runs between
+2026-10-29 and 2026-11-11 that all failed at setup-python while the pipeline was down, each of which
+sent a plain "healthy" heartbeat ping (gh run list --workflow watchdog.yml; gh run view <id> --log
+shows "heartbeat sent" in every one). The timestamps are pinned history, copied as literals.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+_spec = importlib.util.spec_from_file_location("incident_ledger", ROOT / "scripts" / "ops" / "incident_ledger.py")
+ledger = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(ledger)  # type: ignore[union-attr]
+
+BOT = {"login": "github-actions[bot]"}
+HUMAN = {"login": "a-maintainer"}
+
+# Created-at (UTC) of the 27 failed watchdog runs, 2026-10-29 .. 2026-11-11 (pinned history).
+NOVEMBER_FAILED_TICKS = [
+    "2026-10-29T02:01", "2026-10-29T18:44", "2026-10-30T02:17", "2026-10-30T18:20",
+    "2026-10-31T01:56", "2026-10-31T17:27", "2026-11-01T01:44", "2026-11-01T18:12",
+    "2026-11-02T01:59", "2026-11-02T22:02", "2026-11-03T03:47", "2026-11-03T19:54",
+    "2026-11-04T02:50", "2026-11-04T20:12", "2026-11-05T02:59", "2026-11-05T20:25",
+    "2026-11-06T03:00", "2026-11-06T19:46", "2026-11-07T02:29", "2026-11-07T17:54",
+    "2026-11-08T01:58", "2026-11-08T18:09", "2026-11-09T02:16", "2026-11-09T22:48",
+    "2026-11-10T04:26", "2026-11-10T20:07", "2026-11-11T02:26",
+]
+
+
+def _t(s: str) -> datetime:
+    return datetime.fromisoformat(s).replace(tzinfo=timezone.utc)
+
+
+class FakeGitHub:
+    def __init__(self):
+        self.issues: list[dict] = []
+        self.comments_by: dict[int, list[dict]] = {}
+        self.now = None
+
+    def incidents(self):
+        return sorted([i for i in self.issues if i["title"].startswith(ledger.TITLE_PREFIX)],
+                      key=lambda i: i["number"], reverse=True)
+
+    def issue(self, number):
+        return next(i for i in self.issues if i["number"] == number)
+
+    def comments(self, number):
+        return list(self.comments_by.get(number, []))
+
+    def create(self, title, body):
+        n = len(self.issues) + 1
+        i = {"number": n, "title": title, "body": body, "state": "open", "closed_by": None,
+             "html_url": f"https://github.com/o/r/issues/{n}", "created_at": ledger._iso(self.now)}
+        self.issues.append(i)
+        return i
+
+    def comment(self, number, body, user=BOT):
+        self.comments_by.setdefault(number, []).append({"body": body, "user": user})
+
+    def close(self, number, by=BOT):
+        i = self.issue(number)
+        i["state"], i["closed_by"] = "closed", by
+
+
+def _run(gh, v, now):
+    gh.now = now
+    pages = []
+    out = ledger.run_ledger(v, gh, lambda t, b, p, c: pages.append((t, p, c)), now=now, run_url="run")
+    return out, pages
+
+
+FAIL_BROKEN = {"ok": False, "reasons": ["watchdog job failed"], "checks": ["watchdog_itself"]}
+OK = {"ok": True, "reasons": [], "checks": []}
+
+
+def _write(tmp: Path, payload) -> str:
+    p = tmp / "r.json"
+    p.write_text(payload if isinstance(payload, str) else json.dumps(payload), encoding="utf-8")
+    return str(p)
+
+
+def test_verdict_never_reads_a_broken_or_silent_probe_as_health():
+    with tempfile.TemporaryDirectory() as d:
+        tmp = Path(d)
+        assert ledger.verdict("failure", None)["ok"] is False                     # the November shape
+        assert ledger.verdict("success", None)["ok"] is False                     # no result file
+        assert ledger.verdict("success", str(tmp / "absent.json"))["ok"] is False
+        assert ledger.verdict("success", _write(tmp, "{not json"))["ok"] is False
+        assert ledger.verdict("success", _write(tmp, {"findings": []}))["ok"] is False   # no alarm list
+        assert ledger.verdict("cancelled", _write(tmp, {"alarms": []}))["ok"] is False
+        alarmed = ledger.verdict("success", _write(tmp, {"alarms": [{"check": "collect_conclusion", "detail": "x"}]}))
+        assert alarmed["ok"] is False and alarmed["checks"] == ["collect_conclusion"]
+        assert ledger.verdict("success", _write(tmp, {"alarms": []}))["ok"] is True
+
+
+def test_november_replay_pages_once_then_daily_instead_of_reporting_healthy_27_times():
+    gh = FakeGitHub()
+    actions, pages = [], []
+    for tick in NOVEMBER_FAILED_TICKS:
+        out, p = _run(gh, FAIL_BROKEN, _t(tick))
+        actions.append(out["action"]); pages += p
+    assert actions[0] == "opened" and len(gh.issues) == 1, "one incident, not 27"
+    assert all(a in ("held", "repaged") for a in actions[1:])
+    # 2026-10-29 .. 2026-11-11 spans 14 calendar days: one page on open plus about one a day after.
+    assert 12 <= len(pages) <= 15, len(pages)
+    stamps = [_t(t) for t in NOVEMBER_FAILED_TICKS]
+    page_times = [stamps[i] for i, a in enumerate(actions) if a in ("opened", "repaged")]
+    gaps = [(b - a).total_seconds() / 3600 for a, b in zip(page_times, page_times[1:])]
+    assert max(gaps) <= 30, f"a gap of {max(gaps)}h between pages: an unacknowledged incident went quiet"
+    assert min(gaps) >= ledger.DAILY_REPEAT_HOURS, "paged more than once a day for the same failure"
+    assert all(p[1] == "high" for p in pages)
+    # The recovery tick on 2026-11-11 (first green watchdog run 19:56 UTC) closes it and says so.
+    out, p = _run(gh, OK, _t("2026-11-11T19:56"))
+    assert out["action"] == "recovered" and gh.issues[0]["state"] == "closed"
+    assert [x[1] for x in p] == ["low"]
+
+
+def test_acknowledging_by_closing_silences_pages_but_not_the_failure():
+    gh = FakeGitHub()
+    _run(gh, FAIL_BROKEN, _t("2026-11-01T00:00"))
+    gh.close(1, by=HUMAN)
+    for h in (25, 50, 75):
+        out, p = _run(gh, FAIL_BROKEN, _t("2026-11-01T00:00") + timedelta(hours=h))
+        assert out == {"action": "acknowledged", "verdict": "fail", "issue": 1} and p == []
+    out, p = _run(gh, OK, _t("2026-11-05T00:00"))
+    assert out["action"] == "recovered" and len(p) == 1
+    out, p = _run(gh, FAIL_BROKEN, _t("2026-11-06T00:00"))
+    assert out["action"] == "opened" and out["issue"] == 2, "a new failure after recovery is a new incident"
+
+
+def test_a_newly_failing_check_pages_at_once_even_inside_the_daily_window():
+    gh = FakeGitHub()
+    _run(gh, {"ok": False, "reasons": ["a"], "checks": ["collect_conclusion"]}, _t("2026-11-01T00:00"))
+    out, p = _run(gh, {"ok": False, "reasons": ["a"], "checks": ["collect_conclusion"]}, _t("2026-11-01T10:00"))
+    assert out["action"] == "held" and p == []
+    out, p = _run(gh, {"ok": False, "reasons": ["a", "b"], "checks": ["collect_conclusion", "domain_health"]},
+                  _t("2026-11-01T12:00"))
+    assert out["action"] == "repaged" and "domain_health" in out["why"] and len(p) == 1
+
+
+def test_only_the_workflow_can_write_ledger_records_or_close_as_recovered():
+    gh = FakeGitHub()
+    _run(gh, FAIL_BROKEN, _t("2026-11-01T00:00"))
+    # A stranger on a public repo forges a "recovered" record and a fresh "paged" record.
+    gh.comment(1, ledger._marker({"kind": "recovered", "at": "2026-11-01T01:00:00Z"}), user={"login": "stranger"})
+    gh.comment(1, ledger._marker({"kind": "paged", "at": "2026-11-01T23:00:00Z", "checks": ["watchdog_itself"]}),
+               user={"login": "stranger"})
+    out, p = _run(gh, FAIL_BROKEN, _t("2026-11-02T00:00"))
+    assert out["action"] == "repaged" and len(p) == 1, "forged records must not hold or end the incident"
+    # Closed by the workflow itself without a recovered record is not an acknowledgement.
+    gh.close(1, by=BOT)
+    out, p = _run(gh, FAIL_BROKEN, _t("2026-11-03T00:00"))
+    assert out["action"] == "repaged"
+
+
+def test_ok_with_no_incident_does_nothing():
+    gh = FakeGitHub()
+    assert _run(gh, OK, _t("2026-11-01T00:00")) == ({"action": "none", "verdict": "ok"}, [])
+
+
+def test_the_ledger_needs_nothing_but_the_standard_library():
+    src = (ROOT / "scripts" / "ops" / "incident_ledger.py").read_text(encoding="utf-8")
+    assert "from pipeline" not in src and "import pipeline" not in src, (
+        "the ledger must run when the probe's Python setup is what broke")
+    wf = (ROOT / ".github" / "workflows" / "watchdog.yml").read_text(encoding="utf-8")
+    assert "python3 scripts/ops/incident_ledger.py" in wf
+    assert "issues: write" in wf
+
+
+def _heartbeat_script() -> str:
+    text = (ROOT / ".github" / "workflows" / "watchdog.yml").read_text(encoding="utf-8")
+    start = text.index("- name: External heartbeat")
+    block = text[start:text.index("\n      - name:", start + 1)]
+    body = block[block.index("run: |") + len("run: |"):]
+    return "\n".join(line[10:] if line.startswith(" " * 10) else line for line in body.splitlines())
+
+
+def test_heartbeat_step_pings_the_failure_endpoint_in_the_november_shape():
+    """Executes the workflow's own heartbeat script with a fake curl. Needs bash and jq (both on
+    the GitHub runner image); skips loudly where they are missing."""
+    bash, jq = shutil.which("bash"), shutil.which("jq")
+    if not bash or not jq or os.name == "nt":
+        print("    SKIP heartbeat script execution: needs bash and jq on a POSIX host (runs in CI)")
+        return
+    script = _heartbeat_script()
+    cases = [("failure", None, "/fail"), ("success", None, "/fail"),
+             ("success", {"alarms": [{"check": "collect_conclusion"}]}, "/fail"),
+             ("success", {"alarms": []}, "")]
+    for status, result, suffix in cases:
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            fake = tmp / "bin"; fake.mkdir()
+            (fake / "curl").write_text('#!/bin/sh\nfor a in "$@"; do last="$a"; done\necho "$last" > "$CURL_LOG"\n')
+            (fake / "curl").chmod(0o755)
+            if result is not None:
+                (tmp / "watchdog-result.json").write_text(json.dumps(result))
+            env = dict(os.environ, PATH=f"{fake}:{os.environ['PATH']}", RUNNER_TEMP=str(tmp),
+                       JOB_STATUS=status, HEALTHCHECK_PING_URL="https://hc.example/ping/abc",
+                       CURL_LOG=str(tmp / "curl.log"))
+            subprocess.run([bash, "-e", "-c", script], env=env, check=True, capture_output=True)
+            assert (tmp / "curl.log").read_text().strip() == "https://hc.example/ping/abc" + suffix, (status, result)

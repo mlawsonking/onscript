@@ -624,6 +624,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--now", help="ISO instant to judge against (testing)")
     ap.add_argument("--product-day", help="override product day (testing)")
     ap.add_argument("--no-notify", action="store_true", help="print only, never page")
+    ap.add_argument("--result-json",
+                    help="also write the full result (findings and alarms) to this file, for the "
+                         "external heartbeat and the incident ledger (scripts/ops/incident_ledger.py)")
     ap.add_argument("--probe-domain", action="store_true",
                     help="live-fetch the public site (network; the workflow passes this)")
     ap.add_argument("--probe-rdap", action="store_true",
@@ -639,6 +642,10 @@ def main(argv: list[str] | None = None) -> int:
                       rdap_outcome=fetch_rdap() if args.probe_rdap else None)
     report = _report(result)
     print(report)
+    if args.result_json:
+        # Written before any paging, so a page that fails cannot cost the verdict its evidence.
+        Path(args.result_json).write_text(json.dumps(result, indent=2, default=str) + "\n",
+                                          encoding="utf-8")
 
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:  # pragma: no cover - Actions only

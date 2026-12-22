@@ -61,8 +61,35 @@ def test_the_comment_names_the_task_the_blind_spot_and_the_activation_act():
 
 
 def test_the_dead_man_still_runs_after_the_heartbeat():
+    """Audit C changed the dead-man's condition from `failure()` to `failure() && the incident
+    ledger did not succeed`: the ledger now pages for a failed watchdog job (and repeats daily
+    until acknowledged), so the unconditional dead-man would page twice for one failure. The
+    dead-man must still exist, still come after the heartbeat AND the ledger, and still fire on
+    every failure the ledger could not page for."""
     text = _text()
     assert text.index("- name: External heartbeat") < text.index("- name: Dead-man")
+    assert text.index("- name: Incident ledger") < text.index("- name: Dead-man")
     dead_man = _step("Dead-man")
-    assert re.search(r"(?m)^\s+if: failure\(\)\s*$", dead_man), (
-        "the heartbeat must not have displaced the watchdog's own dead-man")
+    assert re.search(r"(?m)^\s+if: failure\(\) && steps\.ledger\.outcome != 'success'\s*$", dead_man), (
+        "the dead-man must fire whenever the job failed and the ledger could not page")
+    ledger = _step("Incident ledger")
+    assert re.search(r"(?m)^\s+id: ledger\s*$", ledger)
+    assert re.search(r"(?m)^\s+if: always\(\)\s*$", ledger), "the ledger must judge failed runs too"
+    assert "--job-status" in ledger and "${{ job.status }}" in ledger
+
+
+def test_the_heartbeat_reports_failure_not_health_when_the_watchdog_fails_or_alarms():
+    """Audit C, the November incident: 27 consecutive failed watchdog runs each sent a plain
+    success ping. The ping must go to the monitor's failure endpoint whenever the job did not
+    complete, the probe left no result, or the probe reported any alarm."""
+    step = _step("External heartbeat")
+    assert "${{ job.status }}" in step, "the verdict must read the job status, not assume success"
+    assert '"$JOB_STATUS" != "success"' in step
+    assert "/fail" in step and 'url="${url%/}/fail"' in step
+    assert "watchdog-result.json" in step and "jq -r '.alarms | length'" in step
+    assert '[ ! -s "$result" ]' in step, "a missing result is a failure, never health"
+    # Unknown or unreadable counts must not read as zero.
+    assert 'if [ "$alarms" != "0" ]' in step
+    probe = _step('"Probe: run history')
+    assert "--result-json" in probe and "watchdog-result.json" in probe
+    assert "--no-notify" in probe, "the ledger is the one pager; the probe paging too doubles it"
