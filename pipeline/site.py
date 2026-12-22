@@ -162,6 +162,18 @@ def member_name(bioguide, fallback_name=None, *, include_suffix: bool = True) ->
     return "member name unavailable"
 
 
+_BIOGUIDE = re.compile(r"[A-Z]\d{6}")
+
+
+def cited_member_name(cite: dict) -> str:
+    """A receipt's stored member label, escaped, through member_name when it is a raw bioguide.
+
+    The day record stores a name resolved at assembly, and stores the id when the roster of that run
+    did not hold the member yet: 2026-09-30 R published "G000608 (R-SC)" as a senator's name."""
+    member = str(cite.get("member") or "").strip()
+    return member_name(member, include_suffix=False) if _BIOGUIDE.fullmatch(member) else esc(member)
+
+
 def topic_label(topic_id) -> str:
     return esc(TOPIC_LABEL.get(topic_id, topic_id))
 
@@ -581,7 +593,7 @@ def sparkline_svg(values, width: int = 120, height: int = 28, party: str | None 
     )
 
 
-def curve_svg(series, width: int = 900, height: int = 260) -> str:
+def curve_svg(series, width: int = 900, height: int = 260, *, peak_label: bool = True) -> str:
     """The adoption curve: distinct offices carrying one phrase, per party, per day.
 
     ``series`` is the chronological list of {"day":..,"D":..,"R":..,"I":..}.
@@ -667,10 +679,11 @@ def curve_svg(series, width: int = 900, height: int = 260) -> str:
     label = f"peak {peak_v} &middot; {esc(rows[peak_i].get('day'))}"
     anchor = "end" if px > width * 0.7 else "start"
     dx = -6 if anchor == "end" else 6
-    parts.append(
-        f'<text x="{px+dx:.1f}" y="{py-6:.1f}" text-anchor="{anchor}" '
-        f'font-size="11" fill="var(--ink)">{label}</text>'
-    )
+    if peak_label:              # off when the caller holds a higher count than the series does
+        parts.append(
+            f'<text x="{px+dx:.1f}" y="{py-6:.1f}" text-anchor="{anchor}" '
+            f'font-size="11" fill="var(--ink)">{label}</text>'
+        )
     # sampled x-axis date labels (~5 across)
     n_labels = min(5, n)
     seen = set()
@@ -712,6 +725,24 @@ def _window_rows(pdata: dict, anchor_day: str, window_days: int) -> list[dict]:
     end_s = end.isoformat()
     return [r for r in public_phrase_window(pdata)["series"]
             if isinstance(r.get("day"), str) and start <= r["day"] <= end_s]
+
+
+def evidence_over_peak(slug: str, peak, evidence: dict | None = None, *,
+                       parties=config.COMPOSITE_PARTIES, since: str = "") -> dict | None:
+    """{"party", "count", "day"} when the phrase's own source receipts ground more units for one party
+    on one day than ``peak``, the highest count its daily record holds. None when they agree.
+
+    The two are built separately. Where they disagree the receipts are the checked half (each unit was
+    found in the source text), so the record undercounts and a page may not print its peak as one."""
+    source = PHRASE_EVIDENCE if evidence is None else evidence
+    record = ((source or {}).get("phrases") or {}).get(slug)
+    if not isinstance(record, dict) or str(record.get("peak_day") or "") < since:
+        return None
+    counts = record.get("counts") or {}
+    count, party = max((int(counts.get(p) or 0), p) for p in parties)
+    if count <= (peak or 0):
+        return None
+    return {"party": party, "count": count, "day": record.get("peak_day") or ""}
 
 
 def adoption_exemplars(records, anchor_day: str, *, window_days: int = ADOPTION_WINDOW_DAYS,
@@ -791,12 +822,16 @@ def adoption_exemplar_panel(exemplars: dict, depth: int = 0, *,
         label = esc(pick["ngram"])
         if pick["slug"] in slugs_with_pages:
             label = f'<a href="{root}phrases/{esc(pick["slug"])}.html">{label}</a>'
+        over = evidence_over_peak(pick["slug"], pick["peak"], parties=(party,),
+                                  since=str(pick["series"][0].get("day") or ""))
+        peak_text = (f'At least {esc(over["count"])} source units on {esc(over["day"])}.' if over
+                     else f'Peak {esc(pick["peak"])} offices on {esc(pick["peak_day"])}.')
+        curve = curve_svg(pick["series"], width=440, height=190, peak_label=not over)
         columns.append(
             f'<div class="exemplar chartbox" data-party="{esc(party)}">{head}'
             f'<p class="xphrase">{label}</p>'
-            f'<p class="muted"><small>Peak {esc(pick["peak"])} offices on '
-            f'{esc(pick["peak_day"])}.</small></p>'
-            f'<div class="scroll">{curve_svg(pick["series"], width=440, height=190)}</div>'
+            f'<p class="muted"><small>{peak_text}</small></p>'
+            f'<div class="scroll">{curve}</div>'
             f'{_series_legend()}</div>'
         )
     rule = public_strings.ADOPTION_SELECTION_RULE.format(window=window_days, floor=floor)
@@ -1495,7 +1530,7 @@ def receipts_strip(party: str, talking_points: list, caucus: int | None = None, 
         lis = []
         span_present = urls_present = 0
         for c in cites[:3]:
-            nm = esc(c.get("member"))
+            nm = cited_member_name(c)
             pp, st = c.get("party"), c.get("state")
             suffix = f" ({esc(pp)}-{esc(st)})" if pp and st else (f" ({esc(st)})" if st else "")
             url = _safe_http_url(c.get("url"))
@@ -1827,8 +1862,13 @@ def phrase_search_index() -> list[dict]:
         window = public_phrase_window(d)
         if not window["series"]:
             continue
-        rows.append({"q": ngram, "s": d.get("slug") or p.stem,
-                     "p": _num(window["peak_units"]), "f": window["first_day"]})
+        slug = d.get("slug") or p.stem
+        over = evidence_over_peak(slug, window["peak_units"])
+        row = {"q": ngram, "s": slug, "p": over["count"] if over else _num(window["peak_units"]),
+               "f": window["first_day"]}
+        if over:
+            row["e"] = 1            # p is the receipts' count: a floor, not the record's peak
+        rows.append(row)
     rows.sort(key=lambda r: (-r["p"], r["q"]))
     return rows
 
@@ -1878,7 +1918,8 @@ being absent here means it never cleared that bar &mdash; not that nobody ever s
       a.textContent = r.q;                      // textContent: a phrase is text, never markup
       var meta = document.createElement("div");
       meta.className = "rhead";
-      meta.textContent = "peak " + r.p + " members" + (r.f ? " \\u00B7 first seen " + r.f : "");
+      meta.textContent = (r.e ? "at least " + r.p + " source units in one day" : "peak " + r.p + " members")
+        + (r.f ? " \\u00B7 earliest day in its record " + r.f : "");
       d.appendChild(a); d.appendChild(meta); out.appendChild(d);
     }});
   }}
@@ -1888,7 +1929,6 @@ being absent here means it never cleared that bar &mdash; not that nobody ever s
 </script>"""
 
 
-_BIOGUIDE = re.compile(r"[A-Z]\d{6}")
 _SPEECH_VERB = re.compile(r"(?i)^(said|says|saying|stated|added|noted)$")
 _WORD = re.compile(r"[A-Za-z][A-Za-z0-9.’'\-]*")
 # Words that open a capitalized run without naming a speaker: pronouns, articles, and titles.
@@ -2627,7 +2667,7 @@ def phrase_evidence_body(pdata: dict, evidence: dict | None = None) -> str:
         archived = _wayback_url(receipt["url"], receipt.get("date"))
         rows.append(
             '<div class="receipt"><div class="rhead">'
-            f'{esc(receipt.get("member"))} ({esc(party)}-{esc(state)}) &middot; {esc(receipt.get("date"))} '
+            f'{cited_member_name(receipt)} ({esc(party)}-{esc(state)}) &middot; {esc(receipt.get("date"))} '
             f'&middot; <a href="{esc(receipt["url"])}" rel="nofollow noopener">source</a> '
             f'&middot; <a href="{esc(archived)}" rel="nofollow noopener">archived</a>'
             '</div></div>'
@@ -2635,9 +2675,11 @@ def phrase_evidence_body(pdata: dict, evidence: dict | None = None) -> str:
     return (
         '<h2>Peak-day evidence</h2>'
         f'<p class="subhead">On {esc(day)}, this exact phrase is grounded in {esc(total)} distinct '
-        f'source unit{"" if total == 1 else "s"} (an office or joint-release family). The Peak figure '
-        'above is the largest count for either party; this evidence total counts grounded units across '
-        'both parties on that same day. Showing '
+        f'source unit{"" if total == 1 else "s"} (an office or joint-release family). '
+        + ('' if evidence_over_peak(slug, public_phrase_window(pdata)["peak_units"], source) else
+           'The Peak figure above is the largest count for either party; this evidence total counts '
+           'grounded units across both parties on that same day. ')
+        + 'Showing '
         f'{esc(len(visible))} of {esc(total)} source receipts.{denominator_line}</p>'
         + "".join(rows)
     )
@@ -2647,7 +2689,6 @@ def phrase_page_body(pdata, depth=1, evidence=None):
     ngram = pdata.get("ngram", "")
     fs = pdata.get("first_seen") or {}
     source_fs_date = fs.get("date", "")
-    fs_bio = fs.get("bioguide")
     window = public_phrase_window(pdata)
     fs_date = window["first_day"]
     peak = window["peak_units"]
@@ -2679,15 +2720,15 @@ def phrase_page_body(pdata, depth=1, evidence=None):
                  'Where at least three distinct offices can be grounded, peak-day source receipts appear below.</p>')
 
     parts.append('<div class="chartbox scroll">')
-    parts.append(curve_svg(series))
+    over = evidence_over_peak(pdata.get("slug") or "", peak, evidence)
+    parts.append(curve_svg(series, peak_label=not over))
     parts.append(_series_legend())
     parts.append("</div>")
+    if over:
+        parts.append('<p class="muted"><small>This curve is drawn from a daily record that undercounts at '
+                     'least one day. See the Peak line.</small></p>')
 
     source_first_is_public = bool(source_fs_date and source_fs_date >= config.STAGE1_EPOCH)
-    tie = (fs.get("tie") or []) if source_first_is_public else []
-    tie_html = ""
-    if tie:
-        tie_html = ' <span class="faint">(tied with ' + ", ".join(member_name(b) for b in tie) + ")</span>"
 
     parts.append('<dl class="kv">')
     # 1.3 origination (R2), DARK until FEATURES["authors_vessels"]: SPAN-gated + coordination-floored +
@@ -2704,10 +2745,17 @@ def phrase_page_body(pdata, depth=1, evidence=None):
             '<span class="faint">(first active day in the public window; this derived record does not '
             'identify that day&rsquo;s first carrier)</span></dd>'
         )
+    elif "lane" not in fs and "corpus_start" not in fs:
+        # A record this old does not state which statements its first date was measured against. Of the
+        # 276 such pages live on 2026-12-22, 100 printed a first use later than one in the corpus, so
+        # the date is given for what it is and nobody is named as first.
+        parts.append(
+            f'<dt>Earliest day in this page&rsquo;s record</dt><dd>{esc(fs_date)} <span class="faint">(this '
+            'record does not state where its search of the corpus began, so an earlier use is not ruled '
+            'out and no first office is named)</span></dd>'
+        )
     elif config.feature_on("authors_vessels"):
         parts.append(f"<dt>First recorded in our corpus</dt><dd>{_origination_line(pdata)}</dd>")
-    elif "lane" not in fs and "corpus_start" not in fs:
-        parts.append(f"<dt>First recorded in our corpus</dt><dd>{esc(fs_date)} by {member_name(fs_bio)}{tie_html}</dd>")
     else:
         observed = surges.first_observed(pdata, default_corpus_start=config.STAGE1_EPOCH)
         observed_ties = observed.get("ties") or []
@@ -2722,7 +2770,14 @@ def phrase_page_body(pdata, depth=1, evidence=None):
             f'corpus begins {esc(observed["corpus_start"])}; precision: {esc(observed["precision"])}'
             f'{who}</dd>'
         )
-    if peak is not None:
+    if over:
+        parts.append(
+            f'<dt>Peak</dt><dd>At least {esc(over["count"])} {esc(over["party"])} source units on '
+            f'{esc(over["day"])}, counted from the source receipts. <span class="faint">This page&rsquo;s '
+            f'daily record holds no more than {esc(peak)} for any day, so it undercounts and its own peak '
+            'is not given.</span></dd>'
+        )
+    elif peak is not None:
         peak_data = _load_json(DERIVED / "days" / f"{peak_day}.json") if peak_day else None
         peak_has_page = isinstance(peak_data, dict) and (
             has_daily_lines(peak_data) or bool(peak_data.get("top_synchronized")))
