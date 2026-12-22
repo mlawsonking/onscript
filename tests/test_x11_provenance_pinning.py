@@ -89,11 +89,23 @@ def test_both_2026_dst_transition_days_use_the_pinned_day_boundary():
 
 
 def test_real_committed_raw_shard_has_reproducible_offline_provenance():
-    provenance = fetch.mirror_provenance()
-    target = next(row for row in provenance["files"] if row["path"].endswith("2026-07.jsonl"))
-    path = ROOT / target["path"]
-    assert target["content_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
-    assert target["etag"] is None and target["collected_at"] is None
+    """The committed shard is three real rows of the 2026-07 mirror. The mirror itself is a release
+    asset, so it is checked as well wherever this checkout has it."""
+    live = fetch.MIRROR
+    mirrors = [ROOT / "tests" / "fixtures" / "raw"]
+    if (live / "2026-07.jsonl").is_file():
+        mirrors.append(live)
+    for mirror in mirrors:
+        fetch.MIRROR = mirror
+        try:
+            provenance = fetch.mirror_provenance()
+        finally:
+            fetch.MIRROR = live
+        target = next(row for row in provenance["files"] if row["path"].endswith("2026-07.jsonl"))
+        path = ROOT / target["path"]
+        assert path.stat().st_size > 0
+        assert target["content_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+        assert target["etag"] is None and target["collected_at"] is None
 
 
 def test_sbom_and_native_attestation_are_committed_and_pinned():

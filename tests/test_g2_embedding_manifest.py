@@ -124,8 +124,7 @@ def test_the_committed_manifest_is_a_valid_pinned_record():
     """
     path = (Path(__file__).resolve().parent.parent / "data" / "reference"
             / "alexandria-embeddings-manifest.json")
-    if not path.is_file():
-        return
+    assert path.is_file(), "the manifest is committed; a checkout without it is broken"
     record = json.loads(path.read_text(encoding="utf-8"))
     assert record["method_version"] == manifest.METHOD_VERSION
     assert record["gate_total"] == 837040

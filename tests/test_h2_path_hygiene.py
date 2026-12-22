@@ -24,6 +24,7 @@ stops describing the tree.
 from __future__ import annotations
 
 import re
+import os
 import subprocess
 from pathlib import Path
 
@@ -158,6 +159,9 @@ def test_the_generator_helper_neutralizes_both_inside_and_outside_the_repository
     assert inside == "data/derived/replay/evidence.jsonl", inside
     assert not PATTERN.search(inside)
 
-    outside = util.artifact_path(Path("C:/Users/someone/venvs/onscript-embed/pyvenv.cfg"))
+    # A home on the platform running the test. "C:/Users" is a relative path anywhere but Windows,
+    # so there it named a file inside the working directory and tested nothing about homes.
+    home = "C:/Users/someone" if os.name == "nt" else "/home/someone"
+    outside = util.artifact_path(Path(home) / "venvs/onscript-embed/pyvenv.cfg")
     assert not PATTERN.search(outside), outside
     assert outside.endswith("venvs/onscript-embed/pyvenv.cfg"), outside

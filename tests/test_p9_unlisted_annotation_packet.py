@@ -9,10 +9,25 @@ Unlisted is not private. The slug is derived in committed code in a public repos
 anyone reading the repository can compute it. These tests assert what the mechanism does, not
 a confidentiality property it does not have.
 """
+import contextlib
 import json
+import tempfile
 from pathlib import Path
 
 from pipeline import config, site
+
+
+@contextlib.contextmanager
+def _scratch_site():
+    """An output tree of the test's own. site/public is what the site deploys from, and other test
+    files read it while this one runs."""
+    previous = site.OUT
+    with tempfile.TemporaryDirectory() as directory:
+        site.OUT = Path(directory)
+        try:
+            yield
+        finally:
+            site.OUT = previous
 
 
 def _flag(value):
@@ -38,6 +53,7 @@ def test_the_slug_is_derived_from_the_sealed_sample_and_is_stable():
     assert site.annotation_packet_slug("someone-else") != slug
 
 
+@_scratch_site()
 def test_the_flag_off_writes_nothing():
     previous = _flag(False)
     try:
@@ -46,6 +62,7 @@ def test_the_flag_off_writes_nothing():
         config.FEATURES["annotation_packet"] = previous
 
 
+@_scratch_site()
 def test_the_flag_on_serves_the_committed_bundle_byte_for_byte():
     """Copied, never re-rendered: the page worked and the artifact published cannot diverge."""
     previous = _flag(True)
@@ -59,6 +76,7 @@ def test_the_flag_on_serves_the_committed_bundle_byte_for_byte():
         config.FEATURES["annotation_packet"] = previous
 
 
+@_scratch_site()
 def test_turning_the_flag_off_again_removes_the_page():
     """The build does not clear its output tree, so withdrawal has to be explicit."""
     previous = _flag(True)
@@ -73,6 +91,7 @@ def test_turning_the_flag_off_again_removes_the_page():
         config.FEATURES["annotation_packet"] = previous
 
 
+@_scratch_site()
 def test_the_served_page_refuses_indexing_and_carries_no_machine_signal():
     previous = _flag(True)
     try:
@@ -86,10 +105,7 @@ def test_the_served_page_refuses_indexing_and_carries_no_machine_signal():
             assert set(item) <= {"candidate_id", "phrase", "before", "sentence", "after",
                                  "title", "office", "date", "support"}
     finally:
-        # Restore the flag, then run once more so the withdrawal branch clears the page this
-        # test served. The suite must not leave a generated file in site/public.
         config.FEATURES["annotation_packet"] = previous
-        site.annotation_packet_pages()
 
 
 def test_an_unlisted_page_never_enters_the_sitemap():

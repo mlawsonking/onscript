@@ -42,8 +42,8 @@ def gate(forms=FORMS, allow=None, max_tokens=3, salt=TEST_SALT):
     def mac(s):
         return hmac.new(salt.encode(), s.encode(), hashlib.sha256).hexdigest()
 
-    tmp = ROOT / "tests" / "_tmp_privacy"
-    tmp.mkdir(parents=True, exist_ok=True)
+    # A directory per gate: test files run side by side, and a shared one let two of them swap lists.
+    tmp = Path(tempfile.mkdtemp(prefix="onscript-gate-"))
     fp, ap = tmp / "forms.json", tmp / "allow.json"
     fp.write_text(json.dumps({
         "version": 1, "max_form_tokens": max_tokens, "persons": 2,
@@ -170,6 +170,17 @@ def test_no_form_collides_with_the_public_allowlist():
         pass
 
 
+def test_a_form_that_deletes_allowlisted_speech_is_refused_at_load():
+    """The enforcement half of the test above, which needs no real list and so runs everywhere."""
+    with gate(forms=["gorka"], allow=[]):
+        assert privacy.is_suppressed("and sebastian gorka"), "the form must match for this to mean anything"
+    try:
+        with gate(forms=["gorka"], allow=["and sebastian gorka"]):
+            raise AssertionError("load() accepted a form that deletes allowlisted speech")
+    except privacy.PrivacyGateError:
+        pass
+
+
 def test_form_admission_requires_archive_evidence():
     """The rule that REPLACES 'never a bare surname'. A form is admissible only with archive
     evidence of zero legitimate uses. Measured this session across all 13 Alexandria ledgers
@@ -272,33 +283,42 @@ def test_suppression_never_fabricates_an_absence():
 
 
 def test_purge_derived_removes_json_and_rendered_html_and_is_idempotent():
-    pdir = privacy.DERIVED / "phrases"
-    hdir = privacy.SITE_PUBLIC / "phrases"
-    pdir.mkdir(parents=True, exist_ok=True)
-    hdir.mkdir(parents=True, exist_ok=True)
+    """In a tree of its own: other test files read data/derived and site/public while this runs."""
+    from pipeline import config
     stem = "_tmp_privacy_fixture"
-    j, h = pdir / f"{stem}.json", hdir / f"{stem}.html"
-    try:
-        with gate():
-            j.write_text(json.dumps({"ngram": f"killing of {PERSON_A}", "slug": stem}), encoding="utf-8")
-            h.write_text("<html>quincewood</html>", encoding="utf-8")
-            removed = privacy.purge_derived()
-            assert not j.exists() and not h.exists(), f"purge left files behind: {removed}"
-            privacy.purge_derived()      # idempotent: a second call must not raise
+    saved = (privacy.ROOT, privacy.DERIVED, privacy.SITE_PUBLIC, site.DERIVED,
+             config.FEATURES.get("phrase_search"))
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        pdir, hdir = root / "derived" / "phrases", root / "public" / "phrases"
+        pdir.mkdir(parents=True)
+        hdir.mkdir(parents=True)
+        j, h, clean = pdir / f"{stem}.json", hdir / f"{stem}.html", pdir / "clean.json"
+        series = [{"day": "2026-07-14", "D": 7, "R": 0, "I": 0}]    # without one, no row is indexed
+        clean.write_text(json.dumps({"ngram": "water resources development act", "slug": "clean",
+                                     "series": series}), encoding="utf-8")
+        try:
+            privacy.ROOT, privacy.DERIVED, privacy.SITE_PUBLIC = root, root / "derived", root / "public"
+            site.DERIVED = root / "derived"
+            with gate():
+                j.write_text(json.dumps({"ngram": f"killing of {PERSON_A}", "slug": stem,
+                                         "series": series}), encoding="utf-8")
+                h.write_text("<html>quincewood</html>", encoding="utf-8")
+                removed = privacy.purge_derived()
+                assert not j.exists() and not h.exists(), f"purge left files behind: {removed}"
+                assert clean.exists(), "the purge took a clean phrase with it"
+                privacy.purge_derived()      # idempotent: a second call must not raise
 
-            # S10 is dark, but the index globs the same JSONs; forcing the flag on must still be clean.
-            j.write_text(json.dumps({"ngram": f"killing of {PERSON_A}", "slug": stem}), encoding="utf-8")
-            from pipeline import config
-            prev = config.FEATURES.get("phrase_search")
-            config.FEATURES["phrase_search"] = True
-            try:
+                # S10 is dark, but the index globs the same JSONs; forcing the flag on must still be clean.
+                j.write_text(json.dumps({"ngram": f"killing of {PERSON_A}", "slug": stem,
+                                         "series": series}), encoding="utf-8")
+                config.FEATURES["phrase_search"] = True
+                assert privacy.is_suppressed(json.loads(j.read_text(encoding="utf-8"))["ngram"])
                 rows = site.phrase_search_index()
-                assert not any(any(f in (r.get("q") or "").lower() for f in FORMS) for r in rows)
-            finally:
-                config.FEATURES["phrase_search"] = prev
-    finally:
-        j.unlink(missing_ok=True)
-        h.unlink(missing_ok=True)
+                assert [r.get("q") for r in rows] == ["water resources development act"], rows
+        finally:
+            (privacy.ROOT, privacy.DERIVED, privacy.SITE_PUBLIC, site.DERIVED,
+             config.FEATURES["phrase_search"]) = saved
 
 
 def test_posting_holds_both_parties_on_a_suppressed_day():
