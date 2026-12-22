@@ -40,6 +40,16 @@ so the two can never judge the same day against two different baselines. That se
      volume. Closure is evidence, not a clock: the day is over, and a collect ran after it
      against an upstream push made after it. A holiday day that never closes (upstream silent)
      is judged exactly as before, so the dead-man path through MAX_WAIT_DAYS still works.
+
+  6. **Unjudgeable is not finished (TR-120).** Trap 4 reads a day whose baseline cannot carry a ratio
+     as READY at one statement. The mirror pushes in the afternoon UTC, so the morning pass met every
+     weekend before its push and published it for good on whatever had landed: 2026-12-19 on 2 of 28
+     statements, 2026-12-20 on 6 of 48. The year end carries the same hole into weekdays, because two
+     holiday Thursdays inside a 3-week window pull the Thursday baseline under the floor. Such a day
+     is now held while the collect manifest shows it still OPEN (no upstream push since it ended), up
+     to MAX_WAIT_DAYS, after which it publishes as before, unforced. Missing evidence holds nothing.
+     The same evidence ends the opposite wait: a CLOSED day that holds nothing is passed over at once
+     instead of holding every later day for MAX_WAIT_DAYS.
 """
 from __future__ import annotations
 
@@ -105,21 +115,24 @@ def day_end_utc(day: str) -> datetime:
     return datetime(nxt.year, nxt.month, nxt.day, tzinfo=_NY).astimezone(timezone.utc)
 
 
-def day_closed(day: str, collect_manifest: dict | None) -> bool:
+def day_closed(day: str, collect_manifest: dict | None) -> bool | None:
     """Is `day` CLOSED: its calendar day is over and at least one collect has run after it?
 
     Read from the latest collect manifest. Both instants must fall after the day ends in New
     York: the collect's own `generated_at`, and the upstream push it read
     (`source_freshness.pushed_at`). A collect that ran after midnight against a push from before
-    it has not collected anything the day produced late, so it does not close the day. Any field
-    missing or unparseable answers False, which leaves the day under the ordinary gate.
+    it has not collected anything the day produced late, so it does not close the day and the answer
+    is False: the day is known to be open. Any field missing or unparseable answers None, unknown,
+    which leaves the day under the ordinary gate.
     """
     if not isinstance(collect_manifest, dict):
-        return False
+        return None
     ran = _utc(collect_manifest.get("generated_at"))
     pushed = _utc((collect_manifest.get("source_freshness") or {}).get("pushed_at"))
+    if ran is None or pushed is None:
+        return None
     end = day_end_utc(day)
-    return bool(ran and pushed and ran >= end and pushed >= end)
+    return ran >= end and pushed >= end
 
 
 def _same_weekday(counts_by_day: dict, day: str, weeks: int) -> tuple[float, int]:
@@ -322,8 +335,9 @@ def select_target_day(counts_by_day: dict, is_final, product_day: str, *,
     RECOVERED rather than skipped; chronological, so the series never gets a hole.
 
     `is_final(day) -> bool` reports whether that day was already finalized (never re-assemble it).
-    `closed(day) -> bool` (S74-11) reports whether the day is CLOSED; omitted, no day is, and the
-    holiday regime changes nothing.
+    `closed(day) -> bool | None` (S74-11, `day_closed`) reports whether the day is CLOSED (True), still
+    open (False), or unknown (None); omitted, every day is unknown, and neither the holiday regime nor
+    the open-day hold (TR-120) changes anything.
     Returns {day|None, forced, readiness, reason}. day=None => this run should NO-OP ($0).
     """
     p0 = _d(product_day)
@@ -331,13 +345,28 @@ def select_target_day(counts_by_day: dict, is_final, product_day: str, *,
         day = (p0 - timedelta(days=k)).isoformat()
         if is_final(day):
             continue
-        r = day_readiness(counts_by_day, day, ratio=ratio,
-                          closed=bool(closed(day)) if closed is not None else False)
+        day_is_closed = closed(day) if closed is not None else None
+        r = day_readiness(counts_by_day, day, ratio=ratio, closed=bool(day_is_closed))
+        age = (p0 - _d(day)).days
+        # TR-120. Ready only because its volume cannot be judged, and the mirror has not pushed since
+        # the day ended: what is here is the part of the day that had landed by the last push. A
+        # published day is never re-assembled, so publishing now would make that part permanent.
+        if r["ready"] and not r["judgeable"] and day_is_closed is False and age < max_wait:
+            r = {**r, "ready": False,
+                 "reason": (f"{r['count']} statements, no volume to judge them against, and no "
+                            f"upstream push since the day ended")}
         # MIN_PUBLISHABLE guards BOTH routes to publication, not just the forced one (S70). An
         # unjudgeable day is ready by design, so without this guard a dataless Saturday would take
         # the ready route and print an empty "nothing today" page rather than self-healing.
         if r["ready"] and r["count"] >= MIN_PUBLISHABLE:
             return {"day": day, "forced": False, "readiness": r, "reason": "ready"}
+        if r["ready"] and day_is_closed:
+            # TR-120. A closed day holding nothing (Christmas, a dead weekend) is finished, not late.
+            # It publishes nothing and holds nobody: before this it held every later day until it was
+            # MAX_WAIT_DAYS old. No marker is written, so a statement that arrives late still
+            # assembles it on a later run. A judgeable non-holiday day is not `ready` and never
+            # reaches this line, so an empty session weekday still holds.
+            continue
         # not ready — but has it waited too long? Publish what we have rather than livelock.
         #
         # AGE IS COUNTED IN PRODUCT DAYS, NOT CALENDAR DAYS, and the difference is one full day.
@@ -350,7 +379,6 @@ def select_target_day(counts_by_day: dict, is_final, product_day: str, *,
         # arithmetic slip: the unit is the pipeline's own product day throughout, so this number
         # and `ops.collection_maturity`'s `age_days` always agree. Changing the lag means changing
         # MAX_WAIT_DAYS, which is a threshold and therefore not an implementation decision.
-        age = (p0 - _d(day)).days
         if age >= max_wait:
             if r["count"] < MIN_PUBLISHABLE:
                 # ZERO data, not a late day. Force-publishing here would print "nothing today" for a day
