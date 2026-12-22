@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
-  "run_id": "collect-2026-12-21",
+  "run_id": "collect-2026-12-22",
   "kind": "collect",
-  "generated_at": "2026-12-21T11:04:29Z",
+  "generated_at": "2026-12-22T01:46:02Z",
   "focus_day": "2026-12-20",
   "focus_cursor": {
     "day": "2026-12-20",
-    "requested": "2026-12-20",
-    "clamped": false,
+    "requested": "2026-12-21",
+    "clamped": true,
     "future": false,
-    "reason": "the newest day in the corpus is the product day"
+    "reason": "the corpus already holds 2026-12-21, a day that is not over yet; measuring the product day 2026-12-20 instead"
   },
   "day_sweep": {
     "window": [
@@ -23,47 +23,47 @@
   },
   "days_present": [
     "2025-01-01",
-    "2026-12-20"
+    "2026-12-21"
   ],
   "source_freshness": {
     "ok": true,
-    "pushed_at": "2026-12-20T10:39:54Z",
-    "age_hours": 24.4
+    "pushed_at": "2026-12-21T17:25:13Z",
+    "age_hours": 8.34
   },
   "normalize": {
-    "in": 97738,
-    "kept": 95319,
-    "rejects": 2419,
+    "in": 99279,
+    "kept": 95364,
+    "rejects": 3915,
     "joint_groups": 195,
     "near_joint_groups": 3403,
     "cosigned_groups": 2754,
     "syndicated": 63
   },
   "phrase_engine": {
-    "candidates": 346125,
-    "df_boilerplate": 74,
-    "ledger_entries": 346051
+    "candidates": 346135,
+    "df_boilerplate": 81,
+    "ledger_entries": 346054
   },
   "per_party": {
     "D": {
-      "statements_in": 56306,
+      "statements_in": 56324,
       "members_covered": 263
     },
     "R": {
-      "statements_in": 38291,
+      "statements_in": 38317,
       "members_covered": 276
     },
     "I": {
-      "statements_in": 457,
+      "statements_in": 458,
       "members_covered": 3
     }
   },
   "derived": {
-    "ledger_entries": 346051,
-    "phrase_pages": 0,
+    "ledger_entries": 346054,
+    "phrase_pages": 18,
     "focus_day": "2026-12-20",
-    "focus_day_write": "written",
-    "focus_day_top_phrases": 0,
+    "focus_day_write": "skipped-final",
+    "focus_day_top_phrases": null,
     "coverage_years": [
       "2025",
       "2026"
@@ -73,16 +73,16 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 7.8,
-    "mirror_pull": 21.8,
-    "normalize": 1782.4,
-    "ledger_build": 1617.3
+    "restore": 7.3,
+    "mirror_pull": 21.2,
+    "normalize": 1784.3,
+    "ledger_build": 1646.7
   },
   "span_scan": {
-    "person_spans_calls": 274208,
-    "person_spans_s": 393.0105099499269,
-    "admitted_form_scans": 274208,
-    "admitted_form_s": 6.604934001133643
+    "person_spans_calls": 274347,
+    "person_spans_s": 394.4358532300248,
+    "admitted_form_scans": 274347,
+    "admitted_form_s": 6.8996479481365895
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",
@@ -100,7 +100,7 @@
   },
   "degraded": false,
   "volume": {
-    "today": 6,
+    "today": 48,
     "baseline": 3.0,
     "baseline_method": "recent 3-week same-weekday median",
     "judgeable": false,
@@ -113,218 +113,219 @@
     "stage": "extract",
     "model": "claude-haiku-4-5",
     "generator": "deterministic",
-    "new_statements": 0,
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "est_cost_usd": 0.0
+    "new_statements": 45,
+    "tokens_in": 45500,
+    "tokens_out": 5400,
+    "est_cost_usd": 0.03625
   },
   "notes": [
-    "volume comparison withheld on 2026-12-20: the baseline cannot carry a ratio (recent 3-week same-weekday median, 3, against a floor of 20) (6 statements)"
+    "focus held at 2026-12-20: the corpus already holds 2026-12-21, a day that is not over yet; measuring the product day 2026-12-20 instead",
+    "volume comparison withheld on 2026-12-20: the baseline cannot carry a ratio (recent 3-week same-weekday median, 3, against a floor of 20) (48 statements)"
   ],
   "upstream_provenance": {
     "months_present": 24,
     "months_missing": 0,
-    "records": 97738,
+    "records": 99279,
     "range": [
       "2025-01-03",
-      "2026-12-21"
+      "2026-12-22"
     ],
-    "upstream_commit": "b43b7d9fb186039f65573ef2ddbec645e1be1ed0",
+    "upstream_commit": "b9a179112504bad2e81dca3298a483254d530693",
     "files": [
       {
         "path": "data/2025/2025-01.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2025/2025-01.jsonl",
-        "content_sha256": "4f3a5729214a31390317afd93a4aedef724a88be7fde3193fbc83b2e0f31ad35",
-        "etag": "\"be42e63519e2d260c07000f0ef57d34350042fa70be149083f105b96e0dec146\"",
-        "collected_at": "2026-12-21T11:04:10Z",
-        "records": 5006
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2025/2025-01.jsonl",
+        "content_sha256": "88d24b8cbf4769662b46cbabee3bd57aef3196db976e40387594f2e39ace5a60",
+        "etag": "\"27703f16da9ccf9de4f96c9bec4348852ebd188ac159089f77b3b010b8ae3f78\"",
+        "collected_at": "2026-12-22T01:45:50Z",
+        "records": 5055
       },
       {
         "path": "data/2025/2025-02.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2025/2025-02.jsonl",
-        "content_sha256": "592d0dae4b17d6ad5b0dd2704cae7ff5646514db7007b091fe1595c25358fc7d",
-        "etag": "\"b685dac549b6a370a67af947766663b54198aafd902865739d41fb34933618f2\"",
-        "collected_at": "2026-12-21T11:04:11Z",
-        "records": 4528
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2025/2025-02.jsonl",
+        "content_sha256": "e778380e53de4c6ee65e407f59b75353876353bea6b844b67746f9f2d9d2ed3e",
+        "etag": "\"e11b87d5af0a2332ebc1a63364a66f6f54821583fc0721dcb1beeb16b3b7c4b0\"",
+        "collected_at": "2026-12-22T01:45:51Z",
+        "records": 4594
       },
       {
         "path": "data/2025/2025-03.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2025/2025-03.jsonl",
-        "content_sha256": "7d39b5e1fdb704a897115b336959a70c4b1a2e9072b74bd1e158efc5d9d36bec",
-        "etag": "\"1917e233b12d6dbd8c70f63ddb0392f15be386f62574aba4fe73ac19a309e863\"",
-        "collected_at": "2026-12-21T11:04:12Z",
-        "records": 4572
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2025/2025-03.jsonl",
+        "content_sha256": "326f47a5d0c05c06731265592032b4cb3867d7377a26eb1c46cbe03bf5fe910f",
+        "etag": "\"378068902706e6f75c2d2e4427ae9d81c13a9304809887d30d2d5a1ced49fc75\"",
+        "collected_at": "2026-12-22T01:45:51Z",
+        "records": 4634
       },
       {
         "path": "data/2025/2025-04.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2025/2025-04.jsonl",
-        "content_sha256": "43575152c4dbaa053dd58cdf1c5643e6e64fd1ece1542d755444c876445cbee8",
-        "etag": "\"f3b75780acebd8c38bef0e4adb95f0769c8afba7bcdd1af39c4d97bd05eeb469\"",
-        "collected_at": "2026-12-21T11:04:13Z",
-        "records": 4309
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2025/2025-04.jsonl",
+        "content_sha256": "cb354dd88a75ecf5547c40f28f270c8823d418fddd706e4fa2f549ed54bdfa20",
+        "etag": "\"9cac9ca5840e4fb1c6882d93115333cd8b66bc8406d7074d8142ea6c7a802c70\"",
+        "collected_at": "2026-12-22T01:45:52Z",
+        "records": 4384
       },
       {
         "path": "data/2025/2025-05.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2025/2025-05.jsonl",
-        "content_sha256": "7dfe93b3c2e6b209e4c1b2980d9f0dd458c6271a02f6231d12253284c037b6e2",
-        "etag": "\"893d77b6ba5392dc3a4216724454960af455f43a373f727fee1dca4827bad6b5\"",
-        "collected_at": "2026-12-21T11:04:14Z",
-        "records": 4566
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2025/2025-05.jsonl",
+        "content_sha256": "ff2a643847aebb862402b2737c2d075afa5b2c6bf66f5d84e50f475f2f1fcb66",
+        "etag": "\"8a447b31741bdb9bc4af2e06ab254a2eccc78692bb66b427a376feefa7bc8891\"",
+        "collected_at": "2026-12-22T01:45:52Z",
+        "records": 4648
       },
       {
         "path": "data/2025/2025-06.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2025/2025-06.jsonl",
-        "content_sha256": "0faca694482bdea20be519e7a39669e6fea9daa9a47403734e3a08e3778c9b49",
-        "etag": "\"bc9f7b1f243aa31df65ce23b017216094e347ced06167073abbbe5f053d2445c\"",
-        "collected_at": "2026-12-21T11:04:14Z",
-        "records": 4295
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2025/2025-06.jsonl",
+        "content_sha256": "f1364cb602c4730a505e8ca12fe319bde0e4dc7ba2919bcef2408416efde8b9d",
+        "etag": "\"d47e6d236b57f54a858cbe8e4f71aa25971cd5e515c1b5ce12493a24d422fc2d\"",
+        "collected_at": "2026-12-22T01:45:53Z",
+        "records": 4405
       },
       {
         "path": "data/2025/2025-07.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2025/2025-07.jsonl",
-        "content_sha256": "b0b7c221528893c8a1cf0e145a739054d08a464d3299ad31afc77c032abf9962",
-        "etag": "\"7c6031f1a14296496290810145e2b876c6210c52761451d44db2bb7d98b630e8\"",
-        "collected_at": "2026-12-21T11:04:15Z",
-        "records": 4586
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2025/2025-07.jsonl",
+        "content_sha256": "c7975c3064817252b6feb3f34c1ec5d93abaab63e8d54f760fb6b0b2c6aabedd",
+        "etag": "\"0da4867d8f4ffa9f3a48fa6b8f2a938743e0ebcae115c4571ae1a1145220cdaf\"",
+        "collected_at": "2026-12-22T01:45:53Z",
+        "records": 4650
       },
       {
         "path": "data/2025/2025-08.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2025/2025-08.jsonl",
-        "content_sha256": "4020ba0cdde61b9d23263176b392387505e420e7b430b9dd44772938f53c80c2",
-        "etag": "\"9e020e48931bb577ccc9237a99555b1c9b3aa0357638e092cde753c13b778ff6\"",
-        "collected_at": "2026-12-21T11:04:16Z",
-        "records": 2439
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2025/2025-08.jsonl",
+        "content_sha256": "91a35c25f2c56dd5f4e64ac27f00a5d59238ebf0ddf7418d6bb662c24c449832",
+        "etag": "\"8c567eac1f43c808a70c37bd720bf64bcc55020bf9711286b5bacffcf2449aaf\"",
+        "collected_at": "2026-12-22T01:45:53Z",
+        "records": 2459
       },
       {
         "path": "data/2025/2025-09.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2025/2025-09.jsonl",
-        "content_sha256": "b3a2dab2efd6228f985e3b848802936bc4f620df79a5ec597489e276b861d23e",
-        "etag": "\"4539c4d43abf42619ead11e943684cd460446e981c86ef90b55c0cc73f31a4ea\"",
-        "collected_at": "2026-12-21T11:04:16Z",
-        "records": 4474
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2025/2025-09.jsonl",
+        "content_sha256": "bd8fd922d2a72864ad91918c77a27dd293e17b34662a5232b7093b1448e87c61",
+        "etag": "\"b990032495a3f1b6c64714a0b468866bba05761abd2bade5f9f205fecb15c3a3\"",
+        "collected_at": "2026-12-22T01:45:54Z",
+        "records": 4560
       },
       {
         "path": "data/2025/2025-10.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2025/2025-10.jsonl",
-        "content_sha256": "54f862abb103e892321bd787a273213288891713e6aebf37a653dc7d2bf6e055",
-        "etag": "\"0f8a734f48dd677a0869989d4eabaf0fbd532b2229cae6e51f2629c1198a9518\"",
-        "collected_at": "2026-12-21T11:04:17Z",
-        "records": 3683
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2025/2025-10.jsonl",
+        "content_sha256": "9692fe408d3baee52e59066a7b8d1050676ebacca5e546614f6a756f3d573a46",
+        "etag": "\"24e237e3019b5f7593d3d3c9f81691104b66abf9ac0c682d75cd75a2af6673a0\"",
+        "collected_at": "2026-12-22T01:45:54Z",
+        "records": 3790
       },
       {
         "path": "data/2025/2025-11.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2025/2025-11.jsonl",
-        "content_sha256": "84eebcf38fe83d5cfafa4d3788fb8f9732606e251339fdb75881c0674fe3649b",
-        "etag": "\"a1ce14cb98674d5bb3f21209b4c358107f63ed36e7a5581b2c449b1eb63089b3\"",
-        "collected_at": "2026-12-21T11:04:18Z",
-        "records": 3393
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2025/2025-11.jsonl",
+        "content_sha256": "3d6a3895337e1d36343a25721a79e6e458b01a9ab65ef2905dead41900c58caf",
+        "etag": "\"95121f78bf667555cd075026c2f3713347c9cbf8e3b602040861d87b4d7cd436\"",
+        "collected_at": "2026-12-22T01:45:55Z",
+        "records": 3441
       },
       {
         "path": "data/2025/2025-12.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2025/2025-12.jsonl",
-        "content_sha256": "6307d7c76ca3bad33df0fba5d3540af516a4f33b738437687441be6399b1b747",
-        "etag": "\"96c0dbc275aea271aabb85c0993d319360f4341c425b578deeb166f3a1ee3d81\"",
-        "collected_at": "2026-12-21T11:04:18Z",
-        "records": 4139
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2025/2025-12.jsonl",
+        "content_sha256": "b5560169f4a63c97dfa84660258019654ca4a4a9d367e948aef094071e34cc96",
+        "etag": "\"e449017548729244dbc6c043bf2cbed35c74e938c1a7914af7301a76deb64457\"",
+        "collected_at": "2026-12-22T01:45:55Z",
+        "records": 4213
       },
       {
         "path": "data/2026/2026-01.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2026/2026-01.jsonl",
-        "content_sha256": "918cb2f85de515a1db9b6a7c67ac54cc711c3bf4609b2af094f729e5d8800ee6",
-        "etag": "\"1d931edcc09dde8563e4205a6e733c6370b4ac7a7bec41265d134edda02458da\"",
-        "collected_at": "2026-12-21T11:04:19Z",
-        "records": 4283
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2026/2026-01.jsonl",
+        "content_sha256": "b9d23dd7031d4b0017b9a30900d81fbc7b245cb5a67b7c329794ce8f64fd7c9a",
+        "etag": "\"ff7bd8a71de2b7a043bc0f3fb1c4f689027fd42a5992652b4f00bd6ac79d1f37\"",
+        "collected_at": "2026-12-22T01:45:56Z",
+        "records": 4361
       },
       {
         "path": "data/2026/2026-02.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2026/2026-02.jsonl",
-        "content_sha256": "051a25e023026aea3a9b9fba3c37d21de4e009cb34540fd637914a86304c1159",
-        "etag": "\"32d5b9f69f0ae923ae2a06e10985dbdc234e327debc4c6c20f6efa6af6f55bf2\"",
-        "collected_at": "2026-12-21T11:04:20Z",
-        "records": 4649
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2026/2026-02.jsonl",
+        "content_sha256": "eefe2946072e30d8a76fa9a5947caf273c01fb3dbd95d2aafb6577147a1bf90e",
+        "etag": "\"37e3e6438439c4e316b355de6df50c152583142572b55a2206596d5f91be7d23\"",
+        "collected_at": "2026-12-22T01:45:56Z",
+        "records": 4734
       },
       {
         "path": "data/2026/2026-03.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2026/2026-03.jsonl",
-        "content_sha256": "ba2015fa5bbb1d63bc1ee6ecbd31944165bf154aac887b206a04ac530f0ab6bc",
-        "etag": "\"9f29cd3b8a5eb4a8ae26dcd0298df8dfda39fa0357481de6c37b1854ddb2c248\"",
-        "collected_at": "2026-12-21T11:04:21Z",
-        "records": 4693
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2026/2026-03.jsonl",
+        "content_sha256": "e4d4bd6bb1f56f026267195a23ee8c89094e6bc9540f99666851e02adcd49315",
+        "etag": "\"97d1b713c03e32f4563e8d1efc12cee64fd17333bd38a46702d5b2bbbe6452ca\"",
+        "collected_at": "2026-12-22T01:45:57Z",
+        "records": 4761
       },
       {
         "path": "data/2026/2026-04.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2026/2026-04.jsonl",
-        "content_sha256": "65734d239ac9401210c423382dc596082c767aa9412aeeba7b7dd17c694f0924",
-        "etag": "\"fbf77c753a68c539bfac8d4cbee558b11a7d0f2602c4335679b32a338fe5698d\"",
-        "collected_at": "2026-12-21T11:04:21Z",
-        "records": 4524
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2026/2026-04.jsonl",
+        "content_sha256": "e06e0da24129eaef3fb082e8e674025bfdb27d4326e7cc70b62e41d86fcc374c",
+        "etag": "\"d124db600e40cbdad62a5daf932b56e538203c42efcf10bd9b64d1ec551f06e2\"",
+        "collected_at": "2026-12-22T01:45:57Z",
+        "records": 4599
       },
       {
         "path": "data/2026/2026-05.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2026/2026-05.jsonl",
-        "content_sha256": "1cca0fee821d2f89c046fe3dc53f61cf794e540b23347f99f12d6a0fdfb1659f",
-        "etag": "\"e90595b91f2084379479475ad5eed4a5fce0550b5eabca7e039ea936559086c6\"",
-        "collected_at": "2026-12-21T11:04:22Z",
-        "records": 4273
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2026/2026-05.jsonl",
+        "content_sha256": "a2f846f7cf5008e3541fe54492fd54bd7dd99d33474aac4875371f247105f97c",
+        "etag": "\"a08e6a054ad5763e42c1952d7cee0fe3931e224b89b96fe87eb6a8fd2ce072a2\"",
+        "collected_at": "2026-12-22T01:45:58Z",
+        "records": 4330
       },
       {
         "path": "data/2026/2026-06.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2026/2026-06.jsonl",
-        "content_sha256": "1174533dd7c170a48beb83f276620ec5b41f092557842b9edfa2b5c6a0f1bfe8",
-        "etag": "\"bafa1a1f80e456ba8dd30818eb4e7b3c8d757711b11a2cf36bb5d8e56602d2f8\"",
-        "collected_at": "2026-12-21T11:04:23Z",
-        "records": 4952
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2026/2026-06.jsonl",
+        "content_sha256": "67d9a1e3ebde63d5f2ea44877cd936b56db0d9a9a02708aa48f48509051a9d9f",
+        "etag": "\"7c4bc9fd5e106ef3e2a59ddb49cf04216070c7d272f4905c8ea3639a71f8cef7\"",
+        "collected_at": "2026-12-22T01:45:58Z",
+        "records": 5043
       },
       {
         "path": "data/2026/2026-07.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2026/2026-07.jsonl",
-        "content_sha256": "41aea228a01007254e806f11fb432ac073861ec4917e03ccfb0b508347859f17",
-        "etag": "\"0a3de5508407f2293b2fe265a0ce59c3442197183bf8ec9a7f0fc81201eee064\"",
-        "collected_at": "2026-12-21T11:04:24Z",
-        "records": 4685
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2026/2026-07.jsonl",
+        "content_sha256": "cd9ce6f37e5909ac31bb3a5305b1920ac96cc9dbbe94e67d502bad68a0364181",
+        "etag": "\"50f80a27293923ee4b618c478694424d5ff810a356d77f4f9a8812b1bf3ee7e3\"",
+        "collected_at": "2026-12-22T01:45:59Z",
+        "records": 4751
       },
       {
         "path": "data/2026/2026-08.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2026/2026-08.jsonl",
-        "content_sha256": "565fbc960dd964854f5e1e877454cc4af085520fc7ef5d7f3a4b921fa2e40978",
-        "etag": "\"3a2cc3beaabc5626dd1afd967c6e76b57ed40fe8acf93c2ee4e9bbe062ef63f2\"",
-        "collected_at": "2026-12-21T11:04:25Z",
-        "records": 3078
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2026/2026-08.jsonl",
+        "content_sha256": "0dd077b0d0878f7ff8fa3b8a0163da2db11b3b035756f80c29166c33383d565f",
+        "etag": "\"f829ce3fcd7e4ae8b3c973e144d3edfc5c776b69bfd8d3c9e4f19381f3ea7fc7\"",
+        "collected_at": "2026-12-22T01:45:59Z",
+        "records": 3106
       },
       {
         "path": "data/2026/2026-09.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2026/2026-09.jsonl",
-        "content_sha256": "727de06f9bfe4331ef53514930aee33211989c6034b40bcde0ad6eb0413470e2",
-        "etag": "\"0982b86aace080fdcb9d733ef3643ad1a9ab520d29de251b0177575221b6663a\"",
-        "collected_at": "2026-12-21T11:04:25Z",
-        "records": 4166
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2026/2026-09.jsonl",
+        "content_sha256": "e28b71c5f09b2187219de8ad06fb123653b5af240e7bdcd4e2cf83587af649d2",
+        "etag": "\"11d7a811d7d3afec0096658ada580be42d5445ed4199f698de78da4c50a4166e\"",
+        "collected_at": "2026-12-22T01:46:00Z",
+        "records": 4221
       },
       {
         "path": "data/2026/2026-10.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2026/2026-10.jsonl",
-        "content_sha256": "ec0c6f937d157838b6e5934f9fe07aa82d218c355214c224bb7e64c90b92eaee",
-        "etag": "\"20cef640e5ece43359c1ee6f1db94e801f2d833a14b75553568f2ac00c1f192f\"",
-        "collected_at": "2026-12-21T11:04:26Z",
-        "records": 2979
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2026/2026-10.jsonl",
+        "content_sha256": "d64b1e14af3ed0eef11857e7d1cd3de573fad90f16fb8fe598127e57ce7644db",
+        "etag": "\"117766c520239721aaace98a011800c90eccbeb3734da8d402146a9e3ac44be7\"",
+        "collected_at": "2026-12-22T01:46:00Z",
+        "records": 3001
       },
       {
         "path": "data/2026/2026-11.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2026/2026-11.jsonl",
-        "content_sha256": "191b4deb431c96ee13e1c9f563ac5a99ac477bfeaa98509f8077d3fec0cfe8de",
-        "etag": "\"a53d621137d6b6957220ff1551c63988795236e84f6c87f3310b0e2fa2146c97\"",
-        "collected_at": "2026-12-21T11:04:26Z",
-        "records": 2294
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2026/2026-11.jsonl",
+        "content_sha256": "b68ed24339dfabd135edca69eddeb0a832c0a364712d0c15d920b2f00deeb0c7",
+        "etag": "\"bfc44134fbeae94fb32a0b743a8eae5bacc6cb055b7c4b7e39a0b1c6fb94b3c1\"",
+        "collected_at": "2026-12-22T01:46:00Z",
+        "records": 2313
       },
       {
         "path": "data/2026/2026-12.jsonl",
-        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b43b7d9fb186039f65573ef2ddbec645e1be1ed0/data/2026/2026-12.jsonl",
-        "content_sha256": "1c9ddee18de627389a08e9fa3a7457008322d7ddfaa442c2671068d24a2ca67d",
-        "etag": "\"725a1a80d3371535e179dc504bb8b53da4fcb8c3c500190a1d8e847219d53505\"",
-        "collected_at": "2026-12-21T11:04:27Z",
-        "records": 3172
+        "url": "https://raw.githubusercontent.com/dwillis/congress-press/b9a179112504bad2e81dca3298a483254d530693/data/2026/2026-12.jsonl",
+        "content_sha256": "59531ba31f5345c5b9860fa9fe1b04e03bf81459f6c674dcde762af4c5f6a2f4",
+        "etag": "\"524d7b2f63d35d3bd3c83cd78d8ad9c120db9e54fff7dcb34e5b99d67718f39e\"",
+        "collected_at": "2026-12-22T01:46:01Z",
+        "records": 3226
       }
     ],
-    "collected_at": "2026-12-21T11:04:27Z"
+    "collected_at": "2026-12-22T01:46:01Z"
   },
   "runtime_environment": {
     "python": "3.12.10",

@@ -3541,9 +3541,9 @@
       "index": 0.6548
     },
     "2026-12-18": {
-      "statements": 118,
+      "statements": 119,
       "on_message_units": 82,
-      "index": 0.6949
+      "index": 0.6891
     },
     "2026-12-19": {
       "statements": 10,
@@ -3551,9 +3551,14 @@
       "index": 0.9
     },
     "2026-12-20": {
-      "statements": 3,
+      "statements": 19,
+      "on_message_units": 13,
+      "index": 0.6842
+    },
+    "2026-12-21": {
+      "statements": 1,
       "on_message_units": 1,
-      "index": 0.3333
+      "index": 1.0
     }
   },
   "I": {
@@ -5146,6 +5151,11 @@
       "statements": 2,
       "on_message_units": 1,
       "index": 0.5
+    },
+    "2026-12-20": {
+      "statements": 1,
+      "on_message_units": 1,
+      "index": 1.0
     }
   },
   "R": {
@@ -8615,9 +8625,9 @@
       "index": 0.7596
     },
     "2026-12-10": {
-      "statements": 86,
-      "on_message_units": 64,
-      "index": 0.7442
+      "statements": 87,
+      "on_message_units": 65,
+      "index": 0.7471
     },
     "2026-12-11": {
       "statements": 100,
@@ -8665,9 +8675,9 @@
       "index": 0.6471
     },
     "2026-12-20": {
-      "statements": 3,
-      "on_message_units": 2,
-      "index": 0.6667
+      "statements": 28,
+      "on_message_units": 16,
+      "index": 0.5714
     }
   },
   "schema_version": 1,
@@ -8677,12 +8687,12 @@
   "min_statements_note": "A party-day with fewer statements than this cannot carry an interpretable share: the ratio saturates at 1.0 on thin days, and most of the 1.0 readings below come from days in single digits. The floor is stamped, not applied: the values below are the raw per-day measurements and are not rewritten. The authority is config.CONCORDANCE_MIN_STATEMENTS.",
   "days_below_min_statements": {
     "D": 159,
-    "I": 318,
-    "R": 191
+    "I": 319,
+    "R": 190
   },
   "window": {
     "start": "2025-01-03",
-    "end": "2026-12-20",
+    "end": "2026-12-21",
     "epoch_authority": "config.STAGE1_EPOCH"
   }
 }
