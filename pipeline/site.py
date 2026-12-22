@@ -637,8 +637,10 @@ def curve_svg(series, width: int = 900, height: int = 260, *, peak_label: bool =
         f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
         f'role="img" preserveAspectRatio="xMinYMin meet" style="min-width:{width}px">'
         '<title>Adoption curve: distinct offices using this phrase each day, by party</title>'
-        f'<desc>Democratic offices, drawn as a solid line, peak at {d_peak} on one day; '
-        f'Republican offices, drawn as a dashed line, peak at {r_peak}. '
+        + (f'<desc>Democratic offices, drawn as a solid line, peak at {d_peak} on one day; '
+           f'Republican offices, drawn as a dashed line, peak at {r_peak}. ' if peak_label else
+           '<desc>Democratic offices are drawn as a solid line and Republican offices as a dashed line. '
+           'At least one day is undercounted. ') +
         f'The horizontal axis runs from {esc(rows[0].get("day"))} through '
         f'{esc(rows[-1].get("day"))}; the vertical axis counts distinct offices, '
         f'from 0 to {vmax}.</desc>'
@@ -679,7 +681,7 @@ def curve_svg(series, width: int = 900, height: int = 260, *, peak_label: bool =
     label = f"peak {peak_v} &middot; {esc(rows[peak_i].get('day'))}"
     anchor = "end" if px > width * 0.7 else "start"
     dx = -6 if anchor == "end" else 6
-    if peak_label:              # off when the caller holds a higher count than the series does
+    if peak_label:              # off, here and in <desc>, when the caller holds a higher count
         parts.append(
             f'<text x="{px+dx:.1f}" y="{py-6:.1f}" text-anchor="{anchor}" '
             f'font-size="11" fill="var(--ink)">{label}</text>'
@@ -2772,7 +2774,7 @@ def phrase_page_body(pdata, depth=1, evidence=None):
         )
     if over:
         parts.append(
-            f'<dt>Peak</dt><dd>At least {esc(over["count"])} {esc(over["party"])} source units on '
+            f'<dt>Peak</dt><dd>At least {esc(over["count"])} {esc(distill._PARTY_FULL[over["party"]])} source units on '
             f'{esc(over["day"])}, counted from the source receipts. <span class="faint">This page&rsquo;s '
             f'daily record holds no more than {esc(peak)} for any day, so it undercounts and its own peak '
             'is not given.</span></dd>'
@@ -3332,7 +3334,9 @@ def about_body():
         "</ul>"
     )
     parts.append(
-        f"<p>The composite accounts post daily threads labeled {esc(public_strings.POST_MEASUREMENT_LABEL)}. "
+        f"<p>The composite accounts post threads about published days, labeled "
+        f"{esc(public_strings.POST_MEASUREMENT_LABEL)}. A day can go without a thread; the "
+        "<a href='posts.html'>post archive</a> lists what was posted. "
         "They follow only the other OnScript accounts and never like or repost; their bios point here for "
         "disclosure.</p>"
     )

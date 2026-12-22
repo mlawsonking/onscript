@@ -38,8 +38,9 @@ UNANCHORED = {
 
 def test_a_peak_below_the_pages_own_receipts_is_not_printed():
     page = site.phrase_page_body(UNDERCOUNTED, evidence=EVIDENCE)
-    assert "At least 40 D source units on 2025-01-28" in page
+    assert "At least 40 Democratic source units on 2025-01-28" in page
     assert "12 members in one day" not in page and "peak 12" not in page      # the line and the chart label
+    assert "peak at 12" not in page and "At least one day is undercounted" in page     # its description
     assert "holds no more than 12 for any day, so it undercounts" in page
     assert "The Peak figure above is the largest count" not in page
     # The same record with receipts that agree keeps its peak, its chart label and its explanation.
