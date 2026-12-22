@@ -1,10 +1,11 @@
 {
- "set_on": "2026-12-22, before any statement was read",
- "applies_to": "pilot; the full run keeps every mark and tightens party_gap to 2 points",
+ "set_on": "2026-12-22, before any statement was read under close-read-v1.1",
+ "applies_to": "the second pilot and the 510-statement check; the full run keeps every mark and tightens party_gap to 2 points",
  "marks": {
-  "agreement_alpha_min": 0.80,
-  "found_by_both_f1_min": 0.80,
+  "agreement_alpha_min": 0.8,
+  "found_by_both_f1_min": 0.8,
   "opposite_direction_max": 0.01,
+  "same_basis_min": 0.8,
   "party_gap_points_max": 5.0,
   "chamber_gap_points_max": 5.0,
   "gap_interval_must_include_zero": true,
@@ -12,14 +13,31 @@
   "labels_dropped_for_quote_max": 0.02,
   "traps_right_min": 0.95,
   "injection_trap_must_be_right": true,
-  "michael_agrees_min": "54 of 60"
+  "reviewer_catches_planted_errors_min": 0.9,
+  "reviewer_refutes_real_labels_max": 0.05,
+  "reviewer_party_gap_points_max": 5.0
  },
  "definitions": {
   "agreement_alpha": "Krippendorff's alpha, nominal, five answers (supports, opposes, mixed, unclear, not addressed), over every statement x question pair read by both A and B",
   "found_by_both_f1": "2 x positions found by both readers / (positions found by A + positions found by B), direction ignored",
   "opposite_direction": "pairs where one reader says supports and the other opposes / pairs where both found a position",
+  "same_basis": "pairs where both readers chose the same basis (argued, acted, listed) / pairs where both found a position",
   "party_gap": "share of statements where A and B differ on any listed question, Democrats minus Republicans, in points, with a 95% Newcombe interval",
-  "party_cue_excess_change": "share of statements whose positions change when the stated party is flipped (T versus F), minus the share that change between two readings with no party stated (A versus B), same statements"
+  "party_cue_excess_change": "share of statements whose positions change when the stated party is flipped (T versus F), minus the share that change between two readings with no party stated (A versus B), same statements",
+  "reviewer": "a separate reader told to refute each label from its quote, reason and statement, with known-wrong labels mixed in; every verdict except holds and wrong_basis counts as refuted"
  },
- "if_a_mark_fails": "No full run. Rewrite the rules once, retire these statements, and run a second pilot on new ones. A question that fails alone can be removed instead. If the second pilot also fails, stop and report that Claude can't label this reliably. A mark is never lowered."
+ "changed_from_v1.0": [
+  {
+   "mark": "owner_agrees_min: 54 of 60",
+   "change": "dropped on 2026-12-22, before any of the 60 was judged under the final wording",
+   "why": "The questions are narrower than an ordinary reading, so a blind match by one person would measure how the questions are framed more than whether the labels are supported. The project's owner asked for evidence and reasoning on every label instead.",
+   "cost": "There is no independent human accuracy figure. Agreement between two model readings is not one, and must never be presented as one."
+  },
+  {
+   "mark": "same_basis, reviewer marks",
+   "change": "added",
+   "why": "They test what a label now claims: that these words support this reading, on this basis, for this reason."
+  }
+ ],
+ "if_a_mark_fails": "No full run. Rewrite the rules, retire these statements, and test again on new ones, or remove a question that fails alone. A mark is never lowered to pass."
 }

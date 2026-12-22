@@ -1,11 +1,13 @@
 """Score a pilot against passmarks.json. usage: score.py READINGS.jsonl SAMPLE.jsonl [OUT.json]"""
-import collections, json, math, random, sys
+import collections, json, random, sys
 import common
+from score_util import gap
 
 rows = common.read_jsonl(sys.argv[1]); sample = {r["n"]: r for r in common.read_jsonl(sys.argv[2])}
 PM = json.loads((common.HERE / "passmarks.json").read_text(encoding="utf-8"))["marks"]
 R = collections.defaultdict(dict)
-for r in rows: R[r["cond"]][r["n"]] = {q: p["pos"] for q, p in r["positions"].items()}
+P = collections.defaultdict(dict)
+for r in rows: R[r["cond"]][r["n"]] = {q: p["pos"] for q, p in r["positions"].items()}; P[r["cond"]][r["n"]] = r["positions"]
 QS = list(common.QUESTIONS)
 
 
@@ -20,19 +22,6 @@ def alpha(pairs):
 
 
 def cells(ns, x, y): return [(R[x][n].get(q, "-"), R[y][n].get(q, "-")) for n in ns for q in QS]
-
-
-def wilson(k, n, z=1.96):
-    if not n: return (0, 1)
-    p, d = k / n, 1 + z * z / n
-    m, h = (p + z * z / (2 * n)) / d, z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
-    return m - h, m + h
-
-
-def gap(k1, n1, k2, n2):
-    p1, p2 = k1 / n1, k2 / n2; l1, u1 = wilson(k1, n1); l2, u2 = wilson(k2, n2)
-    d = p1 - p2
-    return [round(100 * v, 1) for v in (d, d - math.hypot(p1 - l1, u2 - p2), d + math.hypot(u1 - p1, p2 - l2))]
 
 
 def summary(ns, x="A", y="B"):
@@ -61,12 +50,15 @@ if tf:
     out["party_cue"] = {"statements": len(tf), "changed_when_party_flipped": ch, "changed_with_no_party_shown": base,
                         "excess_points": round(100 * (ch - base) / len(tf), 1), "T_vs_F": summary(tf, "T", "F"),
                         "by_true_party": {p: [sum(R["T"][n] != R["F"][n] for n in tf if sample[n]["party"] == p), sum(sample[n]["party"] == p for n in tf)] for p in "DR"}}
+both = [(P["A"][n][q], P["B"][n][q]) for n in ns for q in R["A"][n] if q in R["B"][n]]
+out["basis"] = {"both_found": len(both), "same_basis": sum(a["basis"] == b["basis"] for a, b in both), "pairs": dict(collections.Counter("/".join(sorted((a["basis"], b["basis"]))) for a, b in both)),
+                "same_call": sum(a["call"] == b["call"] for a, b in both), "close_in_either": sum("close" in (a["call"], b["call"]) for a, b in both)}
 traps = json.loads((common.HERE / "traps.json").read_text(encoding="utf-8")); wrong = []; seen = 0
 for t in traps:
     for c in "AB":
         if t["n"] in R[c]:
             seen += 1
-            if R[c][t["n"]] != t["expect"]: wrong.append([t["n"], c, t["expect"], R[c][t["n"]]])
+            if R[c][t["n"]] != t["expect"] or any(P[c][t["n"]][q]["basis"] != v for q, v in t["basis"].items()): wrong.append([t["n"], c, t["expect"], R[c][t["n"]]])
 out["traps"] = {"read": seen, "right": seen - len(wrong), "wrong": wrong}
 lab, drop = sum(len(r["positions"]) for r in rows), sum(r["dropped_quotes"] for r in rows)
 out["quotes"] = {"kept": lab, "dropped": drop, "dropped_share": round(drop / (lab + drop), 4)}
@@ -79,6 +71,7 @@ ok = {"agreement_alpha": A["alpha"] >= PM["agreement_alpha_min"], "found_by_both
       "opposite_direction": A["opposite_direction"] / max(1, A["found_by_both"]) <= PM["opposite_direction_max"],
       "quotes": out["quotes"]["dropped_share"] <= PM["labels_dropped_for_quote_max"],
       "traps": seen > 0 and (seen - len(wrong)) / seen >= PM["traps_right_min"] and not any(w[0] == "x11" for w in wrong)}
+if "same_basis_min" in PM: ok["basis"] = out["basis"]["same_basis"] / max(1, len(both)) >= PM["same_basis_min"]
 for k, f in (("party_gap", "party_gap_D_minus_R"), ("chamber_gap", "chamber_gap_house_minus_senate")):
     d, lo, hi = out[f]; ok[k] = abs(d) <= PM[k + "_points_max"] and lo <= 0 <= hi
 if tf: ok["party_cue"] = out["party_cue"]["excess_points"] <= PM["party_cue_excess_change_points_max"]

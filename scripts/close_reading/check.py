@@ -1,10 +1,13 @@
 """Check reader answers. usage: check.py BATCH_DIR ANSWERS OUT.jsonl
 ANSWERS is one folder, or one per condition: A=dir1,T=dir1,F=dir1,B=dir2
-A batch counts only if every statement is answered once with legal values. A label whose quote isn't in the
-statement is dropped and counted. Safe to rerun: the output is rebuilt from the answer files each time."""
+A batch counts only if every statement is answered once with legal values. A label with no legal
+basis or reason refuses the batch. A label whose quote isn't in the statement is dropped and counted. Safe to rerun: the output is rebuilt from the answer files each time."""
 import collections, json, re, sys
 from pathlib import Path
 import common
+
+
+PARTY = re.compile(r"\b(democrat|republican|gop|maga|left-wing|right-wing|liberal|conservative)", re.I)
 
 
 def split(md):
@@ -28,7 +31,11 @@ def check_batch(md, answer_lines, key):
             q = p.get("q")
             if q not in common.QUESTIONS or p.get("pos") not in common.POS or q in used: errs.append(f"{i}: bad position {q}"); continue
             used.add(q)
-            if common.quote_ok(p.get("quote"), texts[i]): pos[q] = {"pos": p["pos"], "quote": p["quote"]}
+            if p.get("basis") not in common.BASES or p.get("call") not in common.CALLS or not 4 <= len(str(p.get("why") or "").split()) <= 80:
+                errs.append(f"{i}: {q} has no legal basis, call or reason"); continue
+            if common.quote_ok(p.get("quote"), texts[i]):
+                pos[q] = {k: p[k] for k in ("pos", "quote", "basis", "call", "why")}
+                pos[q]["why_names_party"] = bool(PARTY.search(p["why"]) and not PARTY.search(p["quote"]))
             else: dropped += 1
         rows.append({"n": key[i], "topic": r["topic"], "kind": r["kind"], "positions": pos, "off_list": r.get("off_list") or None,
                      "dropped_quotes": dropped})
@@ -55,6 +62,7 @@ def main():
     assert len(ids) == len(set(ids)), "a statement was counted twice"
     common.write_jsonl(out, rows)
     print(json.dumps({"readings": len(rows), "batches_refused": bad, "labels": sum(len(r["positions"]) for r in rows),
+                      "reasons_naming_a_party": sum(p["why_names_party"] for r in rows for p in r["positions"].values()),
                       "labels_dropped_for_quote": sum(r["dropped_quotes"] for r in rows), **stats}, indent=1))
 
 

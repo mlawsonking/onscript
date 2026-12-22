@@ -8,6 +8,8 @@ QDOC = json.loads((HERE / "questions.json").read_text(encoding="utf-8"))
 VERSION = QDOC["rules_version"]
 QUESTIONS = {q["id"]: q for q in QDOC["questions"]}
 POS = ("supports", "opposes", "mixed", "unclear")
+BASES = ("argued", "acted", "listed")
+CALLS = ("clear", "close")
 KINDS = ("position", "announcement", "ceremonial", "other")
 TOPICS = ("immigration economy_inflation healthcare abortion guns crime education energy_climate israel_gaza "
           "ukraine_russia china tech_ai veterans agriculture housing taxes_debt labor elections_democracy courts "

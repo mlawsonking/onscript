@@ -23,11 +23,17 @@ for n, s in sample.items():
             top, k = collections.Counter(votes).most_common(1)[0]
             pos, basis = (top, "two of three readers") if k == 2 else ("unsettled", "three different answers")
         if pos is None: continue
-        words = next((r["positions"][q]["quote"] for r in (a, b, c) if r and r["positions"].get(q, {}).get("pos") == pos), None)
-        final[q] = {"pos": pos, "quote": words, "basis": basis}
+        same = [r["positions"][q] for r in (a, b, c) if r and r["positions"].get(q, {}).get("pos") == pos]
+        any_ = [r["positions"][q] for r in (a, b, c) if r and q in r["positions"]]
+        src = (same or any_)[0]
+        bases = {p["basis"] for p in same}
+        final[q] = {"pos": pos, "quote": src["quote"], "why": src["why"], "settled_by": basis,
+                    # the weakest basis and the most doubtful call win, so a label never looks firmer than a reader found it
+                    "basis": max(bases or {src["basis"]}, key=common.BASES.index),
+                    "call": "clear" if basis == "two readers agree" and all(p["call"] == "clear" for p in same) else "close"}
     out.append({k: s.get(k) for k in ("unit", "id", "url", "date", "bioguide", "party", "chamber", "offices", "cell", "cell_units", "cell_offices", "office_units", "n", "part")}
-               | {"topic": a["topic"] if a["topic"] == b["topic"] else (c or {}).get("topic") or "unsettled", "positions": final,
-                  "rules_version": a["rules_version"], "rules_sha256": a["rules_sha256"]})
+               | {"kind": a.get("kind") if a.get("kind") == b.get("kind") else "unsettled", "topic": a["topic"] if a["topic"] == b["topic"] else (c or {}).get("topic") or "unsettled", "positions": final,
+                  "claim": "This statement contains the quoted words, which support this reading for the reason given.", "rules_version": a["rules_version"], "rules_sha256": a["rules_sha256"]})
 assert len({r["unit"] for r in out}) == len(out), "a statement was counted twice"
 common.write_jsonl(sys.argv[3], out)
 need = sorted(set(need))
