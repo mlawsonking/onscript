@@ -217,11 +217,15 @@ def test_a_joint_letter_is_one_family_and_only_support_count_is_reported():
         "d": _stmt("d", "D", "D", "I will protect our public lands, said one member."),
         "e": _stmt("e", "E", "D", "Congress should protect our public lands this year."),
     }
-    tp = {"label": key, "member_count": 3, "statements": list(by_id), "fragments": []}
+    tp = {"label": key, "member_count": 5, "statements": list(by_id), "fragments": []}
     units = V.key_carrying_units(tp, by_id)
     assert units == {"joint:letter1", "D", "E"}          # 3 families, not 5 raw signatories
-    assert tp["member_count"] == len(units)                # public count is support, never component reach
-    assert V.verify_talking_point(tp, by_id)[0]          # 3 families >= quorum
+    # Audit 2026-12-22 (job A): the printed count is the distinct OFFICES carrying the key (5 here);
+    # the unit quorum above still counts the joint letter once. It is support, never component reach.
+    assert V.key_carrying_offices(tp, by_id) == {"A", "B", "C", "D", "E"}
+    assert tp["member_count"] == len(V.key_carrying_offices(tp, by_id))
+    assert V.verify_talking_point(tp, by_id)[0]          # 3 families >= quorum, 5 offices >= quorum
+    assert not V.verify_talking_point(dict(tp, member_count=3), by_id)[0]   # the unit count is not the printed count
 
 
 def test_a_two_family_joint_plus_interloper_still_fails():

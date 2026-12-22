@@ -50,6 +50,7 @@ def test_seeded_random_claims_preserve_offsets_counts_and_contracts():
         statement_ids = []
         fragments = []
         support_units = set()
+        offices = set()
         for index in range(publications):
             sid = f"seed-{case}-{index}"
             rendered = "".join(
@@ -69,16 +70,21 @@ def test_seeded_random_claims_preserve_offsets_counts_and_contracts():
             statement_ids.append(sid)
             fragments.append({"statement": sid, "text": rendered})
             support_units.add(joint_group or office)
+            offices.add(office)
+        # The printed count is distinct offices (audit 2026-12-22, job A); units keep their quorum.
+        assert len(support_units) <= len(offices)
         legacy = {
             "id": f"seeded-claim-{case}",
             "label": phrase,
-            "member_count": len(support_units),
+            "member_count": len(offices),
             "statements": statement_ids,
             "fragments": fragments,
         }
         claim = contracts.canonical_claim(legacy, statements)
         passed, reasons = verify.verify_talking_point(claim, statements, require_contract=True)
         assert passed, (case, reasons)
+        assert claim["counts"]["offices"] == len(offices)
+        assert claim["counts"]["support_units"] == len(support_units)
         for occurrence in claim["occurrences"]:
             source = statements[occurrence["statement_id"]]["text"]
             assert source[occurrence["start_char"]:occurrence["end_char"]] == occurrence["surface_text"]

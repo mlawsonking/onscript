@@ -52,6 +52,18 @@ def _folded(grams: set[str]) -> set[str]:
     return {boilerplate.fold_token(g) for g in grams}
 
 
+def support_index(statements: list[dict]) -> dict[str, set[str]]:
+    """{statement id: its folded cluster grams}: the full-text support universe for one party-day,
+    tokenized once. cluster_day ranks every candidate phrase against it (audit 2026-12-22, job A)."""
+    return {s["id"]: _folded(_cluster_grams(s.get("text", ""))) for s in statements if s.get("id")}
+
+
+def support_for(gram: str, index: dict[str, set[str]]) -> set[str]:
+    """The statements in `index` whose full text carries `gram` (apostrophe typography folded)."""
+    folded = boilerplate.fold_token(gram)
+    return {sid for sid, grams in index.items() if folded in grams}
+
+
 def cluster_day(party: str, day: str, annotated_fragments: list[dict],
                 statements_by_id: dict[str, dict] | None = None,
                 day_statements: list[dict] | None = None) -> list[dict]:
@@ -90,7 +102,7 @@ def cluster_day(party: str, day: str, annotated_fragments: list[dict],
     # Full-text support universe, tokenized once per day (see docstring).
     day_units: dict[str, object] = {}
     day_offices: dict[str, object] = {}
-    day_grams: dict[str, set[str]] = {}
+    day_grams = support_index(day_statements or [])
     for s in day_statements or []:
         sid = s.get("id")
         if not sid:
@@ -101,7 +113,6 @@ def cluster_day(party: str, day: str, annotated_fragments: list[dict],
         office = (s.get("member") or {}).get("bioguide")
         if office:
             day_offices[sid] = office
-        day_grams[sid] = _folded(_cluster_grams(s.get("text", "")))
 
     out: list[dict] = []
     for k, idxs in clusters.items():
@@ -153,9 +164,7 @@ def cluster_day(party: str, day: str, annotated_fragments: list[dict],
         ranked: list[tuple[int, int, int, str, set, set]] = []
         raw_ranked: list[tuple[int, int, int, str, set, set]] = []
         for gram in candidates:
-            folded_gram = boilerplate.fold_token(gram)
-            support_statements = {sid for sid, statement_set in statement_grams.items()
-                                  if folded_gram in statement_set}
+            support_statements = support_for(gram, statement_grams)
             support_units = {sid_to_unit[sid] for sid in support_statements if sid in sid_to_unit}
             row = (len(support_units), len(support_statements), len(gram.split()), gram,
                    support_units, support_statements)
