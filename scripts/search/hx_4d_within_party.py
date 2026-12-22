@@ -42,12 +42,13 @@ except Exception:
 from hx_4_halflife_majority import mann_whitney  # noqa: E402  — byte-identical statistics as the parent
 from pipeline import alexandria, util  # noqa: E402
 from pipeline.search import harness as H  # noqa: E402
+from pipeline.dataroot import DATA_ROOT  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CHAMBERS = ROOT / "data" / "reference" / "search" / "chambers-control.json"
 REG = ROOT / "data" / "reference" / "search" / "hx_4d-registration.json"
 RESULT = ROOT / "scripts" / "search" / "evidence" / "hx_4d_within_party.result.json"
-EVID = Path("X:/onscript-data/elections/derived")
+EVID = DATA_ROOT / "elections" / "derived"
 
 LANES = {"propublica": range(113, 117), "scraped": range(117, 120)}
 R_GATE = 0.10       # frozen (inherited from HX.4): |rank-biserial| effect-size gate
@@ -186,7 +187,7 @@ def main():
         EVID.mkdir(parents=True, exist_ok=True)
         util.write_json(EVID / "hx_4d_within_party.result.json", payload)
     except Exception as e:
-        print(f"  (evidence mirror to X: skipped: {e})", flush=True)
+        print(f"  (evidence mirror to the data root skipped: {e})", flush=True)
     print(f"wrote {RESULT}")
 
 

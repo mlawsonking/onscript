@@ -4990,3 +4990,33 @@ methodology sentence "No method has changed since launch" was false and is repla
 - The prompt replay (v1.3 against v1.4) remains blocked on task #431.
 - Observed at 22:00Z: no scheduled run of any workflow had been created since 03:52Z. The
   watchdog is itself scheduled by GitHub, so it cannot observe a scheduler that stops.
+
+### Session 74-22 (2026-12-21, Fable): the data root leaves X:, the salt is CI-only
+
+The operator's `X:` drive, which held `X:\onscript-data`, failed on 2026-11-30. Its contents
+were not recovered beyond the `data-latest` release and Michael's recovered drafts.
+
+- **The data root is one setting.** `pipeline/dataroot.py` defines `DATA_ROOT` from
+  `ONSCRIPT_DATA_ROOT`, default `H:\onscript-data` (the pooled, parity-protected volume). The ten
+  `scripts/search/` measurements that hardcoded `Path("X:/onscript-data/...")` now resolve
+  through it with the same relative paths; `pipeline/deep/lanes.py` still follows the
+  `data/state` junction and changed only its comment. Docstrings that named `X:` now name the
+  setting. Dated entries in this file and the other historical documents are not rewritten:
+  `X:\onscript-data\...` there means the same relative path under the new root (docs/07 note).
+  `tests/test_data_root.py` forbids a `Path("X:` literal in tracked code under `pipeline/`,
+  `scripts/` and `.github/`, and pins the variable and its default.
+- **The privacy salt is held only as the `PRIVACY_SALT` Actions secret.** It is not rotated
+  (rotation orphans every committed hash and the canary). `pipeline/privacy.py` loses the
+  on-disk fallback (`DEFAULT_SALT_FILE`, `PRIVACY_SALT_FILE`); without the env var the gate
+  refuses as before, and the message says privacy-gated steps run in CI.
+  `scripts/privacy_add.py --check` runs gates (0), (a) and (b) without the salt on any machine;
+  the "already present" check and the write resolve the salt lazily and run in the new
+  `privacy-admit` workflow (`workflow_dispatch`, no inputs, forms from the one-time
+  `PRIVACY_ADD_FORMS` secret via `--forms-env`, hashes-only artifact, no commit or push). In
+  that mode no form is printed. The writer also refuses an empty roster and a salt that does
+  not match the committed canary. The workflow is unproven until its first live dispatch
+  (Art. XVI), and gate (c), the archive scan, is still the operator's job.
+  `tests/test_privacy_ci_only.py` covers the ignored salt file, salt-free `--check`, and a
+  `--forms-env` write whose output carries no form token.
+- `scripts/measure_ledger_build.py` and `scripts/ops/history-rewrite/extract_names.py` need the
+  salt and now fail closed locally; they are unchanged.

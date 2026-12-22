@@ -1,19 +1,19 @@
 """S3.7 Step 1 — the margin-of-victory reference table (bioguide x cycle -> MoV).
 
-Parses the MEDSL congressional-returns files (downloaded via #177 to X:) into a per-member,
+Parses the MEDSL congressional-returns files (downloaded via #177 to the onscript-data root (`ONSCRIPT_DATA_ROOT`, default `H:\\onscript-data`)) into a per-member,
 per-cycle margin-of-victory table, JOINED to bioguide via the congress-legislators roster `terms`
 on state.district.year.party, and COMMITTED under data/reference/search/ (the committed-Search-
 reference-table pattern; the same schema shape as data/reference/nomenclature/committee-names.json).
 
 An unaudited join is not a table (docs/13 §S3.7 / the session brief). This script therefore reports
 match coverage per chamber per cycle and enumerates every unmatched contest, and writes the full
-detail to X: as evidence. The committed JSON carries the summary audit inline.
+detail to the data root as evidence. The committed JSON carries the summary audit inline.
 
 Sources (local, #177):
-  X:/onscript-data/elections/raw/1976-2024-house.tab         (COMMA-delimited; MEDSL House 1976-2024)
-  X:/onscript-data/elections/raw/1976-2024-senate-state.tab  (TAB-delimited;   MEDSL Senate 1976-2024)
+  $ONSCRIPT_DATA_ROOT/elections/raw/1976-2024-house.tab        (COMMA-delimited; MEDSL House 1976-2024)
+  $ONSCRIPT_DATA_ROOT/elections/raw/1976-2024-senate-state.tab (TAB-delimited;   MEDSL Senate 1976-2024)
 Roster (already mirrored; the S1.12 lane):
-  X:/onscript-data/academic_archive/raw/roster/legislators-{current,historical}.json
+  $ONSCRIPT_DATA_ROOT/academic_archive/raw/roster/legislators-{current,historical}.json
 
 Winner determination (per general contest, self-consistent and fusion/mode robust):
   * contest = (year, state, district) for House; (year, state) for Senate (statewide).
@@ -49,13 +49,14 @@ except Exception:
     pass
 
 from pipeline import util  # noqa: E402  (only for write_json; no pipeline state is touched)
+from pipeline.dataroot import DATA_ROOT  # noqa: E402
 
-RAW = Path("X:/onscript-data/elections/raw")
+RAW = DATA_ROOT / "elections" / "raw"
 HOUSE = RAW / "1976-2024-house.tab"
 SENATE = RAW / "1976-2024-senate-state.tab"
-ROSTER = Path("X:/onscript-data/academic_archive/raw/roster")
+ROSTER = DATA_ROOT / "academic_archive" / "raw" / "roster"
 OUT_REF = Path(__file__).resolve().parents[2] / "data" / "reference" / "search" / "mov-by-member.json"
-OUT_EVID = Path("X:/onscript-data/elections/derived")
+OUT_EVID = DATA_ROOT / "elections" / "derived"
 
 # The cycles S3.7 can use: those whose seated terms fall inside the lane span (2013-2026 = congresses
 # 113-119, seated by the 2012..2024 elections). We build the FULL modern table 2012-2024 and let the

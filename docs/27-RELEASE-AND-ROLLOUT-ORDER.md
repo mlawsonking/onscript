@@ -58,7 +58,8 @@ gh run list shows nothing queued or running, and the next cron slot (03:30, 05:3
 and 20 assemble runs created 2026-11-12 to 2026-11-21: collect 0.2 to 9.2 hours (median 6.2),
 assemble 3.7 to 9.7 hours (median 6.1); no evening collect ran between 2026-11-16T21:17Z and
 2026-11-17T18:40Z. Source: the flip packet's read-only `gh run list` capture
-(`X:\onscript-data\drafts\staged\FLIP-PACKET-2026-11-30\gh-run-list.tsv`, measured by
+(`X:\onscript-data\drafts\staged\FLIP-PACKET-2026-11-30\gh-run-list.tsv`, now under
+`H:\onscript-data\drafts\staged\FLIP-PACKET-2026-11-30\`, measured by
 `S74-15\p2_cron_delay.py`, S74-15). Waves are not combined to recover time.
 
 ### R0. Voice compliance fix (implementation agent, may run first or parallel to R1)

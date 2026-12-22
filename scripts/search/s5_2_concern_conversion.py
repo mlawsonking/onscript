@@ -4,7 +4,7 @@ No knob is added here; every parameter is read from the registration.
 
 Pipeline:
   1. Parse govinfo BILLSTATUS 113-119 (local) -> per-member sponsorships (bioguide, introducedDate,
-     title/policyArea/legislativeSubjects). Cached raw to X:; tokenized at measure time.
+     title/policyArea/legislativeSubjects). Cached raw to the data root; tokenized at measure time.
   2. Scan the congress-press corpus: normalize per congress (for the solo/non-syndicated/Lane-1 filter),
      detect concern statements (frozen 31-phrase directed lexicon), extract topic-of-concern from the
      concern sentence(s).
@@ -34,14 +34,15 @@ except Exception:
     pass
 
 from pipeline import alexandria, boilerplate, normalize, util  # noqa: E402
+from pipeline.dataroot import DATA_ROOT  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 REG_PATH = ROOT / "data" / "reference" / "search" / "s5_2-registration.json"
-BILLS_RAW = Path("X:/onscript-data/bills/raw")
-BILLS_DERIVED = Path("X:/onscript-data/bills/derived")
+BILLS_RAW = DATA_ROOT / "bills" / "raw"
+BILLS_DERIVED = DATA_ROOT / "bills" / "derived"
 SPONS_CACHE = BILLS_DERIVED / "s5_2-sponsorships.jsonl"
 RESULT = ROOT / "scripts" / "search" / "evidence" / "s5_2_concern_conversion.result.json"
-EVID = Path("X:/onscript-data/elections/derived")  # reuse the search-evidence dir on X:
+EVID = DATA_ROOT / "elections" / "derived"  # reuse the search-evidence dir under the data root
 
 HALF_OF = {113: ("propublica", "A"), 114: ("propublica", "A"),
            115: ("propublica", "B"), 116: ("propublica", "B"),
@@ -91,7 +92,7 @@ def _add_days(diso: str, days: int) -> str:
 
 # ------------------------------------------------------------------ Step 1: BILLSTATUS -> sponsorships
 def parse_billstatus() -> None:
-    """Raw sponsorship fields -> X: cache (one JSON line per bill). Skips if the cache exists."""
+    """Raw sponsorship fields -> data-root cache (one JSON line per bill). Skips if the cache exists."""
     if SPONS_CACHE.exists():
         print(f"sponsorship cache present: {SPONS_CACHE}", flush=True)
         return

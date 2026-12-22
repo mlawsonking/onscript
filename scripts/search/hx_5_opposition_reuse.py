@@ -35,11 +35,12 @@ except Exception:
 from pipeline import util  # noqa: E402
 from pipeline.search import harness as H  # noqa: E402
 from pipeline.search.wave_s4 import _content_ngrams, _valence, load_ref  # noqa: E402  — EXACT S4.1 machinery
+from pipeline.dataroot import DATA_ROOT  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 REG = ROOT / "data" / "reference" / "search" / "hx_5-registration.json"
 RESULT = ROOT / "scripts" / "search" / "evidence" / "hx_5_opposition_reuse.result.json"
-EVID = Path("X:/onscript-data/elections/derived")
+EVID = DATA_ROOT / "elections" / "derived"
 FREEZE_COMMIT = "16db1d8"
 
 LANES = {"propublica": range(113, 117), "scraped": range(117, 120)}
@@ -280,7 +281,7 @@ def main():
         EVID.mkdir(parents=True, exist_ok=True)
         util.write_json(EVID / "hx_5_opposition_reuse.result.json", payload)
     except Exception as e:
-        print(f"  (evidence mirror to X: skipped: {e})", flush=True)
+        print(f"  (evidence mirror to the data root skipped: {e})", flush=True)
     print(f"wrote {RESULT}")
 
 

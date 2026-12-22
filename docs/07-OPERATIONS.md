@@ -5,6 +5,15 @@
 > the **"You are here"** line in `CLAUDE.md` to the current state on the ladder below. The
 > constitution (`06-CONSTITUTION.md`) governs *what's allowed*; this governs *what's next.*
 
+> **Data root (2026-12-21).** The operator's `X:` drive failed on 2026-11-30. The machine-local
+> data root is now the `ONSCRIPT_DATA_ROOT` setting, default `H:\onscript-data`
+> (`pipeline/dataroot.py`), with the same folder layout (`raw`, `state`, `releases`, `reference`,
+> `drafts`, `drafts\staged`, `evidence`, `replay`, and the deep lanes). Older documents that say
+> `X:\onscript-data\...` mean the same relative path under the new root. The pre-failure contents
+> of `X:` were not recovered, except what the `data-latest` release and Michael's recovered drafts
+> hold. The privacy salt is held only as the `PRIVACY_SALT` GitHub Actions secret; there is no
+> local salt file, so privacy-gated steps run in CI (new forms: `privacy-admit` workflow).
+
 ---
 
 ## §1 The state ladder
@@ -164,7 +173,8 @@ committed record stops advancing. See P12 and docs/04-BUILDLOG.md, Session 46.
   office against upstream's term dates and its `how` and `end-type` fields; say only what
   upstream states. (5) Corrections: an entry is needed when any published day's page printed a
   total the refresh changes. The S74-13 measurement,
-  `X:\onscript-data\drafts\staged\S74-13\stale.py`, lists those days (only days whose page prints a
+  `X:\onscript-data\drafts\staged\S74-13\stale.py` (now under
+  `H:\onscript-data\drafts\staged\S74-13\`), lists those days (only days whose page prints a
   total belong in `affected_days`), compares like with like (audits written before 2026-11-21
   count voting members only; `--voting-only` gives the same population in the diff), and computes
   the largest effect on a printed share by rendering each committed day record against its

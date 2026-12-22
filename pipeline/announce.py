@@ -10,7 +10,8 @@ narrowest possible thing:
     Michael's act, and an automated announce is exactly the "cron accident" the whole posting gate
     exists to prevent.
   * It posts APPROVED TEXT VERBATIM and composes nothing. The text never lives in this repo (it is
-    drafted to X:\\onscript-data\\drafts\\ and approved by Michael); it arrives at runtime as the
+    drafted to drafts\\ under the onscript-data root (`ONSCRIPT_DATA_ROOT`, default
+    `H:\\onscript-data`) and approved by Michael); it arrives at runtime as the
     workflow_dispatch input, so the act of pasting the approved text IS the approval.
   * It carries NO automated-composite marker. `post_bluesky._POST_MARK` ("automated composite")
     labels the machine-distilled party voice; the announce is human-approved editorial text, so

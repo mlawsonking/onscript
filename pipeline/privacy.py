@@ -50,15 +50,19 @@ fixture, not a commit message. The hashing is pointless if the plaintext is spel
 away, and the methodology page tells the public "it does not disclose the names" — that sentence
 must stay true. Tests assert suppression through is_suppressed(), never against literal tokens.
 
-THE SALT LIVES OUTSIDE data/reference/ ON PURPOSE. `.github/workflows/assemble.yml` runs
+THE SALT LIVES ONLY IN GITHUB ACTIONS. It is the `PRIVACY_SALT` Actions secret and nothing else:
+there is no on-disk salt file (the old one lived on the operator's X: drive, which failed on
+2026-11-30; the salt was not rotated, because rotating would orphan every committed hash).
+Privacy-gated steps therefore run in CI; a local run without the env var fails closed. Never write
+the salt under data/reference/: `.github/workflows/assemble.yml` runs
 `tar -czf state.tar.gz data/state data/reference` and uploads it as a RELEASE ASSET — public on a
-public repo. A salt placed under data/reference/ would be gitignored (looking safe) and published
-anyway, inside a tarball nobody audits. Do not move it there.
+public repo — so a gitignored file there would look safe and be published anyway.
 
 REDACTION (R-L, 2026-07-21). Those same release assets carry the name in their PAYLOAD — the raw
 mirror and the ledger are built from statements that name the person, and `git` cannot reach a
 release asset. The ruling: published release assets get the same privacy floor as every other
-published surface, applied on persist, while the pristine append-only archive on X: stays untouched.
+published surface, applied on persist, while the pristine append-only archive under the
+onscript-data root (`ONSCRIPT_DATA_ROOT`, see pipeline/dataroot.py) stays untouched.
 `redact()` is the span-replacing sibling of `is_suppressed()` that makes that possible, and it lives
 HERE, next to the predicate, for the same reason `_tokens` reuses verify.fold_typography: a detector
 and a redactor that disagree about what a match is would be worse than either alone.
@@ -87,9 +91,6 @@ SITE_PUBLIC = ROOT / "site" / "public"
 
 FORMS_PATH = REFERENCE / "privacy-forms.json"
 ALLOWLIST_PATH = REFERENCE / "privacy-allowlist.json"
-
-# Outside the repo AND outside the tarred data/reference/ (see module docstring).
-DEFAULT_SALT_FILE = Path(r"X:\onscript-data\reference\privacy-salt.txt")
 
 CANARY_PLAINTEXT = "onscript-privacy-canary-v1"
 
@@ -151,17 +152,12 @@ def _read_salt() -> bytes:
     s = os.environ.get("PRIVACY_SALT", "").strip()
     if s:
         return s.encode("utf-8")
-    p = Path(os.environ.get("PRIVACY_SALT_FILE") or DEFAULT_SALT_FILE)
-    try:
-        v = p.read_text(encoding="utf-8").strip()
-    except OSError:
-        v = ""
-    if v:
-        return v.encode("utf-8")
+    # There is deliberately NO file fallback (PRIVACY_SALT_FILE is ignored): the salt is held
+    # only as the GitHub Actions secret.
     raise PrivacyGateError(
-        "PRIVACY_SALT is not set and no salt file was readable. The Article XIII privacy gate "
-        "cannot be established, so publishing is refused (there is no fail-open path). Set the "
-        f"PRIVACY_SALT secret/env, or place the salt at {p}."
+        "PRIVACY_SALT is not set. The salt is held only as the PRIVACY_SALT GitHub Actions secret; "
+        "privacy-gated steps run in CI, and there is no local salt file. The Article XIII privacy "
+        "gate cannot be established, so publishing is refused (there is no fail-open path)."
     )
 
 

@@ -9,8 +9,9 @@ bootstrap (seed 20260716) for the walk-back ratio.
 
 Lexicons come from the committed registration data/reference/search/s4_4-registration.json, whose
 sha256 must equal the value docs/13 L307 cites (6cbee4a8...6b6d5). Read-only on the corpus. Writes
-X:/onscript-data/evidence/s4_4-lane-check/out.txt (evidence lives on X:, never in the repo).
-Written for the P3 essay staging (X:/onscript-data/drafts/staged/P3/scripts/p3_lane_check.py).
+evidence/s4_4-lane-check/out.txt under the onscript-data root (`ONSCRIPT_DATA_ROOT`, default `H:\\onscript-data`)
+(evidence lives under the data root, never in the repo).
+Written for the P3 essay staging (drafts/staged/P3/scripts/p3_lane_check.py under the data root).
 Run: C:\\ProgramData\\miniconda3\\python.exe -I scripts/search/s4_4_lane_check.py
 """
 import hashlib
@@ -26,10 +27,11 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 from pipeline import fetch  # noqa: E402
 from pipeline.search import harness, provenance  # noqa: E402
+from pipeline.dataroot import DATA_ROOT  # noqa: E402
 
 REGISTRATION = REPO / "data" / "reference" / "search" / "s4_4-registration.json"
 REGISTERED_SHA256 = "6cbee4a8bda77ce876de4be41184362bda758b26fc33ec93b4452142d636b6d5"
-HERE = Path("X:/onscript-data/evidence/s4_4-lane-check")
+HERE = DATA_ROOT / "evidence" / "s4_4-lane-check"
 HERE.mkdir(parents=True, exist_ok=True)
 END = "2026-07-09"
 pre_bytes = REGISTRATION.read_bytes()

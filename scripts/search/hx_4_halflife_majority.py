@@ -33,11 +33,12 @@ except Exception:
 
 from pipeline import alexandria, util  # noqa: E402
 from pipeline.search import harness as H  # noqa: E402
+from pipeline.dataroot import DATA_ROOT  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CHAMBERS = ROOT / "data" / "reference" / "search" / "chambers-control.json"
 RESULT = ROOT / "scripts" / "search" / "evidence" / "hx_4_halflife_majority.result.json"
-EVID = Path("X:/onscript-data/elections/derived")
+EVID = DATA_ROOT / "elections" / "derived"
 LANES = {"propublica": range(113, 117), "scraped": range(117, 120)}
 R_GATE = 0.10       # frozen: |rank-biserial| effect-size gate
 P_GATE = 0.05
