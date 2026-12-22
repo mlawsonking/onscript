@@ -141,19 +141,25 @@ def _families_from_retrieval(usable: list[tuple[dict, frozenset[int]]], exact: d
     if not usable:
         return []
 
+    # Only a pair in `exact` can reach the threshold, so each document looks up its own
+    # above-threshold neighbours instead of scanning every cluster built so far. The scan grew
+    # with the square of the corpus (hours on a 150k-statement Congress); the choices it
+    # produced are the same ones: a neighbour that is the fixed assignment anchor of a cluster.
+    cluster_of: dict[int, int] = {}
+    near: dict[int, list[tuple[int, float]]] = defaultdict(list)
+    for (a, b), sim in exact.items():
+        if sim >= config.DOCUMENT_FAMILY_JACCARD:
+            near[a].append((b, sim))
+            near[b].append((a, sim))
+
     clusters: list[dict] = []
     for index, (row, values) in enumerate(usable):
-        choices = []
-        for cluster_index, cluster in enumerate(clusters):
-            medoid_index = cluster["medoid_index"]
-            pair = (min(index, medoid_index), max(index, medoid_index))
-            similarity = exact.get(pair, 0.0)
-            if similarity >= config.DOCUMENT_FAMILY_JACCARD:
-                choices.append((similarity, cluster_index))
+        choices = [(sim, cluster_of[other]) for other, sim in near.get(index, ()) if other in cluster_of]
         if choices:
             _similarity, chosen = max(choices, key=lambda item: (item[0], -item[1]))
             clusters[chosen]["indexes"].append(index)
         else:
+            cluster_of[index] = len(clusters)
             clusters.append({"medoid_index": index, "indexes": [index]})
 
     out = []
