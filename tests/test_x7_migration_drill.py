@@ -98,6 +98,10 @@ def test_drill_verifies_assets_restores_and_reports_byte_identity():
             mock.patch.object(restore_drill.release_provenance, "verify_sidecar", return_value=True),
             mock.patch.object(restore_drill.archive_restore, "restore_release",
                               return_value=["data/raw/congress-press/2026-07.jsonl"]),
+            # Audit C added a restore-fidelity step that re-reads the archives; these fake assets
+            # are not archives, and fidelity has its own real-archive tests (test_c_restore_drill).
+            mock.patch.object(restore_drill, "verify_restored",
+                              return_value={"identical": True, "missing": [], "mismatched": []}),
             mock.patch.object(restore_drill.subprocess, "run", return_value=completed),
         ):
             report = restore_drill.run_drill(temporary, assets)

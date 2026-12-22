@@ -43,23 +43,36 @@ Production is pinned to Python 3.12.10. On the Windows operator machine the conf
 `C:\ProgramData\miniconda3\python.exe`.
 
 ```powershell
-# Restore raw/state by downloading and extracting both data-latest assets first, then:
-& 'C:\ProgramData\miniconda3\python.exe' pipeline/rebuild.py
-
-# A faster single rebuild without the second determinism pass:
-& 'C:\ProgramData\miniconda3\python.exe' pipeline/rebuild.py --once
-
-# Verify that release files contain no admitted private-name form:
-& 'C:\ProgramData\miniconda3\python.exe' -m pipeline.redact --check data/raw data/state data/reference
+# Restore drill, any computer, no secrets: from a clean clone, with both data-latest assets and
+# their .sha256 sidecars in release-assets\, verify provenance, restore through the allowlist and
+# prove every restored file is byte-identical to its archive member:
+& 'C:\ProgramData\miniconda3\python.exe' scripts/quarterly_restore_drill.py release-assets --salt-free
 
 # Full stdlib test suite:
 & 'C:\ProgramData\miniconda3\python.exe' tests/run_tests.py
 ```
 
-`pipeline/rebuild.py` runs from the raw mirror and proves deterministic output. Published release
-assets are a privacy-redacted view; the pristine append-only operator archive is not rewritten.
-Checksum verification, clean-clone restore, and environment details are in
-[`docs/32-RELEASE-PROVENANCE.md`](docs/32-RELEASE-PROVENANCE.md).
+What the restore drill proves, and where (Audit C, 2026-12-22):
+
+| Step | Needs the privacy salt? | Where it runs |
+|---|---|---|
+| 1. Clean clone | No | Anywhere (`--salt-free`) |
+| 2. Each asset matches its published `.sha256` | No | Anywhere |
+| 3. Allowlisted restore into the clone | No | Anywhere |
+| 4. Every restored file byte-identical to its archive member; one restored-tree SHA-256 | No | Anywhere |
+| 5. Privacy redaction check (`python -m pipeline.redact --check data/raw data/state data/reference`) | **Yes** | GitHub Actions only (`restore-drill.yml`) |
+| 6. Deterministic rebuild, twice, byte-identical (`pipeline/rebuild.py`) | **Yes** | GitHub Actions only (`restore-drill.yml`) |
+
+The salt exists only as the `PRIVACY_SALT` Actions secret, so steps 5 and 6 cannot run on any
+other computer: the rebuild runs the phrase engine, whose privacy gate is fail-closed without it.
+A `--salt-free` report says `complete: false` and names steps 5 and 6. Without `--salt-free` and
+without the salt, the drill refuses before restoring anything.
+
+Published release assets are a privacy-redacted view; the pristine append-only operator archive is
+not rewritten. Checksum verification, clean-clone restore, and environment details are in
+[`docs/32-RELEASE-PROVENANCE.md`](docs/32-RELEASE-PROVENANCE.md). The release on GitHub is
+overwritten in place; dated, encrypted daily copies kept on the operator machine and a second
+machine are described in `scripts/ops/daily-backup/RESTORE.md`.
 
 ## Operational controls
 
@@ -76,5 +89,7 @@ manifests. Import and call the pure `build_thread()` helper instead.
 
 Runtime secrets live only in GitHub Actions. Their names are documented in the workflow files;
 values, the ntfy topic, credentials, and app passwords never belong in this repository. The public
-repository and downloadable data are sufficient to reproduce the measurement without those secrets;
-posting and the optional model voice are separate outbound capabilities.
+repository and downloadable data are enough to verify and restore the published release without
+any secret. Rebuilding derived data from it needs the privacy salt, which only GitHub Actions holds,
+so a full reproduction runs there (see the restore drill table above). Posting and the optional
+model voice are separate outbound capabilities.
