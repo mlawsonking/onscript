@@ -972,8 +972,10 @@ def corrections_index_body(rows: list[dict]) -> str:
         '<a href="feed.xml">Subscribe to the corrections feed.</a></p>'
         f'<ol>{listing}</ol>'
         '<h2>Report a possible error</h2>'
-        '<p>Use the public source repository while the separate corrections mailbox is being '
-        'established. Do not include private personal information. Copy this template:</p>'
+        + (f'<p>Write to <a href="mailto:{esc(config.CONTACT_EMAIL)}">{esc(config.CONTACT_EMAIL)}</a> or '
+           'open an issue in the public source repository. ' if config.CONTACT_EMAIL else
+           '<p>Open an issue in the public source repository. ')
+        + 'Do not include private personal information. Copy this template:</p>'
         f'<pre>{esc(template)}</pre>'
         f'<p><a href="{esc(config.REPO_URL)}/issues/new">Open a correction report</a>.</p>'
     )
@@ -1374,7 +1376,8 @@ def _safe_http_url(url) -> str:
 def _wayback_url(url: str, date: str | None) -> str:
     """A Wayback Machine capture link for a cited release. Member sites migrate CMSs and delete
     releases, so the live .gov link rots; the Wayback capture (nearest to the ingest date) survives.
-    The full text is ALSO preserved in our immutable data release — this is the reader-facing fallback.
+    No capture is requested or checked here, so the link can miss. The data release holds the upstream
+    mirror's current copy of the text, not the copy that was cited.
     §Session-8 (link rot)."""
     ts = "".join(ch for ch in str(date or "") if ch.isdigit())[:8] or "2"
     return f"https://web.archive.org/web/{ts}/{url}"
@@ -1498,7 +1501,7 @@ def receipts_strip(party: str, talking_points: list, caucus: int | None = None, 
             url = _safe_http_url(c.get("url"))
             if url:
                 # source + an archival fallback (Wayback), so a rotted .gov link never dead-ends a
-                # receipt; the full text is also in our immutable data release. §Session-8.
+                # receipt; the quoted words themselves stay in the committed day record. §Session-8.
                 urls_present += 1
                 src = (f'<a href="{esc(url)}" rel="nofollow noopener">source</a> · '
                        f'<a href="{esc(_wayback_url(url, c.get("date")))}" rel="nofollow noopener">archived</a>')
@@ -3066,9 +3069,8 @@ def methodology_body():
     parts.append(
         f"<p>{esc(public_strings.CITATION_PROMISE)} "
         "If a distilled line ever misquotes or miscounts, it is an instrument defect. Corrections are "
-        "logged against the affected day and the raw ingested data — stored immutably and date-stamped — is retained "
-        "so any figure on this site can be independently recomputed. Every correction is a dated public entry below, "
-        "never a silent edit; the corrections rate is itself a published number.</p>"
+        "logged against the affected day, and that day's published record is kept as it was. Every correction "
+        "is a dated public entry below, never a silent edit, and the number of corrections is published here.</p>"
     )
     n_corr = len(CORRECTIONS)
     if not n_corr:
@@ -3096,18 +3098,19 @@ def methodology_body():
     parts.append("<h2>Data</h2>")
     parts.append(
         f"<p>The derived JSON that powers this site is committed to the project's "
-        f"<a href='{esc(config.REPO_URL)}'>public source repository</a>; raw ingested statements and the full phrase "
-        f"ledger are published as immutable, date-stamped "
-        f"<a href='{esc(config.REPO_URL)}/releases/tag/data-latest'>release assets</a> so the entire time-series is "
-        "rebuildable from source. The pipeline is deterministic: same inputs, same outputs.</p>"
+        f"<a href='{esc(config.REPO_URL)}'>public source repository</a>. "
+        f"{esc(public_strings.ROLLING_RELEASE_NOTE)} "
+        f"<a href='{esc(config.REPO_URL)}/releases/tag/data-latest'>Open the data release.</a></p>"
     )
+    parts.append(f"<p>{esc(public_strings.WITHOUT_SALT_NOTE)}</p>")
     parts.append(
         "<p><strong>Source links and the archive.</strong> Each receipt links to the member's own .gov release "
-        "and, alongside it, to a Wayback Machine capture. Member sites migrate and delete, so a live link can rot "
-        "over time — but the exact text we quoted is preserved verbatim in the immutable data release above — "
-        "verbatim except for privacy-floor redactions, each labeled in place — so a "
-        "dead source link never means lost evidence. A release that is <em>deleted after we cited it</em> is not a "
-        "gap in our record; it is a finding, and surfacing those is a planned feature.</p>"
+        "and, alongside it, to the Wayback Machine at the release's date. OnScript does not ask the Wayback "
+        "Machine to capture a page, so a capture may not exist. Member sites migrate and delete, so a live link "
+        "can stop working. The words quoted on a day page are kept in that day's record in the source "
+        "repository. The full text of a release is held only in "
+        "the rolling data release above, which follows the upstream mirror, so a release changed or withdrawn "
+        "after it was cited may no longer be there as it was.</p>"
     )
 
     # The Concordance (1.4 / R4) — described here only once released, so the Methodology never
@@ -3242,7 +3245,7 @@ def about_body():
     parts.append(
         f"<p>The <a href='{esc(config.REPO_URL)}'>source repository</a> and the rolling "
         f"<a href='{esc(config.REPO_URL)}/releases/tag/data-latest'>data release</a> are public so the "
-        "instrument can be inspected and rebuilt independently.</p>"
+        f"instrument can be inspected. {esc(public_strings.WITHOUT_SALT_NOTE)}</p>"
     )
     parts.append(
         '<div class="banner">Honest disclosure: the composite voice is live, but on rare degraded days a line may '

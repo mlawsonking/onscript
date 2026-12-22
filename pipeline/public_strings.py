@@ -172,6 +172,24 @@ POSTED_COUNT_UNIT_NOTE = (
     "counts press releases, not members."
 )
 
+# What the public data is and what a reader can do with it. Every surface that describes the release
+# (methodology, about, README, SECURITY, CITATION) says the same two things; tests/test_release_truth.py
+# runs the commands behind them without the salt.
+ROLLING_RELEASE_NOTE = (
+    "The raw statements and the full phrase ledger are in one rolling release. Each run replaces its "
+    "files and keeps no earlier or dated copy. A raw month file is the upstream mirror's copy at the "
+    "latest run, so text edited or withdrawn upstream changes here too. A SHA-256 file sits beside "
+    "each asset, and each run's manifest in the source repository records the upstream commit and the "
+    "SHA-256 of every month file it read."
+)
+WITHOUT_SALT_NOTE = (
+    "Without the project's private key, anyone can verify the checksums, restore the release, "
+    "run the committed-subset reproduction, and count the released statements with their own code. "
+    "The project's own rebuild, site render, and redaction check do not run without that key. They "
+    "stop at the privacy gate, whose key is held back so the list of withheld private names cannot "
+    "be recovered."
+)
+
 BETA_LABEL = "Public beta measurement instrument"
 BETA_LABEL_ENV = "ONSCRIPT_BETA_LABEL_ENABLED"
 

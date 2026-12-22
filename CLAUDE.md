@@ -66,13 +66,14 @@ remain
   verification drops the claim.
 - **Reliability:** source outages use skip-and-log. They do not end the daily run. Failed runs and
   anomalously small outputs trigger the dead-man notification through Michael's existing ntfy topic.
-  `ANTHROPIC_API_KEY` and `NTFY_TOPIC` are stored only in GitHub Actions secrets. Raw ingestion is
-  immutable and rebuildable.
+  `ANTHROPIC_API_KEY` and `NTFY_TOPIC` are stored only in GitHub Actions secrets.
 - **Neutrality:** both parties use the same pipeline, prompts, thresholds, and public symmetry
   audit.
   The method is symmetric even when the findings differ.
-- **Storage:** schemas remain compatible. Raw records are append-only and date-stamped. The time
-  series is the long-term asset.
+- **Storage:** schemas remain compatible. The time series is the long-term asset. Constitution
+  Article VI requires raw records to be stored immutably. The running system does not meet that:
+  each collect overwrites the month files with the upstream copy, and `data-latest` is one rolling
+  release with no history. Never describe either as immutable, append-only, or dated.
 
 ## Build history
 
@@ -121,7 +122,8 @@ These rules were extracted from the dated session record. Detailed evidence rema
 
 - The verifier, privacy suppression, citation quorum, digit checks, and party symmetry rules apply
   before any public write.
-- Public release archives are privacy-redacted views. Michael's append-only archive remains pristine.
+- Public release archives are privacy-redacted views. Michael's append-only archive was lost
+  with the `X:` drive on 2026-11-30 (`docs/07-OPERATIONS.md`).
   `pipeline.redact --check` must scan compressed carriers as well as ordinary JSON.
 - A redaction label is itself suppressed on display paths. `contains_admitted_form()` answers the
   narrower question of whether an admitted name form is present.

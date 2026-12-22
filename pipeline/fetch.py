@@ -1,4 +1,7 @@
-"""A1 — pull the congress-press corpus and mirror it immutably (§4 A1, D3).
+"""A1: pull the congress-press corpus and mirror it (§4 A1, D3).
+
+Each pull overwrites the month files it fetched, so the mirror is the upstream's current copy and not
+an append-only record. The manifest keeps the upstream commit and each file's SHA-256.
 
 Mirroring every pull into our own store is the resilience decision (§0/D3): the entire
 symmetric two-party corpus rests on one volunteer repo, so we never depend on it being up

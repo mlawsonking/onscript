@@ -15,7 +15,7 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA = REPO_ROOT / "data"
-RAW = DATA / "raw"               # immutable mirror of upstream (Release asset)
+RAW = DATA / "raw"               # upstream's month files as of the last collect (Release asset)
 STATE = DATA / "state"           # phrase ledger + first-appearance (Release asset)
 DERIVED = DATA / "derived"       # small JSON the site reads (committed)
 RELEASES = DATA / "releases"     # staging dir for what gets uploaded to Release assets
