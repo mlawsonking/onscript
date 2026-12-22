@@ -2,19 +2,19 @@
   "schema_version": 1,
   "run_id": "collect-2026-12-22",
   "kind": "deterministic",
-  "generated_at": "2026-12-22T01:46:02Z",
-  "focus_day": "2026-12-20",
+  "generated_at": "2026-12-22T10:40:51Z",
+  "focus_day": "2026-12-21",
   "focus_cursor": {
-    "day": "2026-12-20",
+    "day": "2026-12-21",
     "requested": "2026-12-21",
-    "clamped": true,
+    "clamped": false,
     "future": false,
-    "reason": "the corpus already holds 2026-12-21, a day that is not over yet; measuring the product day 2026-12-20 instead"
+    "reason": "the newest day in the corpus is the product day"
   },
   "day_sweep": {
     "window": [
-      "2026-12-15",
-      "2026-12-19"
+      "2026-12-16",
+      "2026-12-20"
     ],
     "records_written": [],
     "boards_written": [],
@@ -28,7 +28,7 @@
   "source_freshness": {
     "ok": true,
     "pushed_at": "2026-12-21T17:25:13Z",
-    "age_hours": 8.34
+    "age_hours": 17.25
   },
   "normalize": {
     "in": 99279,
@@ -60,10 +60,10 @@
   },
   "derived": {
     "ledger_entries": 346054,
-    "phrase_pages": 18,
-    "focus_day": "2026-12-20",
-    "focus_day_write": "skipped-final",
-    "focus_day_top_phrases": null,
+    "phrase_pages": 0,
+    "focus_day": "2026-12-21",
+    "focus_day_write": "written",
+    "focus_day_top_phrases": 0,
     "coverage_years": [
       "2025",
       "2026"
@@ -73,21 +73,21 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 7.3,
-    "mirror_pull": 21.2,
-    "normalize": 1784.3,
-    "ledger_build": 1646.7
+    "restore": 7.0,
+    "mirror_pull": 33.5,
+    "normalize": 1793.6,
+    "ledger_build": 1646.0
   },
   "span_scan": {
     "person_spans_calls": 274347,
-    "person_spans_s": 394.4358532300248,
+    "person_spans_s": 391.940804638999,
     "admitted_form_scans": 274347,
-    "admitted_form_s": 6.8996479481365895
+    "admitted_form_s": 6.905513788211465
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",
     "component_hashes": {
-      "code_tree": "062059045a74d93644cb97fc9081171557e9d527878bfaabc423c0f5a3147d8f",
+      "code_tree": "dc22e6d12e01fe2ec7743f40d191d4c3e1bdf066151a7b706f96617ad07633f4",
       "schema_versions": "fbcb0521ab39fdd697817c023f8cff8edfdfc071086190e43622d943fe365af8",
       "method_versions": "b2c28f81b04dba2b6dd92aa4c537c709b625efff6bfdbdc5eada0eb66c973705",
       "live_thresholds": "96949bf1af33cc0155196eb1b592d6b0f419c2e0262a758b8acc0bd1eb660033",
@@ -95,7 +95,7 @@
       "privacy_forms": "18224ec8f9bdffa5af76e58cfd2b1a7a975b940247e13ea33525ecb9033697fc",
       "nomenclature_index": "860cc931f2746b53b7ef28ab1cbfbfb3340695f47990c74420cbd95368a5e60c"
     },
-    "sha256": "0b993b0ed8e269dc88b82a15bbee958d0b84abe35f48e0421c8cdbad244f5996",
+    "sha256": "7b1afb1de6020fd80a53ae4ac84d987beabba50efd4106e65e02259ac5b86933",
     "thresholds_sha": "0291ebf51640f3935241a50dd1066c7221b17caea87cae6cf49085cedf57d376"
   }
 }
