@@ -3970,11 +3970,21 @@ def status_body(model: dict) -> str:
     parts.append(f'<p><strong>Overall status:</strong> {esc(model.get("overall_status") or "unknown")}'
                  f'{esc(unknown_note)}</p>')
     streaks = model.get("streaks") or {}
+    published, on_time = streaks.get("publication") or {}, streaks.get("publication_on_time") or {}
+    caught_up = published.get("caught_up_days")
+    late = (f', {esc(caught_up)} of them assembled afterwards in a catch-up' if caught_up else "")
     parts.append(
-        f'<p><strong>Publication streak:</strong> {esc((streaks.get("publication") or {}).get("value"))} days. '
+        f'<p><strong>Days in a row with a published record:</strong> {esc(published.get("value"))}{late}. '
+        f'<strong>Days in a row published on time:</strong> {esc(on_time.get("value"))}. '
         f'<strong>Clean-run streak:</strong> {esc((streaks.get("clean_run") or {}).get("value"))} days. '
         f'<strong>Posting state:</strong> {esc(model.get("posting_state") or "unknown")}.</p>'
     )
+    if on_time:
+        parts.append(
+            f'<p class="faint">On time means assembled within {esc(on_time.get("on_time_max_days"))} days of '
+            f'the day measured, and not on one date together with '
+            f'{esc((on_time.get("catch_up_batch_days") or 0) - 1)} or more other days.</p>'
+        )
     parts.append(
         '<p class="subhead">Each operational value below names the manifest fields that supply it. '
         'An unavailable value is unknown, never green.</p>'
@@ -4400,6 +4410,7 @@ def build_site():
     # ---- manifest-backed status and versioned machine exports ----
     manifest_inputs, assemble_history = status_exports.load_manifest_inputs(DERIVED / "manifest")
     status_model = status_exports.build_status(manifest_inputs, assemble_history, CORRECTIONS)
+    degraded_days = status_exports.degraded_by_day(assemble_history)
     (OUT / "status").mkdir(parents=True, exist_ok=True)
     (OUT / "status" / "index.html").write_text(
         page("OnScript · Instrument status", status_body(status_model), depth=1,
@@ -4416,20 +4427,21 @@ def build_site():
     # so every export inherits the same identity as that day record (docs/36 Y1).
     cycle_fingerprint = days[-1][1].get("instrument_fingerprint") if days else None
     for relative, content in status_exports.static_exports(
-            status_model, days, safe_top, cycle_fingerprint).items():
+            status_model, days, safe_top, cycle_fingerprint, degraded=degraded_days).items():
         target = OUT / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
     (OUT / "api").mkdir(parents=True, exist_ok=True)
     (OUT / "api" / "index.html").write_text(
         page("OnScript · Data and API", status_exports.api_documentation(), depth=1,
-             description="Downloadable JSON and CSV exports of every published OnScript measurement.",
+             description="JSON and CSV exports of OnScript days, phrases, corrections, and status.",
              path="api/index.html"),
         encoding="utf-8",
     )
     written.append("api/index.html")
     for relative, content in status_exports.experimental_exports(
-            status_model, days, safe_top, CORRECTIONS, cycle_fingerprint).items():
+            status_model, days, safe_top, CORRECTIONS, cycle_fingerprint,
+            degraded=degraded_days).items():
         target = OUT / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
