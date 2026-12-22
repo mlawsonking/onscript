@@ -21,8 +21,11 @@ def test_daily_backup_powershell_suite_quick():
     if os.name != "nt" or not exe:
         print("    SKIP daily-backup suite: Windows-only job, needs Windows PowerShell")
         return
+    # A PowerShell 7 parent leaves its PSModulePath behind, and Windows PowerShell 5.1 then cannot
+    # load its own built-in modules (Get-FileHash "not recognized"). Start it as a clean machine would.
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
     out = subprocess.run([exe, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(SUITE), "-Quick"],
-                         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
+                         env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
     tail = "\n".join(out.stdout.splitlines()[-40:])
     assert out.returncode == 0 and " 0 failed" in out.stdout, tail + out.stderr[-2000:]
 
