@@ -24,10 +24,18 @@ def _committed_roster() -> dict:
     return denominators.load_roster()
 
 
+def _past_horizon(days: int = 2) -> str:
+    """A day the committed roster cannot speak for. Derived, not pinned (docs/37 rule 3): the January
+    refresh moves the horizon from 2027-01-02 to 2029-01-02 and must not fail these tests (TR-120)."""
+    horizon = date.fromisoformat(denominators.roster_horizon(_committed_roster()))
+    return (horizon + timedelta(days=days)).isoformat()
+
+
 def test_committed_roster_seats_a_full_house_from_the_epoch_to_its_horizon():
     table = _committed_roster()
     horizon = denominators.roster_horizon(table)
-    assert horizon == "2027-01-02", horizon
+    # The day before a Congress is seated, whichever Congress the snapshot was refreshed for.
+    assert horizon[4:] == "-01-02" and int(horizon[:4]) % 2 == 1 and horizon >= "2027-01-02", horizon
     day = date.fromisoformat(config.STAGE1_EPOCH)
     checked = 0
     while day.isoformat() <= horizon:
@@ -50,12 +58,13 @@ def test_committed_roster_seats_a_full_house_from_the_epoch_to_its_horizon():
 
 def test_a_day_past_the_horizon_is_refused_never_a_small_number():
     table = _committed_roster()
-    for iso in ("2027-01-03", "2027-01-04", "2027-02-01"):
+    horizon = denominators.roster_horizon(table)
+    for iso in (_past_horizon(1), _past_horizon(2), _past_horizon(30)):
         assert denominators.eligible_offices(iso, "D", roster_table=table) is None
         for party in config.COMPOSITE_PARTIES:
             measured = denominators.eligible_count(iso, party, roster_table=table)
             assert measured == {"denominator_state": denominators.STATE_HORIZON,
-                                "eligible_caucus_offices": None, "roster_horizon": "2027-01-02"}
+                                "eligible_caucus_offices": None, "roster_horizon": horizon}
             daily = denominators.daily_measures(iso, party, [], roster_table=table,
                                                 source_registry={"attestations": {}})
             assert daily["eligible_caucus_offices"] is None
@@ -94,7 +103,7 @@ def _real_day(day: str) -> dict:
 def test_the_real_day_page_past_the_horizon_prints_no_fraction():
     """Build a real page: the 2026-11-18 committed day record, re-dated past the horizon, with the
     symmetry report ops writes for that day from the committed roster."""
-    target = "2027-01-04"
+    target = _past_horizon()
     day_data = {**_real_day("2026-11-18"), "day": target}
     report = _symmetry(target)
     for party in config.COMPOSITE_PARTIES:
@@ -164,11 +173,12 @@ def test_a_count_above_the_caucus_renders_no_fraction():
 
 
 def test_no_caller_substitutes_the_corpus_proxy_for_a_refused_denominator():
-    statements = [{"id": f"s{i}", "published_at": "2027-01-04", "lane": 1, "text": "",
+    day = _past_horizon()
+    statements = [{"id": f"s{i}", "published_at": day, "lane": 1, "text": "",
                    "member": {"party": "D", "bioguide": f"X{i:06d}"}} for i in range(500)]
     with TemporaryDirectory() as td:
-        result = build.build_awards(statements, {}, focus_day="2027-01-04", roster_map={},
-                                    silence_dir=Path(td), generated_at="2027-01-05T00:00:00Z")
+        result = build.build_awards(statements, {}, focus_day=day, roster_map={},
+                                    silence_dir=Path(td), generated_at=f"{day}T23:00:00Z")
     assert result["caucus"]["D"] == 500  # the proxy is still written, under its own key
     assert result["date_effective_caucus"] == {"D": None, "R": None}
     assert result["date_effective_caucus_state"]["D"] == denominators.STATE_HORIZON
