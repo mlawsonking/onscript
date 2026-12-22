@@ -92,17 +92,20 @@ def pull_range(start: str, end: str) -> tuple[list[dict], dict]:
     records: list[dict] = []
     months_present = 0
     months_missing = 0
+    missing_months: list[str] = []
     revision = source_revision()
     files = []
     for (y, m) in util.daterange_months(start, end):
         recs, provenance = _fetch_month(y, m, revision)
         if recs is None:
             months_missing += 1
+            missing_months.append(f"{y}-{m:02d}")
             continue
         months_present += 1
         records.extend(recs)
         files.append(provenance)
     stats = {"months_present": months_present, "months_missing": months_missing,
+             "missing_months": missing_months,
              "records": len(records), "range": [start, end],
              "upstream_commit": revision, "files": files,
              "collected_at": util.now_utc_iso()}

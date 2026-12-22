@@ -184,6 +184,9 @@ ROSTER_HORIZON_NOTE = (
     "count is published for it. Counts on this day are shown without a denominator."
 )
 
+# TR-120. The day page's party columns, when either party's caucus total is not available.
+NO_DENOMINATOR_CLAUSE = "counts on this day are shown without a caucus denominator"
+
 SOURCE_HEALTH_LIMIT = (
     "The mirror can attest to the files used by this run. It cannot attest to every eligible office "
     "endpoint, so endpoint completeness is not claimed."

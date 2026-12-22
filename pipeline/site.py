@@ -2122,9 +2122,14 @@ def party_columns_table(day_data, slugs_with_pages, depth, caucus) -> str:
                           key=lambda r: (r.get("counts") or {}).get(p, 0), reverse=True)[:10]
         cols.append(_party_column(p, rows, slugs_with_pages, depth, (caucus or {}).get(p)))
     root = "../" * depth
+    # TR-120: the sentence states what the rows carry. Past the roster horizon (or on a day with no
+    # audit) _party_column prints bare counts, and this line used to promise a denominator anyway.
+    carried = all(isinstance((caucus or {}).get(p), int) for p in config.COMPOSITE_PARTIES)
+    basis = ("every count travels with its caucus denominator" if carried
+             else public_strings.NO_DENOMINATOR_CLAUSE)
     return ('<p class="subhead">Each party&rsquo;s own most-synchronized phrases, ranked within the '
-            'party so the larger caucus can&rsquo;t fill the table — every count travels with its '
-            f'caucus denominator.</p><div class="pcols">{"".join(cols)}</div>'
+            'party so the larger caucus can&rsquo;t fill the table — '
+            f'{esc(basis)}.</p><div class="pcols">{"".join(cols)}</div>'
             # S67-6. Two columns side by side invite a reader to compare their row counts, which is
             # a comparison of caucus sizes wearing a coordination costume. The note says where the
             # volume question is actually answered.
