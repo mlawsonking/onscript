@@ -131,6 +131,10 @@ def day_closed(day: str, collect_manifest: dict | None) -> bool | None:
     pushed = _utc((collect_manifest.get("source_freshness") or {}).get("pushed_at"))
     if ran is None or pushed is None:
         return None
+    # The push only finishes the day if this collect received it. A month that was absent or refused
+    # (fetch._fetch_month keeps the older mirror) says nothing about the day, so the day stays open.
+    if day[:7] in ((collect_manifest.get("upstream_provenance") or {}).get("missing_months") or ()):
+        return False
     end = day_end_utc(day)
     return ran >= end and pushed >= end
 

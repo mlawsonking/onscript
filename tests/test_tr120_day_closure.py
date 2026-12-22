@@ -161,3 +161,17 @@ def test_the_rehearsed_turnover_publishes_every_day_on_its_whole_count():
                 assert day not in published, day
             else:
                 assert published.get(day) == count, (zero, day, published.get(day), count)
+
+
+def test_a_month_the_collect_did_not_receive_closes_no_day_of_it():
+    """A refused or absent month leaves the older mirror in place, so a fresh push proves nothing."""
+    manifest = {"generated_at": "2026-12-28T01:00:00Z",
+                "source_freshness": {"pushed_at": "2026-12-27T17:20:00Z"},
+                "upstream_provenance": {"missing_months": []}}
+    assert readiness.day_closed("2026-12-26", manifest) is True
+    manifest["upstream_provenance"]["missing_months"] = ["2026-12"]
+    assert readiness.day_closed("2026-12-26", manifest) is False
+    counts = {"2026-12-26": 2}
+    chosen = readiness.select_target_day(counts, lambda day: day < "2026-12-26", "2026-12-26",
+                                         closed=lambda day: readiness.day_closed(day, manifest))
+    assert chosen["day"] is None, chosen
