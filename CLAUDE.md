@@ -157,7 +157,8 @@ results.
 ### Local development and release
 
 - On the Windows operator machine, use `C:\ProgramData\miniconda3\python.exe`. Bare `python` is a
-  0-byte stub in this environment. The authoritative suite is `tests/run_tests.py`; `pytest` is not
+  0-byte stub in this environment. The authoritative suite is `tests/run_tests.py`, with `--hermetic`
+  anywhere the privacy salt is absent (everywhere but Actions); `pytest` is not
   installed and `unittest discover` finds 0 tests.
 - Do not change prompts, thresholds, schemas, or feature flags during unrelated work. The election
   freeze in Constitution Article viii applies from Oct 15 through Nov 10.

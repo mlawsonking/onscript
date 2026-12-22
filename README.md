@@ -52,8 +52,8 @@ Production is pinned to Python 3.12.10. On the Windows operator machine the conf
 # Verify that release files contain no admitted private-name form:
 & 'C:\ProgramData\miniconda3\python.exe' -m pipeline.redact --check data/raw data/state data/reference
 
-# Full stdlib test suite:
-& 'C:\ProgramData\miniconda3\python.exe' tests/run_tests.py
+# Full test suite, without the privacy salt (needs the packages in requirements-test.lock):
+& 'C:\ProgramData\miniconda3\python.exe' tests/run_tests.py --hermetic
 ```
 
 `pipeline/rebuild.py` runs from the raw mirror and proves deterministic output. Published release
