@@ -59,6 +59,7 @@ jobs:
       # pasted into a run block (S66-6).
       - name: Turn the input into a job matrix
         id: plan
+        shell: bash
         env:
           CONGRESSES: ${{ inputs.congresses }}
         run: |
@@ -87,6 +88,7 @@ jobs:
       CONGRESS: ${{ matrix.congress }}
       # Pins the ledger's key order, which otherwise follows per-process set iteration.
       PYTHONHASHSEED: "0"
+      GH_TOKEN: ${{ github.token }}
     steps:
       # Art. XVI: a fail-closed gate without its key is an outage authored, not safety. The value
       # is tested for presence only and never echoed.
@@ -115,6 +117,36 @@ jobs:
           test -s "$RUNNER_TEMP/probe.gpg"
           rm -f "$RUNNER_TEMP/probe.txt" "$RUNNER_TEMP/probe.gpg"
 
+      # data/reference/roster.json is runtime-owned and gitignored, so a fresh checkout has none,
+      # and the first roster.load() would then write an EMPTY one that stays empty for the whole
+      # job: the phrase engine silently loses the member-name and district phrases. It arrives
+      # with the data-latest state through the same allowlisted restore collect.yml uses. Only
+      # state.tar.gz is fetched (the raw mirror comes from the month fetch below). This runs
+      # BEFORE the canary, which is the first step that can touch the roster, and the job stops
+      # if the list is missing or empty. Nothing restored may sit where the shards are built.
+      - name: Restore the member roster (before anything can load it)
+        shell: bash
+        run: |
+          mkdir -p data/state data/raw data/reference data/_restore
+          gh release download data-latest --pattern state.tar.gz --pattern state.tar.gz.sha256 --dir data/_restore --clobber
+          ( cd data/_restore && sha256sum --check state.tar.gz.sha256 )
+          python -m pipeline.archive_restore data/_restore --checkout .
+          rm -rf data/_restore
+          python - <<'PY'
+          import json, pathlib, sys
+          path = pathlib.Path("data/reference/roster.json")
+          if not path.is_file():
+              sys.exit("::error::data/reference/roster.json is missing after the restore; refusing to build")
+          members = json.loads(path.read_text(encoding="utf-8"))
+          if not isinstance(members, dict) or not members:
+              sys.exit("::error::data/reference/roster.json is empty; refusing to build")
+          print(f"member roster restored: {len(members)} entries")
+          PY
+          if [ -e data/state/alexandria ]; then
+            echo "::error::the restored state already holds data/state/alexandria; a stale shard would be skipped or packed. Refusing to build."
+            exit 1
+          fi
+
       - name: Privacy canary (the salt matches the committed list)
         run: python -m pipeline.privacy_canary
 
@@ -125,7 +157,10 @@ jobs:
       # side on the runner's cores. The lane script's own reconcile needs the combined summary,
       # so it is run a second time afterwards (every build is skipped, only the reconcile runs),
       # and that second pass is the one whose acceptance line is read.
+      # `shell: bash` runs with pipefail. Without it a build that crashes while piped into tee
+      # is hidden behind tee's exit 0 and an incomplete set would be packed and uploaded.
       - name: Build the shards
+        shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/logs"
           python scripts/alexandria_shard.py "$CONGRESS" > "$RUNNER_TEMP/logs/combined.log" 2>&1 &
@@ -153,6 +188,8 @@ jobs:
             fi
           fi
           test -s "data/state/alexandria/shard-$CONGRESS.json"
+          # The roster must still be populated after the builds have loaded it.
+          python -c "import json,sys; sys.exit(0 if json.load(open('data/reference/roster.json', encoding='utf-8')) else 'roster.json is empty after the build')"
 
       # NO `|| true`: a failure here must stop the job BEFORE anything is packed.
       - name: Redact the shard files (Art. XIII), then prove nothing is left
@@ -161,6 +198,7 @@ jobs:
           python -m pipeline.redact --check data/state/alexandria
 
       - name: Pack, encrypt to the operator key, delete the plaintext
+        shell: bash
         run: |
           export GNUPGHOME="$RUNNER_TEMP/gnupg"
           mkdir -p "$RUNNER_TEMP/out"
