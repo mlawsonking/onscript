@@ -48,6 +48,29 @@ SURFACE_MAX_LEN = 120
 # serving a quorum measured under the superseded collapse.
 UNIT_IDENTITY_METHOD = "document_families.METHOD_VERSION"
 
+# Audit 2026-12-22 (job A). The evidence slice counted every peak-day statement that carried the
+# phrase, while the page's peak came from the ledger, which holds person spans and was frozen on
+# pages nobody resurfaced. 372 of 2,383 records showed MORE units than the page's peak. Evidence is
+# now bound to the ledger row the page prints: a statement is a receipt only if the ledger counted
+# its unit on that day, and the row itself is carried as `page_counts`. Part of the cache key, so a
+# cached record measured under the old rule is rebuilt rather than served.
+EVIDENCE_REVISION = "phrase_evidence@2"
+
+
+def ledger_counted(statement: dict, row: dict | None, party: str) -> bool:
+    """Did the ledger count this statement's unit for `party` on the row's day?
+
+    The ledger keeps the office ids it counted (`members_P`, group units excluded) and every family id
+    (`family_ids_P`). A group unit is matched by its family id, computed exactly as the engine does."""
+    if not isinstance(row, dict):
+        return False
+    unit = _unit_key(statement)
+    if str(unit).startswith(document_families.UNIT_GROUP_PREFIXES):
+        family = ((statement.get("document_family") or {}).get("family_id")
+                  or statement.get("joint_group") or statement.get("id"))
+        return family in set(row.get(f"family_ids_{party}") or [])
+    return unit in set(row.get(f"members_{party}") or [])
+
 
 def _http_url(value) -> str:
     url = str(value or "").strip()
@@ -103,7 +126,10 @@ def _surface_forms(ngram: str, text: str) -> list[str]:
     return out
 
 
-def _build_one(ngram: str, peak_day: str, statements: list[dict], rmap: dict) -> dict:
+def _build_one(ngram: str, peak_day: str, statements: list[dict], rmap: dict,
+               ledger_row: dict | None = None) -> dict:
+    """One record. With `ledger_row` (production), only units the ledger counted that day can be
+    receipts, so no party count can exceed the page's own series row."""
     from collections import Counter
     surfaces: Counter = Counter()
     units: dict[str, dict] = {}
@@ -115,6 +141,8 @@ def _build_one(ngram: str, peak_day: str, statements: list[dict], rmap: dict) ->
         if party not in config.COMPOSITE_PARTIES or statement.get("syndicated"):
             continue
         if not boilerplate.contains_gram(statement.get("text") or "", ngram):
+            continue
+        if ledger_row is not None and not ledger_counted(statement, ledger_row, party):
             continue
         name, url = _name(statement, rmap), _http_url(statement.get("url"))
         if not name or not member.get("state") or not url:
@@ -146,8 +174,12 @@ def _build_one(ngram: str, peak_day: str, statements: list[dict], rmap: dict) ->
     # the day's sources. Kept in the (private, state-side) cache and stripped before the evidence
     # slice is written; see SURFACE_REVISION.
     surface = min(surfaces.items(), key=lambda kv: (-kv[1], kv[0]))[0] if surfaces else ""
-    return {"peak_day": peak_day, "grounded_units": len(units), "counts": counts,
-            "receipts": stored, "surface": surface}
+    out = {"peak_day": peak_day, "grounded_units": len(units), "counts": counts,
+           "receipts": stored, "surface": surface}
+    if ledger_row is not None:
+        # The page's own numbers for that day, named separately from the receipt-bound counts.
+        out["page_counts"] = {party: int(ledger_row.get(party) or 0) for party in config.COMPOSITE_PARTIES}
+    return out
 
 
 def _phrase_records(out_dir: Path) -> list[tuple[str, dict]]:
@@ -162,8 +194,13 @@ def _phrase_records(out_dir: Path) -> list[tuple[str, dict]]:
 
 
 def build_phrase_evidence(statements: list[dict], out_dir: Path, *, cache_path: Path | None = None,
-                          rmap: dict | None = None) -> tuple[dict, dict]:
-    """Build the public slice and prune the incremental cache to currently published phrases."""
+                          rmap: dict | None = None, ledger: dict | None = None) -> tuple[dict, dict]:
+    """Build the public slice and prune the incremental cache to currently published phrases.
+
+    With `ledger` (the production path, build_derived), each record is bound to the ledger row of
+    the page's peak day; a page whose phrase has left the ledger gets no evidence (logged), because
+    nothing current can agree with it. Without `ledger` the pre-audit behaviour is kept for callers
+    that hold no ledger."""
     started = time.perf_counter()
     out_dir = Path(out_dir)
     cache_path = cache_path or (config.STATE / "phrase_evidence_cache.json")
@@ -174,6 +211,14 @@ def build_phrase_evidence(statements: list[dict], out_dir: Path, *, cache_path: 
         ngram = pdata.get("ngram") or ""
         if not ngram or privacy.is_suppressed(ngram):
             continue
+        if ledger is not None:
+            entry = ledger.get(ngram)
+            if not isinstance(entry, dict):
+                print(f"[phrase-evidence] omitted {slug}: phrase is no longer in the ledger")
+                continue
+            # The page is rewritten from this same entry in build_derived; window it the same way.
+            from .build import phrase_page
+            pdata = phrase_page(ngram, entry)
         window = public_phrase_window(pdata)
         if window["peak_day"]:
             targets.append((slug, ngram, window["peak_day"]))
@@ -192,11 +237,16 @@ def build_phrase_evidence(statements: list[dict], out_dir: Path, *, cache_path: 
     next_cache, published, surfaces = {}, {}, {}
     hits = misses = omissions = 0
     for slug, ngram, peak_day in sorted(targets):
-        key = f"{slug}|{peak_day}|{fingerprints[peak_day]}|{unit_identity}|{SURFACE_REVISION}"
+        row = (((ledger.get(ngram) or {}).get("daily") or {}).get(peak_day)
+               if ledger is not None else None)
+        row_sha = util.sha256_hex(json.dumps(row, sort_keys=True))[:16] if row is not None else "-"
+        key = (f"{slug}|{peak_day}|{fingerprints[peak_day]}|{unit_identity}|{SURFACE_REVISION}"
+               f"|{EVIDENCE_REVISION}|{row_sha}")
         if key in prior_entries:
             result, hits = prior_entries[key], hits + 1
         else:
-            result = _build_one(ngram, peak_day, by_day.get(peak_day, []), rmap)
+            result = _build_one(ngram, peak_day, by_day.get(peak_day, []), rmap,
+                                ledger_row=row if ledger is not None else None)
             misses += 1
         next_cache[key] = result
         if int(result.get("grounded_units") or 0) < QUORUM:
