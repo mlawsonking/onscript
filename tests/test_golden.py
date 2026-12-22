@@ -32,4 +32,4 @@ def test_register_guard_catches_out_of_voice_drift():
     assert any("exclamation" in v for v in distill.register_violations("We won today!"))
     assert distill.register_violations("Big news 🎉 #OnScript")                      # emoji + hashtag
     assert any("schema" in v for v in distill.register_violations("the top phrase is null"))
-    assert distill.register_violations("Today 51 of us released statements.") == []  # clean deadpan
+    assert distill.register_violations("We released 51 statements today.") == []  # clean deadpan

@@ -47,12 +47,12 @@ DAYS = {
 # The deterministic composites the pipeline renders from those stats (distill._compose_dry on the
 # full committed stats), pinned as literals.
 BASE = {
-    ("2026-07-27", "D"): 'Today 72 of us released statements. 3 of us carried "Ron Wyden and Jeff Merkley". '
+    ("2026-07-27", "D"): 'We released 72 statements today. 3 of us carried "Ron Wyden and Jeff Merkley". '
                          'Our most synchronized phrase, used by 6 of us: make it easier.',
-    ("2026-11-19", "R"): 'Today 73 of us released statements. 5 of us carried "the Bipartisan American '
+    ("2026-11-19", "R"): 'We released 73 statements today. 5 of us carried "the Bipartisan American '
                          'Affordability". 3 of us carried "on the Senate floor". Our most synchronized '
                          'phrase, used by 7 of us: the federal permitting.',
-    ("2026-09-16", "D"): 'Today 195 of us released statements. 3 of us carried "action to address risks '
+    ("2026-09-16", "D"): 'We released 195 statements today. 3 of us carried "action to address risks '
                          'posed". 3 of us carried "million in federal funding". Our most synchronized '
                          'phrase, used by 12 of us: this bipartisan bill.',
 }
@@ -74,7 +74,7 @@ def test_the_real_lines_pass_with_their_period_or_comma_inside_the_quotes():
 
 def test_near_misses_keep_failing():
     stats = DAYS[("2026-07-27", "D")]
-    good = 'Today 72 of us released statements. 3 of us carried "Ron Wyden and Jeff Merkley."'
+    good = 'We released 72 statements today. 3 of us carried "Ron Wyden and Jeff Merkley."'
     assert _verify(good, stats)[0]
     refused = {
         "a letter differs": '3 of us carried "Ron Wyden and Jeff Merkly."',
@@ -89,7 +89,7 @@ def test_near_misses_keep_failing():
         "a different phrase": '3 of us carried "make it easier."',
     }
     for name, line in refused.items():
-        ok, reasons = _verify(f"Today 72 of us released statements. {line}", stats)
+        ok, reasons = _verify(f"We released 72 statements today. {line}", stats)
         assert not ok, (name, reasons)
 
 
@@ -109,4 +109,4 @@ def test_the_normalizer_is_exact_and_shared():
 def test_a_sentence_ends_after_a_closing_quotation_mark():
     parts = contracts.sentence_parts('3 of us carried "A b c." Our most synchronized phrase: x.')
     assert parts == ['3 of us carried "A b c."', "Our most synchronized phrase: x."]
-    assert distill.STRUCTURED_COMPOSITE_VERSION == "structured-composite-v3"
+    assert distill.STRUCTURED_COMPOSITE_VERSION == "structured-composite-v4"

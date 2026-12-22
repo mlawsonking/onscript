@@ -159,6 +159,19 @@ COMPOSITE_STATE_POST_TEXT = {
     "corrected": "Composite: corrected after publication.",
 }
 
+# The deterministic template opened "Today N of us released statements" until 2026-12-22, where N
+# counts press releases. Stored records and posted threads are not rewritten; the pages that show
+# them say what the number counts.
+COUNT_UNIT_CORRECTION_NOTE = (
+    "Corrected on this page: as first published, this line's opening sentence gave its number of "
+    "press releases as a number of members. The number has not changed. The stored day record keeps "
+    "the original wording."
+)
+POSTED_COUNT_UNIT_NOTE = (
+    "Shown as posted. The number in this thread's sentence about members releasing statements "
+    "counts press releases, not members."
+)
+
 BETA_LABEL = "Public beta measurement instrument"
 BETA_LABEL_ENV = "ONSCRIPT_BETA_LABEL_ENABLED"
 

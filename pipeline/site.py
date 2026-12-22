@@ -1185,6 +1185,7 @@ def privacy_states(day_data) -> dict:
 REJECTION_CATEGORY_TEXT = {
     "banned-style": "a banned style word",
     "uncounted-number": "a number the code did not compute",
+    "member-count": "a count of members the code did not compute",
     "unbound-quote": "a quote not bound to its claim's receipt",
     "claim-ids": "inconsistent claim identifiers",
     "sentence-mapping": "a quoted sentence that did not map to exactly one claim",
@@ -1583,7 +1584,12 @@ def daily_line_panel(party: str, day_data, caucus: int | None = None) -> str:
     lead = (raw_line or {}).get("measurement_lead") or distill.measurement_lead(
         party, day_data.get("day") or "unknown day", stats.get("statements")
     )
-    state = distill.state_for_line(raw_line, corrected=pstate != "clean")
+    # The stored record is never rewritten, so a line stored with its publication count stated as a
+    # member count is restated here, marked corrected, and says so in the card.
+    composite, unit_restated = distill.restate_legacy_count(
+        ((raw_line or {}).get("structured_output") or {}).get("composite")
+        or (raw_line or {}).get("composite") or "", stats)
+    state = distill.state_for_line(raw_line, corrected=pstate != "clean" or unit_restated)
     if pstate == "withheld" and (wcause or {}).get("cause") == "verifier":
         # S74-15 P4b: a line withheld because its text failed the verifier is in that state, not
         # "corrected" (2026-09-16 R printed "corrected" over a withheld line).
@@ -1619,7 +1625,6 @@ def daily_line_panel(party: str, day_data, caucus: int | None = None) -> str:
             f'<p class="composite muted">No Daily Line was generated for this day. '
             f'The deterministic phrase engine still ran — see the synchronized phrases below.</p></div>'
         )
-    composite = (line.get("structured_output") or {}).get("composite") or line.get("composite") or ""
     flags = []
     flags += _voice_flags(line)
     if line.get("quiet"):
@@ -1636,6 +1641,8 @@ def daily_line_panel(party: str, day_data, caucus: int | None = None) -> str:
     # quoted spans in the receipts are verbatim.
     cnote = ('<p class="cnote">A composite voice, machine-composed from the day&rsquo;s measured '
              'phrases. No member spoke these exact sentences; the quoted spans are verbatim (see receipts).</p>')
+    if unit_restated:
+        cnote = f'<p class="cnote">{esc(public_strings.COUNT_UNIT_CORRECTION_NOTE)}</p>' + cnote
 
     # Zero-cluster honesty (A2): a party with statements but no published talking points has nothing
     # to cite — say so, so the "every talking point is citation-backed" promise is never contradicted
@@ -3290,6 +3297,10 @@ def _bsky_web_url(uri):
     return None
 
 
+# As posted, on the day ("Today 96 of us released statements") or later ("On <date> 96 of us ...").
+_POSTED_COUNT_UNIT = re.compile(r"\b\d+ of us released statements\b")
+
+
 def posts_log_body(threads) -> str:
     parts = ["<h1>Posted threads &mdash; signed archive</h1>"]
     parts.append(
@@ -3311,6 +3322,8 @@ def posts_log_body(threads) -> str:
         if status == "authenticated":
             badge = ' &middot; <strong>authenticated</strong>'
             body = "".join(f'<div class="quote">{esc(p)}</div>' for p in (t.get("thread") or []))
+            if _POSTED_COUNT_UNIT.search(" ".join(str(p) for p in (t.get("thread") or []))):
+                body += f'<p class="muted"><small>{esc(public_strings.POSTED_COUNT_UNIT_NOTE)}</small></p>'
         elif status == "partial":
             badge = ' &middot; <strong>partial</strong>'
             body = ('<p class="muted"><small>The root is live, but this manifest does not prove that the '
