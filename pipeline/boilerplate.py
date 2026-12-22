@@ -144,6 +144,7 @@ REJECT_INCOMPLETE_SYNTACTIC_SPAN = "REJECT_INCOMPLETE_SYNTACTIC_SPAN"  # ends in
 REJECT_ATTRIBUTION_FRAME = "REJECT_ATTRIBUTION_FRAME"                  # names who joined/led, not the message
 REJECT_LOW_INFORMATION_CONTENT = "REJECT_LOW_INFORMATION_CONTENT"      # is_weak_label (low-content / conj-possessive)
 REJECT_FAMILY_QUORUM = "REJECT_FAMILY_QUORUM"                          # <quorum families carry the key (verify.py)
+REJECT_OFFICE_QUORUM = "REJECT_OFFICE_QUORUM"                          # <3 distinct offices carry the key (verify.py)
 
 
 def scaffold_reason(ngram: str) -> str | None:
@@ -174,16 +175,33 @@ def is_scaffold_key(ngram: str) -> bool:
     return scaffold_reason(ngram) is not None
 
 
+_APOSTROPHE_FOLD = str.maketrans({"’": "'", "‘": "'"})
+
+
+def fold_token(token: str) -> str:
+    """A token as claim support compares it: the curly apostrophe folds to the straight one.
+
+    Audit 2026-12-22 (job A). The tokenizer keeps the apostrophe character it was given, so
+    "president's" and "president’s" were two different words to every claim count. On 2026-12-17
+    the Democratic line printed 12 for "to the president’s desk" while 19 offices published it
+    before assembly, three of them with the straight apostrophe. The verifier's quote check already
+    folds typography (verify._norm); support counting now folds the same character. Only the
+    comparison folds: ledger keys, slugs and labels keep the spelling they were built with."""
+    return token.translate(_APOSTROPHE_FOLD)
+
+
 def contains_gram(text: str, gram: str) -> bool:
     """True if the token sequence `gram` appears as a contiguous run in `text`'s tokenized sentences —
     the SAME notion of "this statement carries this phrase" that cluster.py used to build the cluster
     (docs/19 §4b). Matched on the tokenizer, NOT a raw substring, so a comma or period between tokens in
-    the source can never hide a gram the member really used (nor admit one they did not)."""
-    gt = gram.split()
+    the source can never hide a gram the member really used (nor admit one they did not). Tokens are
+    compared after fold_token, so an apostrophe's typography never splits one phrase in two."""
+    gt = [fold_token(t) for t in gram.split()]
     n = len(gt)
     if n == 0:
         return False
     for toks in sentences(text):
+        toks = [fold_token(t) for t in toks]
         for i in range(len(toks) - n + 1):
             if toks[i:i + n] == gt:
                 return True

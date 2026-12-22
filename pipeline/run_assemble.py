@@ -97,7 +97,7 @@ def _citations(tp: dict, stmt_by_id: dict, rmap: dict, k: int = 3) -> list[dict]
         sid = occurrence.get("statement_id")
         if sid and sid not in occurrence_by_statement:
             occurrence_by_statement[sid] = occurrence
-    cites, seen = [], set()
+    cites, seen, seen_offices = [], set(), set()
     for sid in tp.get("statements", []):
         s = stmt_by_id.get(sid)
         if not s:
@@ -106,9 +106,11 @@ def _citations(tp: dict, stmt_by_id: dict, rmap: dict, k: int = 3) -> list[dict]
             continue
         m = s.get("member") or {}
         unit = s.get("joint_group") or m.get("bioguide")
-        if not unit or unit in seen:
+        office = m.get("bioguide")
+        # Three receipts means three different offices as well as three units: an office that also
+        # published a joint release once supplied two of three receipts (audit 2026-12-22, job A).
+        if not unit or unit in seen or not office or office in seen_offices:
             continue
-        seen.add(unit)
         # Each displayed receipt must visibly carry the same support phrase as its header. A
         # P-carrying, self-attributable fragment is evidence; an unrelated fragment from the same
         # transitive component is not. Units without such a fragment remain in the support count but
@@ -117,6 +119,8 @@ def _citations(tp: dict, stmt_by_id: dict, rmap: dict, k: int = 3) -> list[dict]
                       if boilerplate.contains_gram(q, label) and _attributable(q, s, rmap)), None)
         if not quote:
             continue
+        seen.add(unit)
+        seen_offices.add(office)
         occurrence = occurrence_by_statement.get(sid) or {}
         cites.append({"member": _name(m.get("bioguide"), rmap), "party": m.get("party"),
                       "state": m.get("state"), "date": s.get("published_at"), "url": s.get("url"),
@@ -138,8 +142,14 @@ def _reject_reason(label: str, ok_verify: bool, vreasons: list) -> str | None:
     then weak-label (low information). Privacy (Art. XIII) is a SEPARATE gate the caller applies and
     never records with the label. Pure + party-blind, so it is unit-testable without a full assemble."""
     if not ok_verify:
-        return (boilerplate.REJECT_FAMILY_QUORUM if any("key-quorum" in r for r in (vreasons or []))
-                else "REJECT_NON_VERBATIM")
+        if any("key-quorum" in r for r in (vreasons or [])):
+            return boilerplate.REJECT_FAMILY_QUORUM
+        # Audit 2026-12-22 (job A): enough units but fewer than three offices. Its own code, and NOT
+        # counted as quorum_short by claim_rejections: these claims used to publish, so refusing one
+        # is a verifier finding that must stay visible in the drop rate.
+        if any("office-quorum" in r for r in (vreasons or [])):
+            return boilerplate.REJECT_OFFICE_QUORUM
+        return "REJECT_NON_VERBATIM"
     if boilerplate.is_scaffold_key(label):
         return boilerplate.scaffold_reason(label)          # ATTRIBUTION_FRAME / INCOMPLETE_SYNTACTIC_SPAN
     if boilerplate.is_weak_label(label):
@@ -293,7 +303,8 @@ def assemble(day: str, statements=None, *, readiness_info=None, forced=False) ->
                 annotated.append({**f, "statement": s["id"], "joint_group": s.get("joint_group"),
                                   "bioguide": (s.get("member") or {}).get("bioguide"),
                                   "source_text": s.get("text", "")})
-        tps = cluster.cluster_day(party, day, annotated, statements_by_id=stmt_by_id)
+        tps = cluster.cluster_day(party, day, annotated, statements_by_id=stmt_by_id,
+                                  day_statements=party_stmts)
 
         # Verify and cite the corrected support set. Privacy drops remain label-free; every other
         # omission is logged with a stable reason and the support-unit count.

@@ -33,6 +33,7 @@ STYLE_LEAKAGE_BANS = (
 
 VERIFIER_CHECKS = (
     "key_quorum",
+    "office_quorum",
     "support_count",
     "fragment_verbatim",
     "claim_identity",
@@ -138,6 +139,25 @@ def key_carrying_units(tp: dict, statements_by_id: dict[str, dict]) -> set:
     return units
 
 
+def key_carrying_offices(tp: dict, statements_by_id: dict[str, dict]) -> set:
+    """The distinct OFFICES (member bioguide) whose source carries the support phrase.
+
+    Audit 2026-12-22 (job A). Article II asks for three distinct members, and the unit quorum above
+    does not guarantee it: an office that also published a joint or near-duplicate release counts
+    once as itself and again as the group. On 2026-07-27, 2026-10-15 and 2026-11-20 a Democratic claim
+    reached three units, and three receipts, from two offices. Both quorums now apply."""
+    label = tp.get("label", "")
+    offices: set = set()
+    for sid in tp.get("statements", []):
+        s = statements_by_id.get(sid)
+        if not s or not label or not boilerplate.contains_gram(s.get("text", ""), label):
+            continue
+        office = (s.get("member") or {}).get("bioguide")
+        if office:
+            offices.add(office)
+    return offices
+
+
 def claim_invariant_failures(tp: dict, statements_by_id: dict[str, dict], *,
                              require_citations: bool = False) -> list[str]:
     """Return failures for the six schema-2 claim invariants."""
@@ -197,7 +217,8 @@ def claim_invariant_failures(tp: dict, statements_by_id: dict[str, dict], *,
         and set(tp.get("support_unit_ids") or [])
         == {row.get("support_unit_id") for row in occurrences if row.get("support_unit_id")}
     )
-    if counts != expected_counts or tp.get("member_count") != expected_counts["support_units"] or not ids_ok:
+    # The printed "N of us" is the office count (audit 2026-12-22, job A); it was the support-unit count.
+    if counts != expected_counts or tp.get("member_count") != expected_counts["offices"] or not ids_ok:
         if _check_enabled("claim_unit_counts"):
             failures.append("unit_counts")
 
@@ -236,11 +257,16 @@ def verify_talking_point(tp: dict, statements_by_id: dict[str, dict], *,
     A joint release remains one family (§11 trap 2)."""
     reasons: list[str] = []
     units = key_carrying_units(tp, statements_by_id)
+    offices = key_carrying_offices(tp, statements_by_id)
     if len(units) < 3 and _check_enabled("key_quorum"):
         reasons.append(f"key-quorum: {len(units)} distinct families carry the key phrase (<3)")
-    if tp.get("member_count") != len(units) and _check_enabled("support_count"):
+    if len(offices) < 3 and _check_enabled("office_quorum"):
+        reasons.append(f"office-quorum: {len(offices)} distinct offices carry the key phrase (<3)")
+    # ``member_count`` is the printed "N of us": distinct offices carrying the phrase (audit
+    # 2026-12-22, job A). Support units stay in counts.support_units and keep their own quorum above.
+    if tp.get("member_count") != len(offices) and _check_enabled("support_count"):
         reasons.append(
-            f"support-count: stored {tp.get('member_count')!r} != {len(units)} distinct families carrying the key"
+            f"support-count: stored {tp.get('member_count')!r} != {len(offices)} distinct offices carrying the key"
         )
     for frag in tp.get("fragments", []):
         sid = frag.get("statement")

@@ -48,13 +48,27 @@ def _admissible_support_phrase(gram: str) -> bool:
             and not privacy.is_suppressed(gram))
 
 
+def _folded(grams: set[str]) -> set[str]:
+    return {boilerplate.fold_token(g) for g in grams}
+
+
 def cluster_day(party: str, day: str, annotated_fragments: list[dict],
-                statements_by_id: dict[str, dict] | None = None) -> list[dict]:
+                statements_by_id: dict[str, dict] | None = None,
+                day_statements: list[dict] | None = None) -> list[dict]:
     """Cluster fragments, then bind each component to one support phrase and one support set.
 
     ``source_text`` on an annotated fragment is used when a full statement map is not supplied. The
     production path supplies both, so phrase containment, carrier counts, quorum, and later citations
     all use the same statement-level ``contains_gram`` predicate.
+
+    FULL-TEXT SUPPORT (audit 2026-12-22, job A). Fragments only DISCOVER a candidate phrase. Its
+    support set is every statement in ``day_statements`` (the party's lane-1 statements for the day)
+    whose full text carries the phrase. Before this, the support set was the statements that had a
+    fragment in the component, and extract.py keeps at most five fragments per release, so every
+    later use of a phrase in a long release went uncounted: on 2026-12-17 (D) and 2026-12-11 (R)
+    every missed release was one at the five-fragment cap. ``member_count`` is the number of distinct
+    OFFICES in the support set; units, releases and families are carried separately by the claim
+    contract. Without ``day_statements`` (unit fixtures) the old fragment-bearing set is used.
     """
     frs = annotated_fragments
     if len(frs) < 3:
@@ -72,6 +86,22 @@ def cluster_day(party: str, day: str, annotated_fragments: list[dict],
     clusters: dict[int, list[int]] = defaultdict(list)
     for i in range(len(frs)):
         clusters[uf.find(i)].append(i)
+
+    # Full-text support universe, tokenized once per day (see docstring).
+    day_units: dict[str, object] = {}
+    day_offices: dict[str, object] = {}
+    day_grams: dict[str, set[str]] = {}
+    for s in day_statements or []:
+        sid = s.get("id")
+        if not sid:
+            continue
+        unit = _unit({}, s)
+        if unit:
+            day_units[sid] = unit
+        office = (s.get("member") or {}).get("bioguide")
+        if office:
+            day_offices[sid] = office
+        day_grams[sid] = _folded(_cluster_grams(s.get("text", "")))
 
     out: list[dict] = []
     for k, idxs in clusters.items():
@@ -106,14 +136,26 @@ def cluster_day(party: str, day: str, annotated_fragments: list[dict],
             unit = _unit(first_fragment, source)
             if unit:
                 sid_to_unit[sid] = unit
-            statement_grams[sid] = _cluster_grams(source.get("text", ""))
+            statement_grams[sid] = _folded(_cluster_grams(source.get("text", "")))
+        sid_to_office: dict[str, object] = {}
+        for sid in statement_grams:
+            source = (statements_by_id or {}).get(sid) or {}
+            office = (source.get("member") or {}).get("bioguide") or sid_to_fragment[sid].get("bioguide")
+            if office:
+                sid_to_office[sid] = office
+        if day_statements is not None:
+            # Production: count from the full text of every statement of the party-day.
+            statement_grams = day_grams
+            sid_to_unit = {**sid_to_unit, **day_units}
+            sid_to_office = {**sid_to_office, **day_offices}
 
         candidates = sorted({g for i in idxs for g in grams[i]})
         ranked: list[tuple[int, int, int, str, set, set]] = []
         raw_ranked: list[tuple[int, int, int, str, set, set]] = []
         for gram in candidates:
+            folded_gram = boilerplate.fold_token(gram)
             support_statements = {sid for sid, statement_set in statement_grams.items()
-                                  if gram in statement_set}
+                                  if folded_gram in statement_set}
             support_units = {sid_to_unit[sid] for sid in support_statements if sid in sid_to_unit}
             row = (len(support_units), len(support_statements), len(gram.split()), gram,
                    support_units, support_statements)
@@ -143,8 +185,8 @@ def cluster_day(party: str, day: str, annotated_fragments: list[dict],
         unit_fragments: dict[object, list[int]] = defaultdict(list)
         for sid in support_statements:
             unit = sid_to_unit.get(sid)
-            if not unit:
-                continue
+            if not unit or not fragment_idxs_by_sid.get(sid):
+                continue   # counted, but no extracted fragment to show as a receipt quote
             unit_fragments[unit].extend(fragment_idxs_by_sid[sid])
         frags: list[dict] = []
         for unit in sorted(unit_fragments, key=str):
@@ -158,7 +200,10 @@ def cluster_day(party: str, day: str, annotated_fragments: list[dict],
         out.append({
             "id": f"{day}-{party}-{len(out):02d}",
             "party": party, "day": day, "label": label,
-            "member_count": carrier_count,
+            # The printed "N of us": distinct offices carrying the phrase (audit 2026-12-22, job A).
+            # carrier_count (joint-aware units) ranks candidates and keeps its own quorum in verify.
+            "member_count": len({sid_to_office[sid] for sid in support_statements
+                                 if sid in sid_to_office}),
             "statements": sorted(support_statements),
             "fragments": frags,
             "topics": [t for t, _ in topics.most_common(3)],
