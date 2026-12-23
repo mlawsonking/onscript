@@ -1,0 +1,40 @@
+name: Salt copy (one time, encrypted)
+
+on:
+  workflow_dispatch: {}
+
+concurrency:
+  group: salt-copy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  copy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PRIVACY_SALT: ${{ secrets.PRIVACY_SALT }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Check that this is the right salt
+        run: python3 -m pipeline.privacy_canary
+
+      - name: Encrypt it to the key on bobbo
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 -p "$GNUPGHOME"
+          printf '%s' "$PRIVACY_SALT" | gpg --batch --yes --trust-model always \
+            --recipient-file .github/keys/alexandria-shards.pub.asc \
+            --output "$RUNNER_TEMP/salt.gpg" --encrypt
+          test -s "$RUNNER_TEMP/salt.gpg"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: salt-copy
+          path: ${{ runner.temp }}/salt.gpg
+          if-no-files-found: error
+          retention-days: 1
