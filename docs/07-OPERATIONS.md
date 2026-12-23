@@ -140,7 +140,11 @@ committed record stops advancing. See P12 and docs/04-BUILDLOG.md, Session 46.
   Symptom: an ntfy page titled "OnScript watchdog", or a run in the Actions tab whose conclusion is
   `startup_failure`, `cancelled`, or `timed_out`. In that state GitHub created no job, so the
   in-job dead-man in `collect.yml` and `assemble.yml` could not fire. The page comes from
-  `.github/workflows/watchdog.yml`, which watches both pipelines from outside. Sequence: (1) read
+  `.github/workflows/watchdog.yml`, which watches both pipelines from outside. A job that did
+  start and was then cancelled is a different case: since 2026-12-23 its own dead-man step runs
+  on `failure() || cancelled()` in `collect.yml`, `assemble.yml` and `post.yml` and pages at once
+  with a title ending CANCELLED (RUN A #313 was cancelled mid-redaction that morning and waited
+  7h44m for the watchdog). The watchdog still reports the same run at its next tick. Sequence: (1) read
   the run page to separate a platform fault from a repo fault. A valid workflow file that ran green
   hours earlier and then failed to start is a GitHub dispatch fault, not a code defect. (2) Do
   nothing if the next scheduled pass is close. The readiness gate takes the oldest not-yet-final

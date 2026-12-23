@@ -144,11 +144,20 @@ jobs:
       # Art. XVI: failure visibility belongs to the OUTERMOST layer. The in-process dead-man
       # (pipeline/ops.ntfy) cannot see a crash that happens before main() — an import-time death is
       # invisible to it by construction. This step sees every failure mode the job has.
+      # A cancelled job skips `if: failure()`. RUN A #313 was cancelled on 2026-12-23 at 11:40 UTC,
+      # this step was skipped, and nothing paged until the watchdog's next tick 7h44m later.
+      # `cancelled()` makes the step run for a cancel and for a job timeout (which also concludes
+      # cancelled), and the title says which. A runner that is lost outright runs no step at all;
+      # that case still waits for the watchdog. A cancel made on purpose pages too.
       - name: Dead-man — notify on ANY failure (workflow-level, sees import-time death)
-        if: failure()
+        if: failure() || cancelled()
+        env:
+          JOB_STATUS: ${{ job.status }}
         run: |
+          outcome=FAILED
+          if [ "$JOB_STATUS" = "cancelled" ]; then outcome=CANCELLED; fi
           curl -fsS -m 10 \
-            -H "Title: OnScript RUN A (collect) FAILED" \
+            -H "Title: OnScript RUN A (collect) ${outcome}" \
             -H "Priority: high" -H "Tags: rotating_light" \
             -d "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
             "https://ntfy.sh/${NTFY_TOPIC}" || echo "ntfy unreachable (topic unset or network)"

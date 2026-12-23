@@ -12,6 +12,8 @@ authority (rule 16, public-tree exclusions).
 Amended: Session 73, 2026-09-10, drafted by Opus under rule 15, which requires a new
 incident class to earn its rule in the delivery that fixes it (rule 17, skipping cursors
 and impossible quantities).
+Amended: 2026-12-23, drafted under rule 15 in a draft pull request awaiting Michael's review
+(rule 14, an in-job alert step covers a cancelled job).
 
 ## 1. Registries are tested against their owners
 
@@ -171,6 +173,10 @@ a normalize-version artifact, not a finding (S53, ruled S54).
   rerunnable command.
 - One alert per failure mode: a probe that pages exits 0; its own death is the only
   thing that turns its job red.
+- An in-job alert step is conditioned on `failure() || cancelled()`, never `failure()`
+  alone. GitHub's failure() is false for a cancelled job, and a job timeout concludes
+  cancelled too. RUN A #313 was cancelled mid-step on 2026-12-23, its dead-man was skipped,
+  and the first page came from the watchdog 7h44m later.
 - A liveness probe runs outside the process it watches. A probe sharing a process
   with its subject cannot report that process failing to start (S46, the
   startup_failure no dead-man step existed to see).
