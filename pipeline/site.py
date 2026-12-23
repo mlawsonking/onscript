@@ -4575,7 +4575,8 @@ def build_site():
     (OUT / "alerts" / "feed.xml").write_text(
         status_exports.watchlist_atom(
             days, watchlists.get("phrases") or [],
-            alarm=_load_json(DERIVED / "alarm" / "log.json") if config.feature_on("event_alarm") else None),
+            alarm=(_load_json(DERIVED / "alarm" / "log.json") or {}, _load_json(alarm_page.RECORD_PATH))
+            if config.feature_on("event_alarm") else None),
         encoding="utf-8"
     )
 

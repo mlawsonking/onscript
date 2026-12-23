@@ -3,7 +3,9 @@
   python scripts/alarm/checks.py swap     DATA LANE
   python scripts/alarm/checks.py gaps     DATA LANE INDEX COUNT     # INDEX of COUNT parallel shares
   python scripts/alarm/checks.py arrival  DATA HOURS                # only releases collected within HOURS of a day's end
-  python scripts/alarm/checks.py daily    DATA RAW DAY [DAY ...]    # pipeline.alarm_daily against the replay
+  python scripts/alarm/checks.py depth    DATA YEAR [YEAR ...]      # the rule on only the years the daily run holds
+  python scripts/alarm/checks.py reach    DATA RAW LANE             # how many offices named each core event
+  python scripts/alarm/checks.py daily    DATA RAW                  # pipeline.alarm_daily against the replay
 
 Each prints one JSON object. The days a gap is tried on are drawn with seed 20261223: ten weekdays with data and
 five alarm days. Nothing here chooses a setting.
@@ -124,45 +126,105 @@ def arrival(data: Path, hours: float) -> dict:
             "releases": len(rows), "in_time": sum(map(in_time, rows))}
 
 
-def daily(data: Path, raw: Path, days: list[str]) -> dict:
-    """The code the daily run uses, on normalized releases, must reach the replay's verdict."""
-    import extract
-    from pipeline import alarm_daily, normalize, roster
-    roster._CACHE = data / "roster-scraped.json"
-    months = set()
-    for day in days:
-        months |= {alarm.shift(day, -back)[:7] for back in (0, 30, 60)}
-        for year in range(2020, int(day[:4])):
-            centre = alarm.same_date_in(day, year)
-            months |= {alarm.shift(centre, off)[:7] for off in (-40, 0, 12)}
-    statements = []
-    for month in sorted(value for value in months if value >= "2020-10"):
-        rows = normalize.normalize_records(extract.records(raw, "scraped", month), run_id="check",
-                                           roster=roster.load())
-        statements += [row for row in rows if row["published_at"][:7] == month]
-    for row in statements:                                  # collected after the fact: judge as if on time
-        row["observed_at"] = f"{row['published_at']}T12:00:00Z"
-    source = alarm_daily.Statements(statements)
-    source.first_day = replay.FIRST["scraped"]
-    last = replay.PERIODS["scraped"]["test"][1]
-    corpus = replay.Corpus(data, "scraped", last)
-    offices = corpus.offices()
-    uses = replay.ReplayUses(corpus, offices)
+def shallow(full, year: int):
+    """The corpus as the daily run holds it: nothing before January 1 of the year before."""
+    last = min(f"{year}-12-31", replay.PERIODS["scraped"]["test"][1])
+    corpus = full.filtered(lambda row: f"{year - 1}-01-01" <= row[0] <= last)
+    corpus.first = f"{year - 1}-01-01"
+    return corpus, last
+
+
+def depth(data: Path, years: list[int]) -> dict:
+    first, last = replay.PERIODS["scraped"]["test"]
+    full, out = replay.Corpus(data, "scraped", last), {"alarms": {}, "held": {}}
+    for year in years:
+        corpus, end = shallow(full, year)
+        uses = replay.ReplayUses(corpus, corpus.offices())
+        for record in replay.run(uses, uses.offices, max(first, f"{year}-01-01"), end, alarm.SETTINGS):
+            if record["status"] == "held":
+                out["held"][record["day"]] = record["missing_days"]
+            if record["status"] == "alarm":
+                own = 0                                      # words twice their 28-day high in each party alone
+                for row in record["words"]:
+                    before = [alarm.level(uses, uses.offices, row["word"], alarm.shift(record["day"], -back))["parties"]
+                              for back in range(1, alarm.BEFORE_DAYS + 1)]
+                    now = alarm.level(uses, uses.offices, row["word"], record["day"])["parties"]
+                    own += all(now[p] >= alarm.SETTINGS["ratio"] * max(day[p] for day in before) for p in now)
+                out["alarms"][record["day"]] = {"new_words": len(record["words"]), "new_in_each_party": own}
+    return out
+
+
+def reach(data: Path, raw: Path, lane: str) -> dict:
+    """Each core event's highest share of each party's offices naming any of its terms, on one of its four days."""
+    import score
+    first, last = replay.PERIODS[lane]["test"]
+    register = json.loads((ROOT / "evaluation" / "alarm" / "register.json").read_text(encoding="utf-8"))
+    events = [event for event in register["events"] if event["core"] and first <= event["date"] <= last]
+    offices, naming = replay.Corpus(data, lane, last).offices(), score.offices_naming(raw, lane, events)
     out = []
+    for index, event in enumerate(events):
+        share = {}
+        for party in replay.PARTIES:
+            share[party] = 0.0
+            for after in range(score.WINDOW):
+                day = alarm.shift(event["date"], after)
+                named = set().union(*(naming.get((index, term, party, day), ()) for term in event["terms"]))
+                on_day = offices.on(party, day)
+                share[party] = max(share[party], alarm.strength(len(named), offices.usual(party, day) or on_day, on_day))
+        out.append({"date": event["date"], "title": event["title"], **{p: round(v, 2) for p, v in share.items()}})
+    quarter = [sum(row[p] >= 0.25 for p in replay.PARTIES) for row in out]
+    return {"events": out, "both": quarter.count(2), "one": quarter.count(1), "neither": quarter.count(0)}
+
+
+def _month(job) -> list[dict]:
+    import extract
+    from pipeline import normalize, roster
+    data, raw, month = job
+    roster._CACHE = data / "roster-scraped.json"
+    rows = normalize.normalize_records(extract.records(raw, "scraped", month), run_id="check", roster=roster.load())
+    keep = ("id", "published_at", "text", "lane", "syndicated", "observed_at", "joint_group", "member", "url")
+    return [{key: row.get(key) for key in keep} for row in rows if row["published_at"][:7] == month]
+
+
+def daily(data: Path, raw: Path) -> dict:
+    """The code of the daily run, on normalized releases, must reach the replay's verdict with the same words.
+
+    2026 at the depth the daily run holds: every day that sounds or is held, and 15 drawn from the others."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    import extract
+    from pipeline import alarm_daily
+    corpus, last = shallow(replay.Corpus(data, "scraped", replay.PERIODS["scraped"]["test"][1]), 2026)
+    uses = replay.ReplayUses(corpus, corpus.offices())
+    old = {row["day"]: row for row in replay.run(uses, uses.offices, "2026-01-01", last, alarm.SETTINGS)}
+    loud = sorted(day for day, row in old.items() if row["status"] in ("alarm", "held"))
+    days = loud + random.Random(SEED).sample(sorted(set(old) - set(loud)), 15)
+    months = [f"{year}-{month:02d}" for year in (2025, 2026) for month in range(1, 13)]
+    with ProcessPoolExecutor(3) as pool:
+        statements = [row for rows in pool.map(_month, [(data, raw, month) for month in months]) for row in rows
+                      if row["published_at"] <= last]
+    for row in statements:                                  # the replay had everything: judge as if it was on time
+        row["observed_at"] = f"{row['published_at']}T12:00:00Z"
+    source, out, shown = alarm_daily.Statements(statements), [], {}
     for day in days:
-        record, _view = alarm_daily.judge(source, day)
-        words = sorted(extract.gram_hash(row["word"]) for row in record["words"])
-        old = replay.run(uses, offices, day, day, alarm.SETTINGS, warm=alarm_daily.WARM_DAYS)[0]
-        same = words == sorted(int(uses.hot[row["word"]]) for row in old["words"])
-        out.append({"day": day, "daily": record["status"], "replay": old["status"], "same_words": same})
-    return {"days": out}
+        record, view = alarm_daily.judge(source, day)
+        same = (sorted(extract.gram_hash(row["word"]) for row in record["words"])
+                == sorted(int(uses.hot[row["word"]]) for row in old[day]["words"]))
+        out.append({"day": day, "daily": record["status"], "replay": old[day]["status"], "same_words": same})
+        if record["status"] in ("alarm", "held"):
+            shown[day] = alarm_daily.public_record(record, view)
+    (data / "shown.json").write_text(json.dumps(shown, ensure_ascii=False, indent=1), encoding="utf-8")
+    return {"statements": len(statements), "agree": sum(r["daily"] == r["replay"] and r["same_words"] for r in out),
+            "of": len(out), "days": out}
 
 
 def main() -> int:
     mode, data, rest = sys.argv[1], Path(sys.argv[2]), sys.argv[3:]
     result = {"swap": lambda: swap(data, rest[0]), "gaps": lambda: gaps(data, rest[0], int(rest[1]), int(rest[2])),
               "arrival": lambda: arrival(data, float(rest[0])),
-              "daily": lambda: daily(data, Path(rest[0]), rest[1:])}[mode]()
+              "depth": lambda: depth(data, [int(year) for year in rest]),
+              "reach": lambda: reach(data, Path(rest[0]), rest[1]),
+              "daily": lambda: daily(data, Path(rest[0]))}[mode]()
     print(json.dumps(result, indent=1))
     return 0
 

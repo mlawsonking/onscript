@@ -786,9 +786,9 @@ def static_exports(status: dict, days: list[tuple[str, dict]], phrases: dict,
 
 
 def watchlist_atom(days: list[tuple[str, dict]], terms: list[str], site_url: str | None = None,
-                   alarm: dict | None = None) -> str:
+                   alarm: tuple[dict, dict] | None = None) -> str:
     """Render one party-symmetric filtered feed from eligible measured phrases. `alarm` is the event
-    alarm's log, passed only while that feature is on."""
+    alarm's log and its measured record, passed only while that feature is on."""
     root = site_url or config.SITE_URL
     wanted = sorted({term.casefold().strip() for term in terms if term.strip()})
     entries = []
@@ -816,7 +816,7 @@ def watchlist_atom(days: list[tuple[str, dict]], terms: list[str], site_url: str
                 f"<summary>{html.escape(str(row.get('day_peak') or 0))} observed offices</summary>"
                 "</entry>"
             )
-    entries = (alarm_page.feed_entries(alarm, root) if alarm else []) + entries
+    entries = (alarm_page.feed_entries(*alarm, root) if alarm else []) + entries
     updated = f"{days[-1][0]}T00:00:00Z" if days else "1970-01-01T00:00:00Z"
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n'

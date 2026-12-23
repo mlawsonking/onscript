@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 import tempfile
 from pathlib import Path
 
@@ -19,8 +20,9 @@ FILLER = "Our office opened a workshop about gardens and small farms, and neighb
 def statement(party, office, day, text, *, seen=None, group=None, lane=1, syndicated=False):
     seen = seen or f"{alarm.shift(day, 1)}T02:00:00Z"
     return {"id": f"{party}{office}-{day}-{abs(hash((text, seen))) % 10 ** 8}", "published_at": day, "text": text,
+            "url": f"https://office{office}.example.gov/{party.lower()}/{day}",
             "lane": lane, "syndicated": syndicated, "observed_at": seen, "joint_group": group,
-            "member": {"party": party, "bioguide": f"{party}{office:06d}", "name": None}}
+            "member": {"party": party, "bioguide": f"{party}{office:06d}", "name": f"Member {party}{office}"}}
 
 
 def corpus(*, until=DAY, skip=(), extra=()):
@@ -160,21 +162,21 @@ def test_a_day_judged_again_later_gets_the_same_verdict():
 
 # --- the daily run ------------------------------------------------------------------------------
 
-def run(rows, *, public=False, private=False, product_day=DAY, previous=None, log=None):
+def run(rows, *, public=False, private=False, product_day=DAY, previous=None, log=None, works=True):
     sent = []
     path = log or Path(tempfile.mkdtemp()) / "alarm" / "log.json"
     with switched(public, private):
-        verdicts = alarm_daily.run(rows, product_day=product_day, previous=previous, log_path=path,
-                                   notify=lambda title, message: sent.append((title, message)) or True)
-    return verdicts, sent, path
+        state = alarm_daily.run(rows, product_day=product_day, previous=previous, log_path=path,
+                                notify=lambda message: sent.append(message) or works)
+    return {"event_alarm": state}, sent, path
 
 
 def test_off_reads_nothing_writes_nothing_and_sends_nothing():
     class Untouchable:
         def __iter__(self):
             raise AssertionError("the alarm read the statements while off")
-    verdicts, sent, path = run(Untouchable())
-    assert (verdicts, sent, path.exists()) == ([], [], False)
+    manifest, sent, path = run(Untouchable())
+    assert (manifest["event_alarm"], sent, path.exists()) == (None, [], False)
 
 
 def test_both_switches_ship_off():
@@ -184,23 +186,42 @@ def test_both_switches_ship_off():
 
 def test_the_private_switch_sends_one_notice_and_writes_nothing():
     rows = corpus(extra=event())
-    _verdicts, sent, path = run(rows, private=True)
+    manifest, sent, path = run(rows, private=True)
     assert len(sent) == 1 and not path.exists()
-    assert f"On {DAY}" in sent[0][1] and "Democratic offices" in sent[0][1]
-    seen = {"source_freshness": {"pushed_at": f"{alarm.shift(DAY, 1)}T03:00:00Z"}}
-    assert run(rows, private=True, previous=seen)[1] == []
-    unseen = {"source_freshness": {"pushed_at": f"{DAY}T03:00:00Z"}}
-    assert len(run(rows, private=True, previous=unseen)[1]) == 1
+    assert f"On {DAY}" in sent[0] and "Democratic offices" in sent[0]
+    for product_day in (DAY, alarm.shift(DAY, 1), alarm.shift(DAY, 2), alarm.shift(DAY, 3)):
+        manifest, sent, _path = run(rows, private=True, product_day=product_day, previous=manifest)
+        assert sent == [], product_day
 
 
-def test_a_notice_that_fails_is_reported_without_its_words():
-    with switched(private=True):
-        try:
-            alarm_daily.run(corpus(extra=event()), product_day=DAY, notify=lambda *_a: False)
-        except RuntimeError as error:
-            assert str(error) == "a notice was not delivered"
-        else:
-            raise AssertionError("a lost notice passed in silence")
+def test_releases_an_earlier_run_held_but_did_not_judge_still_sound():
+    """The evening run holds the day's releases while its product day is the day before."""
+    rows = corpus(extra=event(seen=f"{DAY}T18:00:00Z"))
+    manifest, sent, _path = run(rows, private=True, product_day=alarm.shift(DAY, -1))
+    assert sent == []
+    assert len(run(rows, private=True, previous=manifest)[1]) == 1
+
+
+def test_a_notice_that_was_not_delivered_is_sent_again():
+    rows = corpus(extra=event())
+    manifest, sent, _path = run(rows, private=True, works=False)
+    assert len(sent) == 1
+    manifest, sent, _path = run(rows, private=True, previous=manifest)
+    assert len(sent) == 1 and run(rows, private=True, previous=manifest)[1] == []
+
+
+def test_a_held_alarm_that_sounds_once_the_gap_is_filled_is_told_again():
+    gone = alarm.shift(DAY, -6)
+    manifest, sent, _path = run(corpus(skip=(gone,), extra=event()), private=True)
+    assert len(sent) == 1 and "held, not sounded" in sent[0]
+    _manifest, sent, _path = run(corpus(extra=event()), private=True, previous=manifest)
+    assert len(sent) == 1 and "held" not in sent[0]
+
+
+def test_the_public_manifest_does_not_say_which_days_sounded():
+    alarmed, quiet = (run(rows, private=True)[0]["event_alarm"] for rows in (corpus(extra=event()), corpus()))
+    assert alarmed["codes"].keys() == quiet["codes"].keys() and len(alarmed["codes"]) == alarm.LATE_DAYS + 1
+    assert all(re.fullmatch("[0-9a-f]{32}", code) for code in alarmed["codes"].values())
 
 
 def test_an_old_alarm_is_never_announced():
@@ -218,7 +239,7 @@ def test_the_log_says_when_a_day_was_never_judged():
 
 
 def test_a_sounded_alarm_stays_in_the_log():
-    verdict = {"day": DAY, "status": "alarm"}
+    verdict = log_with_alarm()["alarms"][0]
     log = alarm_daily.update_log({}, [verdict], DAY)
     log = alarm_daily.update_log(log, [{"day": DAY, "status": "quiet"}], DAY)
     assert log["days"][DAY] == "alarm" and log["alarms"] == [verdict]
@@ -229,17 +250,66 @@ def test_the_daily_run_calls_it_inside_the_safety_belt():
     call = source.index("alarm_daily.run(")
     assert source.rindex("try:", 0, call) > source.index("[sweep] skipped")
     assert "type(e).__name__" in source[call:call + 500]
+    assert source.index("span_scan, alarm_state = privacy.span_stats(), None") < call   # the manifest cannot hint
 
 
 # --- what a reader may see ------------------------------------------------------------------------
 
-def test_a_word_releases_capitalize_is_counted_and_not_shown():
-    text = "The town mourns Quillfeather. Friends of Quillfeather gathered. Grief counselors arrived with candles."
+def shown_words(text):
     record, view = alarm_daily.judge(alarm_daily.Statements(corpus(extra=event(text=text))), DAY)
-    assert record["status"] == "alarm" and "quillfeather" in {row["word"] for row in record["words"]}
-    shown = alarm_daily.public_record(record, view)
-    assert "quillfeather" not in json.dumps(shown).lower() and shown["new_words_withheld"] >= 1
-    assert "quillfeather" not in alarm_daily.sentence(shown).lower()
+    assert record["status"] == "alarm", text
+    public = alarm_daily.public_record(record, view)
+    return json.dumps(public, ensure_ascii=False).lower() + alarm_daily.sentence(public).lower(), record, public
+
+
+def test_a_name_is_counted_and_never_shown():
+    rest = " Grief counselors arrived with candles."
+    for text, name in (
+            ("The town mourns Quillfeather. Friends of Quillfeather gathered.", "quillfeather"),
+            ("We mourn Quillfeather. https://a.gov/quillfeather-dies and quillfeather@a.gov", "quillfeather"),
+            ("We mourn Quillfeather. #quillfeather", "quillfeather"),
+            ("Officer Bakerly died. Neighbors left flowers at the bakerly shop.", "bakerly"),
+            ("The town mourns Quillf\u00e9ather today.", "ather"),
+            ("Neighbors remember O\u2019Quillfeather fondly.", "quillfeather"),
+            ("Agents detained Kenya Quillfeather. Kenya is home.", "kenya")):
+        everything, _record, public = shown_words(text + rest)
+        assert name not in everything, text
+        assert public["words"], text
+
+
+def test_a_word_half_the_releases_capitalize_is_not_shown():
+    known = frozenset()
+    lower, upper = ({"text": text} for text in ("The rosefield opened.", "The Rosefield opened."))
+    assert alarm_daily.may_show("rosefield", [lower, lower, upper], known)
+    assert not alarm_daily.may_show("rosefield", [lower, upper], known)
+    assert not alarm_daily.may_show("rosefield", [lower, {"text": "https://a.gov/rosefield"}], known)
+
+
+def test_a_suppressed_form_is_never_shown_and_leaves_the_log():
+    form = _suite.SUITE_FORMS[0]
+    assert not alarm_daily.may_show(form, [{"text": f"the {form} opened"}] * 9, frozenset([form]))
+    log = log_with_alarm()
+    log["alarms"][0]["words"][0]["word"] = form
+    log["alarms"][0]["receipts"]["D"][0]["url"] = f"https://a.example.gov/{form}"
+    record = json.loads(alarm_page.RECORD_PATH.read_text(encoding="utf-8"))
+    assert form not in alarm_page.body(record, log)
+    assert form not in "".join(alarm_page.feed_entries(log, record, "https://example.test"))
+    assert form not in json.dumps(alarm_daily.update_log(log, [], DAY))
+
+
+def test_only_new_words_are_called_new():
+    before = event(alarm.shift(DAY, -3), d=5, r=5, text="Hearings.")
+    rows = corpus(extra=before + event(text=EVENT + " The hearings continue."))
+    record, view = alarm_daily.judge(alarm_daily.Statements(rows), DAY)
+    public = alarm_daily.public_record(record, view)
+    assert "hearings" in {row["word"] for row in record["loud"]} and "hearings" not in json.dumps(public)
+
+
+def test_an_alarm_cites_three_offices_of_each_party():
+    row = log_with_alarm()["alarms"][0]
+    for party in config.COMPOSITE_PARTIES:
+        assert len({item["member"] for item in row["receipts"][party]}) == 3
+        assert all(item["url"].startswith("https://office") for item in row["receipts"][party])
 
 
 def test_a_listed_place_is_shown():
@@ -249,7 +319,8 @@ def test_a_listed_place_is_shown():
 
 
 def test_no_listed_place_is_a_common_personal_name():
-    assert not alarm_daily.places() & {"jordan", "georgia", "chad", "israel", "virginia", "austin", "dallas", "houston",
+    assert not alarm_daily.places() & {"jordan", "kenya", "india", "ireland", "french", "chile", "asia", "german", "guam", "france",
+                                        "georgia", "chad", "israel", "virginia", "austin", "dallas", "houston",
                                        "charlotte", "madison", "lincoln", "jackson", "cleveland", "washington"}
 
 
@@ -269,21 +340,22 @@ def log_with_alarm():
 
 def test_the_feed_is_unchanged_without_a_log_and_gains_one_entry_per_alarm():
     days = [(DAY, {"top_synchronized": []})]
+    record = json.loads(alarm_page.RECORD_PATH.read_text(encoding="utf-8"))
     plain = status_exports.watchlist_atom(days, [], site_url="https://example.test")
-    assert plain == status_exports.watchlist_atom(days, [], site_url="https://example.test", alarm=None)
+    assert "Event alarm" not in plain
     log = log_with_alarm()
     held = {**log["alarms"][0], "day": "2026-05-01", "status": "held"}
     feed = status_exports.watchlist_atom(days, [], site_url="https://example.test",
-                                         alarm={**log, "alarms": [held, *log["alarms"]]})
-    assert feed.count("<entry>") == 1 and f"Event alarm: {DAY}" in feed
+                                         alarm=({**log, "alarms": [held, *log["alarms"]]}, record))
+    assert feed.count("<entry>") == 1 and f"Event alarm: {DAY}" in feed and record["feed_note"] in feed
 
 
 def test_the_page_shows_failed_marks_as_failed():
     record = json.loads(alarm_page.RECORD_PATH.read_text(encoding="utf-8"))
     html = alarm_page.body(record, log_with_alarm())
-    assert html.count("<td>failed</td>") == sum(not mark["passed"] for mark in record["marks"])
-    assert html.count("<td>passed</td>") == sum(mark["passed"] for mark in record["marks"])
-    assert len(record["marks"]) == 8 and "What it cannot see" in html and DAY in html
+    assert html.count("<td>failed</td>") == sum(not mark["passed"] for mark in record["marks"]) == 1
+    assert html.count("<td>passed</td>") == sum(mark["passed"] for mark in record["marks"]) == 7
+    assert "What it cannot see" in html and DAY in html and "Member D100" in html
 
 
 def test_the_site_links_the_page_only_when_on():
