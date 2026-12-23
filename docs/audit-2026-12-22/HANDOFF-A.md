@@ -100,7 +100,7 @@ page peak as a bound, not as the CI number.
 
 ## Decisions for Michael
 
-1. Accept offices as the printed number (the daily line wording "N of us" fits offices).
+1. Accept offices as the printed number (the daily line wording "N of us" fits offices). **RULED 2026-12-23 by Michael: "N of us counts offices."** Said in another session and relayed here with his words quoted. It settles this item only: no merge, correction or page rewrite is approved by it.
 2. Publish `CORRECTIONS-DRAFT-A.md` (rerun the replay first).
 3. The next bot run will rewrite about 1,940 phrase pages (stale series) and change 441
    peaks. Expect a large data commit.
