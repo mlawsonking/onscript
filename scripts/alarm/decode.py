@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import json
 import sys
-import tempfile
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -18,12 +17,8 @@ sys.path.insert(0, str(ROOT / "scripts" / "alarm"))
 
 import extract  # noqa: E402
 
-_STATE: dict = {}
-
 
 def _start(roster_path: str) -> None:
-    _STATE["scratch"] = tempfile.TemporaryDirectory()
-    extract.arm_synthetic(Path(_STATE["scratch"].name))
     from pipeline import roster
     roster._CACHE = Path(roster_path)
 

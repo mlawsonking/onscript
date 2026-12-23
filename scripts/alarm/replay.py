@@ -1,7 +1,8 @@
 """Replay the event alarm over past days, one source at a time.
 
-  python scripts/alarm/replay.py DATA_DIR LANE tune      # tuning days only: choose T, R and K
-  python scripts/alarm/replay.py DATA_DIR LANE test      # the held-back days, at the committed settings
+  python scripts/alarm/replay.py DATA_DIR LANE tune      # tuning days only: measure every setting in the grid
+
+The held-back days are run by score.py, at the committed settings.
 
 DATA_DIR is the output of extract.py. The judging is pipeline.alarm's own code; this file only loads
 counts, picks settings on the tuning days and writes what happened to DATA_DIR. The periods, the grid and
@@ -77,7 +78,8 @@ class Corpus:
 class ReplayUses:
     """The counts pipeline.alarm asks for, held for every phrase that could qualify at FLOOR."""
 
-    def __init__(self, corpus: Corpus, offices: alarm.Offices):
+    def __init__(self, corpus: Corpus, offices: alarm.Offices, also=()):
+        """`also` adds word hashes to follow besides the ones loud enough here."""
         self.offices = offices
         start = dt.date.fromisoformat(corpus.first).toordinal()
         groups = sorted({row[3] for row in corpus.releases})
@@ -108,7 +110,7 @@ class ReplayUses:
                 sides.append(found[counts >= need - 1e-9])
             if len(sides) == len(PARTIES):
                 hot.append(np.intersect1d(*sides))
-        self.hot = np.unique(np.concatenate(hot)) if hot else np.array([], dtype=np.uint64)
+        self.hot = np.unique(np.concatenate([*hot, np.array(list(also), dtype=np.uint64)]))
         # Second pass: the whole history of those words.
         keep_word, keep_row = [], []
         for index, row in enumerate(corpus.releases):

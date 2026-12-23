@@ -229,6 +229,15 @@ def run(records, *, run_id: str, focus_day: str | None = None,
         sweep = {"error": str(e)}
         print(f"[sweep] skipped (skip-and-log): {e}")
 
+    # The event alarm (docs/40). Does nothing while both its switches are off. Same streak safety belt, and the
+    # message names no word: this log is public, and the alarm may be private.
+    try:
+        from . import alarm_daily
+        alarm_daily.run(statements, product_day=product_day,
+                        previous=util.read_json(config.DERIVED / "manifest" / "latest.json", None))
+    except Exception as e:  # pragma: no cover - streak safety belt, exercised only on a real defect
+        print(f"[alarm] skipped (skip-and-log): {type(e).__name__}")
+
     per_party = {}
     for p in config.ALL_PARTIES:
         stmts = [s for s in statements if (s.get("member") or {}).get("party") == p]

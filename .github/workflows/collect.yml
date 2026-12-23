@@ -46,6 +46,7 @@ jobs:
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # absent -> dry-run, $0
       NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      EVENT_ALARM_NOTICE: ${{ vars.EVENT_ALARM_NOTICE }}    # unset -> off (docs/40)
       # Stream python output as it happens: the 2h-timeout runs left a blank log because stdout was
       # block-buffered to the pipe and the kill dropped the buffer. Phase timings must survive a kill.
       PYTHONUNBUFFERED: "1"

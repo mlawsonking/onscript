@@ -256,6 +256,9 @@ FEATURES = {
     # path is derived in committed code, so anyone reading this public repository can compute it.
     # Off by default, and meant to be turned off again when the pass is finished.
     "annotation_packet": False,
+    # The event alarm (docs/40): the log, the feed entries and the page of its measured record. The private
+    # notice has its own switch, alarm_notice_enabled(), so Michael can run it for himself first.
+    "event_alarm": False,
 }
 
 
@@ -273,6 +276,14 @@ def feature_on(name: str) -> bool:
 # ---------------------------------------------------------------------------
 def posting_enabled() -> bool:
     return env("POSTING_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+# ---------------------------------------------------------------------------
+# EVENT_ALARM_NOTICE: the private leg of the event alarm (docs/40). A GitHub Actions repo VARIABLE, default OFF,
+# the same pattern as POSTING_ENABLED. When on, Michael gets one ntfy notice per alarm and nothing public changes.
+# ---------------------------------------------------------------------------
+def alarm_notice_enabled() -> bool:
+    return env("EVENT_ALARM_NOTICE", "").strip().lower() in ("1", "true", "yes", "on")
 
 
 # ---------------------------------------------------------------------------

@@ -7,8 +7,7 @@ RAW_DIR holds month files of github.com/dwillis/congress-press at one revision. 
 production normalizer and the production phrase tokenizer do the work, so a phrase the live
 instrument withholds (docs/06 Article XIII) is never counted here either.
 
-Needs the privacy gate: PRIVACY_SALT, or the test suite's synthetic list (--synthetic-privacy). The
-synthetic list cannot know the admitted names, so its output stays out of the repository.
+Needs the privacy gate (PRIVACY_SALT). tests/replay_alarm.py runs this without it, on a synthetic list.
 
 One .npz per lane and month: for every eligible release, its day, party, office, source unit, first
 collection time and the 64-bit hashes of its phrases. Phrase text is not written.
@@ -19,16 +18,13 @@ import argparse
 import datetime as dt
 import hashlib
 import json
-import os
 import sys
-import tempfile
 from pathlib import Path
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tests"))
 
 
 def gram_hash(gram: str) -> int:
@@ -64,13 +60,6 @@ def records(raw: Path, lane: str, month: str) -> list[dict]:
                 if low <= day < high and provenance.INSTRUMENTS.get(source) == lane:
                     out.append(row)
     return out
-
-
-def arm_synthetic(directory: Path) -> None:
-    import _suite
-    os.environ["PRIVACY_TEST_SALT"] = _suite.SUITE_SALT
-    from pipeline import privacy
-    privacy.FORMS_PATH = _suite.write_form_list(directory)
 
 
 def build_roster(raw: Path, lane: str, path: Path) -> None:
@@ -127,19 +116,15 @@ def main() -> int:
     parser.add_argument("out", type=Path)
     parser.add_argument("lane", choices=("scraped", "propublica"))
     parser.add_argument("months", nargs="+")
-    parser.add_argument("--synthetic-privacy", action="store_true")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as scratch:
-        if args.synthetic_privacy:
-            arm_synthetic(Path(scratch))
-        from pipeline import roster
-        roster_path = args.out / f"roster-{args.lane}.json"
-        if not roster_path.exists():
-            build_roster(args.raw, args.lane, roster_path)
-        roster._CACHE = roster_path
-        for month in args.months:
-            print(extract(args.raw, args.out, args.lane, month), flush=True)
+    from pipeline import roster
+    roster_path = args.out / f"roster-{args.lane}.json"
+    if not roster_path.exists():
+        build_roster(args.raw, args.lane, roster_path)
+    roster._CACHE = roster_path
+    for month in args.months:
+        print(extract(args.raw, args.out, args.lane, month), flush=True)
     return 0
 
 
