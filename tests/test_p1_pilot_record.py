@@ -36,7 +36,8 @@ def _sheet(path):
 
 def _rendered_text(path):
     """The bytes as the renderer hashed them: LF in the text, CRLF on disk under Windows."""
-    return path.read_text(encoding="utf-8", newline="").replace("\r\n", "\n")
+    # read_bytes, not read_text(newline=""): that argument needs Python 3.13 and production pins 3.12.
+    return path.read_bytes().decode("utf-8").replace("\r\n", "\n")
 
 
 def _sha256(text):

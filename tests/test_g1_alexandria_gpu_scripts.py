@@ -9,11 +9,13 @@ instrument identity) is exercised here.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
+import unittest
 
 from pipeline import config, util
 from scripts.deep import alexandria_embed as embed
@@ -66,11 +68,31 @@ def test_the_missing_gpu_stack_names_where_it_lives_instead_of_stack_tracing():
 
 
 def test_the_vector_store_never_points_into_the_repository():
-    for lane in embed.LANES:
-        for path in embed.shard_paths(lane, 113).values():
-            resolved = str(Path(path).resolve())
-            assert not resolved.startswith(str(config.REPO_ROOT.resolve())), (
+    """The store follows data/state to the data volume, through a junction on the operator machine.
+
+    A plain clone has no volume and no junction, so there the volume is named the documented way,
+    ONSCRIPT_DEEP_ROOT, in a fresh interpreter. On Windows the live layout is always judged: a
+    junction that went missing is exactly what this test is for."""
+    repository = str(config.REPO_ROOT.resolve())
+
+    def judge(paths):
+        assert paths
+        for path in paths:
+            assert not str(Path(path).resolve()).startswith(repository), (
                 f"{path} would write vectors into the repository working tree")
+
+    with tempfile.TemporaryDirectory() as volume:
+        probe = ("import json;from scripts.deep import alexandria_embed as e;"
+                 "print(json.dumps([str(e.store_root())] + [str(p) for lane in e.LANES"
+                 " for p in e.shard_paths(lane, 113).values()]))")
+        completed = subprocess.run([sys.executable, "-c", probe], cwd=ROOT, check=True,
+                                   capture_output=True, text=True,
+                                   env={**os.environ, "ONSCRIPT_DEEP_ROOT": f"{volume}/state"})
+        paths = json.loads(completed.stdout)
+        judge(paths)
+        assert all(Path(path).is_relative_to(volume) for path in paths), paths
+    if os.name == "nt" or not Path(config.STATE).resolve().is_relative_to(repository):
+        judge([path for lane in embed.LANES for path in embed.shard_paths(lane, 113).values()])
     assert "alexandria" in str(embed.store_root()).lower()
 
 
@@ -117,7 +139,7 @@ def test_the_windowed_reader_selects_the_same_records_as_a_full_scan():
     which statements get embedded.
     """
     if not embed.fetch.MIRROR.is_dir() or not any(embed.fetch.MIRROR.glob("*.jsonl")):
-        return
+        raise unittest.SkipTest("the raw mirror is not in this checkout")
     congress = 107
     windowed = {unit["stable_id"] for unit in embed.press_units(congress)
                 if (unit.get("text") or "").strip()}
@@ -140,7 +162,7 @@ def test_the_crec_window_covers_a_congress_and_is_not_the_whole_lane():
 
     e_dir = lanes.lane_state("crec") / "E"
     if not e_dir.is_dir() or not any(e_dir.glob("statements-*.jsonl")):
-        return
+        raise unittest.SkipTest("the CREC lane is not on this machine")
     total = len(list(e_dir.glob("statements-*.jsonl")))
     for congress in (108, 113, 119):
         names = {path.name for path in embed.crec_files_for(congress, e_dir)}

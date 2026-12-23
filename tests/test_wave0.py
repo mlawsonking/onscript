@@ -171,7 +171,7 @@ def test_every_post_carries_the_composite_marker_and_stays_in_limit():
     """docs/19 §4c — the AI-composite marker must survive a cropped screenshot, so it rides on EVERY
     post unit (composite chunks + receipts + tail), not just the thread head or the account bio. And a
     live post (generator != 'dry_run') must still carry it — the old tail was dry-run-only."""
-    dj = {"daily_lines": {"D": {"composite": ("Today 51 of us released statements. " * 12).strip(),
+    dj = {"daily_lines": {"D": {"composite": ("We released 51 statements today. " * 12).strip(),
                                 "generator": "sonnet_direct"}},          # LIVE generator, not dry_run
           "top_synchronized": [{"party": "D", "ngram": "border security now", "day_peak": 5,
                                 "first_seen": {"date": "2026-06-30"}}]}

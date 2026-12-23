@@ -5020,3 +5020,12 @@ were not recovered beyond the `data-latest` release and Michael's recovered draf
   `--forms-env` write whose output carries no form token.
 - `scripts/measure_ledger_build.py` and `scripts/ops/history-rewrite/extract_names.py` need the
   salt and now fail closed locally; they are unchanged.
+
+### Event alarm (2026-12-23): built, tested once, switched off
+
+An alarm for days when many offices of both parties take up the same new words at once. Definition, outside register of past events and eight pass marks were committed before any result
+(`evaluation/alarm/PREREGISTRATION.md`, then `PREREGISTRATION-2.md` after version 1 was rejected on tuning days). **It failed one of the eight:** 4 of 28 core events caught, against a mark of 67 percent. 27
+alarms in 47.6 months, 4 judged false by AI readers. `docs/40-EVENT-ALARM.md` has the switches, both off, the order for turning them on, and the known faults. `evaluation/alarm/RESULTS.md` has every figure.
+
+Three reviewers who did not build it found faults, since fixed: a notice could be lost when an earlier run already held the releases or when ntfy failed; a name could show through a link, a hashtag, an accent or a
+lower-case twin; words that were not new were listed as new; an alarm cited no releases. The real privacy list, held only in Actions, has not been run against it.

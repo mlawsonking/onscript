@@ -19,7 +19,9 @@ from . import boilerplate, config, contracts, eligibility, llm, nomenclature, ut
 # sentence-to-claim mapping; v1 compared a folded quote with an unfolded label.
 # v3 (S74-21, R-74.37): quoted spans are compared through verify.quote_text (a period or comma
 # inside the closing mark is ignored) and a sentence may end after a closing quotation mark.
-STRUCTURED_COMPOSITE_VERSION = "structured-composite-v3"
+# v4 (2026-12-22): the opening count is stated in its own unit. The template said "Today {n} of us
+# released statements", where n counts press releases, not members; the verifier now refuses that form.
+STRUCTURED_COMPOSITE_VERSION = "structured-composite-v4"
 
 _QUOTE_MAX_WORDS = 10
 
@@ -179,6 +181,30 @@ def build_stats(party: str, day: str, party_statement_count: int, talking_points
             "sync_min": config.SYNC_MIN_MEMBERS}  # the coordination threshold (for the no-coordination line)
 
 
+def publication_count_sentence(count: int) -> str:
+    """The one sentence both templates open with. STATS["statements"] counts publications, so the
+    sentence says statements were released and never how many members released them: STATS carries no
+    such count, and one office often publishes several in a day."""
+    # S74-19: a count of one is singular ("We released 1 statements" posted on 2026-11-26).
+    return f"We released {count} statement{'' if count == 1 else 's'} today."
+
+
+# The deterministic template's opening sentence until 2026-12-22. Stored day records and posted
+# threads keep it verbatim; no public page may repeat it as a current statement.
+_LEGACY_COUNT_SENTENCE = re.compile(r"^Today (\d+) of us released statements\.")
+
+
+def restate_legacy_count(composite: str, stats: dict | None) -> tuple[str, bool]:
+    """(text, changed): a stored template line with its opening count restated in its true unit.
+
+    Render-time only. The number is untouched, and nothing changes unless it is the line's own
+    recorded publication count, so no text the template did not write is ever edited."""
+    match = _LEGACY_COUNT_SENTENCE.match(composite or "")
+    if not match or int(match.group(1)) != (stats or {}).get("statements"):
+        return composite, False
+    return publication_count_sentence(int(match.group(1))) + composite[match.end():], True
+
+
 def _compose_dry(stats: dict, allow_absence_claim: bool = True) -> str:
     """Deterministic composite: numbers from STATS, quotes from fragments only, first-person plural.
 
@@ -186,7 +212,7 @@ def _compose_dry(stats: dict, allow_absence_claim: bool = True) -> str:
     the corpus. The "no phrase cleared the bar" line below is a FINDING (the silence story), and a
     silence manufactured by our own suppression is a fabricated finding — the privacy fix inventing
     a claim would be a second integrity failure on top of the one it is fixing (Art. II)."""
-    parts = [f"Today {stats['statements']} of us released statements."]
+    parts = [publication_count_sentence(stats["statements"])]
     quoted = 0
     rendered_claims = (stats.get("selected_claims") if "selected_claims" in stats
                        else stats.get("talking_points") or [])
@@ -239,9 +265,7 @@ def _quiet_dry(stats: dict) -> str:
     # Thin/quiet days still carry the one code-computed fact worth stating: the day's top
     # synchronized phrase + how many converged on it (§Session-4(g)). No LLM claim needed — the
     # phrase is a real ledger fact and renders unquoted, outside the talking-point quote binding.
-    # S74-19: a count of one is singular ("We released 1 statements" posted on 2026-11-26).
-    count = stats['statements']
-    parts = [f"We released {count} statement{'' if count == 1 else 's'} today."]
+    parts = [publication_count_sentence(stats["statements"])]
     tp = stats.get("top_phrase")
     if tp and tp.get("text"):
         # No quotation marks — a code-computed ledger phrase, not a verbatim quote (§Session-5 HIGH-1).

@@ -61,8 +61,9 @@ public repo — so a gitignored file there would look safe and be published anyw
 REDACTION (R-L, 2026-07-21). Those same release assets carry the name in their PAYLOAD — the raw
 mirror and the ledger are built from statements that name the person, and `git` cannot reach a
 release asset. The ruling: published release assets get the same privacy floor as every other
-published surface, applied on persist, while the pristine append-only archive under the
-onscript-data root (`ONSCRIPT_DATA_ROOT`, see pipeline/dataroot.py) stays untouched.
+published surface, applied on persist; no release step writes under the onscript-data root
+(`ONSCRIPT_DATA_ROOT`, see pipeline/dataroot.py). The append-only archive kept there was lost with
+its drive on 2026-11-30.
 `redact()` is the span-replacing sibling of `is_suppressed()` that makes that possible, and it lives
 HERE, next to the predicate, for the same reason `_tokens` reuses verify.fold_typography: a detector
 and a redactor that disagree about what a match is would be worse than either alone.
@@ -142,6 +143,12 @@ def _mac(s: str) -> str:
         _require_gate()
         v = _MAC_MEMO[key] = _mac_with(_SALT, s)  # type: ignore[arg-type]
     return v
+
+
+def keyed_code(value: str) -> str:
+    """A code only a holder of the salt can check a guess against. For state that must sit in a public file."""
+    _require_gate()
+    return _mac_with(_SALT, "code\0" + value)[:32]  # type: ignore[arg-type]
 
 
 def _read_salt() -> bytes:

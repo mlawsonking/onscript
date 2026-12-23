@@ -56,7 +56,6 @@ def collect(*, offline: bool, start: str, end: str, focus_day: str | None, do_ex
             records, pull = fetch.pull_range(start, end)
             # merge with prior mirror months so the ledger stays a full-corpus function of raw
             records = fetch.load_mirror()
-            alerts += ([] if pull["months_missing"] == 0 else [f"{pull['months_missing']} months missing"])
 
     # S74-11 (F7): merge members the cache has not seen (from the records just loaded and from the
     # committed term data) and correct chamber, rather than only ensuring a cache exists. A
@@ -69,6 +68,12 @@ def collect(*, offline: bool, start: str, end: str, focus_day: str | None, do_ex
     # measure one day and age it against another, and it gives every test a frozen clock to pass in
     # (docs/37 rule 5).
     product_day = reference_day or util.product_day()
+    # TR-120: judged here, against the run's one clock. On the first of a month upstream has no file
+    # for it yet, which is a note; an absent month that holds a finished day is still a fault.
+    not_started = collect_notes.months_not_started(pull.get("missing_months"), product_day)
+    absent = pull.get("months_missing", 0) - len(not_started)
+    if absent:
+        alerts.append(f"{absent} months missing")
     res = deterministic.run(records, run_id=run_id, focus_day=focus_day, source_freshness=freshness,
                             product_day=product_day)
     statements = res["statements"]
@@ -77,7 +82,7 @@ def collect(*, offline: bool, start: str, end: str, focus_day: str | None, do_ex
     sweep = res["manifest"].get("day_sweep") or {}
     # S74-17 P0: informational lines go to `notes`, never `alerts`; the status page opens an incident
     # on `alerts`, and these three opened one on most days since S73. collect_notes owns the wording.
-    notes = []
+    notes = [collect_notes.month_not_started(month, product_day) for month in not_started]
     if cursor.get("clamped"):
         # Not an alert. This is the normal, healthy shape of an evening run once the mirror has
         # pushed a few statements dated today, and it is recorded so the manifest shows the cursor

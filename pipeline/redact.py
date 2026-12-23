@@ -9,8 +9,9 @@ rewrite cannot touch a release asset, and the repo goes public.
 THE RULING, and why it satisfies the constitution rather than amending it: append-only governs the
 ARCHIVE; Article XIII (unamendable) governs every PUBLISHED surface, and a release asset is a
 published surface. So the published assets carry the same privacy floor as every other published
-surface, each occurrence LABELED IN PLACE rather than dropped, and the pristine append-only archive
-on X: stays untouched.
+surface, each occurrence LABELED IN PLACE rather than dropped, and no release step writes to the
+operator's own archive. That archive was on X:, which failed on 2026-11-30 and was not recovered
+(docs/07).
 
 WHY ON PERSIST, EVERY RUN, AND NOT A ONE-TIME EDIT. The eleven contaminated records could have been
 hand-edited once. They would have re-leaked on the next converged statement: press releases can name
@@ -19,8 +20,8 @@ it covers material that does not exist yet.
 
 WHY THE WORKING TREE, NOT A COPY. Redaction runs in place on the runner, whose state was itself
 restored from the previous run's asset — so the cloud's store converges on the redacted view and
-stays there, which is also what quietly cleans the regenerable search-index rows. Nothing is lost:
-the pristine record lives on X:, which no workflow writes to.
+stays there, which is also what quietly cleans the regenerable search-index rows. The label is
+permanent in this store.
 
 NOTHING PUBLISHED MOVES. A redaction label is itself suppressed (pipeline/privacy.py), so every
 display path already drops, holds and purges a labeled row exactly as it did the named one. R-L

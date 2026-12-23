@@ -3,15 +3,17 @@
 ## Runtime pin
 
 Production uses CPython 3.12.10. That interpreter uses Unicode Character Database 15.0.0. The
-deterministic runtime has no third-party packages. `requirements.lock` records that empty dependency
-set and requires exact versions and artifact hashes for any future addition.
+deterministic runtime has no third-party packages. `requirements.lock` pins one optional package,
+Pillow, with its artifact hashes. Only the link-preview image builder (`pipeline/cards.py`) imports it,
+and the daily run completes without it. Any addition needs an exact version and artifact hashes.
 
 GitHub Actions are referenced by full commit SHA. Version comments are review hints only. Workflow
 permissions are declared at workflow level and limited to the access each job needs.
 
 ## Verify release assets
 
-From a clean clone, download the rolling assets and their sidecars:
+`data-latest` is one rolling release: each run replaces the assets and keeps no earlier copy. From a
+clean clone, download the current assets and their sidecars:
 
 ```text
 gh release download data-latest --pattern "state.tar.gz*" --pattern "raw.tar.gz*" --dir release-assets
@@ -44,5 +46,7 @@ The full raw-mirror reproduction remains:
 python pipeline/rebuild.py
 ```
 
-That command requires the verified raw release asset restored above. It rebuilds twice and compares
-the derived-tree hashes.
+That command requires the verified raw release asset restored above and the `PRIVACY_SALT` secret,
+which is held only in GitHub Actions. Without the salt it stops at the privacy gate, as do
+`python -m pipeline.redact --check` and the site render. With it, the command rebuilds twice and
+compares the derived-tree hashes.

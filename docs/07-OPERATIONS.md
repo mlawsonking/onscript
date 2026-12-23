@@ -187,7 +187,11 @@ committed record stops advancing. See P12 and docs/04-BUILDLOG.md, Session 46.
   Refresh once upstream lists the 120th Congress, with `--retrieved-at` on a day the new House is
   seated, and confirm the builder prints a horizon of 2029-01-02 before committing; a horizon
   derived while upstream has listed only part of the House is not a full Congress, and the seat
-  invariants will fail on it.
+  invariants will fail on it. Rehearsed 2026-12-22 (TR-120): with 300 of 439 House terms listed the
+  builder still prints 2029-01-02, so the printed horizon proves nothing by itself; the two seat
+  tests (`test_s74_13_roster_refresh`, `test_s74_11_denominators`) are the check, and they pass on a
+  complete list. The refresh also names members the feed lists without a name or party
+  (`roster.refresh`), from the next collect on.
 - **P14. Refresh the bill-and-committee name index (added 2026-11-22, S74-15).** The name gate
   (`eligibility.classify_phrase`, which feeds Daily Line selection, posting, party columns and
   alerts) reads `data/reference/nomenclature/bill-titles-<congress>.json` and

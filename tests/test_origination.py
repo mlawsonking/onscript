@@ -25,7 +25,8 @@ class _flag:
 
 def _pd(ngram, peak, bio="B000001", tie=None, date="2026-07-11", congress=119):
     return {"ngram": ngram, "peak_units": peak, "congress": congress,
-            "first_seen": {"date": date, "bioguide": bio, "tie": tie or []},
+            "first_seen": {"date": date, "bioguide": bio, "tie": tie or [],
+                           "precision": "day", "lane": 1, "corpus_start": "2025-01-01"},
             "df_weight": 1.0, "series": [{"day": date, "D": 1}]}
 
 
@@ -59,7 +60,7 @@ def test_the_first_said_row_is_byte_identical_with_the_flag_off():
         off = site.phrase_page_body(pd)
     # Flag OFF: the current unchanged line, NO origination redesign leaks onto the live page.
     assert "official name, not an authored phrase" not in off
-    assert "First recorded in our corpus" in off and " by " in off
+    assert "First observed in our corpus" in off and "first observed office" in off
     with _flag(True):
         on = site.phrase_page_body(pd)
     assert "official name, not an authored phrase" in on                 # ON: the SPAN gate renders

@@ -46,6 +46,12 @@ trouble is skipped and logged, never alarmed (a probe that pages falsely erodes 
 use is read-only GETs; still no commits, no pushes, no API spend. Live fetching runs only under
 --probe-domain / --probe-rdap, which the watchdog workflow passes; local runs stay offline.
 
+PLATFORM NOTICES (2026-12-22). GitHub writes its deprecations and migrations onto our own runs, as
+annotations nobody reads while the runs are green. "The ubuntu-latest label will migrate to Ubuntu
+26" first appeared on 2026-09-17/18. The label moved on 2026-10-28, 41 days later, and every
+workflow then failed at setup for two weeks. This probe reads those annotations and pages once for
+each notice it has not paged before.
+
 ACTIVATION. Scheduled workflows execute the default branch's copy of this module, so these probes,
 and any future change here, go live when the commit lands on the default branch. The push is the
 release act (docs/37 rule 14).
@@ -58,8 +64,10 @@ Michael's to set up.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import re
 import socket
 import sys
 import time
@@ -144,6 +152,22 @@ ROSTER_HORIZON_WARN_DAYS = 14
 # The days-left values on which the warning pages. Between them the finding is carried without a
 # page. Past the horizon every tick pages, because pages are then printing bare counts.
 ROSTER_HORIZON_PAGE_DAYS = frozenset({14, 7, 3, 1, 0})
+
+# How far back the notice probe reads runs, in hours. Derivation: ticks are 10 h and 14 h apart and
+# GitHub starts them up to 90 minutes late, so 50 h still covers a run after two missed ticks. The
+# cap bounds the API calls: about ten runs a day at two calls each is about 40 of the token's 1,000
+# an hour.
+NOTICE_LOOKBACK_HOURS = 50
+NOTICE_MAX_RUNS = 60
+
+# The words GitHub uses when something we depend on is about to change under us. Matched against the
+# annotations of our own runs; both notices this project has received match, and the suite holds the
+# real ones as fixtures. Our own annotations must not match: a test checks every one we can write.
+_NOTICE_RE = re.compile(
+    r"deprecat|\bmigrat|\bbrown-?outs?\b|\bsunset|\bend[- ]of[- ](?:life|support)\b|\bretire"
+    r"|\bno longer (?:be )?(?:supported|available|work)"
+    r"|\b(?:will|is|are)(?: soon)?(?: be)? (?:removed|disabled|discontinued|unsupported)\b",
+    re.IGNORECASE)
 
 _OK, _ALARM = "ok", "alarm"
 
@@ -577,12 +601,139 @@ def check_nomenclature_index(product_day: str, index_age: dict | None = None) ->
                      detail + f"; pages when the age is {limit + 1}d and every 7d after", **evidence)]
 
 
+# ---------------------------------------------------------------------------
+# PLATFORM NOTICES: what is GitHub warning us about, on our own runs?
+# The network is in fetch_notices; the judgment is pure and replays the real annotations.
+# ---------------------------------------------------------------------------
+def _github_json(path: str):
+    """One read of the Actions API. Raises; fetch_notices classifies."""
+    headers = {"User-Agent": _PROBE_UA, "Accept": "application/vnd.github+json"}
+    if os.environ.get("GH_TOKEN"):
+        headers["Authorization"] = f"Bearer {os.environ['GH_TOKEN']}"
+    request = urllib.request.Request(f"https://api.github.com{path}", headers=headers)
+    with urllib.request.urlopen(request, timeout=PROBE_TIMEOUT_SECONDS) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def _notice_text(annotation: dict) -> str:
+    """One line, without the quotes GitHub wraps around some of them. One line also matters because
+    the alarm is printed as a workflow command."""
+    return " ".join(str(annotation.get("message") or "").split()).strip('"')
+
+
+def is_platform_notice(annotation: dict) -> bool:
+    """A deprecation or migration GitHub announced, and not one of this module's own alarms, which
+    appear as annotations on the watchdog's run and would otherwise be read back as news."""
+    text = _notice_text(annotation)
+    return not text.startswith("watchdog ") and bool(_NOTICE_RE.search(text))
+
+
+def notice_key(text: str) -> str:
+    """The identity a notice is paged once under. GitHub lists the affected actions inside the text,
+    so one deprecation reads differently on each workflow; the list is not part of the identity."""
+    plain = re.sub(r"[\w./-]+@[\w.-]+,?", " ", text.lower())
+    return hashlib.sha256(" ".join(plain.split()).encode("utf-8")).hexdigest()[:16]
+
+
+def fetch_notices(repo: str, now: datetime, *, get=_github_json) -> dict:
+    """Read the annotations on main's recent runs. Never raises.
+
+    Classes: `ok` with the notices found, `refused` when GitHub answers 401, 403 or 404 (a missing
+    `checks: read` permission looks like this and would otherwise leave the probe blind for good),
+    and `network_error` for anything that may pass by itself."""
+    since = (now - timedelta(hours=NOTICE_LOOKBACK_HOURS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    notices: dict[str, dict] = {}
+    try:
+        listing = get(f"/repos/{repo}/actions/runs?branch=main&status=completed&per_page=100"
+                      f"&created=%3E%3D{since}")
+        # A pull request can write any annotation it likes, so only main's own runs are read.
+        runs = [run for run in listing.get("workflow_runs") or []
+                if run.get("event") not in ("pull_request", "pull_request_target")][:NOTICE_MAX_RUNS]
+        for run in runs:
+            jobs = get(f"/repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100").get("jobs") or []
+            for job in jobs:
+                if job.get("conclusion") == "skipped":
+                    continue
+                for annotation in get(f"/repos/{repo}/check-runs/{job['id']}/annotations") or []:
+                    if not is_platform_notice(annotation):
+                        continue
+                    text = _notice_text(annotation)
+                    row = notices.setdefault(notice_key(text), {
+                        "message": text, "run_url": run.get("html_url"), "workflows": []})
+                    name = str(run.get("path") or "?").rsplit("/", 1)[-1]
+                    if name not in row["workflows"]:
+                        row["workflows"].append(name)
+    except urllib.error.HTTPError as error:
+        cls = "refused" if error.code in (401, 403, 404) else "network_error"
+        return {"class": cls, "error": f"HTTP {error.code}", "notices": notices}
+    except Exception as error:  # noqa: BLE001 - classify, never die
+        return {"class": "network_error", "error": f"{type(error).__name__}: {error}",
+                "notices": notices}
+    return {"class": "ok", "runs": len(runs), "notices": notices}
+
+
+def check_notices(outcome: dict | None, paged: dict | None = None) -> list[dict]:
+    """Judge what fetch_notices found against the notices already paged. A new one alarms once; after
+    that it stays in the report as a note for as long as GitHub keeps writing it."""
+    if outcome is None:
+        return [_finding("runner_notices", "note",
+                         "notice probe not run (enable with --probe-notices)")]
+    paged = paged or {}
+    notices = dict(outcome.get("notices") or {})
+    if outcome.get("class") == "refused":
+        text = (f"GitHub refused to let the watchdog read run annotations ({outcome.get('error')}); "
+                f"until it can, a deprecation notice goes unseen (watchdog.yml needs checks: read)")
+        notices[notice_key(text)] = {"message": text, "workflows": ["watchdog.yml"], "run_url": None}
+    out = []
+    for key, row in sorted(notices.items()):
+        where = ", ".join(sorted(row["workflows"]))
+        evidence = {"notice": key, "message": row["message"], "run_url": row.get("run_url")}
+        if key in paged:
+            out.append(_finding("runner_notice", "note",
+                                f"still showing on {where}, paged {paged[key].get('paged_at')}: "
+                                f"{row['message'][:200]}", **evidence))
+        else:
+            out.append(_finding("runner_notice", _ALARM,
+                                f"new platform notice on {where}: {row['message'][:600]}", **evidence))
+    if outcome.get("class") == "network_error":
+        out.append(_finding("runner_notices", "note",
+                            f"run annotations could not all be read this tick ({outcome.get('error')}); "
+                            f"the next tick reads the same runs"))
+    elif not out:
+        out.append(_finding("runner_notices", _OK,
+                            f"no platform notice on the last {outcome.get('runs', 0)} runs"))
+    return out
+
+
+def load_paged_notices(path: Path | None) -> dict:
+    """The notices already paged, or nothing at all. A lost or unreadable record costs one repeated
+    page; reading it as "everything was paged" would cost a missed one."""
+    try:
+        record = json.loads(Path(path).read_text(encoding="utf-8")) if path else {}
+        paged = record.get("paged")
+        return {key: row for key, row in paged.items() if isinstance(row, dict)}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def save_paged_notices(path: Path, paged: dict, alarms: list[dict], now: datetime) -> dict:
+    """Add the notices that were just paged and write the record."""
+    paged = dict(paged)
+    for finding in alarms:
+        key = finding["evidence"].get("notice")
+        if key:
+            paged[key] = {"paged_at": now.strftime("%Y-%m-%d"), "message": finding["evidence"]["message"]}
+    util.write_json(Path(path), {"schema_version": 1, "paged": paged})
+    return paged
+
+
 def evaluate(*, derived: Path, now: datetime, product_day: str,
              collect_runs: list[dict] | None = None,
              assemble_runs: list[dict] | None = None,
              domain_outcome: dict | None = None,
              rdap_outcome: dict | None = None,
-             roster_table: dict | None = None) -> dict:
+             roster_table: dict | None = None,
+             notice_outcome: dict | None = None, paged_notices: dict | None = None) -> dict:
     """Full probe. Returns {findings, alarms, ok}. Pure: no network, no writes, no clock reads.
     The edge outcomes are pre-fetched summaries (fetch_domain/fetch_rdap) or None for not-run.
     `roster_table` defaults to the committed date-effective roster."""
@@ -592,7 +743,8 @@ def evaluate(*, derived: Path, now: datetime, product_day: str,
                 + check_roster_horizon(product_day, roster_table)
                 + check_nomenclature_index(product_day)
                 + check_domain(domain_outcome)
-                + check_rdap(rdap_outcome, now))
+                + check_rdap(rdap_outcome, now)
+                + check_notices(notice_outcome, paged_notices))
     alarms = [f for f in findings if f["level"] == _ALARM]
     return {"findings": findings, "alarms": alarms, "ok": not alarms,
             "checked_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "product_day": product_day}
@@ -628,15 +780,24 @@ def main(argv: list[str] | None = None) -> int:
                     help="live-fetch the public site (network; the workflow passes this)")
     ap.add_argument("--probe-rdap", action="store_true",
                     help="live-query RDAP for the domain (network; the workflow passes this)")
+    ap.add_argument("--probe-notices", action="store_true",
+                    help="read GitHub's annotations on main's recent runs (network; needs "
+                         "GITHUB_REPOSITORY and, in Actions, checks: read)")
+    ap.add_argument("--paged-notices", type=Path, metavar="FILE",
+                    help="the record of notices already paged, read before and written after")
     args = ap.parse_args(argv)
 
     now = _parse_iso(args.now) or datetime.now(timezone.utc)
+    paged = load_paged_notices(args.paged_notices)
     result = evaluate(derived=Path(args.derived), now=now,
                       product_day=args.product_day or util.product_day(),
                       collect_runs=_load_runs(args.collect_runs),
                       assemble_runs=_load_runs(args.assemble_runs),
                       domain_outcome=fetch_domain() if args.probe_domain else None,
-                      rdap_outcome=fetch_rdap() if args.probe_rdap else None)
+                      rdap_outcome=fetch_rdap() if args.probe_rdap else None,
+                      notice_outcome=(fetch_notices(os.environ.get("GITHUB_REPOSITORY", ""), now)
+                                      if args.probe_notices else None),
+                      paged_notices=paged)
     report = _report(result)
     print(report)
 
@@ -648,12 +809,17 @@ def main(argv: list[str] | None = None) -> int:
     for f in result["alarms"]:  # annotate so the run page carries the reason, not just ntfy
         print(f"::error::watchdog {f['check']}: {f['detail']}")
 
+    sent = False
     if result["alarms"] and not args.no_notify:
         repo = os.environ.get("GITHUB_REPOSITORY", "")
         body = "\n".join(f"- {f['detail']}" for f in result["alarms"])
         if repo:
             body += f"\n\nhttps://github.com/{repo}/actions"
-        ops.ntfy(f"OnScript watchdog: {len(result['alarms'])} alarm(s)", body, priority="high")
+        sent = ops.ntfy(f"OnScript watchdog: {len(result['alarms'])} alarm(s)", body,
+                        priority="high").get("sent", False)
+    if args.paged_notices:
+        # Only a page that left counts as paged; an ntfy outage tries again on the next tick.
+        save_paged_notices(args.paged_notices, paged, result["alarms"] if sent else [], now)
 
     # Exit 0 even when alarms fire: the probe did its job, and the page has already been sent. A
     # non-zero exit here would trip the workflow's own `if: failure()` dead-man and page a SECOND

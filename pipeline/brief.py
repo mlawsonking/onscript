@@ -265,6 +265,11 @@ def _scorable(series_by_party: dict, day: str) -> dict | None:
         if series.get(day) is None:
             return None
         exp = readiness.expected_volume(series, day)
+        # TR-120: a holiday day measures the holiday, not the machine. The owner names the regime and
+        # the volume alert already withholds its ratio there (S74-11); this arm read RED on all four
+        # days after Thanksgiving 2026 ("D 1/79=1%") with nothing wrong.
+        if exp.get("regime") == "holiday":
+            return None
         if not exp["judgeable"] or exp["observations"] < MIN_MEDIAN_SAMPLES:
             return None
         out[party] = exp
@@ -337,7 +342,7 @@ def coverage(today: str) -> dict:
     if exps is None:
         return {"name": "coverage", "value": None, "status": UNKNOWN, "day": newest,
                 "freshness": fresh, "skipped_days": skipped,
-                "note": f"no day within {MAX_SCORED_AGE_DAYS}d carries a per-party baseline over "
+                "note": f"no non-holiday day within {MAX_SCORED_AGE_DAYS}d carries a per-party baseline over "
                         f"{readiness.MIN_JUDGEABLE_BASELINE} with {MIN_MEDIAN_SAMPLES} samples, "
                         f"so coverage is not measured"}
     parties, statuses = {}, []
@@ -358,7 +363,7 @@ def coverage(today: str) -> dict:
             f"(green >= {COVERAGE_MIN_SHARE:.0%}); {fresh_txt} "
             f"(green < {UPSTREAM_STALE_HOURS:.0f}h)")
     if skipped:
-        note += (f"; {', '.join(skipped)} skipped, baseline under the "
+        note += (f"; {', '.join(skipped)} skipped, a holiday or a baseline under the "
                  f"{readiness.MIN_JUDGEABLE_BASELINE} a ratio needs")
     if excluded:
         note += f"; {excluded} pre-{DAY_SCOPED_FROM} report(s) excluded (cumulative-total schema)"

@@ -2,8 +2,8 @@
 
 ## Supported version
 
-The default branch is the supported version. Historical release assets are immutable records and do
-not receive in-place fixes.
+The default branch is the supported version. The data is one rolling release, `data-latest`. Each run
+replaces its files, so there are no earlier or dated data releases to support.
 
 ## Reporting
 

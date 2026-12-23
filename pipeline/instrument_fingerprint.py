@@ -64,6 +64,8 @@ METHOD_VERSION_PROVIDERS = (
 # Modules that declare a method-version symbol but are not part of the daily
 # published instrument. Provider discovery allows these and records the reason.
 NON_INSTRUMENT_METHOD_MODULES = {
+    "alarm": "the event alarm, switched off (docs/40); its log carries its own method version, and it is "
+             "registered above in the change that switches it on",
     "goldset_bundle": "offline gold-set bundle builder, not a daily published surface",
     "goldset_metrics": "offline gold-set evaluation metrics, not a daily published surface",
     "goldset_sample": "offline gold-set sampling, not a daily published surface",
