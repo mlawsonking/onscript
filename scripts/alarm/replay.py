@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import bisect
 import datetime as dt
+import functools
 import itertools
 import json
 import sys
@@ -27,9 +28,9 @@ from pipeline import alarm, config  # noqa: E402
 FIRST = {"scraped": "2020-10-01", "propublica": "2013-01-01"}
 PERIODS = {"scraped": {"tune": ("2021-01-03", "2022-12-31"), "test": ("2023-01-03", "2026-12-21")},
            "propublica": {"tune": ("2013-07-01", "2016-12-31"), "test": ("2017-01-03", "2020-12-31")}}
-GRID = {"strength": (0.10, 0.125, 0.15, 0.175, 0.20, 0.25, 0.30, 0.35, 0.40),
-        "ratio": (2, 3, 4, 5), "uses": (6, 8, 10)}
-FLOOR = {"strength": 0.10, "uses": 6}
+GRID = {"both": (0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50), "weaker": (0.10, 0.15, 0.20, 0.25, 0.30),
+        "ratio": (2, 2.5, 3, 4), "words": (1, 3, 5)}
+FLOOR = {name: min(values) for name, values in GRID.items()}
 PARTIES = config.COMPOSITE_PARTIES
 
 
@@ -88,86 +89,71 @@ class ReplayUses:
         lengths = np.array([len(row[-1]) for row in corpus.releases])
         order = np.argsort(day_ix, kind="stable")
         names = {i: (dt.date.fromordinal(start + i)).isoformat() for i in set(day_ix.tolist())}
-        # First pass, a day at a time: phrases that reach the floor.
+        # First pass, a day at a time: words that reach the floor in both parties together.
         hot = []
         bounds = np.flatnonzero(np.diff(day_ix[order])) + 1
         for block in np.split(order, bounds):
-            for party in range(len(PARTIES)):
+            day = names[int(day_ix[block[0]])]
+            sides = []
+            for party, name in enumerate(PARTIES):
                 rows = block[party_ix[block] == party]
-                if len(rows) < FLOOR["uses"]:
-                    continue
-                day = names[int(day_ix[block[0]])]
-                usual = offices.usual(PARTIES[party], day)
-                if usual is None:
-                    continue
-                need = max(FLOOR["uses"], FLOOR["strength"] * max(usual, offices.on(PARTIES[party], day), 1))
-                phrases = np.concatenate([corpus.releases[i][-1] for i in rows])
+                usual = offices.usual(name, day)
+                if usual is None or not len(rows):
+                    break
+                need = FLOOR["weaker"] * max(usual, offices.on(name, day), 1)
+                words = np.concatenate([corpus.releases[i][-1] for i in rows])
                 owner = np.repeat(units_ix[rows], lengths[rows])
-                pairs = np.unique(np.stack([phrases, owner.astype(np.uint64)]), axis=1)
+                pairs = np.unique(np.stack([words, owner.astype(np.uint64)]), axis=1)
                 found, counts = np.unique(pairs[0], return_counts=True)
-                hot.append(found[counts >= need - 1e-9])
+                sides.append(found[counts >= need - 1e-9])
+            if len(sides) == len(PARTIES):
+                hot.append(np.intersect1d(*sides))
         self.hot = np.unique(np.concatenate(hot)) if hot else np.array([], dtype=np.uint64)
-        # Second pass: the whole history of those phrases.
-        keep_phrase, keep_row = [], []
+        # Second pass: the whole history of those words.
+        keep_word, keep_row = [], []
         for index, row in enumerate(corpus.releases):
             spot = np.searchsorted(self.hot, row[-1])
             spot[spot == len(self.hot)] = 0
-            good = spot[self.hot[spot] == row[-1]] if len(self.hot) else spot[:0]
-            keep_phrase.append(good)
+            good = spot[self.hot[spot] == row[-1]]
+            keep_word.append(good)
             keep_row.append(np.full(len(good), index))
-        phrase = np.concatenate(keep_phrase)
+        word = np.concatenate(keep_word)
         row = np.concatenate(keep_row)
-        key = ((phrase.astype(np.uint64) << np.uint64(41)) | (party_ix[row].astype(np.uint64) << np.uint64(40))
+        key = ((word.astype(np.uint64) << np.uint64(41)) | (party_ix[row].astype(np.uint64) << np.uint64(40))
                | (day_ix[row].astype(np.uint64) << np.uint64(26)) | units_ix[row].astype(np.uint64))
         key = np.unique(key)
         cell = key >> np.uint64(26)
-        starts = np.flatnonzero(np.concatenate([[True], cell[1:] != cell[:-1]])) if len(cell) else np.array([], int)
+        starts = np.flatnonzero(np.concatenate([[True], cell[1:] != cell[:-1]]))
         ends = np.append(starts[1:], len(cell))
         self._units = (key & np.uint64((1 << 26) - 1)).astype(np.int64)
-        self._counts: dict = defaultdict(dict)
         self._cells: dict = {}
-        self._on_day: dict = defaultdict(list)
-        cells = cell[starts]
-        for value, low, high in zip(cells.tolist(), starts.tolist(), ends.tolist()):
-            day, party, phrase_ix = names[value & 0x3FFF], PARTIES[(value >> 14) & 1], value >> 15
-            self._counts[phrase_ix, party][day] = high - low
-            self._cells[phrase_ix, party, day] = (low, high)
-            if high - low >= FLOOR["uses"]:
-                self._on_day[day, party].append(phrase_ix)
+        self._on_day: dict = defaultdict(set)
+        for value, low, high in zip(cell[starts].tolist(), starts.tolist(), ends.tolist()):
+            day, party, word_ix = names[value & 0x3FFF], PARTIES[(value >> 14) & 1], value >> 15
+            self._cells[word_ix, party, day] = (low, high)
+            self._on_day[day].add(word_ix)
         self.table: dict = {}
         self.settings: dict | None = None
 
-    def count(self, phrase, day, party) -> int:
-        return self._counts.get((phrase, party), {}).get(day, 0)
+    def count(self, word, day, party) -> int:
+        low, high = self._cells.get((word, party, day), (0, 0))
+        return high - low
 
-    def units(self, phrase, day, party) -> set:
-        low, high = self._cells.get((phrase, party, day), (0, 0))
+    def units(self, word, day, party) -> set:
+        low, high = self._cells.get((word, party, day), (0, 0))
         return set(self._units[low:high].tolist())
 
-    def phrases(self, day, party, least):
-        rows = self._on_day.get((day, party), [])
+    def words(self, day):
         if self.settings is None:
-            return [phrase for phrase in rows if self.count(phrase, day, party) >= least]
-        # Same answer, faster: leave out what the settings under trial would reject anyway.
-        ratio, floor = self.settings["ratio"], self.settings["strength"]
-        return [phrase for phrase, count, level, recent, yearly in self._table(day, party)
-                if count >= least and level >= floor and level >= ratio * recent and level >= ratio * yearly]
+            return sorted(self._on_day.get(day, ()))
+        # Same answer, faster: only words loud enough for the lowest setting.
+        return self._table(day)
 
-    def _table(self, day, party):
-        if (day, party) not in self.table:
-            before, earlier = alarm.comparison_days(day, self.offices.first_day)
-            usual, on_day, out = self.offices.usual(party, day), self.offices.on(party, day), []
-            for phrase in self._on_day.get((day, party), []):
-                count = self.count(phrase, day, party)
-                level = alarm.strength(count, usual, on_day) if usual else 0
-                if level >= FLOOR["strength"]:
-                    recent = alarm._highest(self, self.offices, phrase, party, before)[0]
-                    if level < 2 * recent:
-                        continue
-                    out.append((phrase, count, level, recent,
-                                alarm._highest(self, self.offices, phrase, party, earlier)[0]))
-            self.table[day, party] = out
-        return self.table[day, party]
+    def _table(self, day):
+        if day not in self.table:
+            self.table[day] = [word for word in sorted(self._on_day.get(day, ()))
+                               if alarm.reaches(self, alarm.level(self, self.offices, word, day), word, day, FLOOR)]
+        return self.table[day]
 
 
 def days_between(first: str, last: str) -> list[str]:
@@ -192,24 +178,37 @@ def months(first: str, last: str) -> float:
     return ((dt.date.fromisoformat(last) - dt.date.fromisoformat(first)).days + 1) / 30.4375
 
 
+def _remember(history):
+    seen: dict = {}
+
+    def remembered(uses, offices, word, days):
+        key = (word, days[0], days[-1], len(days)) if days else None
+        if key not in seen:
+            seen[key] = history(uses, offices, word, days)
+        return seen[key]
+    return remembered
+
+
 def tune(data: Path, lane: str) -> None:
     first, last = PERIODS[lane]["tune"]
     corpus = Corpus(data, lane, last)
     offices = corpus.offices()
     uses = ReplayUses(corpus, offices)
-    print(f"{lane}: {len(corpus.releases)} releases, {len(uses.hot)} phrases at the floor", flush=True)
+    alarm.level = functools.cache(alarm.level)          # 420 settings ask the same questions
+    alarm.history = _remember(alarm.history)
+    print(f"{lane}: {len(corpus.releases)} releases, {len(uses.hot)} words at the floor", flush=True)
     out = []
-    for strength, ratio, least in itertools.product(*GRID.values()):
-        settings = {"strength": strength, "ratio": ratio, "uses": least}
+    for values in itertools.product(*GRID.values()):
+        settings = dict(zip(GRID, values))
         uses.settings = settings
         found = [r for r in run(uses, offices, first, last, settings) if r["status"] == "alarm"]
         out.append({"settings": settings, "months": months(first, last), "alarms": [
-            {"day": r["day"], "phrases": {p: r["parties"][p]["qualified"] for p in r["sounding"]}}
+            {"day": r["day"], "words": [w["word"] for w in r["words"]], "loud": [w["word"] for w in r["loud"]]}
             for r in found]})
-    phrases = sorted({ph for row in out for a in row["alarms"] for q in a["phrases"].values() for ph in q})
-    hashes = {str(ph): str(int(uses.hot[ph])) for ph in phrases}
+    seen = sorted({w for row in out for a in row["alarms"] for w in a["words"] + a["loud"]})
+    hashes = {str(word): str(int(uses.hot[word])) for word in seen}
     (data / f"tune-{lane}.json").write_text(json.dumps({"runs": out, "hashes": hashes}), encoding="utf-8")
-    print(f"{lane}: wrote {len(out)} runs, {len(phrases)} phrases", flush=True)
+    print(f"{lane}: wrote {len(out)} runs, {len(seen)} words", flush=True)
 
 
 if __name__ == "__main__":

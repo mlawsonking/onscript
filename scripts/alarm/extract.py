@@ -96,7 +96,7 @@ def extract(raw: Path, out: Path, lane: str, month: str) -> str:
     target = out / lane / f"{month}.npz"
     if target.exists():
         return f"{lane} {month} kept"
-    from pipeline import config, normalize, phrases, roster, util
+    from pipeline import alarm, config, normalize, phrases, roster
     rows = normalize.normalize_records(records(raw, lane, month), run_id="alarm-replay",
                                        roster=roster.load())
     meta, hashes, offsets = [], [], [0]
@@ -105,7 +105,7 @@ def extract(raw: Path, out: Path, lane: str, month: str) -> str:
         if (row["published_at"][:7] != month or row.get("lane") != 1 or row.get("syndicated")
                 or party not in config.COMPOSITE_PARTIES):
             continue
-        grams = sorted(gram_hash(gram) for gram, _n in phrases._doc_ngrams(row.get("text", ""), row))
+        grams = sorted(gram_hash(gram) for gram in alarm.words_of(row))
         hashes.extend(grams)
         offsets.append(len(hashes))
         meta.append([row["published_at"], party, (row["member"].get("bioguide") or row["id"]),

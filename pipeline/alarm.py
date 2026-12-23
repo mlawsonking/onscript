@@ -1,7 +1,7 @@
-"""The event alarm: on this day, far more offices of one party than usual used the same new words.
+"""The event alarm: on this day, in both parties at once, far more offices than usual used the same new words.
 
 The definition, the past events and the pass marks were fixed in evaluation/alarm/PREREGISTRATION.md
-before any result was read; the measured record is in evaluation/alarm/RESULTS.md. The alarm describes
+and PREREGISTRATION-2.md before the test; the measured record is in evaluation/alarm/RESULTS.md. The alarm describes
 the day it sounds on. It predicts nothing (docs/10 tested prediction and retired it), it names no cause,
 and it never says that anyone coordinated.
 
@@ -22,9 +22,12 @@ from __future__ import annotations
 import statistics
 from datetime import date, timedelta
 
-from . import config
+from . import boilerplate, config
 
-METHOD_VERSION = "event-alarm-v1"
+METHOD_VERSION = "event-alarm-v2"
+
+# Chosen on tuning days only and fixed in evaluation/alarm/PREREGISTRATION-2.md before the test.
+SETTINGS = {"both": 0.25, "weaker": 0.20, "ratio": 2, "words": 3}
 
 BEFORE_DAYS = 28          # the days a phrase has to be new against
 YEARLY_DAYS = 10          # the same date in earlier years, give or take
@@ -36,7 +39,56 @@ LATE_DAYS = 3
 SAME_WEEKDAYS = 6         # weeks behind the expected size of a Tuesday, a Saturday, ...
 MIN_EXPECTED = 5          # below this many expected offices a day is too thin to call quiet
 INCOMPLETE_SHARE = 0.40   # readiness.READY_RATIO, applied to offices
-SHOWN_PHRASES = 3
+LOUDER = 1.25             # an alarm already under way sounds again only when it gets this much louder
+LOUD_AVERAGE = 2.0        # a word is loud when it reaches this many times its 28-day average
+
+
+# Words that say when a release was written or that it is a release. They surge with the calendar, not with
+# an event. One list for both parties.
+CALENDAR_WORDS = frozenset("""
+monday tuesday wednesday thursday friday saturday sunday january february march april may june july august
+september october november december today tonight yesterday tomorrow morning afternoon
+evening day days week weekend month months year years hour hours ago
+statement statements release released releases issued following announced announce announces said says
+washington d.c dc press contact office
+""".split())
+
+
+def words_of(statement: dict) -> set[str]:
+    """The words and two-word phrases a release counts for.
+
+    The tokenizer, the sentence bounds, the boilerplate list and the hold on people's names are
+    phrases.py's own, so a word inside a withheld name is not counted here either."""
+    from . import phrases, privacy
+    text = statement.get("text") or ""
+    held = [(row["start_char"], row["end_char"]) for row in privacy.person_spans(text, statement=statement)
+            if row["classification"] in {"private", "quarantine"}]
+    held_before = phrases._held_prefix(text, held)
+    out: set[str] = set()
+    for tokens in phrases._sentence_token_spans(text):
+        tokens = [(_plain(word), start, end) for word, start, end in tokens]
+        free = [held_before[end] == held_before[start] and _counts(word) for word, start, end in tokens]
+        for index, (word, start, _end) in enumerate(tokens):
+            if free[index] and word not in boilerplate.STOPWORDS:
+                out.add(word)
+            if index + 1 < len(tokens) and free[index] and free[index + 1]:
+                pair = f"{word} {tokens[index + 1][0]}"
+                after = tokens[index + 1]
+                if (held_before[after[2]] == held_before[start]
+                        and boilerplate.content_word_count(pair) == 2
+                        and not boilerplate.is_boilerplate_ngram(pair)):
+                    out.add(pair)
+    return out
+
+
+def _plain(word: str) -> str:
+    """One spelling per word: a curly apostrophe is a straight one, and "russia's" is "russia"."""
+    word = word.replace("\u2019", "'")
+    return word[:-2] if word.endswith("'s") and len(word) > 3 else word
+
+
+def _counts(word: str) -> bool:
+    return len(word) > 2 and any(letter.isalpha() for letter in word) and word not in CALENDAR_WORDS
 
 
 def shift(day: str, days: int) -> str:
@@ -58,7 +110,7 @@ class Offices:
         self.active = active
         self.first_day = first_day
         self._usual: dict[tuple[str, str], int | float | None] = {}
-        self._missing: dict[tuple[str, str], bool] = {}
+        self._missing: dict[str, bool] = {}
 
     def on(self, party: str, day: str) -> int:
         return int((self.active.get(party) or {}).get(day) or 0)
@@ -86,19 +138,22 @@ class Offices:
         prior = [value for value in prior if value >= self.first_day]
         return float(statistics.median([self.on(party, value) for value in prior])) if prior else 0.0
 
-    def missing(self, party: str, day: str) -> bool:
-        """Nothing at all on a day that should have had releases."""
-        key = (party, day)
-        if key not in self._missing:
-            self._missing[key] = (day >= self.first_day and self.on(party, day) == 0
-                                  and self.expected(party, day) >= MIN_EXPECTED)
-        return self._missing[key]
+    def missing(self, day: str) -> bool:
+        """Nothing from either party on a day that should have had releases.
+
+        One party alone at zero is ordinary around a holiday while the source is small; a source that
+        failed takes both."""
+        if day not in self._missing:
+            parties = config.COMPOSITE_PARTIES
+            self._missing[day] = (day >= self.first_day and not any(self.on(party, day) for party in parties)
+                                  and sum(self.expected(party, day) for party in parties) >= 2 * MIN_EXPECTED)
+        return self._missing[day]
 
     def state(self, party: str, day: str) -> str:
         """`measured`, or the reason this day cannot be called quiet for this party."""
         if self.usual(party, day) is None:
             return "no_baseline"
-        if self.missing(party, day):
+        if self.missing(day):
             return "missing"
         expected = self.expected(party, day)
         if expected < MIN_EXPECTED:
@@ -106,35 +161,6 @@ class Offices:
         if self.on(party, day) < INCOMPLETE_SHARE * expected:
             return "incomplete"
         return "measured"
-
-
-class EngineUses:
-    """Uses read from a finished phrases.PhraseEngine. Every phrase that ever reached
-    config.SYNC_MIN_MEMBERS units on a day is there with its whole history."""
-
-    def __init__(self, occ: dict):
-        self.occ = occ
-        self._by_day: dict[str, list[str]] = {}
-
-    def prepare(self, days) -> None:
-        """One walk over the engine for all the days a run will judge."""
-        wanted = {day: [] for day in days}
-        for phrase, by_day in self.occ.items():
-            for day in wanted.keys() & by_day.keys():
-                wanted[day].append(phrase)
-        self._by_day.update(wanted)
-
-    def phrases(self, day: str, party: str, least: int):
-        if day not in self._by_day:
-            self.prepare([day])
-        return sorted(phrase for phrase in self._by_day[day]
-                      if len(self.occ[phrase][day].get(party) or ()) >= least)
-
-    def units(self, phrase: str, day: str, party: str) -> set:
-        return set(((self.occ.get(phrase) or {}).get(day) or {}).get(party) or ())
-
-    def count(self, phrase: str, day: str, party: str) -> int:
-        return len(((self.occ.get(phrase) or {}).get(day) or {}).get(party) or ())
 
 
 def strength(uses: int, usual: float, on_day: int) -> float:
@@ -154,69 +180,71 @@ def comparison_days(day: str, first_day: str) -> tuple[list[str], list[str]]:
     return before, yearly
 
 
-def _highest(uses, offices: Offices, phrase, party: str, days: list[str]) -> tuple[float, str | None, int]:
-    top, when, count = 0.0, None, 0
-    for value in days:
-        found = uses.count(phrase, value, party)
-        if found:
-            usual = offices.usual(party, value) or offices.on(party, value)
-            level = strength(found, usual, offices.on(party, value))
-            if level > top:
-                top, when, count = level, value, found
-    return top, when, count
+def level(uses, offices: Offices, word, day: str) -> dict:
+    """One word on one day: its strength in each party, their mean, and the weaker of the two."""
+    parties = {}
+    for party in config.COMPOSITE_PARTIES:
+        count = uses.count(word, day, party)
+        on_day = offices.on(party, day)
+        parties[party] = strength(count, offices.usual(party, day) or on_day, on_day) if count else 0.0
+    return {"parties": parties, "both": sum(parties.values()) / len(parties), "weaker": min(parties.values())}
+
+
+def history(uses, offices: Offices, word, days: list[str]) -> list[float]:
+    return [level(uses, offices, word, day)["both"] for day in days]
+
+
+def reaches(uses, now: dict, word, day: str, settings: dict) -> bool:
+    """Is the word loud enough, in both parties, on enough separate releases?"""
+    return (now["both"] >= settings["both"] and now["weaker"] >= settings["weaker"]
+            and all(uses.count(word, day, party) >= config.SYNC_MIN_MEMBERS
+                    for party in config.COMPOSITE_PARTIES))
 
 
 def judge_day(day: str, uses, offices: Offices, alarms: list[dict], settings: dict) -> dict:
-    """Judge one day. `alarms` are earlier day records that sounded or were held."""
-    least_strength, ratio, least_uses = settings["strength"], settings["ratio"], settings["uses"]
+    """Judge one day. `alarms` are the earlier day records that sounded or were held."""
     before, yearly = comparison_days(day, offices.first_day)
-    earlier = sorted({(phrase) for record in alarms
-                      if shift(day, -CONTINUES_DAYS) <= record["day"] < day
-                      for party in record["parties"].values() for phrase in party.get("qualified", ())})
-    parties = {}
+    states = {party: {"state": offices.state(party, day), "offices": offices.on(party, day),
+                      "usual_offices": offices.usual(party, day)} for party in config.COMPOSITE_PARTIES}
+    record = {"day": day, "status": "quiet", "parties": states, "words": [], "loud": []}
+    if any(row["state"] != "measured" for row in states.values()):
+        record["status"] = "not_measured"
+    if any(row["usual_offices"] is None or not row["offices"] for row in states.values()):
+        return record
+    for word in uses.words(day):
+        now = level(uses, offices, word, day)
+        if not reaches(uses, now, word, day, settings):
+            continue
+        row = {"word": word, "both": round(now["both"], 4), "weaker": round(now["weaker"], 4),
+               "uses": {party: uses.count(word, day, party) for party in config.COMPOSITE_PARTIES}}
+        recent = history(uses, offices, word, before)
+        new = now["both"] >= settings["ratio"] * max(recent, default=0.0)
+        if new and now["both"] >= settings["ratio"] * max(history(uses, offices, word, yearly), default=0.0):
+            record["words"].append(row)
+        else:
+            average = sum(recent) / max(len(recent), 1)
+            if average and now["both"] >= LOUD_AVERAGE * average:
+                record["loud"].append({**row, "times_average": round(now["both"] / average, 1)})
+    order = lambda row: (-row["both"], str(row["word"]))
+    record["words"].sort(key=order)
+    record["loud"].sort(key=lambda row: (-row["times_average"], str(row["word"])))
+    if len(record["words"]) < settings["words"]:
+        return record
+    running = [old for old in alarms if shift(day, -CONTINUES_DAYS) <= old["day"] < day]
+    known = {row["word"] for old in running for row in old["words"]}
+    total = carried = 0
     for party in config.COMPOSITE_PARTIES:
-        state, usual, on_day = offices.state(party, day), offices.usual(party, day), offices.on(party, day)
-        row = {"state": state, "offices": on_day, "usual_offices": usual}
-        parties[party] = row
-        if usual is None or not on_day:
-            continue
-        qualified, rows = [], []
-        for phrase in uses.phrases(day, party, least_uses):
-            count = uses.count(phrase, day, party)
-            level = strength(count, usual, on_day)
-            if level < least_strength:
-                continue
-            recent, _when, recent_uses = _highest(uses, offices, phrase, party, before)
-            if level < ratio * recent:
-                continue
-            if level < ratio * _highest(uses, offices, phrase, party, yearly)[0]:
-                continue
-            qualified.append(phrase)
-            rows.append({"phrase": phrase, "uses": count, "strength": round(level, 4),
-                         "most_uses_before": recent_uses})
-        if not qualified:
-            continue
-        carried = set()
-        for phrase in earlier:
-            carried |= uses.units(phrase, day, party)
-        fresh = []
-        for item in rows:
-            units = uses.units(item["phrase"], day, party)
-            if len(units & carried) < CONTINUES_SHARE * len(units):
-                fresh.append(item)
-        row["qualified"] = qualified
-        if fresh:
-            fresh.sort(key=lambda item: (-item["uses"], -len(str(item["phrase"])), str(item["phrase"])))
-            row["new"] = fresh
-            row["missing_days"] = [value for value in yearly + before if offices.missing(party, value)]
-    sounding = [party for party, row in parties.items() if row.get("new") and not row["missing_days"]]
-    held = [party for party, row in parties.items() if row.get("new") and row["missing_days"]]
-    if sounding:
-        status = "alarm"
-    elif held:
-        status = "held"
-    elif all(row["state"] == "measured" for row in parties.values()):
-        status = "quiet"
-    else:
-        status = "not_measured"
-    return {"day": day, "status": status, "sounding": sounding, "held": held, "parties": parties}
+        now_using = set().union(*(uses.units(row["word"], day, party) for row in record["words"]))
+        then = set().union(*(uses.units(word, day, party) for word in known))
+        total += len(now_using)
+        carried += len(now_using & then)
+    if carried >= CONTINUES_SHARE * total:
+        loudest = max(row["both"] for old in running for row in old["words"])
+        if record["words"][0]["both"] < LOUDER * loudest:
+            record["continues"] = True
+            return record
+    gone = [value for value in yearly + before if offices.missing(value)]
+    record["status"] = "held" if gone else "alarm"
+    if gone:
+        record["missing_days"] = gone
+    return record
