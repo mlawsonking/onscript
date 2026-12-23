@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "post",
   "day": "2026-12-21",
-  "generated_at": "2026-12-23T01:34:50Z",
+  "generated_at": "2026-12-23T12:35:25Z",
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",
     "component_hashes": {
@@ -17,7 +17,7 @@
     "sha256": "82754e8dae522e4e389815f2f54dd3b19e6b7043ff9ca9ae942c8ecbe3d2a0bb",
     "thresholds_sha": "0291ebf51640f3935241a50dd1066c7221b17caea87cae6cf49085cedf57d376"
   },
-  "posting_enabled": true,
+  "posting_enabled": false,
   "atomic_hold": false,
   "asymmetric": false,
   "results": [
@@ -32,7 +32,9 @@
       "posted": true,
       "root_uri": "at://did:plc:7mzshf53gvt7wcm37fy3k6ir/app.bsky.feed.post/3n55a6za22222",
       "creds_present": true,
-      "posts_written": 3
+      "posts_written": 3,
+      "reason": "already posted (idempotent)",
+      "idempotent_skip": true
     },
     {
       "party": "R",
@@ -46,7 +48,9 @@
       "posted": true,
       "root_uri": "at://did:plc:pusxqtfjqpiqkw5fhe6b5mii/app.bsky.feed.post/3n55a6za22223",
       "creds_present": true,
-      "posts_written": 4
+      "posts_written": 4,
+      "reason": "already posted (idempotent)",
+      "idempotent_skip": true
     }
   ]
 }
