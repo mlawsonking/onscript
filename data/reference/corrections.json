@@ -382,7 +382,7 @@
   "corrected_url": "https://www.onscript.news/phrases/index.html",
   "detection_method": "Pre-merge audit of the phrase pages against their own source receipts and the statement store.",
   "root_cause": "A phrase page's daily record and its source receipts are built separately, and some daily records were built before later statements or counting changes. Older records also do not say where their search of the corpus began.",
-  "description": "372 phrase pages gave a peak lower than the count in the page's own source receipts. 276 phrase pages named a first recorded use and a first office from a record that does not state where its search began; in about 100 of them an earlier use is in the corpus.",
-  "resolution": "The 372 pages now give the count from the receipts as a minimum and say the daily record undercounts. The 276 pages give the earliest day in their record without calling it a first use or naming a first office. The stored phrase records are not rewritten."
+  "description": "375 phrase pages gave a peak lower than the count in the page's own source receipts. 276 phrase pages named a first recorded use and a first office from a record that does not state where its search began; in about 100 of them an earlier use is in the corpus.",
+  "resolution": "The 375 pages now give the count from the receipts as a minimum and say the daily record undercounts. The 276 pages give the earliest day in their record without calling it a first use or naming a first office. The stored phrase records are not rewritten."
  }
 ]
