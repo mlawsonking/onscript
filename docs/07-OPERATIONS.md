@@ -211,7 +211,9 @@ committed record stops advancing. See P12 and docs/04-BUILDLOG.md, Session 46.
   --corpus <restored>\data\state\statements.jsonl.gz`. The committee lane travels with the bill
   lane (both feed the index the verdicts measure); it needs PyYAML, present on the operator machine.
   The verdict pass over the full corpus takes hours; run it detached. S74-17 found the verdict
-  domain had to be counted without the person-span gate (the builder now does so). (3) Diff old and new names
+  domain had to be counted without the person-span gate (the builder now does so). If a run dies
+  after both name tables are written, rerun with `--skip-bills --skip-committees`: only the verdicts
+  are missing. (3) `scripts/nomenclature_refresh_diff.py --old <copy of the old tables>`: diff old and new names
   and verdicts, measure which published selections the new table classes as official names, and
   draft a corrections entry if any published selection changes. (4) Commit both tables, then
   release under the docs/27 order. The index also moves `nomenclature_index_version` in the
