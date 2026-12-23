@@ -1,0 +1,27 @@
+{
+ "schema_version": 1,
+ "method_version": "event-alarm-v2",
+ "tested_on": "2026-12-23",
+ "definition": "An alarm means that on this day many offices of both parties used the same words, and that the two parties taken together used those words at least twice as much as on any of the 28 days before.",
+ "summary": "The alarm was tested once, on 47.6 months of press releases, January 3, 2023 to December 21, 2026, that played no part in choosing its settings. It failed one of the eight marks set before the test: it sounded on 4 of 28 major events. Few offices wrote about many of the 28. On 11 of them at least a quarter of both parties' offices named the event; it sounded on 4 of those 11, was held on 2 because a day it compares with had no releases, and was silent on 5, among them the October 2025 government shutdown. It sounded 27 times in all, and readers judged 4 of the 27 false. The readers were AI models, not people. The daily run compares with fewer earlier years than the test did. Run that way over the same months, the rule sounds 32 times and on 5 of the 28; nobody has judged the extra alarms.",
+ "feed_note": "Measured from press releases. It names no cause. In its test it caught 4 of 28 major events, and 4 of its 27 alarms were judged false.",
+ "marks": [
+  {"what": "Major events caught, from a list fixed before the test", "needed": "at least 67%", "measured": "4 of 28 (14%)", "interval": "6% to 31%", "passed": false},
+  {"what": "False alarms", "needed": "at most 0.5 a month and 25% of alarms", "measured": "4 of 27 (15%), 0.08 a month", "interval": "6% to 33% of alarms", "passed": true},
+  {"what": "All alarms", "needed": "at most 4 a month", "measured": "27 in 47.6 months, 0.57 a month", "interval": "0.37 to 0.83 a month", "passed": true},
+  {"what": "False alarms in August and at the turn of the year", "needed": "at most 0.5 in 30 days", "measured": "0 in 172 days", "interval": "0 to 0.64 in 30 days", "passed": true},
+  {"what": "Alarms on the subject of a holiday or other fixed date", "needed": "on at most 5% of the dates", "measured": "1 of 98 (1%)", "interval": "0.2% to 5.6%", "passed": true},
+  {"what": "Events matched by chance on random days", "needed": "at most 5%", "measured": "6 of 5,600 (0.1%)", "interval": "0% to 0.2%", "passed": true},
+  {"what": "The same alarms when the party labels are swapped", "needed": "all days identical", "measured": "1,449 of 1,449 days", "interval": "exact", "passed": true},
+  {"what": "A removed day is never called quiet and causes no new alarm, and releases more than three days late never sound one", "needed": "no exceptions", "measured": "0 exceptions in 15 removed days; the late rule was checked with made-up releases", "interval": "exact", "passed": true}
+ ],
+ "limits": [
+  "An event that offices of only one party write about.",
+  "An event that few offices write about, however large it is elsewhere.",
+  "A subject already in heavy use, such as a shutdown debated for weeks before it starts.",
+  "Most weekends and holidays, when too few offices release anything. The alarm can still sound on such a day, but the day is never called quiet.",
+  "Words that may be a name. They count toward an alarm and are not shown.",
+  "Anything on a day it would be compared with a missing day. The alarm is then held, and the missing day is named.",
+  "Releases first collected more than three days after the day ends. Between April 15 and December 21, 2026 that was 21% of releases."
+ ]
+}

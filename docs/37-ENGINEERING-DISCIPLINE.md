@@ -184,7 +184,11 @@ a normalize-version artifact, not a finding (S53, ruled S54).
 - The governance guard (.claude/settings.json and .claude/hooks/governance_guard.py)
   mechanically enforces the git, interpreter, release-act, generated-tree, and freeze
   rules inside Claude Code sessions. It is tested against its live module like any
-  registry (S61). The prose rules still bind where the harness cannot see: CI, other
+  registry (S61). It runs wherever a Python 3 does, and it asks when it cannot run: until
+  2026-12-22 its wiring named one Windows interpreter path, so in every cloud, Linux and
+  macOS session it did not start and Claude Code ran the call without it. It reads the
+  commands a cooperating session writes and is not a security boundary; server-side rules
+  are. The prose rules still bind where the harness cannot see: CI, other
   shells, other machines.
 
 ## 15. Maintenance of this document

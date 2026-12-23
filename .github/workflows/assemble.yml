@@ -122,7 +122,7 @@ jobs:
       - name: Restore state written by RUN A
         run: |
           mkdir -p data/state data/raw data/reference
-          gh release download data-latest --dir data/_restore --clobber || echo "no state — assemble will no-op"
+          python scripts/release_state.py fetch data/_restore
           if [ -d data/_restore ]; then
             # Validate away from the checkout, then merge only runtime-owned files. A stale tracked
             # reference file is a blocking archive conflict, never an input to the render.
@@ -166,7 +166,16 @@ jobs:
           # Runtime-owned paths only; see the matching note in collect.yml (W3 authority split).
           tar -czf state.tar.gz data/state data/reference/roster.json
           python -m pipeline.release_provenance write state.tar.gz
-          gh release upload data-latest state.tar.gz state.tar.gz.sha256 --clobber || true
+          # A failed upload still must not cost the day's artifact, so the job goes on, but it is no
+          # longer silent: gh deletes the old asset first, so a failure can leave the release with no
+          # state at all. The page goes out from here because a red job would also stop RUN C.
+          if ! python scripts/release_state.py publish state.tar.gz state.tar.gz.sha256; then
+            curl -fsS -m 10 \
+              -H "Title: OnScript RUN B could not save its state" \
+              -H "Priority: high" -H "Tags: warning" \
+              -d "The data-latest release may have no state asset. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+              "https://ntfy.sh/${NTFY_TOPIC}" || echo "ntfy unreachable (topic unset or network)"
+          fi
 
       - name: Attest rolling state asset
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2

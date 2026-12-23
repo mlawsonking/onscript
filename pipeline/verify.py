@@ -42,6 +42,7 @@ VERIFIER_CHECKS = (
     "claim_unit_counts",
     "claim_render_binding",
     "number_whitelist",
+    "member_count_unit",
     "quote_binding",
     "quote_grounding",
     "typed_claim_ids",
@@ -403,6 +404,24 @@ def code_allowed_numbers(stats: dict) -> set[str]:
     return {a for a in allowed if a}
 
 
+_MEMBER_COUNT = re.compile(
+    r"(\d[\d,]*)\s+of\s+us\b(\s+(?:have\s+|each\s+)?(?:released|issued|published|put\s+out)\b)?", re.I)
+
+
+def member_counts_supported(composite_text: str, stats: dict) -> tuple[bool, list[str]]:
+    """Every unquoted "N of us" must be a support count STATS holds: a selected claim's, the top
+    phrase's, or the coordination threshold.
+
+    The whitelist alone admits the day's publication count here, because it is a code-computed number;
+    "Today 96 of us released statements" published for 96 releases from 58 offices (2026-12-18 R).
+    STATS holds no count of publishing members, so "N of us released" is refused whatever N is."""
+    allowed = {tp.get("members") for tp in _selected_talking_points(stats)}
+    allowed |= {(stats.get("top_phrase") or {}).get("members"), stats.get("sync_min")}
+    offending = [m.group(0) for m in _MEMBER_COUNT.finditer(_QUOTE.sub(" ", composite_text or ""))
+                 if m.group(2) or int(m.group(1).replace(",", "")) not in allowed]
+    return (not offending, offending)
+
+
 def verify_daily_line(distillation: dict, stats_blob: str, fragments: list[str] | None = None,
                       *, stats: dict | None = None) -> tuple[bool, list[str]]:
     """Block a Daily Line unless every UNQUOTED number is a code-computed count/date (never a digit
@@ -421,6 +440,9 @@ def verify_daily_line(distillation: dict, stats_blob: str, fragments: list[str] 
     if offending and _check_enabled("number_whitelist"):
         reasons.append(f"un-whitelisted numbers in composite: {sorted(offending)}")
     if stats is not None:
+        ok_m, off_m = member_counts_supported(composite, stats)
+        if not ok_m and _check_enabled("member_count_unit"):
+            reasons.append(f"member count without support: {off_m}")
         ok_q, off_q = quotes_bound_to_talking_points(composite, stats)
         if not ok_q and _check_enabled("quote_binding"):
             reasons.append(f"unbound talking-point quotes: {off_q}")
@@ -480,6 +502,7 @@ def verify_daily_line(distillation: dict, stats_blob: str, fragments: list[str] 
 DAILY_LINE_REASON_CATEGORIES = (
     ("banned style leakage", "banned-style"),
     ("un-whitelisted numbers", "uncounted-number"),
+    ("member count without support", "member-count"),
     ("unbound talking-point quotes", "unbound-quote"),
     ("typed claim ids", "claim-ids"),
     ("each quoted sentence must map", "sentence-mapping"),

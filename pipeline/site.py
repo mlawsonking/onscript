@@ -32,8 +32,8 @@ from pathlib import Path
 
 # Make ``from pipeline import config`` work when run as a script.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from pipeline import (boilerplate, build, config, contracts, corrections, denominators, distill,
-                      eligibility, nomenclature, privacy,
+from pipeline import (alarm_page, boilerplate, build, config, contracts, corrections, denominators, distill,
+                      eligibility, extract, nomenclature, privacy,
                       public_strings, roster, status_exports, surges, util, verify)  # noqa: E402
 from pipeline.phrase_window import public_phrase_window  # noqa: E402
 
@@ -160,6 +160,18 @@ def member_name(bioguide, fallback_name=None, *, include_suffix: bool = True) ->
     if not bioguide:
         return "—"
     return "member name unavailable"
+
+
+_BIOGUIDE = re.compile(r"[A-Z]\d{6}")
+
+
+def cited_member_name(cite: dict) -> str:
+    """A receipt's stored member label, escaped, through member_name when it is a raw bioguide.
+
+    The day record stores a name resolved at assembly, and stores the id when the roster of that run
+    did not hold the member yet: 2026-09-30 R published "G000608 (R-SC)" as a senator's name."""
+    member = str(cite.get("member") or "").strip()
+    return member_name(member, include_suffix=False) if _BIOGUIDE.fullmatch(member) else esc(member)
 
 
 def topic_label(topic_id) -> str:
@@ -389,6 +401,8 @@ def page(title: str, body: str, depth: int = 0, description: str = "", path: str
         dark_nav += f'<a href="{root}concordance.html">Concordance</a>'
     if config.feature_on("awards"):
         dark_nav += f'<a href="{root}awards.html">Awards</a>'
+    if config.feature_on("event_alarm"):
+        dark_nav += f'<a href="{root}{alarm_page.PATH}">Alarm</a>'
     if config.feature_on("phrase_search"):
         dark_nav += f'<a href="{root}phrases/search.html">Search</a>'
     # The signed post log links into the nav only once the accounts have actually posted (§Session-8);
@@ -581,7 +595,7 @@ def sparkline_svg(values, width: int = 120, height: int = 28, party: str | None 
     )
 
 
-def curve_svg(series, width: int = 900, height: int = 260) -> str:
+def curve_svg(series, width: int = 900, height: int = 260, *, peak_label: bool = True) -> str:
     """The adoption curve: distinct offices carrying one phrase, per party, per day.
 
     ``series`` is the chronological list of {"day":..,"D":..,"R":..,"I":..}.
@@ -625,8 +639,10 @@ def curve_svg(series, width: int = 900, height: int = 260) -> str:
         f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
         f'role="img" preserveAspectRatio="xMinYMin meet" style="min-width:{width}px">'
         '<title>Adoption curve: distinct offices using this phrase each day, by party</title>'
-        f'<desc>Democratic offices, drawn as a solid line, peak at {d_peak} on one day; '
-        f'Republican offices, drawn as a dashed line, peak at {r_peak}. '
+        + (f'<desc>Democratic offices, drawn as a solid line, peak at {d_peak} on one day; '
+           f'Republican offices, drawn as a dashed line, peak at {r_peak}. ' if peak_label else
+           '<desc>Democratic offices are drawn as a solid line and Republican offices as a dashed line. '
+           'At least one day is undercounted. ') +
         f'The horizontal axis runs from {esc(rows[0].get("day"))} through '
         f'{esc(rows[-1].get("day"))}; the vertical axis counts distinct offices, '
         f'from 0 to {vmax}.</desc>'
@@ -667,10 +683,11 @@ def curve_svg(series, width: int = 900, height: int = 260) -> str:
     label = f"peak {peak_v} &middot; {esc(rows[peak_i].get('day'))}"
     anchor = "end" if px > width * 0.7 else "start"
     dx = -6 if anchor == "end" else 6
-    parts.append(
-        f'<text x="{px+dx:.1f}" y="{py-6:.1f}" text-anchor="{anchor}" '
-        f'font-size="11" fill="var(--ink)">{label}</text>'
-    )
+    if peak_label:              # off, here and in <desc>, when the caller holds a higher count
+        parts.append(
+            f'<text x="{px+dx:.1f}" y="{py-6:.1f}" text-anchor="{anchor}" '
+            f'font-size="11" fill="var(--ink)">{label}</text>'
+        )
     # sampled x-axis date labels (~5 across)
     n_labels = min(5, n)
     seen = set()
@@ -712,6 +729,24 @@ def _window_rows(pdata: dict, anchor_day: str, window_days: int) -> list[dict]:
     end_s = end.isoformat()
     return [r for r in public_phrase_window(pdata)["series"]
             if isinstance(r.get("day"), str) and start <= r["day"] <= end_s]
+
+
+def evidence_over_peak(slug: str, peak, evidence: dict | None = None, *,
+                       parties=config.COMPOSITE_PARTIES, since: str = "") -> dict | None:
+    """{"party", "count", "day"} when the phrase's own source receipts ground more units for one party
+    on one day than ``peak``, the highest count its daily record holds. None when they agree.
+
+    The two are built separately. Where they disagree the receipts are the checked half (each unit was
+    found in the source text), so the record undercounts and a page may not print its peak as one."""
+    source = PHRASE_EVIDENCE if evidence is None else evidence
+    record = ((source or {}).get("phrases") or {}).get(slug)
+    if not isinstance(record, dict) or str(record.get("peak_day") or "") < since:
+        return None
+    counts = record.get("counts") or {}
+    count, party = max((int(counts.get(p) or 0), p) for p in parties)
+    if count <= (peak or 0):
+        return None
+    return {"party": party, "count": count, "day": record.get("peak_day") or ""}
 
 
 def adoption_exemplars(records, anchor_day: str, *, window_days: int = ADOPTION_WINDOW_DAYS,
@@ -791,12 +826,16 @@ def adoption_exemplar_panel(exemplars: dict, depth: int = 0, *,
         label = esc(pick["ngram"])
         if pick["slug"] in slugs_with_pages:
             label = f'<a href="{root}phrases/{esc(pick["slug"])}.html">{label}</a>'
+        over = evidence_over_peak(pick["slug"], pick["peak"], parties=(party,),
+                                  since=str(pick["series"][0].get("day") or ""))
+        peak_text = (f'At least {esc(over["count"])} source units on {esc(over["day"])}.' if over
+                     else f'Peak {esc(pick["peak"])} offices on {esc(pick["peak_day"])}.')
+        curve = curve_svg(pick["series"], width=440, height=190, peak_label=not over)
         columns.append(
             f'<div class="exemplar chartbox" data-party="{esc(party)}">{head}'
             f'<p class="xphrase">{label}</p>'
-            f'<p class="muted"><small>Peak {esc(pick["peak"])} offices on '
-            f'{esc(pick["peak_day"])}.</small></p>'
-            f'<div class="scroll">{curve_svg(pick["series"], width=440, height=190)}</div>'
+            f'<p class="muted"><small>{peak_text}</small></p>'
+            f'<div class="scroll">{curve}</div>'
             f'{_series_legend()}</div>'
         )
     rule = public_strings.ADOPTION_SELECTION_RULE.format(window=window_days, floor=floor)
@@ -972,8 +1011,10 @@ def corrections_index_body(rows: list[dict]) -> str:
         '<a href="feed.xml">Subscribe to the corrections feed.</a></p>'
         f'<ol>{listing}</ol>'
         '<h2>Report a possible error</h2>'
-        '<p>Use the public source repository while the separate corrections mailbox is being '
-        'established. Do not include private personal information. Copy this template:</p>'
+        + (f'<p>Write to <a href="mailto:{esc(config.CONTACT_EMAIL)}">{esc(config.CONTACT_EMAIL)}</a> or '
+           'open an issue in the public source repository. ' if config.CONTACT_EMAIL else
+           '<p>Open an issue in the public source repository. ')
+        + 'Do not include private personal information. Copy this template:</p>'
         f'<pre>{esc(template)}</pre>'
         f'<p><a href="{esc(config.REPO_URL)}/issues/new">Open a correction report</a>.</p>'
     )
@@ -1185,6 +1226,7 @@ def privacy_states(day_data) -> dict:
 REJECTION_CATEGORY_TEXT = {
     "banned-style": "a banned style word",
     "uncounted-number": "a number the code did not compute",
+    "member-count": "a count of members the code did not compute",
     "unbound-quote": "a quote not bound to its claim's receipt",
     "claim-ids": "inconsistent claim identifiers",
     "sentence-mapping": "a quoted sentence that did not map to exactly one claim",
@@ -1373,7 +1415,8 @@ def _safe_http_url(url) -> str:
 def _wayback_url(url: str, date: str | None) -> str:
     """A Wayback Machine capture link for a cited release. Member sites migrate CMSs and delete
     releases, so the live .gov link rots; the Wayback capture (nearest to the ingest date) survives.
-    The full text is ALSO preserved in our immutable data release — this is the reader-facing fallback.
+    No capture is requested or checked here, so the link can miss. The data release holds the upstream
+    mirror's current copy of the text, not the copy that was cited.
     §Session-8 (link rot)."""
     ts = "".join(ch for ch in str(date or "") if ch.isdigit())[:8] or "2"
     return f"https://web.archive.org/web/{ts}/{url}"
@@ -1491,13 +1534,13 @@ def receipts_strip(party: str, talking_points: list, caucus: int | None = None, 
         lis = []
         span_present = urls_present = 0
         for c in cites[:3]:
-            nm = esc(c.get("member"))
+            nm = cited_member_name(c)
             pp, st = c.get("party"), c.get("state")
             suffix = f" ({esc(pp)}-{esc(st)})" if pp and st else (f" ({esc(st)})" if st else "")
             url = _safe_http_url(c.get("url"))
             if url:
                 # source + an archival fallback (Wayback), so a rotted .gov link never dead-ends a
-                # receipt; the full text is also in our immutable data release. §Session-8.
+                # receipt; the quoted words themselves stay in the committed day record. §Session-8.
                 urls_present += 1
                 src = (f'<a href="{esc(url)}" rel="nofollow noopener">source</a> · '
                        f'<a href="{esc(_wayback_url(url, c.get("date")))}" rel="nofollow noopener">archived</a>')
@@ -1583,7 +1626,12 @@ def daily_line_panel(party: str, day_data, caucus: int | None = None) -> str:
     lead = (raw_line or {}).get("measurement_lead") or distill.measurement_lead(
         party, day_data.get("day") or "unknown day", stats.get("statements")
     )
-    state = distill.state_for_line(raw_line, corrected=pstate != "clean")
+    # The stored record is never rewritten, so a line stored with its publication count stated as a
+    # member count is restated here, marked corrected, and says so in the card.
+    composite, unit_restated = distill.restate_legacy_count(
+        ((raw_line or {}).get("structured_output") or {}).get("composite")
+        or (raw_line or {}).get("composite") or "", stats)
+    state = distill.state_for_line(raw_line, corrected=pstate != "clean" or unit_restated)
     if pstate == "withheld" and (wcause or {}).get("cause") == "verifier":
         # S74-15 P4b: a line withheld because its text failed the verifier is in that state, not
         # "corrected" (2026-09-16 R printed "corrected" over a withheld line).
@@ -1619,7 +1667,6 @@ def daily_line_panel(party: str, day_data, caucus: int | None = None) -> str:
             f'<p class="composite muted">No Daily Line was generated for this day. '
             f'The deterministic phrase engine still ran — see the synchronized phrases below.</p></div>'
         )
-    composite = (line.get("structured_output") or {}).get("composite") or line.get("composite") or ""
     flags = []
     flags += _voice_flags(line)
     if line.get("quiet"):
@@ -1636,6 +1683,8 @@ def daily_line_panel(party: str, day_data, caucus: int | None = None) -> str:
     # quoted spans in the receipts are verbatim.
     cnote = ('<p class="cnote">A composite voice, machine-composed from the day&rsquo;s measured '
              'phrases. No member spoke these exact sentences; the quoted spans are verbatim (see receipts).</p>')
+    if unit_restated:
+        cnote = f'<p class="cnote">{esc(public_strings.COUNT_UNIT_CORRECTION_NOTE)}</p>' + cnote
 
     # Zero-cluster honesty (A2): a party with statements but no published talking points has nothing
     # to cite — say so, so the "every talking point is citation-backed" promise is never contradicted
@@ -1817,8 +1866,13 @@ def phrase_search_index() -> list[dict]:
         window = public_phrase_window(d)
         if not window["series"]:
             continue
-        rows.append({"q": ngram, "s": d.get("slug") or p.stem,
-                     "p": _num(window["peak_units"]), "f": window["first_day"]})
+        slug = d.get("slug") or p.stem
+        over = evidence_over_peak(slug, window["peak_units"])
+        row = {"q": ngram, "s": slug, "p": over["count"] if over else _num(window["peak_units"]),
+               "f": window["first_day"]}
+        if over:
+            row["e"] = 1            # p is the receipts' count: a floor, not the record's peak
+        rows.append(row)
     rows.sort(key=lambda r: (-r["p"], r["q"]))
     return rows
 
@@ -1868,7 +1922,8 @@ being absent here means it never cleared that bar &mdash; not that nobody ever s
       a.textContent = r.q;                      // textContent: a phrase is text, never markup
       var meta = document.createElement("div");
       meta.className = "rhead";
-      meta.textContent = "peak " + r.p + " members" + (r.f ? " \\u00B7 first seen " + r.f : "");
+      meta.textContent = (r.e ? "at least " + r.p + " source units in one day" : "peak " + r.p + " members")
+        + (r.f ? " \\u00B7 earliest day in its record " + r.f : "");
       d.appendChild(a); d.appendChild(meta); out.appendChild(d);
     }});
   }}
@@ -1878,7 +1933,6 @@ being absent here means it never cleared that bar &mdash; not that nobody ever s
 </script>"""
 
 
-_BIOGUIDE = re.compile(r"[A-Z]\d{6}")
 _SPEECH_VERB = re.compile(r"(?i)^(said|says|saying|stated|added|noted)$")
 _WORD = re.compile(r"[A-Za-z][A-Za-z0-9.’'\-]*")
 # Words that open a capitalized run without naming a speaker: pronouns, articles, and titles.
@@ -2122,9 +2176,14 @@ def party_columns_table(day_data, slugs_with_pages, depth, caucus) -> str:
                           key=lambda r: (r.get("counts") or {}).get(p, 0), reverse=True)[:10]
         cols.append(_party_column(p, rows, slugs_with_pages, depth, (caucus or {}).get(p)))
     root = "../" * depth
+    # TR-120: the sentence states what the rows carry. Past the roster horizon (or on a day with no
+    # audit) _party_column prints bare counts, and this line used to promise a denominator anyway.
+    carried = all(isinstance((caucus or {}).get(p), int) for p in config.COMPOSITE_PARTIES)
+    basis = ("every count travels with its caucus denominator" if carried
+             else public_strings.NO_DENOMINATOR_CLAUSE)
     return ('<p class="subhead">Each party&rsquo;s own most-synchronized phrases, ranked within the '
-            'party so the larger caucus can&rsquo;t fill the table — every count travels with its '
-            f'caucus denominator.</p><div class="pcols">{"".join(cols)}</div>'
+            'party so the larger caucus can&rsquo;t fill the table — '
+            f'{esc(basis)}.</p><div class="pcols">{"".join(cols)}</div>'
             # S67-6. Two columns side by side invite a reader to compare their row counts, which is
             # a comparison of caucus sizes wearing a coordination costume. The note says where the
             # volume question is actually answered.
@@ -2612,7 +2671,7 @@ def phrase_evidence_body(pdata: dict, evidence: dict | None = None) -> str:
         archived = _wayback_url(receipt["url"], receipt.get("date"))
         rows.append(
             '<div class="receipt"><div class="rhead">'
-            f'{esc(receipt.get("member"))} ({esc(party)}-{esc(state)}) &middot; {esc(receipt.get("date"))} '
+            f'{cited_member_name(receipt)} ({esc(party)}-{esc(state)}) &middot; {esc(receipt.get("date"))} '
             f'&middot; <a href="{esc(receipt["url"])}" rel="nofollow noopener">source</a> '
             f'&middot; <a href="{esc(archived)}" rel="nofollow noopener">archived</a>'
             '</div></div>'
@@ -2620,9 +2679,11 @@ def phrase_evidence_body(pdata: dict, evidence: dict | None = None) -> str:
     return (
         '<h2>Peak-day evidence</h2>'
         f'<p class="subhead">On {esc(day)}, this exact phrase is grounded in {esc(total)} distinct '
-        f'source unit{"" if total == 1 else "s"} (an office or joint-release family). The Peak figure '
-        'above is the largest count for either party; this evidence total counts grounded units across '
-        'both parties on that same day. Showing '
+        f'source unit{"" if total == 1 else "s"} (an office or joint-release family). '
+        + ('' if evidence_over_peak(slug, public_phrase_window(pdata)["peak_units"], source) else
+           'The Peak figure above is the largest count for either party; this evidence total counts '
+           'grounded units across both parties on that same day. ')
+        + 'Showing '
         f'{esc(len(visible))} of {esc(total)} source receipts.{denominator_line}</p>'
         + "".join(rows)
     )
@@ -2632,7 +2693,6 @@ def phrase_page_body(pdata, depth=1, evidence=None):
     ngram = pdata.get("ngram", "")
     fs = pdata.get("first_seen") or {}
     source_fs_date = fs.get("date", "")
-    fs_bio = fs.get("bioguide")
     window = public_phrase_window(pdata)
     fs_date = window["first_day"]
     peak = window["peak_units"]
@@ -2664,15 +2724,15 @@ def phrase_page_body(pdata, depth=1, evidence=None):
                  'Where at least three distinct offices can be grounded, peak-day source receipts appear below.</p>')
 
     parts.append('<div class="chartbox scroll">')
-    parts.append(curve_svg(series))
+    over = evidence_over_peak(pdata.get("slug") or "", peak, evidence)
+    parts.append(curve_svg(series, peak_label=not over))
     parts.append(_series_legend())
     parts.append("</div>")
+    if over:
+        parts.append('<p class="muted"><small>This curve is drawn from a daily record that undercounts at '
+                     'least one day. See the Peak line.</small></p>')
 
     source_first_is_public = bool(source_fs_date and source_fs_date >= config.STAGE1_EPOCH)
-    tie = (fs.get("tie") or []) if source_first_is_public else []
-    tie_html = ""
-    if tie:
-        tie_html = ' <span class="faint">(tied with ' + ", ".join(member_name(b) for b in tie) + ")</span>"
 
     parts.append('<dl class="kv">')
     # 1.3 origination (R2), DARK until FEATURES["authors_vessels"]: SPAN-gated + coordination-floored +
@@ -2689,10 +2749,17 @@ def phrase_page_body(pdata, depth=1, evidence=None):
             '<span class="faint">(first active day in the public window; this derived record does not '
             'identify that day&rsquo;s first carrier)</span></dd>'
         )
+    elif "lane" not in fs and "corpus_start" not in fs:
+        # A record this old does not state which statements its first date was measured against. Of the
+        # 276 such pages live on 2026-12-22, 100 printed a first use later than one in the corpus, so
+        # the date is given for what it is and nobody is named as first.
+        parts.append(
+            f'<dt>Earliest day in this page&rsquo;s record</dt><dd>{esc(fs_date)} <span class="faint">(this '
+            'record does not state where its search of the corpus began, so an earlier use is not ruled '
+            'out and no first office is named)</span></dd>'
+        )
     elif config.feature_on("authors_vessels"):
         parts.append(f"<dt>First recorded in our corpus</dt><dd>{_origination_line(pdata)}</dd>")
-    elif "lane" not in fs and "corpus_start" not in fs:
-        parts.append(f"<dt>First recorded in our corpus</dt><dd>{esc(fs_date)} by {member_name(fs_bio)}{tie_html}</dd>")
     else:
         observed = surges.first_observed(pdata, default_corpus_start=config.STAGE1_EPOCH)
         observed_ties = observed.get("ties") or []
@@ -2707,7 +2774,14 @@ def phrase_page_body(pdata, depth=1, evidence=None):
             f'corpus begins {esc(observed["corpus_start"])}; precision: {esc(observed["precision"])}'
             f'{who}</dd>'
         )
-    if peak is not None:
+    if over:
+        parts.append(
+            f'<dt>Peak</dt><dd>At least {esc(over["count"])} {esc(distill._PARTY_FULL[over["party"]])} source units on '
+            f'{esc(over["day"])}, counted from the source receipts. <span class="faint">This page&rsquo;s '
+            f'daily record holds no more than {esc(peak)} for any day, so it undercounts and its own peak '
+            'is not given.</span></dd>'
+        )
+    elif peak is not None:
         peak_data = _load_json(DERIVED / "days" / f"{peak_day}.json") if peak_day else None
         peak_has_page = isinstance(peak_data, dict) and (
             has_daily_lines(peak_data) or bool(peak_data.get("top_synchronized")))
@@ -2724,8 +2798,8 @@ def phrase_page_body(pdata, depth=1, evidence=None):
     parts.append(phrase_evidence_body(pdata, evidence=evidence))
 
     parts.append(
-        f'<p class="muted"><small>Public Stage-1 phrase statistics begin {esc(config.STAGE1_EPOCH)}. '
-        'Coverage for the same window is shown on the '
+        f'<p class="muted"><small>Public Stage-1 phrase statistics begin {esc(config.STAGE1_EPOCH)}; the '
+        'corpus holds a few statements dated before that. Statement counts by year are on the '
         f'<a href="../methodology.html">Methodology</a> page. (The full-history &ldquo;Alexandria&rdquo; '
         "backfill to 2001 is staged for a later phase.)</small></p>"
     )
@@ -2871,7 +2945,7 @@ def methodology_body():
     # empty in production, which is the good outcome for symmetry.
     parts.append(f"<p><strong>{public_strings.LANE_TWO_POPULATION_NOTE}</strong></p>")
     parts.append(
-        f"<p><strong>Public phrase window.</strong> Stage-1 phrase statistics and coverage begin "
+        f"<p><strong>Public phrase window.</strong> Stage-1 phrase statistics begin "
         f"<strong>{esc(config.STAGE1_EPOCH)}</strong>. Earlier retained observations remain out of the public "
         "phrase views until the Archive and its lane disclosures are released.</p>"
     )
@@ -2939,23 +3013,24 @@ def methodology_body():
         parts.append('<dl class="kv">')
         for k in ("P1", "P2", "P3"):
             if psha.get(k):
-                parts.append(f'<dt>{esc(k)} prompt sha</dt><dd class="sha">{esc(psha.get(k))}</dd>')
+                unused = k == "P1" and not extract.MODEL_EXTRACTION_IN_USE
+                parts.append(f'<dt>{esc(k)} prompt sha{" (not in use)" if unused else ""}</dt><dd class="sha">{esc(psha.get(k))}</dd>')
         if tsha:
             parts.append(f'<dt>thresholds sha</dt><dd class="sha">{esc(tsha)}</dd>')
         parts.append(f'<dt>Lane-1 only</dt><dd>{esc(sym.get("lane1_only"))}</dd>')
         parts.append(f'<dt>Degraded</dt><dd>{esc(sym.get("degraded"))}</dd>')
         parts.append("</dl>")
         # Model-voice spend, made public (radical-transparency + a live budget monitor). The composite
-        # voice is a Sonnet call bounded by a $9 code ceiling and the $10 Console cap; on days it is the
-        # deterministic template instead, spend is $0.
+        # voice is a Sonnet call bounded by a $9 code ceiling and the $10 Console cap. A deterministic line
+        # is not proof of $0: a rejected model text was still billed (34 such days to 2026-12-20).
         _month = str(sym.get("day", ""))[:7]
         _cost = _load_json(DERIVED / "cost" / f"{_month}.json") if _month else None
         if isinstance(_cost, dict) and _cost.get("total_usd") is not None:
             parts.append(
                 f'<p class="muted" style="margin-top:12px"><small>Model-voice spend this month '
                 f'({esc(_month)}): <strong>${esc(format(float(_cost["total_usd"]), ".4f"))}</strong> — '
-                f'the composite is a Sonnet call bounded by a $9 code ceiling and a $10 hard cap; on '
-                f'deterministic-template days it is $0.</small></p>'
+                f'the composite is a Sonnet call bounded by a $9 code ceiling and a $10 hard cap. '
+                f'{esc(public_strings.VOICE_COST_NOTE)}</small></p>'
             )
     else:
         parts.append('<p class="muted">No symmetry audit is available yet.</p>')
@@ -2964,7 +3039,8 @@ def methodology_body():
     if coverage:
         parts.append("<h3>Corpus coverage by year</h3>")
         parts.append(
-            f'<p class="subhead">Per-year Lane-1 statement counts in the public phrase window beginning '
+            f'<p class="subhead">Every Lane-1 statement held, by year of publication. The counts cover whole '
+            f'years, so they include the few statements dated before the public phrase window begins on '
             f'{esc(config.STAGE1_EPOCH)}. Cross-era claims remain gated on coverage.</p>'
         )
         years = sorted(y for y in coverage.keys() if str(y) >= config.STAGE1_EPOCH[:4])
@@ -2981,9 +3057,12 @@ def methodology_body():
         parts.append('<div class="scroll"><table>' + f"<thead>{head}</thead><tbody>{''.join(body)}</tbody></table></div>")
 
     # (c) live prompt text, verbatim
-    parts.append("<h2>Live prompt text</h2>")
+    parts.append("<h2>Prompt text</h2>")
+    p1_in_use = extract.MODEL_EXTRACTION_IN_USE
     parts.append(
-        "<p>These are the exact prompts running in the pipeline, versioned and public. The distiller can only "
+        f"<p>{esc(public_strings.PROMPTS_IN_USE_NOTE)} "
+        f"{esc(public_strings.P1_IN_USE_NOTE if p1_in_use else public_strings.P1_NOT_IN_USE_NOTE)} "
+        "The distiller can only "
         "build from code-computed talking-point clusters and code-computed numbers; it cannot introduce a topic, "
         "claim, or number that the deterministic engine did not measure.</p>"
     )
@@ -2992,7 +3071,7 @@ def methodology_body():
     # re-hashes the displayed prompt gets the published value. Never hardcode versions here. §S7 (#8).
     from pipeline import llm as _llm
     prompt_files = [
-        ("P1 — fragment extraction", _llm._PROMPT_FILES["P1"]),
+        ("P1: fragment extraction" + ("" if p1_in_use else " (not in use)"), _llm._PROMPT_FILES["P1"]),
         ("P2 — Daily Line", _llm._PROMPT_FILES["P2"]),
         ("P3 — quiet day", _llm._PROMPT_FILES["P3"]),
     ]
@@ -3054,9 +3133,8 @@ def methodology_body():
     parts.append(
         f"<p>{esc(public_strings.CITATION_PROMISE)} "
         "If a distilled line ever misquotes or miscounts, it is an instrument defect. Corrections are "
-        "logged against the affected day and the raw ingested data — stored immutably and date-stamped — is retained "
-        "so any figure on this site can be independently recomputed. Every correction is a dated public entry below, "
-        "never a silent edit; the corrections rate is itself a published number.</p>"
+        "logged against the affected day, and that day's published record is kept as it was. Every correction "
+        "is a dated public entry below, never a silent edit, and the number of corrections is published here.</p>"
     )
     n_corr = len(CORRECTIONS)
     if not n_corr:
@@ -3084,18 +3162,19 @@ def methodology_body():
     parts.append("<h2>Data</h2>")
     parts.append(
         f"<p>The derived JSON that powers this site is committed to the project's "
-        f"<a href='{esc(config.REPO_URL)}'>public source repository</a>; raw ingested statements and the full phrase "
-        f"ledger are published as immutable, date-stamped "
-        f"<a href='{esc(config.REPO_URL)}/releases/tag/data-latest'>release assets</a> so the entire time-series is "
-        "rebuildable from source. The pipeline is deterministic: same inputs, same outputs.</p>"
+        f"<a href='{esc(config.REPO_URL)}'>public source repository</a>. "
+        f"{esc(public_strings.ROLLING_RELEASE_NOTE)} "
+        f"<a href='{esc(config.REPO_URL)}/releases/tag/data-latest'>Open the data release.</a></p>"
     )
+    parts.append(f"<p>{esc(public_strings.WITHOUT_SALT_NOTE)}</p>")
     parts.append(
         "<p><strong>Source links and the archive.</strong> Each receipt links to the member's own .gov release "
-        "and, alongside it, to a Wayback Machine capture. Member sites migrate and delete, so a live link can rot "
-        "over time — but the exact text we quoted is preserved verbatim in the immutable data release above — "
-        "verbatim except for privacy-floor redactions, each labeled in place — so a "
-        "dead source link never means lost evidence. A release that is <em>deleted after we cited it</em> is not a "
-        "gap in our record; it is a finding, and surfacing those is a planned feature.</p>"
+        "and, alongside it, to the Wayback Machine at the release's date. OnScript does not ask the Wayback "
+        "Machine to capture a page, so a capture may not exist. Member sites migrate and delete, so a live link "
+        "can stop working. The words quoted on a day page are kept in that day's record in the source "
+        "repository. The full text of a release is held only in "
+        "the rolling data release above, which follows the upstream mirror, so a release changed or withdrawn "
+        "after it was cited may no longer be there as it was.</p>"
     )
 
     # The Concordance (1.4 / R4) — described here only once released, so the Methodology never
@@ -3138,6 +3217,48 @@ def methodology_body():
             "the topic, and each is a descriptive overlap, not a claim about motive.</p>")
 
     return "".join(parts)
+
+
+VOICE_SHARE_WINDOW_DAYS = 30
+
+
+def voice_share(days) -> dict:
+    """Whose text each party line on the day pages is, counted from the day records through the same
+    render-time corrections the pages apply:
+    {"through", "lines", "model", "withheld", "recent_days", "recent_lines", "recent_model"}."""
+    counted = []
+    for day, data in days:
+        if not has_daily_lines(data):
+            continue
+        shown = []
+        for party in config.COMPOSITE_PARTIES:
+            if not isinstance((data.get("daily_lines") or {}).get(party), dict):
+                continue
+            line, _tps, state = privacy_correct_line(party, data)
+            withheld = (state == "withheld" or not isinstance(line, dict)
+                        or distill.state_for_line(line) == "withheld_verifier_failure")
+            shown.append("withheld" if withheld else
+                         "model" if line.get("generator") in PRODUCTION_GENERATORS else "template")
+        counted.append((day, shown))
+    lines = [kind for _day, shown in counted for kind in shown]
+    recent = [kind for _day, shown in counted[-VOICE_SHARE_WINDOW_DAYS:] for kind in shown]
+    return {
+        "through": counted[-1][0] if counted else None,
+        "lines": len(lines), "model": lines.count("model"), "withheld": lines.count("withheld"),
+        "recent_days": len(counted[-VOICE_SHARE_WINDOW_DAYS:]),
+        "recent_lines": len(recent), "recent_model": recent.count("model"),
+    }
+
+
+def _voice_share_sentence(share: dict) -> str:
+    if not share["lines"]:
+        return ""
+    template = share["lines"] - share["model"] - share["withheld"]
+    return (f'Of the {share["lines"]} party lines on the day pages through {esc(share["through"])}, '
+            f'{share["model"]} ({round(100 * share["model"] / share["lines"])}%) are a language model&rsquo;s '
+            f'text, {template} are a fixed template&rsquo;s, and {share["withheld"]} are withheld. In the '
+            f'latest {share["recent_days"]} published days, {share["recent_model"]} of '
+            f'{share["recent_lines"]} are the model&rsquo;s. ')
 
 
 def about_body():
@@ -3215,7 +3336,9 @@ def about_body():
         "</ul>"
     )
     parts.append(
-        f"<p>The composite accounts post daily threads labeled {esc(public_strings.POST_MEASUREMENT_LABEL)}. "
+        f"<p>The composite accounts post threads about published days, labeled "
+        f"{esc(public_strings.POST_MEASUREMENT_LABEL)}. A day can go without a thread; the "
+        "<a href='posts.html'>post archive</a> lists what was posted. "
         "They follow only the other OnScript accounts and never like or repost; their bios point here for "
         "disclosure.</p>"
     )
@@ -3230,12 +3353,15 @@ def about_body():
     parts.append(
         f"<p>The <a href='{esc(config.REPO_URL)}'>source repository</a> and the rolling "
         f"<a href='{esc(config.REPO_URL)}/releases/tag/data-latest'>data release</a> are public so the "
-        "instrument can be inspected and rebuilt independently.</p>"
+        f"instrument can be inspected. {esc(public_strings.WITHOUT_SALT_NOTE)}</p>"
     )
     parts.append(
-        '<div class="banner">Honest disclosure: the composite voice is live, but on rare degraded days a line may '
-        "use a <strong>deterministic fallback</strong>. Whenever that happens the day's page is plainly labeled; "
-        "the numbers, quotes, and receipts under every line are always real and verified.</div>"
+        '<div class="banner">Disclosure: the composite voice does not write every line. '
+        f"{_voice_share_sentence(voice_share(all_day_files()))}"
+        "The template is a <strong>deterministic fallback</strong> that code fills with the day's counts and "
+        "quotes. It is used when no phrase qualifies, when the model is not called, when the model's text fails "
+        "a publication check, and when a stored line no longer meets a current rule. Each day's page is plainly labeled with which one "
+        "wrote each line, and the same checks apply to both.</div>"
     )
     return "".join(parts)
 
@@ -3285,6 +3411,10 @@ def _bsky_web_url(uri):
     return None
 
 
+# As posted, on the day ("Today 96 of us released statements") or later ("On <date> 96 of us ...").
+_POSTED_COUNT_UNIT = re.compile(r"\b\d+ of us released statements\b")
+
+
 def posts_log_body(threads) -> str:
     parts = ["<h1>Posted threads &mdash; signed archive</h1>"]
     parts.append(
@@ -3306,6 +3436,8 @@ def posts_log_body(threads) -> str:
         if status == "authenticated":
             badge = ' &middot; <strong>authenticated</strong>'
             body = "".join(f'<div class="quote">{esc(p)}</div>' for p in (t.get("thread") or []))
+            if _POSTED_COUNT_UNIT.search(" ".join(str(p) for p in (t.get("thread") or []))):
+                body += f'<p class="muted"><small>{esc(public_strings.POSTED_COUNT_UNIT_NOTE)}</small></p>'
         elif status == "partial":
             badge = ' &middot; <strong>partial</strong>'
             body = ('<p class="muted"><small>The root is live, but this manifest does not prove that the '
@@ -3952,11 +4084,21 @@ def status_body(model: dict) -> str:
     parts.append(f'<p><strong>Overall status:</strong> {esc(model.get("overall_status") or "unknown")}'
                  f'{esc(unknown_note)}</p>')
     streaks = model.get("streaks") or {}
+    published, on_time = streaks.get("publication") or {}, streaks.get("publication_on_time") or {}
+    caught_up = published.get("caught_up_days")
+    late = (f', {esc(caught_up)} of them assembled afterwards in a catch-up' if caught_up else "")
     parts.append(
-        f'<p><strong>Publication streak:</strong> {esc((streaks.get("publication") or {}).get("value"))} days. '
+        f'<p><strong>Days in a row with a published record:</strong> {esc(published.get("value"))}{late}. '
+        f'<strong>Days in a row published on time:</strong> {esc(on_time.get("value"))}. '
         f'<strong>Clean-run streak:</strong> {esc((streaks.get("clean_run") or {}).get("value"))} days. '
         f'<strong>Posting state:</strong> {esc(model.get("posting_state") or "unknown")}.</p>'
     )
+    if on_time:
+        parts.append(
+            f'<p class="faint">On time means assembled within {esc(on_time.get("on_time_max_days"))} days of '
+            f'the day measured, and not on one date together with '
+            f'{esc((on_time.get("catch_up_batch_days") or 0) - 1)} or more other days.</p>'
+        )
     parts.append(
         '<p class="subhead">Each operational value below names the manifest fields that supply it. '
         'An unavailable value is unknown, never green.</p>'
@@ -4249,10 +4391,20 @@ def build_site():
         )
         written.append("awards.html")
 
+    # ---- alarm.html (docs/40): dark until FEATURES["event_alarm"], and absent from the output while dark ----
+    if config.feature_on("event_alarm"):
+        (OUT / alarm_page.PATH).write_text(
+            page("OnScript · Event alarm",
+                 alarm_page.body(_load_json(alarm_page.RECORD_PATH), _load_json(DERIVED / "alarm" / "log.json") or {}),
+                 depth=0, description="What the event alarm measures, how it did on past events, and when it sounded.",
+                 path=alarm_page.PATH),
+            encoding="utf-8")
+        written.append(alarm_page.PATH)
+
     # ---- methodology.html ----
     (OUT / "methodology.html").write_text(
         page("OnScript · Methodology", methodology_body(), depth=0,
-             description="The two-lane model, the nightly symmetry audit, and the live prompt text.",
+             description="The two-lane model, the nightly symmetry audit, and the prompt text.",
              path="methodology.html"),
         encoding="utf-8",
     )
@@ -4382,6 +4534,7 @@ def build_site():
     # ---- manifest-backed status and versioned machine exports ----
     manifest_inputs, assemble_history = status_exports.load_manifest_inputs(DERIVED / "manifest")
     status_model = status_exports.build_status(manifest_inputs, assemble_history, CORRECTIONS)
+    degraded_days = status_exports.degraded_by_day(assemble_history)
     (OUT / "status").mkdir(parents=True, exist_ok=True)
     (OUT / "status" / "index.html").write_text(
         page("OnScript · Instrument status", status_body(status_model), depth=1,
@@ -4398,20 +4551,21 @@ def build_site():
     # so every export inherits the same identity as that day record (docs/36 Y1).
     cycle_fingerprint = days[-1][1].get("instrument_fingerprint") if days else None
     for relative, content in status_exports.static_exports(
-            status_model, days, safe_top, cycle_fingerprint).items():
+            status_model, days, safe_top, cycle_fingerprint, degraded=degraded_days).items():
         target = OUT / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
     (OUT / "api").mkdir(parents=True, exist_ok=True)
     (OUT / "api" / "index.html").write_text(
         page("OnScript · Data and API", status_exports.api_documentation(), depth=1,
-             description="Downloadable JSON and CSV exports of every published OnScript measurement.",
+             description="JSON and CSV exports of OnScript days, phrases, corrections, and status.",
              path="api/index.html"),
         encoding="utf-8",
     )
     written.append("api/index.html")
     for relative, content in status_exports.experimental_exports(
-            status_model, days, safe_top, CORRECTIONS, cycle_fingerprint).items():
+            status_model, days, safe_top, CORRECTIONS, cycle_fingerprint,
+            degraded=degraded_days).items():
         target = OUT / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
@@ -4419,7 +4573,11 @@ def build_site():
     watchlists = _load_json(config.REPO_ROOT / "pipeline" / "watchlists.json") or {}
     (OUT / "alerts").mkdir(parents=True, exist_ok=True)
     (OUT / "alerts" / "feed.xml").write_text(
-        status_exports.watchlist_atom(days, watchlists.get("phrases") or []), encoding="utf-8"
+        status_exports.watchlist_atom(
+            days, watchlists.get("phrases") or [],
+            alarm=(_load_json(DERIVED / "alarm" / "log.json") or {}, _load_json(alarm_page.RECORD_PATH))
+            if config.feature_on("event_alarm") else None),
+        encoding="utf-8"
     )
 
     # ---- static-host fallback ----

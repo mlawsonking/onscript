@@ -64,8 +64,10 @@ def test_refresh_corrects_chamber_from_the_term_data_and_seats_the_missing_three
     seated = set()
     for party in config.ALL_PARTIES:
         seated |= set(denominators.eligible_offices("2026-07-26", party, roster_table=table))
-    wrong = [b for b in seated if merged[b]["chamber"] !=
-             denominators.active_interval(table["offices"][b], "2026-07-26")["chamber"].lower()]
+    # The cache carries the chamber of the latest term (roster._term_entries), so a member who has
+    # changed chamber since (H001082 Hern, House to Senate 2026-11-30) is compared with that (TR-120).
+    latest = {b: max(table["offices"][b]["intervals"], key=lambda iv: iv["start"]) for b in seated}
+    wrong = [b for b in seated if merged[b]["chamber"] != latest[b]["chamber"].lower()]
     assert not wrong, wrong[:5]
     senators = [b for b in seated if denominators.active_interval(
         table["offices"][b], "2026-07-26")["chamber"] == "Senate"]

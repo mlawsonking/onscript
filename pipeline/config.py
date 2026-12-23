@@ -15,7 +15,7 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA = REPO_ROOT / "data"
-RAW = DATA / "raw"               # immutable mirror of upstream (Release asset)
+RAW = DATA / "raw"               # upstream's month files as of the last collect (Release asset)
 STATE = DATA / "state"           # phrase ledger + first-appearance (Release asset)
 DERIVED = DATA / "derived"       # small JSON the site reads (committed)
 RELEASES = DATA / "releases"     # staging dir for what gets uploaded to Release assets
@@ -256,6 +256,9 @@ FEATURES = {
     # path is derived in committed code, so anyone reading this public repository can compute it.
     # Off by default, and meant to be turned off again when the pass is finished.
     "annotation_packet": False,
+    # The event alarm (docs/40): the log, the feed entries and the page of its measured record. The private
+    # notice has its own switch, alarm_notice_enabled(), so Michael can run it for himself first.
+    "event_alarm": False,
 }
 
 
@@ -273,6 +276,14 @@ def feature_on(name: str) -> bool:
 # ---------------------------------------------------------------------------
 def posting_enabled() -> bool:
     return env("POSTING_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+# ---------------------------------------------------------------------------
+# EVENT_ALARM_NOTICE: the private leg of the event alarm (docs/40). A GitHub Actions repo VARIABLE, default OFF,
+# the same pattern as POSTING_ENABLED. When on, Michael gets one ntfy notice per alarm and nothing public changes.
+# ---------------------------------------------------------------------------
+def alarm_notice_enabled() -> bool:
+    return env("EVENT_ALARM_NOTICE", "").strip().lower() in ("1", "true", "yes", "on")
 
 
 # ---------------------------------------------------------------------------
@@ -320,7 +331,10 @@ NULL_SERVICE_VOLUME_RATIO = 0.4
 # and Friday a day late. It is a travel day, not an upstream failure, and closure is still required.
 HOLIDAY_THANKSGIVING_LEAD_DAYS = 1       # the Wednesday before
 HOLIDAY_THANKSGIVING_DAYS = 4            # Thanksgiving Thursday through the following Sunday
-HOLIDAY_YEAR_END = ("12-24", "01-02")    # December 24 through January 2, both inclusive
+# 2026-12-22: the window opens December 23 for the same reason as the Wednesday before Thanksgiving
+# (R-74.12): a travel day, measured against ordinary weekdays, would be held and then published as
+# degraded. Closure is still required.
+HOLIDAY_YEAR_END = ("12-23", "01-02")    # December 23 through January 2, both inclusive
 
 
 def null_service_note_enabled() -> bool:

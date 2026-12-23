@@ -39,8 +39,8 @@ def _sweep_unwritten_days(statements, ledger, discipline, *, focus_day: str, pro
     that heals on the next run instead of a thing that becomes permanent.
 
     That is also the transition path this change owes its own damage (docs/37 rule 4). Nothing here
-    is a migration script or an operator step. The raw mirror is immutable and holds the statements,
-    so the first run after deploy simply finds 2026-09-08 unwritten, sees that it holds data, and
+    is a migration script or an operator step. The raw mirror still holds the statements, so
+    the first run after deploy simply finds 2026-09-08 unwritten, sees that it holds data, and
     writes it.
 
     FOUR GUARDS, each of which is a way this could destroy something instead of repairing it:
@@ -140,8 +140,8 @@ def run(records, *, run_id: str, focus_day: str | None = None,
         product_day: str | None = None) -> dict:
     generated_at = generated_at or util.now_utc_iso()
     rmap = roster.load()
-    # The corpus is append-only, so a statement proven to contain no admitted form stays proven
-    # until the instrument moves. Active for the whole run: every _doc_ngrams caller downstream of
+    # The cache is keyed on the statement's text, so a text proven to contain no admitted form stays
+    # proven until the instrument moves. Active for the whole run: every _doc_ngrams caller downstream of
     # the engine walks the same texts. Nothing is served that was not computed under this exact
     # form list, salt and entity version (the key commits to all three).
     print(f"[scan-cache] {privacy.activate_scan_cache()}")
@@ -229,6 +229,18 @@ def run(records, *, run_id: str, focus_day: str | None = None,
         sweep = {"error": str(e)}
         print(f"[sweep] skipped (skip-and-log): {e}")
 
+    # The event alarm (docs/40). Same streak safety belt, and the message names no word: this log is public, and
+    # the alarm may be private. The scan statistics are read first, so the public manifest cannot hint at one.
+    span_scan, alarm_state = privacy.span_stats(), None
+    try:
+        from . import alarm_daily
+        if alarm_daily.on():
+            alarm_state = alarm_daily.run(
+                statements, product_day=product_day,
+                previous=util.read_json(config.DERIVED / "manifest" / "latest.json", None))
+    except Exception as e:  # pragma: no cover - streak safety belt, exercised only on a real defect
+        print(f"[alarm] skipped (skip-and-log): {type(e).__name__}")
+
     per_party = {}
     for p in config.ALL_PARTIES:
         stmts = [s for s in statements if (s.get("member") or {}).get("party") == p]
@@ -262,9 +274,11 @@ def run(records, *, run_id: str, focus_day: str | None = None,
         # hash in rebuild.py because they carry run-local values, so run-local seconds are at home
         # here and nowhere else: this must never reach an artifact under a reproducibility claim.
         "stage_timings_s": util.stage_timings(),
-        "span_scan": privacy.span_stats(),
+        "span_scan": span_scan,
         "instrument_fingerprint": instrument_fingerprint.build(),
     }
+    if alarm_state:
+        manifest["event_alarm"] = alarm_state
     util.write_json(config.DERIVED / "manifest" / f"{run_id}.json", manifest)
     util.write_json(config.DERIVED / "manifest" / "latest.json", manifest)
 
