@@ -6,6 +6,11 @@ the module from its committed location so they exercise the file the hook wiring
 in .claude/settings.json actually runs, never a copy.
 """
 import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -18,8 +23,13 @@ SUMMER = date(2026, 7, 29)
 FROZEN = date(2026, 10, 20)
 
 
-def _bash(cmd, today=SUMMER):
-    return guard.decide("Bash", {"command": cmd}, today=today)
+def _bash(cmd, today=SUMMER, platform=None, cwd=""):
+    return guard.decide("Bash", {"command": cmd}, today=today, platform=platform, cwd=cwd)
+
+
+def _verdict(cmd, **kw):
+    decision = _bash(cmd, **kw)
+    return decision[0] if decision else None
 
 
 def _edit(path, today=SUMMER):
@@ -36,10 +46,17 @@ def test_git_add_explicit_paths_pass():
     assert _bash("git add docs/26-SESSION-HISTORY.md CLAUDE.md") is None
 
 
-def test_bare_python_is_denied_and_miniconda_passes():
-    assert _bash("python tests/run_tests.py")[0] == "deny"
-    assert _bash("cd tests && python run_tests.py")[0] == "deny"
-    assert _bash("C:/ProgramData/miniconda3/python.exe tests/run_tests.py") is None
+def test_bare_python_is_denied_on_windows_and_miniconda_passes():
+    assert _verdict("python tests/run_tests.py", platform="win32") == "deny"
+    assert _verdict("cd tests && python run_tests.py", platform="win32") == "deny"
+    assert _verdict("C:/ProgramData/miniconda3/python.exe tests/run_tests.py", platform="win32") is None
+
+
+def test_bare_python_is_the_interpreter_everywhere_else():
+    """The stub is a fact about one Windows machine. Refusing python3 in a cloud session would
+    leave that session with no interpreter at all."""
+    assert _verdict("python3 tests/run_tests.py", platform="linux") is None
+    assert _verdict("python tests/run_tests.py", platform="darwin") is None
 
 
 def test_git_push_asks_and_force_push_is_denied():
@@ -96,3 +113,145 @@ def test_freeze_window_boundaries():
 def test_unknown_tools_and_empty_input_fail_open():
     assert guard.decide("WebFetch", {"url": "https://example.com"}) is None
     assert guard.decide("Bash", {}) is None
+
+
+# --- the forms that used to pass without a word ------------------------------------------------
+
+def test_every_spelling_of_a_force_push_is_denied():
+    for cmd in ("git push origin +main", "git push -fu origin main", "git push --mirror origin",
+                "git -C . push --force origin main", "git -c push.default=current push -f",
+                "FOO=1 git push --force", "/usr/bin/git push --force", "env X=1 git push --force",
+                "bash -c 'git push --force origin main'", "(git push --force origin main)",
+                "echo $(git push --force origin main)", "if true; then git push --force; fi",
+                "timeout 60 git push --force", "'git' push --force", "git pu\\sh --force",
+                "bash <<'EOF'\ngit push --force\nEOF"):
+        assert _verdict(cmd) == "deny", cmd
+
+
+def test_every_spelling_of_add_all_is_denied():
+    for cmd in ("git -C . add -A", "git add -Av", "git add ./", "git add :/", "git add '*'",
+                "git stage --all", 'git add "."'):
+        assert _verdict(cmd) == "deny", cmd
+
+
+def test_release_acts_ask_however_they_are_spelled():
+    for cmd in ("git -C /repo push origin main", "sudo git push", "git -c alias.p=push p",
+                "git config alias.p push", "echo origin | xargs git push", "gh pr merge 3 --merge",
+                "gh -R o/r workflow run assemble.yml", "gh workflow disable watchdog.yml",
+                "gh variable set POSTING_ENABLED --body false", "gh secret set PRIVACY_SALT",
+                "gh release upload data-latest state.tar.gz --clobber",
+                "gh api -X PATCH repos/o/r/actions/variables/POSTING_ENABLED -f value=true",
+                "gh api -X PUT repos/o/r/contents/pipeline/config.py -f content=x",
+                "gh api -X DELETE repos/o/r/releases/assets/1", "gh repo edit --visibility private",
+                "curl -X POST https://api.github.com/repos/o/r/actions/workflows/1/dispatches -d '{}'",
+                "npx -y vercel@latest deploy", "git commit -am x", "git -C . add site/public",
+                "cd site && git add public",
+                "python3 -c \"import subprocess; subprocess.run(['git','push'])\""):
+        assert _verdict(cmd, platform="linux") == "ask", cmd
+
+
+def test_a_forced_ref_update_through_the_api_is_a_force_push():
+    assert _verdict("gh api --method=PATCH repos/o/r/git/refs/heads/main -F force=true") == "deny"
+
+
+def test_the_freeze_covers_the_api_routes_too():
+    for cmd in ("gh -R o/r workflow run assemble.yml", "env gh variable set X",
+                "gh api -X POST repos/o/r/actions/workflows/1/dispatches",
+                "gh api -X PATCH repos/o/r/actions/variables/POSTING_ENABLED -f value=true",
+                "sed -i s/a/b/ .github/workflows/post.yml", "echo x > pipeline/prompts/p2.txt"):
+        assert _verdict(cmd, today=FROZEN) == "deny", cmd
+
+
+def test_a_shell_write_to_a_guarded_file_asks_like_an_edit_does():
+    for cmd in ("sed -i 's/True/False/' pipeline/config.py", "echo x >>pipeline/config.py",
+                "cat x | tee pipeline/config.py", "cp /tmp/config.py pipeline/",
+                "mv /tmp/p.txt pipeline/prompts/p2.txt", "cd pipeline && sed -i s/a/b/ config.py",
+                "cat > pipeline/prompts/p2.txt <<'EOF'\nhi; there\nEOF", "rm -rf site/public",
+                "python3 -c \"open('pipeline/config.py','w').write('x')\"",
+                "python3 - <<'EOF'\nfrom pathlib import Path\nPath('pipeline/config.py').write_text('x')\nEOF",
+                "git checkout origin/x -- pipeline/config.py", "sed -i s/a/b/ pipeline/conf*.py",
+                "sed -i s/deny/allow/ .claude/settings.json"):
+        assert _verdict(cmd, platform="linux") == "ask", cmd
+    assert _verdict("sed -i s/a/b/ config.py", cwd="/work/onscript/pipeline") == "ask"
+    assert guard.decide("PowerShell", {"command": "Set-Content -Path pipeline\\config.py -Value x"},
+                        today=SUMMER)[0] == "ask"
+
+
+def test_edit_paths_are_normalized_and_the_guard_guards_itself():
+    assert _edit("pipeline/x/../config.py")[0] == "ask"
+    assert _edit(".claude/hooks/governance_guard.py")[0] == "ask"
+    assert _edit(".claude/settings.json")[0] == "ask"
+
+
+def test_reading_and_ordinary_prose_stay_quiet():
+    """A guard that cries at a commit message is a guard somebody turns off."""
+    for cmd in ("git commit -m 'docs: why; git push --force is refused' docs/26-SESSION-HISTORY.md",
+                'git commit -m "note\n\ngit push later" docs/x.md', "grep -rn 'git push' docs",
+                "echo 'git push --force'", "cat <<'EOF' > /tmp/note\ngit push --force\nEOF",
+                "cat pipeline/config.py", "sed -n 1,20p pipeline/config.py",
+                "cp pipeline/config.py /tmp/x.py", "grep x pipeline/config.py > /tmp/out",
+                "python3 -c \"print(open('pipeline/config.py').read())\"",
+                "gh run list --limit 5", "gh api repos/o/r/actions/runs", "gh variable list",
+                "gh release download data-latest", "git restore site/public",
+                "ls site/public 2>&1 | head", "git push --help",
+                "gh api graphql -f query='query { viewer { login } }'"):
+        assert _verdict(cmd, platform="linux") is None, cmd
+
+
+def test_malformed_commands_never_crash_the_reader():
+    for cmd in ("'", '"', "$(", "`", "((((", "<<", "cat <<EOF", ">", "a > ", "&>", "\\", "{", "}",
+                "$(" * 40, "git", "gh", "gh api", "git -C", "bash -c", "env", "xargs", "npx", ";;&&||"):
+        _bash(cmd)
+        guard.decide("PowerShell", {"command": cmd}, today=SUMMER)
+
+
+# --- the wiring, run the way Claude Code runs it -----------------------------------------------
+
+_SETTINGS = _GUARD.parent.parent / "settings.json"
+
+
+def _wired_hook():
+    hooks = json.loads(_SETTINGS.read_text(encoding="utf-8"))["hooks"]["PreToolUse"]
+    assert len(hooks) == 1 and len(hooks[0]["hooks"]) == 1
+    return hooks[0], hooks[0]["hooks"][0]
+
+
+def _run_wired(stdin, *, project=None, path=None):
+    """Return the hook's decision, or None. Skips (returns "skip") where no sh is available."""
+    shell = shutil.which("sh")
+    if not shell:
+        return "skip"
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(project or _GUARD.parents[2]))
+    if path is not None:
+        env["PATH"] = path
+    done = subprocess.run([shell, "-c", _wired_hook()[1]["command"]], input=stdin, env=env,
+                          capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert done.returncode == 0, done.stderr      # any other code is "run the tool anyway"
+    return json.loads(done.stdout)["hookSpecificOutput"]["permissionDecision"] if done.stdout else None
+
+
+def test_the_wired_command_starts_the_guard_on_this_machine():
+    """The regression this exists for: the wiring named C:/ProgramData/miniconda3/python.exe and
+    nothing else, so on Linux the hook died with 127 and every call ran unguarded."""
+    def call(command):
+        return _run_wired(json.dumps({"tool_name": "Bash", "tool_input": {"command": command}}))
+    assert call("git push --force origin main") in ("deny", "skip")
+    assert call("git status") in (None, "skip")
+
+
+def test_the_wiring_covers_every_tool_the_guard_reads():
+    matcher = set(_wired_hook()[0]["matcher"].split("|"))
+    assert matcher == guard.COMMAND_TOOLS | guard.EDIT_TOOLS
+
+
+def test_a_guard_that_cannot_run_asks_instead_of_passing():
+    payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": "git status"}})
+    assert _run_wired("not json") in ("ask", "skip")
+    with tempfile.TemporaryDirectory() as empty:
+        assert _run_wired(payload, project=empty) in ("ask", "skip")      # the script is missing
+        if os.name != "nt":                                               # no interpreter at all
+            assert _run_wired(payload, path=empty) in ("ask", "skip")
+        broken = Path(empty) / ".claude" / "hooks"
+        broken.mkdir(parents=True)
+        (broken / "governance_guard.py").write_text("def (:\n", encoding="utf-8")
+        assert _run_wired(payload, project=empty) in ("ask", "skip")

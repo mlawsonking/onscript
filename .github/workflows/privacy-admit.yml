@@ -68,7 +68,7 @@ jobs:
       - name: Restore state (member roster for gate (a))
         run: |
           mkdir -p data/state data/raw data/reference
-          gh release download data-latest --dir data/_restore --clobber || echo "no state — gate (a) will refuse"
+          python scripts/release_state.py fetch data/_restore
           if [ -d data/_restore ]; then
             python -m pipeline.archive_restore data/_restore --checkout .
           fi

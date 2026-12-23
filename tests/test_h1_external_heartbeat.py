@@ -15,6 +15,7 @@ import re
 
 
 WATCHDOG = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "watchdog.yml"
+LEDGER = WATCHDOG.with_name("incident-ledger.yml")
 
 
 def _text() -> str:
@@ -65,14 +66,25 @@ def test_the_dead_man_still_runs_after_the_heartbeat():
     ledger added by Audit C pages too, so one failure may page twice; that is accepted."""
     text = _text()
     assert text.index("- name: External heartbeat") < text.index("- name: Dead-man")
-    assert text.index("- name: Incident ledger") < text.index("- name: Dead-man")
     dead_man = _step("Dead-man")
     assert re.search(r"(?m)^\s+if: failure\(\)\s*$", dead_man), (
         "the heartbeat must not have displaced the watchdog's own dead-man")
-    ledger = _step("Incident ledger")
+    # Since 2026-12-23 the ledger is its own workflow (incident-ledger.yml), because it needs an
+    # issues permission and watchdog.yml holds no write permission. The same properties are
+    # asserted there: it has an id, it judges every completed watchdog run whatever its
+    # conclusion, it is handed that conclusion as the job status, and its own dead-man follows it.
+    ledger_text = LEDGER.read_text(encoding="utf-8")
+    assert "- name: Incident ledger" not in text, "one pager: the ledger must not also run in-job"
+    assert ledger_text.index("- name: Incident ledger") < ledger_text.index("- name: Dead-man")
+    start = ledger_text.index("- name: Incident ledger")
+    ledger = ledger_text[start:ledger_text.index("\n      - name:", start + 1)]
     assert re.search(r"(?m)^\s+id: ledger\s*$", ledger)
-    assert re.search(r"(?m)^\s+if: always\(\)\s*$", ledger), "the ledger must judge failed runs too"
-    assert "--job-status" in ledger and "${{ job.status }}" in ledger
+    assert "types: [completed]" in ledger_text
+    assert not re.search(r"(?m)^\s+if:", ledger), "the ledger must judge failed runs too"
+    job = ledger_text[ledger_text.index("\njobs:"):ledger_text.index("    steps:")]
+    assert not re.search(r"(?m)^\s+if:", job), "no conclusion filter: a failed watchdog run is the point"
+    assert '--job-status "$WATCHDOG_CONCLUSION"' in ledger
+    assert "WATCHDOG_CONCLUSION: ${{ github.event.workflow_run.conclusion }}" in ledger_text
 
 
 def test_the_heartbeat_reports_failure_not_health_when_the_watchdog_fails_or_alarms():

@@ -12,7 +12,19 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from pipeline import privacy, roster  # noqa: E402
+
 PY = sys.executable
+
+# The list and roster this suite is judged against, passed to a child as the module attributes it
+# starts with. In a salted run the list is the committed path, so that line changes nothing; in a
+# hermetic run it is the synthetic list (tests/_suite.py). The child's first gate-touching call is
+# still the one tested.
+SUITE_LIST = ("import pathlib, pipeline.privacy as p, pipeline.roster as r\n"
+              f"p.FORMS_PATH = pathlib.Path({str(privacy.FORMS_PATH)!r})\n"
+              f"r._CACHE = pathlib.Path({str(roster._CACHE)!r})\n")
 
 
 def _saltless_env() -> dict:
@@ -71,8 +83,7 @@ def test_redaction_establishes_the_gate_on_first_use_when_a_salt_is_present():
     """With a salt available, a process whose very first privacy call is redact() works. This
     is the bundle renderer's exact shape: it redacts before it touches anything else."""
     result = subprocess.run(
-        [PY, "-c",
-         "import pipeline.privacy as p\n"
+        [PY, "-c", SUITE_LIST +
          "text, count = p.redact('public budget policy')\n"
          "print('REDACT OK', text, count)\n"],
         cwd=ROOT, env=os.environ.copy(), capture_output=True, text=True, timeout=120)
@@ -103,8 +114,7 @@ def test_person_spans_establishes_the_gate_on_first_use_when_a_salt_is_present()
     """The production collect shape: person_spans is the process's first privacy call. With a
     salt available it must establish the gate rather than read un-established module state."""
     result = subprocess.run(
-        [PY, "-c",
-         "import pipeline.privacy as p\n"
+        [PY, "-c", SUITE_LIST +
          "rows = p.person_spans('public budget policy text')\n"
          "print('SPANS OK', len(rows))\n"],
         cwd=ROOT, env=os.environ.copy(), capture_output=True, text=True, timeout=120)

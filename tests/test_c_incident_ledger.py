@@ -172,9 +172,11 @@ def test_the_ledger_needs_nothing_but_the_standard_library():
     src = (ROOT / "scripts" / "ops" / "incident_ledger.py").read_text(encoding="utf-8")
     assert "from pipeline" not in src and "import pipeline" not in src, (
         "the ledger must run when the probe's Python setup is what broke")
-    wf = (ROOT / ".github" / "workflows" / "watchdog.yml").read_text(encoding="utf-8")
+    # The ledger runs in its own workflow since 2026-12-23 (watchdog.yml holds no write permission).
+    wf = (ROOT / ".github" / "workflows" / "incident-ledger.yml").read_text(encoding="utf-8")
     assert "python3 scripts/ops/incident_ledger.py" in wf
     assert "issues: write" in wf
+    assert "uses: actions/setup-python" not in wf, "the ledger must not depend on the step that broke in November"
 
 
 def _heartbeat_script() -> str:

@@ -2,8 +2,9 @@
 
 OnScript is a live, daily measurement of the exact language U.S. members of Congress publish.
 Every complete day is compressed into one composite voice per party, mechanically verified against
-member statements, published with receipts, and posted by two automated Bluesky accounts. The same
-pipeline, prompts, and thresholds run for both parties.
+member statements, and published with receipts. Two automated Bluesky accounts, one per party, post
+the day's threads; the site's post archive lists what was posted. The same pipeline, prompts, and
+thresholds run for both parties.
 
 - Live instrument: [onscript.news](https://onscript.news)
 - Methodology and nightly audit: [onscript.news/methodology.html](https://onscript.news/methodology.html)
@@ -24,8 +25,10 @@ skipping:
 - **RUN B, assemble**, scheduled for 05:30Z, 11:30Z and 21:30Z: select the oldest ready day, cluster and distill,
   run the blocking verifier and symmetry audit, render the static site, persist state, and commit
   the derived/site output for Vercel.
-- **RUN C, post**, after a successful RUN B: post both party threads atomically when enabled,
-  refresh the signed post archive, and commit the posting manifests and rendered archive.
+- **RUN C, post**, after a successful RUN B: when enabled, sign in to both accounts before posting
+  either thread, refresh the signed post archive, and commit the posting manifests and rendered
+  archive. A failure partway through can still leave one party posted; the manifest records it and
+  the dead-man alert fires.
 
 The exact scheduler may start late. Health is read from manifests and advancing data, never from a
 green workflow badge alone. See `docs/07-OPERATIONS.md` for health thresholds and incident
@@ -33,24 +36,76 @@ playbooks.
 
 ## State and reproducibility
 
-- `data/raw/`, immutable source mirror; published in `raw.tar.gz` on `data-latest`
+- `data/raw/`, the upstream mirror's month files as of the latest collect, which overwrites them;
+  published in `raw.tar.gz` on `data-latest`
 - `data/state/`, normalized statements, extraction cache, and phrase ledger; published in
   `state.tar.gz` on `data-latest`
 - `data/derived/`, small committed manifests and public JSON
 - `site/public/`, committed static site generated from the derived record
 
+`data-latest` is one rolling release. Each run replaces its files, and no dated or earlier copy is
+kept. To cite or re-check a number later, keep your own copy of the assets and their SHA-256 files.
+Each collect manifest in `data/derived/manifest/` records the upstream commit and the SHA-256 of every
+month file that run read.
+
 Production is pinned to Python 3.12.10. On the Windows operator machine the configured interpreter is
 `C:\ProgramData\miniconda3\python.exe`.
 
-```powershell
-# Restore drill, any computer, no secrets: from a clean clone, with both data-latest assets and
-# their .sha256 sidecars in release-assets\, verify provenance, restore through the allowlist and
-# prove every restored file is byte-identical to its archive member:
-& 'C:\ProgramData\miniconda3\python.exe' scripts/quarterly_restore_drill.py release-assets --salt-free
+### What anyone can run
 
-# Full stdlib test suite:
-& 'C:\ProgramData\miniconda3\python.exe' tests/run_tests.py
+These need no secret. The first two and the last need both `data-latest` assets and their `.sha256` files in
+`release-assets/`.
+
+```text
+python -m pipeline.release_provenance verify release-assets/state.tar.gz release-assets/raw.tar.gz
+python -m pipeline.archive_restore release-assets --checkout .
+python scripts/reproduce_subset.py
+python scripts/quarterly_restore_drill.py release-assets --salt-free
 ```
+
+The last line is the salt-free restore drill (Audit C, 2026-12-22): from a clean clone it verifies
+provenance, restores through the allowlist and proves every restored file is byte-identical to its
+archive member. Its report says `complete: false` and names the two steps only GitHub can run.
+
+The restored `data/raw/` and `data/state/statements.jsonl.gz` hold the statements in plain JSON, so
+offices, releases, and phrases can also be counted with your own code.
+
+### What needs `PRIVACY_SALT`
+
+These stop with `PRIVACY_SALT is not set` on any other machine. The salt keys the list of withheld
+private names. Publishing it would let a reader test names against that list, so it is held only as a
+GitHub Actions secret.
+
+```powershell
+# Rebuild the derived JSON from the restored raw mirror twice and compare the two results:
+& 'C:\ProgramData\miniconda3\python.exe' pipeline/rebuild.py
+
+# The same, once, without the comparison:
+& 'C:\ProgramData\miniconda3\python.exe' pipeline/rebuild.py --once
+
+# Verify that release files contain no admitted private-name form:
+& 'C:\ProgramData\miniconda3\python.exe' -m pipeline.redact --check data/raw data/state data/reference
+
+# Render the site:
+& 'C:\ProgramData\miniconda3\python.exe' pipeline/site.py
+```
+
+The test suite runs without the salt in its hermetic mode, against an invented privacy list (it needs the
+packages in `requirements-test.lock`):
+
+```powershell
+& 'C:\ProgramData\miniconda3\python.exe' tests/run_tests.py --hermetic
+```
+
+The few tests that need the real list are reported as skipped there and run on GitHub.
+
+Published release assets are a privacy-redacted view. The project's own append-only archive
+was on a drive that failed on 2026-11-30 and was not recovered
+([`docs/07-OPERATIONS.md`](docs/07-OPERATIONS.md)). Checksum verification, clean-clone restore, and
+environment details are in [`docs/32-RELEASE-PROVENANCE.md`](docs/32-RELEASE-PROVENANCE.md).
+The release on GitHub is overwritten in place; dated, encrypted daily copies kept on the operator
+machine and a second machine are described in `scripts/ops/daily-backup/RESTORE.md` (the backup job
+is written but runs only once it is installed).
 
 What the restore drill proves, and where (Audit C, 2026-12-22):
 
@@ -68,12 +123,6 @@ other computer: the rebuild runs the phrase engine, whose privacy gate is fail-c
 A `--salt-free` report says `complete: false` and names steps 5 and 6. Without `--salt-free` and
 without the salt, the drill refuses before restoring anything.
 
-Published release assets are a privacy-redacted view; the pristine append-only operator archive is
-not rewritten. Checksum verification, clean-clone restore, and environment details are in
-[`docs/32-RELEASE-PROVENANCE.md`](docs/32-RELEASE-PROVENANCE.md). The release on GitHub is
-overwritten in place; dated, encrypted daily copies kept on the operator machine and a second
-machine are described in `scripts/ops/daily-backup/RESTORE.md`.
-
 ## Operational controls
 
 - `POSTING_ENABLED` is the outbound Bluesky kill switch. Off means no authentication or posting.
@@ -88,8 +137,6 @@ manifests. Import and call the pure `build_thread()` helper instead.
 ## Configuration and secrets
 
 Runtime secrets live only in GitHub Actions. Their names are documented in the workflow files;
-values, the ntfy topic, credentials, and app passwords never belong in this repository. The public
-repository and downloadable data are enough to verify and restore the published release without
-any secret. Rebuilding derived data from it needs the privacy salt, which only GitHub Actions holds,
-so a full reproduction runs there (see the restore drill table above). Posting and the optional
-model voice are separate outbound capabilities.
+values, the ntfy topic, credentials, and app passwords never belong in this repository. The project's
+own rebuild needs one of them, `PRIVACY_SALT`; see "State and reproducibility" for what runs without
+it, and the restore drill table for which drill steps run where. Posting and the optional model voice are separate outbound capabilities.

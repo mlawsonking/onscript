@@ -100,7 +100,8 @@ def test_the_calendar_is_the_committed_one():
     assert [readiness.holiday_regime(f"2026-11-{d:02d}") for d in range(24, 31)] == [
         None, "thanksgiving", "thanksgiving", "thanksgiving", "thanksgiving",
         "thanksgiving", None]
-    assert readiness.holiday_regime("2026-12-23") is None
+    assert readiness.holiday_regime("2026-12-22") is None
+    assert readiness.holiday_regime("2026-12-23") == "year-end"
     assert readiness.holiday_regime("2026-12-24") == "year-end"
     assert readiness.holiday_regime("2027-01-02") == "year-end"
     assert readiness.holiday_regime("2027-01-03") is None
@@ -271,6 +272,6 @@ def test_the_collect_alert_does_not_page_a_holiday_ratio_but_still_pages_zero():
     empty = [s for s in statements if s["published_at"] != "2025-12-25"]
     assert ops.volume_anomaly(empty, "2025-12-25", maturity=mature)["anomalously_low"] is True
     # Outside the calendar the ratio arm pages exactly as before.
-    thin = [s for s in statements if s["published_at"] != "2025-12-23"] + [
-        {"published_at": "2025-12-23", "lane": 1}] * 3
-    assert ops.volume_anomaly(thin, "2025-12-23", maturity=mature)["anomalously_low"] is True
+    thin = [s for s in statements if s["published_at"] != "2025-12-22"] + [
+        {"published_at": "2025-12-22", "lane": 1}] * 3
+    assert ops.volume_anomaly(thin, "2025-12-22", maturity=mature)["anomalously_low"] is True

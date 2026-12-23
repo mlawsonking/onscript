@@ -1,0 +1,103 @@
+name: tests
+
+# The test suite, in CI. Until 2026-12-22 no workflow ran it, and since the privacy salt became an
+# Actions-only secret (2026-12-21) it could not run in full on any machine either.
+#
+# TWO JOBS, SPLIT BY WHAT THEY MAY HOLD.
+#   hermetic           every event. No secret of any kind: a synthetic privacy list stands in for the
+#                      real one (tests/_suite.py), and the tests that need the real one are skipped
+#                      by name and counted. This is the check to require before a merge.
+#   real-privacy-list  main only. Runs exactly those tests, with PRIVACY_SALT in one step.
+#
+# A pull request therefore never reaches a secret, from a fork or from this repository, and its
+# checkout keeps no token on disk.
+#
+# ACTIVATION: this goes live when it lands on the default branch (docs/37 rule 14), and that push is
+# the release act. It publishes nothing.
+on:
+  # No path filter here. A required check that never starts leaves the pull request waiting forever.
+  pull_request:
+  push:
+    branches: [main]
+    # The daily runs commit only these two trees. Everything else is code or something tests read, so
+    # the filter names what to leave out: a folder added later is tested unless someone decides not to.
+    paths-ignore:
+      - "data/derived/**"
+      - "site/public/**"
+  workflow_dispatch:
+
+# A newer push to a pull request replaces the older run. On main every commit keeps its own run, so
+# one is never cancelled unjudged.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  hermetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0               # some tests read artifacts at a pinned commit (tests/_pinned.py)
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12.10"
+
+      - name: Install the hash-locked test packages
+        run: "pip install --require-hashes --only-binary :all: -r requirements-test.lock"
+
+      - name: Run every test file against the synthetic privacy list
+        run: python tests/run_tests.py --hermetic
+
+  real-privacy-list:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12.10"
+
+      - name: Install the hash-locked test packages
+        run: "pip install --require-hashes --only-binary :all: -r requirements-test.lock"
+
+      # The only step in this file that sees the salt. The runner refuses to start without it, so an
+      # unset secret is a red job and never a quiet pass.
+      - name: Run the tests that need the real privacy list
+        env:
+          PRIVACY_SALT: ${{ secrets.PRIVACY_SALT }}
+        run: python tests/run_tests.py --salt-only
+
+  # One page per broken push, whichever job broke. It is a job of its own because a job that timed out
+  # is cancelled, and a cancelled job skips its own `if: failure()` step.
+  page:
+    needs: [hermetic, real-privacy-list]
+    if: >-
+      always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      && (needs.hermetic.result != 'success' || needs.real-privacy-list.result != 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: "Dead-man: the tests did not pass on main"
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          HERMETIC: ${{ needs.hermetic.result }}
+          REAL_LIST: ${{ needs.real-privacy-list.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          curl -fsS -m 10 \
+            -H "Title: OnScript tests failed on main" \
+            -H "Priority: high" -H "Tags: rotating_light" \
+            -d "The code on main does not pass its tests, and the next daily run uses that code. Hermetic suite: ${HERMETIC}. Real privacy list: ${REAL_LIST}. ${RUN_URL}" \
+            "https://ntfy.sh/${NTFY_TOPIC}" || echo "ntfy unreachable (topic unset or network)"

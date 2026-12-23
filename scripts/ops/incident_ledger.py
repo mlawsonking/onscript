@@ -1,9 +1,12 @@
 """Incident ledger: one page when something breaks, again every day until a person acknowledges it.
 
-Audit C (2026-12-22). Runs as the last real step of watchdog.yml, after the probe and the external
-heartbeat, on EVERY run (`if: always()`), and judges the run as a whole:
+Audit C (2026-12-22). Since 2026-12-23 it runs in its own workflow, incident-ledger.yml, after
+EVERY completed run of watchdog.yml whatever its conclusion, and judges that run as a whole. It
+left the watchdog job because it needs an issues permission and that workflow holds no write
+permission. The watchdog run's conclusion is passed as --job-status, and the probe's result
+arrives as that run's `watchdog-result` artifact.
 
-  verdict FAIL  if any earlier step of the watchdog job failed (the job status is not success), or
+  verdict FAIL  if the watchdog run did not succeed (the job status is not success), or
                 the probe's result file is missing or unreadable, or the probe reported alarms;
   verdict OK    only when the probe completed and reported zero alarms.
 
@@ -32,8 +35,11 @@ write access to the repository can close it, so a stranger cannot silence the pa
 Stdlib only and no import from `pipeline`, so it still runs when the probe's Python setup is what
 broke (the November failure mode): the runner's system python3 is enough.
 
-One alert per failure mode: with this step active the probe runs with --no-notify, and the old
-dead-man step fires only when this step itself could not run.
+One pager for failures: with the ledger active the probe runs with --no-notify. The watchdog's
+own dead-man still fires when that job fails, so a failed watchdog may page twice (accepted in
+the Audit C review). A new platform notice is not an incident: the probe pages it itself, once
+(--page-notices-directly), and it reaches this script under `advisories`, which verdict() does
+not read.
 """
 from __future__ import annotations
 

@@ -1,0 +1,146 @@
+"""A failed transfer of the rolling release is never read as an empty release.
+
+The release holds one copy of the state and the raw mirror and no history. Two workflow one-liners
+turned a network error into a normal-looking result: a failed download was announced as "first run"
+and the run went on to replace the good state, and a failed upload, which gh performs by deleting
+the old asset first, was swallowed by `|| true`. These tests drive scripts/release_state.py with a
+fake gh that behaves the way gh documents itself.
+"""
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WORKFLOWS = ROOT / ".github" / "workflows"
+_spec = importlib.util.spec_from_file_location("release_state", ROOT / "scripts" / "release_state.py")
+R = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(R)
+
+
+class FakeGh:
+    """A release as a dict of name -> bytes. `fail` lists the verbs that fail, in call order."""
+
+    def __init__(self, held, *, fail=(), corrupt=False):
+        self.held, self.fail, self.corrupt = held, list(fail), corrupt
+        self.sleeps = []
+
+    def __call__(self, args):
+        verb = "api" if args[0] == "api" else args[1]
+        failing = verb in self.fail
+        if failing:
+            self.fail.remove(verb)
+        if verb == "api":
+            if failing:
+                return 1, "", "gh: Server Error (HTTP 502)"
+            if self.held is None:
+                return 1, "", "gh: Not Found (HTTP 404)"
+            rows = [{"name": k, "state": "uploaded",
+                     "digest": "sha256:" + hashlib.sha256(v).hexdigest()} for k, v in self.held.items()]
+            return 0, json.dumps({"assets": rows}), ""
+        if verb == "download":
+            if failing:
+                return 1, "", "HTTP 502"
+            target = Path(args[args.index("--dir") + 1])
+            target.mkdir(parents=True, exist_ok=True)
+            for name, data in self.held.items():
+                (target / name).write_bytes(data[:-1] if self.corrupt else data)
+            return 0, "", ""
+        if verb == "upload":
+            paths = [Path(a) for a in args[3:] if a != "--clobber"]
+            for path in paths:
+                self.held.pop(path.name, None)        # deleted before the new bytes are sent
+            if failing:
+                return 1, "", "HTTP 500"
+            for path in paths:
+                self.held[path.name] = path.read_bytes()
+            return 0, "", ""
+        raise AssertionError(args)
+
+    def sleep(self, seconds):
+        self.sleeps.append(seconds)
+
+
+def _fetch(gh):
+    with tempfile.TemporaryDirectory() as td:
+        directory = Path(td) / "_restore"
+        code = R.fetch(directory, run=gh, sleep=gh.sleep)
+        return code, sorted(p.name for p in directory.iterdir()) if directory.is_dir() else []
+
+
+def _good():
+    return {"state.tar.gz": b"state", "raw.tar.gz": b"raw"}
+
+
+def test_a_missing_release_is_a_first_run():
+    assert _fetch(FakeGh(None)) == (0, [])
+
+
+def test_a_transient_failure_is_retried_and_then_verified():
+    gh = FakeGh(_good(), fail=["api", "download"])
+    assert _fetch(gh) == (0, ["raw.tar.gz", "state.tar.gz"])
+    assert len(gh.sleeps) == 2
+
+
+def test_a_persistent_failure_stops_the_run_instead_of_reading_as_empty():
+    assert _fetch(FakeGh(_good(), fail=["download"] * 9))[0] == 1
+    assert _fetch(FakeGh(_good(), fail=["api"] * 9))[0] == 1
+
+
+def test_a_truncated_download_is_refused():
+    assert _fetch(FakeGh(_good(), corrupt=True))[0] == 1
+
+
+def test_a_release_that_lost_its_state_asset_is_still_fetched():
+    assert _fetch(FakeGh({"raw.tar.gz": b"raw"})) == (0, ["raw.tar.gz"])
+
+
+def _publish(gh):
+    with tempfile.TemporaryDirectory() as td:
+        path = Path(td) / "state.tar.gz"
+        path.write_bytes(b"new state")
+        return R.publish([path], run=gh, sleep=gh.sleep)
+
+
+def test_an_upload_that_fails_once_is_repaired_from_the_local_copy():
+    gh = FakeGh(_good(), fail=["upload"])
+    assert _publish(gh) == 0
+    assert gh.held["state.tar.gz"] == b"new state"
+
+
+def test_an_upload_that_keeps_failing_says_so():
+    gh = FakeGh(_good(), fail=["upload"] * 9)
+    assert _publish(gh) == 1
+    assert "state.tar.gz" not in gh.held      # the loss the exit code reports
+
+
+def test_no_workflow_moves_the_release_around_the_verified_path():
+    for path in sorted(WORKFLOWS.glob("*.yml")):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            code = line.split("#", 1)[0]
+            assert "gh release upload" not in code, f"{path.name}:{number}"
+            if "gh release download" in code:      # alexandria-shards checks the sidecar and stops
+                assert "||" not in code, f"{path.name}:{number}"
+
+
+def test_a_failed_state_save_pages():
+    text = (WORKFLOWS / "assemble.yml").read_text(encoding="utf-8")
+    block = text[text.index("- name: Persist updated extraction cache"):]
+    block = block[:block.index("- name: Attest")]
+    assert "if ! python scripts/release_state.py publish" in block
+    assert "ntfy.sh/${NTFY_TOPIC}" in block and "|| true" not in block
+
+
+def test_a_posting_crash_is_recorded_then_reaches_the_dead_man():
+    text = (WORKFLOWS / "post.yml").read_text(encoding="utf-8")
+    crash, commit = text.index("crashed=true"), text.index("git add -- data/derived/manifest")
+    fail, deadman = text.index("steps.posting.outputs.crashed"), text.index("- name: Dead-man")
+    assert crash < commit < fail < deadman
+
+
+def test_a_render_without_the_roster_is_not_committed():
+    text = (WORKFLOWS / "post.yml").read_text(encoding="utf-8")
+    assert text.index("json.load(open('data/reference/roster.json'))") < text.index("git add -- site/public")

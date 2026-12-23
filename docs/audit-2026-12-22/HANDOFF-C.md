@@ -27,6 +27,45 @@ note into it when merging.
    (`scripts/ops/incident_ledger.py`) opens one GitHub issue per incident and repeats the ntfy page
    every day until a person closes the issue.
 
+## Update 2026-12-23: conflicts with main resolved
+
+Merged origin/main `84ec4fc8`. Three files conflicted; both sides are kept.
+
+- `README.md`, `docs/32-RELEASE-PROVENANCE.md`: main's "what anyone can run / what needs the
+  salt" layout stands. The salt-free drill command joined the first list; the drill table and the
+  daily-backup pointer follow main's text. This branch's sentence that the operator's append-only
+  archive "is not rewritten" was dropped: main records that the archive was lost with the drive on
+  2026-11-30.
+- `.github/workflows/watchdog.yml`: the conflict was not only textual. Main's
+  `test_watchdog_notices` asserts the workflow holds no write permission; this branch's ledger
+  needed `issues: write` in it. Neither test was weakened. The ledger moved to a new workflow,
+  `.github/workflows/incident-ledger.yml`, which runs after every completed watchdog run
+  (`workflow_run`), asserts the trigger by file path and branch, fetches the probe's result from
+  that run's `watchdog-result` artifact, and holds the one `issues: write`. The watchdog keeps
+  main's notices probe and record, plus this branch's `--no-notify --result-json` and the
+  verdict-carrying heartbeat. The ledger assertions in `test_h1_external_heartbeat` and
+  `test_c_incident_ledger` moved to the new file with the same strength.
+- Second semantic clash, fixed in `pipeline/watchdog.py`: with `--no-notify` the probe never
+  recorded a platform notice as paged, so every notice would have alarmed on every tick and the
+  ledger would have opened an incident for a deprecation warning. New flag
+  `--page-notices-directly`: the probe pages each new notice itself, once, records it, and lists
+  it under `advisories` in the result; `alarms` there are failures only. Without the flag nothing
+  changes. Tests: `tests/test_c_ledger_split.py` (6).
+- Costs of the split: the ledger now depends on a second workflow starting and on an artifact
+  hand-off (a lost artifact reads as a failure, the safe direction); it pages a minute or so
+  later than an in-job step; the trigger can only match the watchdog's display name, so a rename
+  needs both places updated (the path assertion fails loudly if not).
+- Not run live, and it cannot be from a branch: `incident-ledger.yml`, the artifact hand-off and
+  the notices page are unproven until this is on main. First watchdog tick after merge: confirm
+  an "Incident ledger" run appears and prints a verdict.
+- Hermetic suite after the merge: 1,547 passed, 1 failed, 6 skipped. The one failure,
+  `test_g1_alexandria_gpu_scripts::test_the_vector_store_never_points_into_the_repository`, fails
+  identically on a clean worktree of main (no `data/state` junction in a git worktree).
+- The backup job is still not installed. Nothing was dispatched.
+
+Decision for Michael: keep the ledger as its own workflow (the default taken), or put it back in
+the watchdog job, which means allowing `issues: write` there and changing main's test.
+
 ## The one install line (after this PR is merged and the main checkout is pulled)
 
 Press Win+R, paste, Enter:

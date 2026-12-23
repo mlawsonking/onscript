@@ -28,9 +28,8 @@ concurrency:
 
 permissions:
   contents: read   # read the committed manifests
-  actions: read    # read run history
-  issues: write    # Audit C: the incident ledger opens, comments on and closes its own incident
-                   # issues (scripts/ops/incident_ledger.py). It writes nothing else.
+  actions: read    # read run history and this workflow's own record of notices paged
+  checks: read     # read the annotations GitHub writes on our runs; nothing here writes to the repo
 
 jobs:
   watchdog:
@@ -68,6 +67,25 @@ jobs:
             echo "${wf}: $(python -c "import json,sys;print(len(json.load(open(sys.argv[1]))))" "${RUNNER_TEMP}/${wf}-runs.json") run(s)"
           done
 
+      # Which of GitHub's own notices were paged already, so that each pages once and not twice a day.
+      # The record is an artifact of this workflow because the job has no write access to keep it
+      # anywhere else. Only one made on this repository's main counts: a fork's pull request could
+      # upload an artifact with the same name and use it to silence a page. If the record is missing
+      # or cannot be read, the current notices page once more, which is the safe direction.
+      - name: Fetch the record of platform notices already paged
+        run: |
+          mkdir -p "${RUNNER_TEMP}/notices"
+          artifact="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=watchdog-notices&per_page=30" \
+            --jq '[.artifacts[] | select((.expired | not) and .workflow_run.head_branch == "main"
+                   and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].id // empty')" || artifact=""
+          if [ -n "$artifact" ] \
+             && gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact}/zip" > "${RUNNER_TEMP}/notices.zip" \
+             && python -m zipfile -e "${RUNNER_TEMP}/notices.zip" "${RUNNER_TEMP}/notices"; then
+            echo "record read from artifact ${artifact}"
+          else
+            echo "no record; every current notice pages once"
+          fi
+
       # Sends the page itself and exits 0 when it finds an alarm: the probe worked. Letting it exit
       # non-zero would trip the dead-man below and page twice for one incident. The job goes red
       # only when the watchdog itself breaks.
@@ -83,18 +101,57 @@ jobs:
       # ACTIVATION: a scheduled workflow executes the default branch's copy of this file and of
       # pipeline/watchdog.py, so these probes, and any future watchdog change, go live the moment
       # the commit lands on the default branch. That push is the release act (docs/37 rule 14).
+      # --probe-notices (2026-12-22): GitHub's deprecation and migration notices on our own runs. It
+      # announced the runner image change here 41 days before it broke every workflow.
       #
-      # Audit C (2026-12-22): --no-notify, because the incident ledger below is now the one pager
-      # for every failure this job sees (one alert per failure mode), and --result-json, so the
-      # heartbeat and the ledger judge the probe's own verdict instead of its exit code.
-      - name: "Probe: run history, advancing data, and the public edge"
+      # Audit C (2026-12-22): --no-notify, because the incident ledger (incident-ledger.yml, which
+      # runs after this workflow) is now the one pager for every failure this job sees (one alert
+      # per failure mode), and --result-json, so the heartbeat and the ledger judge the probe's own
+      # verdict instead of its exit code.
+      #
+      # --page-notices-directly (merge of the two, 2026-12-23): a platform notice is an advisory,
+      # not an incident. The probe still pages each new one itself, once, and records it, exactly as
+      # before the ledger existed; it reports them under `advisories` in the result, so the ledger
+      # does not open an incident for a deprecation warning and the heartbeat does not call it a
+      # failure. Without this the ledger's --no-notify would have left every notice unrecorded and
+      # alarming on every tick.
+      - name: "Probe: run history, advancing data, the public edge, and GitHub's own notices"
         id: probe
         run: |
           python -m pipeline.watchdog \
             --collect-runs "${RUNNER_TEMP}/collect-runs.json" \
             --assemble-runs "${RUNNER_TEMP}/assemble-runs.json" \
             --probe-domain --probe-rdap \
+            --probe-notices --paged-notices "${RUNNER_TEMP}/notices/watchdog-notices.json" \
+            --page-notices-directly \
             --no-notify --result-json "${RUNNER_TEMP}/watchdog-result.json"
+
+      # Losing the upload costs one repeated page, so it must not turn the probe red.
+      - name: Keep the record of platform notices paged
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: watchdog-notices
+          path: ${{ runner.temp }}/notices/watchdog-notices.json
+          if-no-files-found: ignore
+          overwrite: true              # a re-run of the same run would otherwise be refused
+          retention-days: 90
+
+      # Audit C, merged 2026-12-23: the incident ledger runs in its own workflow, because it needs
+      # an issues permission and this workflow holds no write permission at all. It reads the
+      # probe's verdict from this artifact. If the upload is lost the ledger finds no result and
+      # treats the run as failed, which is the safe direction.
+      - name: Hand the probe's result to the incident ledger
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: watchdog-result
+          path: ${{ runner.temp }}/watchdog-result.json
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
 
       # Vikunja #203. The blind spot this closes: every layer above lives inside GitHub Actions,
       # so nothing here can report GitHub Actions itself being down, or this schedule silently
@@ -151,26 +208,15 @@ jobs:
             && echo "heartbeat sent ($verdict)" \
             || echo "::warning::heartbeat ping failed; the external monitor will page on absence"
 
-      # Audit C (2026-12-22): one page per incident, repeated daily until a person acknowledges it
-      # by closing the incident issue (see scripts/ops/incident_ledger.py for the full rules). It
-      # runs on the runner's own python3 and needs only the checkout, so a broken setup-python, the
-      # November failure, still pages. ACTIVATES when this file reaches the default branch; it
-      # needs no new secret (NTFY_TOPIC and the job token are already there).
-      - name: Incident ledger, paging daily until acknowledged
-        id: ledger
-        if: always()
-        env:
-          JOB_STATUS: ${{ job.status }}
-        run: |
-          python3 scripts/ops/incident_ledger.py \
-            --job-status "$JOB_STATUS" \
-            --result-json "${RUNNER_TEMP}/watchdog-result.json" \
-            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-
+      # Audit C (2026-12-22): one page per incident, repeated daily until a person acknowledges it.
+      # That is scripts/ops/incident_ledger.py, run by .github/workflows/incident-ledger.yml after
+      # every run of this workflow, whatever its conclusion.
+      #
       # Art. XVI, applied to this workflow too: covers an import-time death, a gh api outage, or a
       # bad checkout. Distinct title from the probe's own page so the two are never confused.
       # Audit C review: left unconditional on purpose. A failed watchdog may page twice (ledger and
       # dead-man); a duplicate page is cheaper than a safety net that depends on the new ledger.
+      # Since the merge the ledger also depends on a second workflow starting.
       - name: Dead-man — the watchdog itself failed
         if: failure()
         run: |
