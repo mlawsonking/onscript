@@ -66,6 +66,8 @@ pages are the committed files at `21a07cfd`.
 | Evidence records with a party count above the page peak | 372 of 2,383 | `PY scripts/audit_2026_12_22/a_explore.py .` |
 | Old-format "First recorded" pages / later than earliest use | 276 / 95 (unfolded), checker 96 unfolded, 99 folded; audit said 100 | `PY scripts/audit_2026_12_22/a_first_seen_audit.py . data/derived committed` |
 | Scratch rebuild: evidence above page peak / page_counts != row | 0 / 0 (2,254 pages rebuilt, 217 absent from ledger) | `PY scripts/audit_2026_12_22/a_rebuild_and_recount.py . OUT` |
+| Scratch rebuild: old-format "First recorded" pages left / late | 194 / 89, all on the 217 pages absent from the ledger (rebuilt pages: 0) | `PY scripts/audit_2026_12_22/a_first_seen_audit.py . OUT rebuilt` |
+| Scratch rebuild: rebuilt pages whose ledger first date is later than a use in the release text | 53 of 2,254 | same, then compare `all_late` with unchanged files |
 | Replay: claims / days | 290 / 81 | `PY scripts/audit_2026_12_22/a_replay.py . replay_new.json` |
 | Replay: count changes | 198 on 62 days (172 up, 26 down); 137 in daily lines | same |
 | Replay: refused by the new rule only | 3 (09-17 D, 10-15 D, 11-20 D) | `PY scripts/audit_2026_12_22/a_replay_old.py MAIN replay_new.json replay_final.json` (MAIN = a checkout of `21a07cfd`) |
@@ -102,6 +104,7 @@ page peak as a bound, not as the CI number.
 2. Publish `CORRECTIONS-DRAFT-A.md` (rerun the replay first).
 3. The next bot run will rewrite about 1,940 phrase pages (stale series) and change 441
    peaks. Expect a large data commit.
+6. What to do with the 217 pages whose phrase left the ledger (keep, mark, or retire).
 4. Whether to lift the 5-fragment cap and fold apostrophes in ledger keys (separate work).
 5. Whether `REJECT_OFFICE_QUORUM` belongs in the verifier drop rate.
 
@@ -121,4 +124,12 @@ page peak as a bound, not as the CI number.
 
 - The 2 salt tests have not run anywhere.
 - The replay counts (198, 62, 137, 21) were not recomputed by an independent checker.
-- The first-recorded figure for the rebuilt pages: see the PR body.
+- First use is NOT fully fixed against the source text. After the rebuild, every rebuilt
+  page prints the ledger's first date with lane and corpus start, and its peak and evidence
+  agree. But 53 of 2,254 rebuilt pages carry a ledger first date later than a lane-1 release
+  in the 2026-12-21 release text that uses the phrase (for example "under current law":
+  page 2025-01-08, text 2025-01-06). The ledger tokenizer does split those sentences the
+  same way; the remaining candidates are held person spans (needs the salt to test) or a
+  ledger built from text that differs from the redacted release. Not established. The 217
+  pages absent from the ledger (89 of them still print a late old-format date) are left as
+  they are: deleting or blanking a permanent page is Michael's call.
