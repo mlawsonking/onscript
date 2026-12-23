@@ -104,9 +104,9 @@ page peak as a bound, not as the CI number.
 2. Publish `CORRECTIONS-DRAFT-A.md` (rerun the replay first).
 3. The next bot run will rewrite about 1,940 phrase pages (stale series) and change 441
    peaks. Expect a large data commit.
-6. What to do with the 217 pages whose phrase left the ledger (keep, mark, or retire).
 4. Whether to lift the 5-fragment cap and fold apostrophes in ledger keys (separate work).
 5. Whether `REJECT_OFFICE_QUORUM` belongs in the verifier drop rate.
+6. What to do with the 217 pages whose phrase left the ledger (keep, mark, or retire).
 
 ## Overlaps
 
