@@ -1,4 +1,4 @@
-"""Audit B: recompute every figure of content/essays/friday-night-dump.json (S4.4).
+"""Audit B: recompute every figure of the essay friday-night-dump (S4.4).
 
 This is also the rebuild of the essay's missing main script. The original pass scripts
 (S4_4_pass1_extract.py, S4_4_pass2_analyze.py) were S4.4 scratch, never committed, and are not

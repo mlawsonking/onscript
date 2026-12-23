@@ -1,4 +1,7 @@
-"""Audit B: list every number printed in content/essays (JSON text fields and figure SVG text).
+"""Audit B: list every number printed in the essays (JSON text fields and figure SVG text).
+
+The essays come from essay_source.py, which asks the one gated reader (site.load_essays).
+This module does not open the essays tree.
 
 Deterministic. Each token gets a stable id: <essay>|<field>|<n>, n counting numeric tokens
 within that field in document order. Every token is given a kind:
@@ -22,7 +25,8 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-ESSAYS = REPO / "content" / "essays"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import essay_source  # noqa: E402
 OUT = REPO / "docs" / "audit-2026-12-22" / "b" / "numbers.json"
 
 HEX = re.compile(r"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,64}\b")
@@ -108,9 +112,9 @@ def svg_texts(p: Path) -> list[str]:
 
 def build() -> list[dict]:
     out: list[dict] = []
-    for p in sorted(ESSAYS.glob("*.json")):
-        walk(p.stem, json.loads(p.read_text(encoding="utf-8")), "", out)
-    for p in sorted((ESSAYS / "figures").glob("*.svg")):
+    for slug, essay in essay_source.essays():
+        walk(slug, essay, "", out)
+    for p in sorted(essay_source.figures_dir().glob("*.svg")):
         for i, t in enumerate(svg_texts(p)):
             scan(f"svg:{p.stem}", f"text[{i}]", t, out)
     return out

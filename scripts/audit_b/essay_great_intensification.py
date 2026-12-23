@@ -1,4 +1,4 @@
-"""Audit B: recompute what can be recomputed of content/essays/great-intensification.json.
+"""Audit B: recompute what can be recomputed of the essay great-intensification.
 
 Independent of pipeline/ and scripts/. The headline statistics (median ignition width and
 lifespan per burst-start year, 11.33, 37.3 percent, burst counts, the bill-title rider) are

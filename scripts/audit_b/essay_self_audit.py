@@ -1,4 +1,4 @@
-"""Audit B: recompute what can be recomputed of content/essays/self-audit.json (S1.9).
+"""Audit B: recompute what can be recomputed of the essay self-audit (S1.9).
 
 Independent of pipeline/ and scripts/. The headline statistic (mean pairwise weekly content
 five-gram Jaccard overlap per party with member counts matched per week and capped at 40) is

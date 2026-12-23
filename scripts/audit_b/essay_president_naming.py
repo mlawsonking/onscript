@@ -1,4 +1,4 @@
-"""Audit B: recompute every figure of content/essays/president-naming.json (S2.9).
+"""Audit B: recompute every figure of the essay president-naming (S2.9).
 
 Independent of pipeline/ and scripts/ (see corpus.py). Estimator as the essay's provenance
 states it:

@@ -141,6 +141,32 @@ Placebo extremes were not independently checked.
 - No test or step needs the privacy salt. No member name is printed by any audit B script.
 - The repo suite `tests/run_tests.py` was not run in full. The new test file is not registered in it.
 
+## Update 2026-12-23: brought up to date with main, essay gate repaired
+
+- Merged origin/main `84ec4fc8` into the branch (no conflicts).
+- `tests/test_s74_8_essay_gate.py::test_load_essays_is_the_only_reader_of_the_essays_tree` failed
+  after the merge. Real finding: `extract_numbers.py` and `run_all.py` listed and read the essays
+  folder themselves, and seven more scripts named it in a docstring. The test is unchanged.
+- Fix: new `scripts/audit_b/essay_source.py` is the audit's only source of essay text. It calls
+  `pipeline.site.load_essays(product_day="2026-12-22")`, the one gated reader, and takes the figure
+  folder from `site.essay_figures_dir()`. The audit no longer opens the tree, so there is no second
+  reader and no second publication path. The gate day is the audit's own date, passed explicitly:
+  an essay dated after it is not loaded and not audited, as the site would not have shown it.
+- Cost, stated plainly: audit B said it imports nothing from `pipeline/`. It now imports
+  `pipeline.site` in that one module, for essay text only. The recompute code (`corpus.py` and the
+  seven essay scripts) still shares no logic with the pipeline. Importing `site` prints a
+  "ROSTER EMPTY" notice on stderr in a checkout with no restored roster; it is harmless here.
+- Limitation: `load_essays` skips a malformed essay file silently, so the audit would not see one.
+  The gate test file's own checks cover committed essays.
+- Checked: `PY -I scripts/audit_b/test_audit_b.py` 3 passed (numbers.json byte-identical to the
+  committed copy); `PY -I scripts/audit_b/run_all.py --reuse` reproduces 228 match, 10 differ, 176
+  cannot be recomputed, 1,016 not a figure, and rewrote no committed report. The seven recompute
+  scripts were not rerun (only their docstrings changed).
+- Hermetic suite on this branch after the merge: 1,525 passed, 1 failed, 6 skipped. The one
+  failure, `test_g1_alexandria_gpu_scripts::test_the_vector_store_never_points_into_the_repository`,
+  fails identically on a clean worktree of main `84ec4fc8`: a git worktree has no `data/state`
+  junction to the data volume. Salt-gated tests were not run.
+
 ## Decisions for Michael
 
 1. Whether any of the 10 differences in `b/DRAFT-CORRECTIONS.md` becomes a correction. The recommendation is:

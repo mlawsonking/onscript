@@ -1,4 +1,4 @@
-"""Audit B: recompute the raw-mirror figures of content/essays/provenance-seam.json.
+"""Audit B: recompute the raw-mirror figures of the essay provenance-seam.
 
 Independent of pipeline/ and scripts/ (see corpus.py). The essay's seam evidence is counted
 straight from the monthly files, as its provenance says ("lane totals, monthly records, offices

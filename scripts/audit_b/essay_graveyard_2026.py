@@ -1,4 +1,4 @@
-"""Audit B: recompute what can be recomputed of content/essays/graveyard-2026.json.
+"""Audit B: recompute what can be recomputed of the essay graveyard-2026.
 
 Independent of pipeline/ and scripts/. Most shelf numbers are verdict statistics over the
 phrase shards, the leadership-title table, the margin-of-victory table and the on-script index

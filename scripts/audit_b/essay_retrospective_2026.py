@@ -1,4 +1,4 @@
-"""Audit B: recompute the record-based figures of content/essays/retrospective-2026.json.
+"""Audit B: recompute the record-based figures of the essay retrospective-2026.
 
 This essay is not about the 2001-2026 monthly files. Its stated source is the published day
 records (data/derived/days/<day>.json, Lane 1 by construction), the assembly manifests and the
