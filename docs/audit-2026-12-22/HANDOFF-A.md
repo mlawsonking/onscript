@@ -98,6 +98,25 @@ page peak as a bound, not as the CI number.
 - `REJECT_OFFICE_QUORUM` is not counted as quorum-short in the drop-rate measure.
 - Published days and committed data are not rewritten; the corrections entry is a draft.
 
+## Update 2026-12-23: brought up to date with main
+
+- Merged origin/main `84ec4fc8` into the branch (no conflicts).
+- `tests/test_claim_binding.py::test_joint_release_counts_once_in_the_support_set` failed after
+  the merge. Not a code defect: the test still asserted the unit count (3) as the printed number.
+  It had never run on this branch before, because it needs the privacy list and main's hermetic
+  mode arrived with the merge. Under the ruling "N of us counts offices" the fixture's printed
+  number is 4 (offices A, B, C, D; A and B share one joint release). The test now asserts 4
+  offices, keeps the separate check that support units are 3 (`joint:lands`, C, D), reads both
+  from the claim contract (`counts.offices`, `counts.support_units`), and asserts the verifier
+  refuses the unit count as the printed count.
+- Hermetic suite, `PY tests/run_tests.py --hermetic`, on this branch after the merge: 1,536
+  passed, 1 failed, 6 skipped. The one failure,
+  `test_g1_alexandria_gpu_scripts::test_the_vector_store_never_points_into_the_repository`, fails
+  the same way on a clean worktree of main `84ec4fc8` (1,525 passed, 1 failed, 6 skipped): a git
+  worktree has no `data/state` junction to the data volume. It is a property of where the suite
+  ran, not of this branch. Salt-gated tests were not run (the salt is only in GitHub).
+- Still open: decisions 2 to 6 below. Nothing merged, published or rewritten.
+
 ## Decisions for Michael
 
 1. Accept offices as the printed number (the daily line wording "N of us" fits offices). **RULED 2026-12-23 by Michael: "N of us counts offices."** Said in another session and relayed here with his words quoted. It settles this item only: no merge, correction or page rewrite is approved by it.

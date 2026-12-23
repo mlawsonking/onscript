@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from pipeline import boilerplate, cluster, distill, privacy, run_assemble, site, verify  # noqa: E402
+from pipeline import boilerplate, cluster, contracts, distill, privacy, run_assemble, site, verify  # noqa: E402
 
 
 def _statement(sid: str, bio: str, party: str, text: str, *, joint=None) -> dict:
@@ -205,8 +205,18 @@ def test_joint_release_counts_once_in_the_support_set():
         "D", "2026-07-23", [_annotated(s) for s in statements.values()],
         statements_by_id=statements,
     )[0]
-    assert tp["member_count"] == 3
+    # Ruled 2026-12-23: the printed "N of us" counts offices. Offices A and B signed one joint
+    # release, so four offices carry the phrase and the printed number is 4.
+    assert verify.key_carrying_offices(tp, statements) == {"A", "B", "C", "D"}
+    assert tp["member_count"] == 4
+    # Support units are a separate number and still count the joint release once: three units,
+    # which is what the citation quorum reads.
     assert verify.key_carrying_units(tp, statements) == {"joint:lands", "C", "D"}
+    counts = contracts.canonical_claim(tp, statements)["counts"]
+    assert counts["offices"] == 4 and counts["support_units"] == 3
+    assert verify.verify_talking_point(tp, statements)[0]
+    # The unit count is not accepted as the printed count.
+    assert not verify.verify_talking_point(dict(tp, member_count=3), statements)[0]
 
 
 def test_privacy_filter_sees_the_corrected_label_and_quote_surface():
