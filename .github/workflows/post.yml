@@ -63,8 +63,18 @@ jobs:
       - name: Privacy canary before posting
         run: python -m pipeline.privacy_canary
 
+      # post_bluesky.py returns 0 for every outcome it handles, a hold, a refused login, a partial
+      # thread, and pages about them itself. A non-zero exit is therefore a crash it did not handle
+      # and did not report. The job goes on, so the commit below still records whatever was posted,
+      # and the last step then fails it, which is what reaches the dead-man.
       - name: Post both Daily Line threads
-        run: python pipeline/post_bluesky.py || echo "posting skipped or failed; manifest records the result"
+        id: posting
+        run: |
+          python pipeline/post_bluesky.py || {
+            code=$?
+            echo "::error::post_bluesky.py crashed with exit $code"
+            echo "crashed=true" >> "$GITHUB_OUTPUT"
+          }
 
       # docs/39 M1. This job re-renders the WHOLE site and commits it over RUN B's output, but it
       # ran on a bare checkout. data/reference/roster.json is gitignored and reaches a job only
@@ -74,10 +84,14 @@ jobs:
       # commit step below is what records it, so a restore problem must never cost either. If the
       # restore does not land, site.py logs ROSTER EMPTY and renders exactly what it renders today.
       - name: Restore reference state written by RUN A and RUN B
+        # The threads are already live here and their manifest is not committed yet. The fetch retries
+        # three times, so without a limit a stalled download runs into the job's own 20 minutes, and
+        # a cancelled job neither commits the manifest nor reaches the dead-man.
+        timeout-minutes: 8
         continue-on-error: true
         run: |
           mkdir -p data/state data/raw data/reference
-          gh release download data-latest --dir data/_restore --clobber || echo "no state asset; the render will report an empty roster"
+          python scripts/release_state.py fetch data/_restore || echo "no state asset; the render will report an empty roster"
           if [ -d data/_restore ]; then
             python -m pipeline.archive_restore data/_restore --checkout . || echo "restore failed; the render will report an empty roster"
           fi
@@ -89,9 +103,20 @@ jobs:
         run: |
           git config user.name "onscript-bot"
           git config user.email "bot@onscript.news"
-          git add -- data/derived/manifest/post-*.json site/public
+          git add -- data/derived/manifest/post-*.json
+          # Without the roster every member renders as "member name unavailable". Keep RUN B's
+          # correct pages then: the post archive waits for the next render, the manifest does not.
+          if python -c "import json, sys; sys.exit(0 if json.load(open('data/reference/roster.json')) else 1)" 2>/dev/null; then
+            git add -- site/public
+          else
+            echo "::warning::no roster was restored; committing the post manifest without the re-rendered site"
+          fi
           git commit -m "data: post $(date -u +%F)" || { echo "no post changes"; exit 0; }
           git push origin main || { git pull --rebase --autostash origin main && git push origin main; }
+
+      - name: Fail the job if posting crashed
+        if: ${{ steps.posting.outputs.crashed == 'true' }}
+        run: exit 1
 
       - name: Dead-man notification
         if: failure()

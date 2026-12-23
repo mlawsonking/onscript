@@ -79,7 +79,9 @@ jobs:
       - name: Restore prior state (ledger + extraction cache + raw mirror)
         run: |
           mkdir -p data/state data/raw data/reference
-          gh release download data-latest --dir data/_restore --clobber || echo "no prior state (first run)"
+          # Exit 0 means "restored" or "there is no release yet"; a failed download stops the run.
+          # It used to read as a first run, whose upload then replaced the good state.
+          python scripts/release_state.py fetch data/_restore
           if [ -d data/_restore ]; then
             # Archives are validated in a temporary directory. Runtime-owned files then merge through
             # an allowlist. A stale tracked reference file stops the run instead of replacing the
@@ -93,7 +95,7 @@ jobs:
       # R-L (docs/23, ruled 2026-07-21): the release assets are a PUBLISHED surface, so they carry
       # the Article XIII floor like every other one. Runs in place on the runner, whose state was
       # itself restored from the previous asset, so the cloud store converges on the redacted view;
-      # the pristine append-only archive lives on X: and no workflow writes there.
+      # the operator's append-only copy was on a drive lost on 2026-11-30.
       # NO `|| true`: a failure here must stop the job BEFORE the upload. A missed upload costs one
       # cycle and the next run rebuilds it; a leaked one is permanent.
       - name: Redact the release payload (Art. XIII, R-L)
@@ -108,7 +110,7 @@ jobs:
           tar -czf raw.tar.gz data/raw
           python -m pipeline.release_provenance write state.tar.gz raw.tar.gz
           gh release create data-latest --title "OnScript data (rolling)" --notes "raw mirror + ledger + extraction cache" 2>/dev/null || true
-          gh release upload data-latest state.tar.gz state.tar.gz.sha256 raw.tar.gz raw.tar.gz.sha256 --clobber
+          python scripts/release_state.py publish state.tar.gz state.tar.gz.sha256 raw.tar.gz raw.tar.gz.sha256
 
       - name: Attest rolling release assets
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2

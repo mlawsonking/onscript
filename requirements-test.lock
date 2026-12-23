@@ -1,0 +1,12 @@
+# What CI installs to run tests/run_tests.py, and nothing production installs.
+#
+# The production lock comes first, so the suite is judged with the same Pillow production uses.
+# PyYAML is a test dependency only: the workflow tests read .github/workflows with it. It must never
+# move into requirements.lock, and tests/test_ci_workflows.py checks that it has not.
+#
+# Hashes, in order: the CPython 3.12 Linux wheel CI uses, the CPython 3.12 Windows wheel, the sdist.
+-r requirements.lock
+pyyaml==6.0.5 \
+    --hash=sha256:16aa9de7f6e3f71936a4bd131b00fe968a35c5964ae7a2af6395c69686860426 \
+    --hash=sha256:f570b8a68c24563f835c398a63114daabc93edac6d96500018bf944ebe6b3e17 \
+    --hash=sha256:0a4ff1cc504d5eb9d6b29df2b701379809d9a98a6d30c09a0ae135feb9b3b5f4

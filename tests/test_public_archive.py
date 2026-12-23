@@ -79,8 +79,8 @@ def test_assemble_and_post_workflows_have_ordered_fresh_process_renders():
     render = "python pipeline/site.py"
     post = "python pipeline/post_bluesky.py"
     assemble_commit = "git add data/derived site/public"
-    post_commit = "git add -- data/derived/manifest/post-*.json site/public"
-    persist = "gh release upload data-latest state.tar.gz"
+    post_commit = "git add -- data/derived/manifest/post-*.json"
+    persist = "scripts/release_state.py publish state.tar.gz"
     redact = "python -m pipeline.redact data/state data/reference"
 
     assert workflow.count(render) == 1 and post not in workflow

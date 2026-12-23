@@ -79,8 +79,7 @@ def test_the_render_job_that_commits_the_site_restores_before_it_renders():
 
 def test_a_resolvable_bioguide_names_an_office_and_never_an_identifier():
     live = roster.load(allow_build=False)
-    if not live:
-        return  # no roster present in this checkout; the transport tests above carry the package
+    assert live, "no roster: tests/run_tests.py supplies one, so run this file through it"
     bioguide = next((key for key, row in live.items()
                      if isinstance(row, dict) and row.get("name")
                      and row.get("party") and row.get("state")), None)

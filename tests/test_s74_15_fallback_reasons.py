@@ -166,5 +166,6 @@ def test_the_2026_09_16_r_deterministic_composite_now_verifies_from_its_recorded
     ok, reasons = verify.verify_daily_line({"composite": composite},
                                            _json.dumps(stats, ensure_ascii=False), stats=stats)
     assert ok, reasons
-    # v2 fixed this (S74-17 C); v3 (S74-21) keeps it fixed.
-    assert distill.STRUCTURED_COMPOSITE_VERSION in ("structured-composite-v2", "structured-composite-v3")
+    # v2 fixed this (S74-17 C); v3 (S74-21) and v4 (the opening count's unit) keep it fixed.
+    assert distill.STRUCTURED_COMPOSITE_VERSION in (
+        "structured-composite-v2", "structured-composite-v3", "structured-composite-v4")

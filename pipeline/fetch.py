@@ -1,4 +1,7 @@
-"""A1 — pull the congress-press corpus and mirror it immutably (§4 A1, D3).
+"""A1: pull the congress-press corpus and mirror it (§4 A1, D3).
+
+Each pull overwrites the month files it fetched, so the mirror is the upstream's current copy and not
+an append-only record. The manifest keeps the upstream commit and each file's SHA-256.
 
 Mirroring every pull into our own store is the resilience decision (§0/D3): the entire
 symmetric two-party corpus rests on one volunteer repo, so we never depend on it being up
@@ -12,6 +15,11 @@ import hashlib
 from . import config, util
 
 MIRROR = config.RAW / "congress-press"
+
+# A month file only grows: across the 246 production collects committed through 2026-12-22 no month
+# ever came back with fewer records than the pull before it. So a month that comes back with less
+# than this share of what the mirror already holds is a broken or emptied response, not news.
+MIN_KEPT_SHARE = 0.9
 
 
 def upstream_freshness() -> dict:
@@ -55,9 +63,17 @@ def _fetch_month(year: int, month: int,
                 records.append(json.loads(line))
             except json.JSONDecodeError:
                 continue
-    # Mirror immutably (append-only; overwrite the month snapshot each pull).
+    # The month snapshot is overwritten by each pull, so the pull has to be at least as complete as
+    # what it replaces. An empty 200, an HTML error page or a truncated file parses to few records
+    # or none, and writing it would erase a month from the only store the pipeline depends on.
+    target = MIRROR / f"{year}-{month:02d}.jsonl"
+    held = sum(1 for _ in util.iter_jsonl(target)) if target.is_file() else 0
+    if len(records) < held * MIN_KEPT_SHARE:
+        print(f"[mirror] REFUSED {year}-{month:02d}: upstream returned {len(records)} record(s), the "
+              f"mirror holds {held}. Keeping the mirror; the month is reported as missing.")
+        return None, None
     MIRROR.mkdir(parents=True, exist_ok=True)
-    util.write_jsonl(MIRROR / f"{year}-{month:02d}.jsonl", records, gzipped=False)
+    util.write_jsonl(target, records, gzipped=False)
     return records, {
         "path": f"data/{year}/{year}-{month:02d}.jsonl",
         "url": url,
@@ -79,17 +95,20 @@ def pull_range(start: str, end: str) -> tuple[list[dict], dict]:
     records: list[dict] = []
     months_present = 0
     months_missing = 0
+    missing_months: list[str] = []
     revision = source_revision()
     files = []
     for (y, m) in util.daterange_months(start, end):
         recs, provenance = _fetch_month(y, m, revision)
         if recs is None:
             months_missing += 1
+            missing_months.append(f"{y}-{m:02d}")
             continue
         months_present += 1
         records.extend(recs)
         files.append(provenance)
     stats = {"months_present": months_present, "months_missing": months_missing,
+             "missing_months": missing_months,
              "records": len(records), "range": [start, end],
              "upstream_commit": revision, "files": files,
              "collected_at": util.now_utc_iso()}

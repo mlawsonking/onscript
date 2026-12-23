@@ -69,6 +69,10 @@ def probe(name: str) -> bool:
     if name == "number_whitelist":
         stats = _valid_stats()
         return _daily_ok(f'999 offices carried "{PHRASE}".', stats)
+    if name == "member_count_unit":
+        # The day's own publication count is whitelisted, so only the unit check refuses this.
+        return _daily_ok(f'Today 41 of us released statements. 3 offices carried "{PHRASE}".',
+                         {**_valid_stats(), "statements": 41})
     if name == "quote_binding":
         stats = {
             "schema_version": 1,

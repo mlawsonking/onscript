@@ -39,8 +39,8 @@ def _sweep_unwritten_days(statements, ledger, discipline, *, focus_day: str, pro
     that heals on the next run instead of a thing that becomes permanent.
 
     That is also the transition path this change owes its own damage (docs/37 rule 4). Nothing here
-    is a migration script or an operator step. The raw mirror is immutable and holds the statements,
-    so the first run after deploy simply finds 2026-09-08 unwritten, sees that it holds data, and
+    is a migration script or an operator step. The raw mirror still holds the statements, so
+    the first run after deploy simply finds 2026-09-08 unwritten, sees that it holds data, and
     writes it.
 
     FOUR GUARDS, each of which is a way this could destroy something instead of repairing it:
@@ -140,8 +140,8 @@ def run(records, *, run_id: str, focus_day: str | None = None,
         product_day: str | None = None) -> dict:
     generated_at = generated_at or util.now_utc_iso()
     rmap = roster.load()
-    # The corpus is append-only, so a statement proven to contain no admitted form stays proven
-    # until the instrument moves. Active for the whole run: every _doc_ngrams caller downstream of
+    # The cache is keyed on the statement's text, so a text proven to contain no admitted form stays
+    # proven until the instrument moves. Active for the whole run: every _doc_ngrams caller downstream of
     # the engine walks the same texts. Nothing is served that was not computed under this exact
     # form list, salt and entity version (the key commits to all three).
     print(f"[scan-cache] {privacy.activate_scan_cache()}")
