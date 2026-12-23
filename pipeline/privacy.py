@@ -145,6 +145,12 @@ def _mac(s: str) -> str:
     return v
 
 
+def keyed_code(value: str) -> str:
+    """A code only a holder of the salt can check a guess against. For state that must sit in a public file."""
+    _require_gate()
+    return _mac_with(_SALT, "code\0" + value)[:32]  # type: ignore[arg-type]
+
+
 def _read_salt() -> bytes:
     """Resolve the one secret. PRIVACY_TEST_SALT is the ONLY bypass and is test-only."""
     t = os.environ.get("PRIVACY_TEST_SALT")

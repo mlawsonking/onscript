@@ -229,6 +229,18 @@ def run(records, *, run_id: str, focus_day: str | None = None,
         sweep = {"error": str(e)}
         print(f"[sweep] skipped (skip-and-log): {e}")
 
+    # The event alarm (docs/40). Same streak safety belt, and the message names no word: this log is public, and
+    # the alarm may be private. The scan statistics are read first, so the public manifest cannot hint at one.
+    span_scan, alarm_state = privacy.span_stats(), None
+    try:
+        from . import alarm_daily
+        if alarm_daily.on():
+            alarm_state = alarm_daily.run(
+                statements, product_day=product_day,
+                previous=util.read_json(config.DERIVED / "manifest" / "latest.json", None))
+    except Exception as e:  # pragma: no cover - streak safety belt, exercised only on a real defect
+        print(f"[alarm] skipped (skip-and-log): {type(e).__name__}")
+
     per_party = {}
     for p in config.ALL_PARTIES:
         stmts = [s for s in statements if (s.get("member") or {}).get("party") == p]
@@ -262,9 +274,11 @@ def run(records, *, run_id: str, focus_day: str | None = None,
         # hash in rebuild.py because they carry run-local values, so run-local seconds are at home
         # here and nowhere else: this must never reach an artifact under a reproducibility claim.
         "stage_timings_s": util.stage_timings(),
-        "span_scan": privacy.span_stats(),
+        "span_scan": span_scan,
         "instrument_fingerprint": instrument_fingerprint.build(),
     }
+    if alarm_state:
+        manifest["event_alarm"] = alarm_state
     util.write_json(config.DERIVED / "manifest" / f"{run_id}.json", manifest)
     util.write_json(config.DERIVED / "manifest" / "latest.json", manifest)
 

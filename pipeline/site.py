@@ -32,7 +32,7 @@ from pathlib import Path
 
 # Make ``from pipeline import config`` work when run as a script.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from pipeline import (boilerplate, build, config, contracts, corrections, denominators, distill,
+from pipeline import (alarm_page, boilerplate, build, config, contracts, corrections, denominators, distill,
                       eligibility, extract, nomenclature, privacy,
                       public_strings, roster, status_exports, surges, util, verify)  # noqa: E402
 from pipeline.phrase_window import public_phrase_window  # noqa: E402
@@ -401,6 +401,8 @@ def page(title: str, body: str, depth: int = 0, description: str = "", path: str
         dark_nav += f'<a href="{root}concordance.html">Concordance</a>'
     if config.feature_on("awards"):
         dark_nav += f'<a href="{root}awards.html">Awards</a>'
+    if config.feature_on("event_alarm"):
+        dark_nav += f'<a href="{root}{alarm_page.PATH}">Alarm</a>'
     if config.feature_on("phrase_search"):
         dark_nav += f'<a href="{root}phrases/search.html">Search</a>'
     # The signed post log links into the nav only once the accounts have actually posted (§Session-8);
@@ -4389,6 +4391,16 @@ def build_site():
         )
         written.append("awards.html")
 
+    # ---- alarm.html (docs/40): dark until FEATURES["event_alarm"], and absent from the output while dark ----
+    if config.feature_on("event_alarm"):
+        (OUT / alarm_page.PATH).write_text(
+            page("OnScript · Event alarm",
+                 alarm_page.body(_load_json(alarm_page.RECORD_PATH), _load_json(DERIVED / "alarm" / "log.json") or {}),
+                 depth=0, description="What the event alarm measures, how it did on past events, and when it sounded.",
+                 path=alarm_page.PATH),
+            encoding="utf-8")
+        written.append(alarm_page.PATH)
+
     # ---- methodology.html ----
     (OUT / "methodology.html").write_text(
         page("OnScript · Methodology", methodology_body(), depth=0,
@@ -4561,7 +4573,11 @@ def build_site():
     watchlists = _load_json(config.REPO_ROOT / "pipeline" / "watchlists.json") or {}
     (OUT / "alerts").mkdir(parents=True, exist_ok=True)
     (OUT / "alerts" / "feed.xml").write_text(
-        status_exports.watchlist_atom(days, watchlists.get("phrases") or []), encoding="utf-8"
+        status_exports.watchlist_atom(
+            days, watchlists.get("phrases") or [],
+            alarm=(_load_json(DERIVED / "alarm" / "log.json") or {}, _load_json(alarm_page.RECORD_PATH))
+            if config.feature_on("event_alarm") else None),
+        encoding="utf-8"
     )
 
     # ---- static-host fallback ----
