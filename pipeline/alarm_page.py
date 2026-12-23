@@ -42,7 +42,7 @@ def _receipts(row: dict) -> str:
     links = [f'<a href="{esc(item["url"])}">{esc(item["member"])} ({party})</a>'
              for party in config.COMPOSITE_PARTIES for item in row["receipts"].get(party) or []
              if item["url"].startswith(("https://", "http://"))]
-    return f" Releases: {', '.join(links)}." if links else ""
+    return f" Releases: {', '.join(links)}." if links else " No release is listed, because their addresses may spell names."
 
 
 def body(record: dict, log: dict) -> str:

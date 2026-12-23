@@ -23,8 +23,13 @@ never printed, sent or stored.
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import re
+import secrets
+import unicodedata
+import urllib.parse
 from collections import defaultdict
 from datetime import timedelta
 
@@ -34,6 +39,11 @@ PLACES_PATH = config.REPO_ROOT / "pipeline" / "alarm-places.json"
 LOG = config.DERIVED / "alarm" / "log.json"
 WARM_DAYS = 2 * alarm.CONTINUES_DAYS
 SHOWN_WORDS = 5
+# Links the counter leaves in because they have no https://.
+BARE_LINK = re.compile(r"\b(?:www\.\S+|[\w-]+(?:\.[\w-]+)*\.(?:com|org|gov|net|edu|us|info|tv|co|ly)\b\S*)", re.IGNORECASE)
+# Words of a release's address that say what it is and name nobody.
+ADDRESS_WORDS = frozenset("statement statements release releases press news media congressman congresswoman "
+                          "representative rep senator sen html aspx cfm php".split())
 RECEIPTS = config.SYNC_MIN_MEMBERS          # cited releases per party (docs/06 II)
 SCHEMA_VERSION = 1
 
@@ -160,7 +170,8 @@ def _as_counted(text: str) -> str:
     """The text the counter read: no links, addresses or contact lines, which would clear a name in lower case."""
     for pattern in boilerplate._STRIP_PATTERNS:
         text = pattern.sub(" ", text)
-    return text.replace("\u2019", "'")
+    text = unicodedata.normalize("NFC", BARE_LINK.sub(" ", text)).replace("\u2019", "'")
+    return "".join(letter for letter in text if unicodedata.category(letter) != "Cf")    # soft hyphens and the like
 
 
 def may_show(word: str, statements: list[dict], known: frozenset[str]) -> bool:
@@ -172,7 +183,7 @@ def may_show(word: str, statements: list[dict], known: frozenset[str]) -> bool:
     if " " in word:                                          # a phrase is no cleaner than its words
         return all(may_show(part, statements, known) for part in word.split(" "))
     # \w is every script's letters, so the tail of an accented name is not a word; # and @ mark a tag, not prose.
-    pattern = re.compile(rf"(?<![\w#@]){re.escape(word)}(?!\w)", re.IGNORECASE)
+    pattern = re.compile(rf"(?<![\w#@\u0300-\u036f]){re.escape(word)}(?![\w\u0300-\u036f])", re.IGNORECASE)
     lower = 0
     for statement in statements:
         forms = [match.group(0) for match in pattern.finditer(_as_counted(statement.get("text") or ""))]
@@ -180,18 +191,37 @@ def may_show(word: str, statements: list[dict], known: frozenset[str]) -> bool:
     return 2 * lower > len(statements)
 
 
-def _receipts(words: list[str], view: View) -> dict[str, list[dict]]:
-    """Releases using the shown words, most words first, one an office."""
+def _address_is_clear(statement: dict, view: View, known: frozenset[str], seen: dict[str, bool]) -> bool:
+    """A release's address often spells its headline. Every word of it must be one the page could show, going by
+    all of the day's releases that hold the word. `seen` keeps the answers."""
+    address = urllib.parse.urlsplit(statement["url"])
+    tail = urllib.parse.unquote(address.path.rstrip("/").rsplit("/", 1)[-1] + " " + address.query).lower()
+    allowed = ADDRESS_WORDS | set(re.findall(r"\w+", (statement["member"].get("name") or "").lower()))
+    for word in re.findall(r"[^\W_]+", tail):
+        if word in allowed or not any(letter.isalpha() for letter in word):
+            continue
+        if word not in seen:
+            holding = re.compile(rf"\b{re.escape(word)}\b", re.IGNORECASE)
+            seen[word] = may_show(word, [s for s in view.today if holding.search(_as_counted(s.get("text") or ""))], known)
+        if not seen[word]:
+            return False
+    return True
+
+
+def _receipts(words: list[str], view: View, known: frozenset[str]) -> dict[str, list[dict]]:
+    """Releases using the new words, most words first, one an office."""
     out: dict[str, list[dict]] = {}
+    seen: dict[str, bool] = {}
     for party in config.COMPOSITE_PARTIES:
         ranked = sorted((-len(view.source.words(s) & set(words)), s["id"], s) for s in view.today
                         if s["member"]["party"] == party and s.get("url") and view.source.words(s) & set(words))
         rows: dict[str, dict] = {}
         for _count, _id, s in ranked:
             row = {"member": s["member"].get("name"), "url": s["url"]}
-            if row["member"] and not any(privacy.is_suppressed(value) for value in row.values()):
-                rows.setdefault(_office(s), row)
-        out[party] = list(rows.values())[:RECEIPTS]
+            if len(rows) < RECEIPTS and row["member"] and _office(s) not in rows and _address_is_clear(s, view, known, seen) \
+                    and not any(privacy.is_suppressed(value) for value in row.values()):
+                rows[_office(s)] = row
+        out[party] = list(rows.values())
     return out
 
 
@@ -214,13 +244,14 @@ def public_record(record: dict, view: View) -> dict:
             "offices_released": view.source.count_offices(view.today), "words": shown,
             "new_words": len(record["words"]),
             "new_words_withheld": len(record["words"]) - len(new), "missing_days": record.get("missing_days", []),
-            "receipts": _receipts([row["word"] for row in shown], view)}
+            "receipts": _receipts([row["word"] for row in record["words"]], view, known)}
 
 
 def sentence(record: dict) -> str:
     """Plain facts, no cause and no motive."""
     released = record["offices_released"]
-    lines = [f"On {record['day']}, many offices of both parties used words that had been rare in the 28 days before."]
+    lines = [f"On {record['day']}, many offices of both parties used the same words, together at least twice as much "
+             "as on any of the 28 days before."]
     if record["status"] == "held":
         lines.append(f"This is held, not sounded: {len(record['missing_days'])} of the days it is compared with "
                      "have no data, so the words may not be new.")
@@ -264,15 +295,17 @@ def update_log(log: dict, verdicts: list[dict], product_day: str) -> dict:
 
 
 def _notify(message: str) -> bool:
-    """One private notice. Nothing about it is printed: the run's log is public, so the title says nothing."""
+    """One private notice. ops.ntfy prints when it fails, and the run's log is public, so its output is dropped."""
     if not config.env("NTFY_TOPIC", ""):
         return False
-    return any(ops.ntfy("OnScript", message, priority="high").get("sent") for _attempt in range(3))
+    with contextlib.redirect_stdout(io.StringIO()):
+        return any(ops.ntfy("OnScript", message, priority="high").get("sent") for _attempt in range(3))
 
 
-def _code(day: str, status: str) -> str:
-    """Unreadable without the privacy salt, and present for every day, so it does not say which days sounded."""
-    return privacy.keyed_code(f"event-alarm\n{day}\n{status}")
+def _code(nonce: str, day: str, status: str) -> str:
+    """Unreadable without the privacy salt, present for every day, and new in every run, so neither one manifest
+    nor two side by side say which days sounded."""
+    return privacy.keyed_code(f"event-alarm\n{nonce}\n{day}\n{status}")
 
 
 def on() -> bool:
@@ -287,7 +320,8 @@ def run(statements, *, product_day: str, previous: dict | None = None, notify=No
         return None
     public, private = config.feature_on("event_alarm"), config.alarm_notice_enabled()
     source = Statements(statements)
-    known = ((previous or {}).get("event_alarm") or {}).get("codes") or {}
+    before = (previous or {}).get("event_alarm") or {}
+    told, nonce = before.get("codes") or {}, secrets.token_hex(8)
     codes, verdicts = {}, []
     for back in range(alarm.LATE_DAYS, -1, -1):
         day = alarm.shift(product_day, -back)
@@ -296,12 +330,13 @@ def run(statements, *, product_day: str, previous: dict | None = None, notify=No
         record, view = judge(source, day)
         verdict = public_record(record, view)
         verdicts.append(verdict)
-        codes[day] = _code(day, verdict["status"])
-        if private and verdict["status"] in ("alarm", "held") and known.get(day) != codes[day]:
+        codes[day] = _code(nonce, day, verdict["status"])
+        if private and verdict["status"] in ("alarm", "held") \
+                and told.get(day) != _code(before.get("nonce", ""), day, verdict["status"]):
             if not (notify or _notify)(sentence(verdict)):
-                codes[day] = _code(day, "not delivered")
+                codes[day] = _code(nonce, day, "not delivered")
     if public:
         path = log_path or LOG
         util.write_json(path, update_log(util.read_json(path, {}) or {}, verdicts, product_day))
     print(f"[alarm] judged {len(verdicts)} day(s)")
-    return {"method_version": alarm.METHOD_VERSION, "codes": codes}
+    return {"method_version": alarm.METHOD_VERSION, "nonce": nonce, "codes": codes}

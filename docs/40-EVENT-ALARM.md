@@ -24,7 +24,7 @@ It counts offices from the statements themselves, one per joint release, so it n
 
 | Switch | What turning it on does |
 |---|---|
-| `EVENT_ALARM_NOTICE`, a repository variable | Michael gets one ntfy notice per alarm. The public manifest gains one unreadable code per judged day, the same for quiet days and alarms. Nothing else public changes. |
+| `EVENT_ALARM_NOTICE`, a repository variable | Michael gets one ntfy notice per alarm. The public manifest gains one unreadable code per judged day, for quiet days and alarms alike. Nothing else public changes. |
 | `FEATURES["event_alarm"]`, a commit | Writes `data/derived/alarm/log.json`, adds `alarm.html` and its nav link, and adds one entry per alarm to `alerts/feed.xml`. |
 
 With both off nothing is computed, written or printed. A reviewer built the whole site on `main` and on this branch: 2,741 files, byte for byte the same.
@@ -45,14 +45,14 @@ Each step waits for its own yes from Michael.
 - A day is judged only on releases first collected within three days of its end. A backfill can fill in comparison days and can never sound.
 - A held alarm sounds if the missing day is filled in while its own day is still being judged, up to three days after it.
 - The verdict comes from the statements each time. The manifest keeps a code, keyed with the privacy salt, of the verdict told for each day. A notice goes out when the code differs, so one that could not be delivered is sent
-  again by the next run. A run that dies between the notice and its commit can send the same notice twice.
-- The Actions log is public. It says how many days were judged and never whether one sounded.
+  again by the next run. A run whose alarm step fails, or that dies before its commit, can make the next run send the same notice twice.
+- The Actions log is public. It says how many days were judged and never whether one sounded. A day that sounds takes longer to judge, up to about a minute, so the log's times could hint at a private alarm.
 
 ## What a reader sees
 
 A name can be one word, and the hold on names catches capitalized names of two words or more. So a word is shown only when more than half the releases using it write it in lower case and never with a capital, or when it is
-on the places list. A phrase is shown only when each of its words is. Any other word is counted and reported as withheld. A name that most releases write in lower case would still show. Each alarm cites three releases a party, and the
-privacy list is applied again when the page and the feed are rendered. That hides some harmless words, such as an acronym or a senator's name, and that is the intended side to err on.
+on the places list. A phrase is shown only when each of its words is. Any other word is counted and reported as withheld. A name that most releases write in lower case would still show. The page cites up to three releases a party for each alarm,
+leaving out any whose address spells a word that could not be shown. The privacy list is applied again when the page and the feed are rendered. That hides some harmless words, such as an acronym or a senator's name, and that is the intended side to err on.
 
 ## Known faults
 
@@ -62,6 +62,9 @@ privacy list is applied again when the page and the feed are rendered. That hide
 4. It is deaf to a subject already in heavy use. It was silent on the October 2025 shutdown.
 5. It cannot hear one party alone, by design. Version 1 could, and sounded mostly for one party's bill days.
 6. The daily run holds releases from January 1, 2025, and the test compared back to October 2020. `RESULTS.md` gives the figures both ways.
+
+7. Some alarms cite fewer than three releases a party, because a release's address often spells a name. On December 11, 2026 it cites none for Democratic offices and one for Republican. docs/06 II asks for citations, so settle this
+   before the page goes on.
 
 Fixing 1 to 4 changes the rule. That is a version 3, tested on days after December 21, 2026 that nobody has looked at.
 

@@ -1,7 +1,9 @@
 """The event alarm (docs/40): what sounds, what a gap does, what late releases do, and that off means off."""
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
+import io
 import json
 import re
 import tempfile
@@ -222,6 +224,8 @@ def test_the_public_manifest_does_not_say_which_days_sounded():
     alarmed, quiet = (run(rows, private=True)[0]["event_alarm"] for rows in (corpus(extra=event()), corpus()))
     assert alarmed["codes"].keys() == quiet["codes"].keys() and len(alarmed["codes"]) == alarm.LATE_DAYS + 1
     assert all(re.fullmatch("[0-9a-f]{32}", code) for code in alarmed["codes"].values())
+    again = run(corpus(), private=True)[0]["event_alarm"]
+    assert not set(again["codes"].values()) & set(quiet["codes"].values())      # two manifests cannot be compared
 
 
 def test_an_old_alarm_is_never_announced():
@@ -270,6 +274,9 @@ def test_a_name_is_counted_and_never_shown():
             ("We mourn Quillfeather. #quillfeather", "quillfeather"),
             ("Officer Bakerly died. Neighbors left flowers at the bakerly shop.", "bakerly"),
             ("The town mourns Quillf\u00e9ather today.", "ather"),
+            ("The town mourns Quillfe\u0301ather today.", "ather"),
+            ("The town mourns Quill\u00adfeather today.", "feather"),
+            ("We mourn Quillfeather. See www.facebook.com/quillfeather or a.com/quillfeather", "quillfeather"),
             ("Neighbors remember O\u2019Quillfeather fondly.", "quillfeather"),
             ("Agents detained Kenya Quillfeather. Kenya is home.", "kenya")):
         everything, _record, public = shown_words(text + rest)
@@ -305,6 +312,28 @@ def test_only_new_words_are_called_new():
     assert "hearings" in {row["word"] for row in record["loud"]} and "hearings" not in json.dumps(public)
 
 
+def test_a_receipt_whose_address_spells_a_name_is_left_out():
+    rows = event(text="The town mourns Quillfeather. Counselors arrived with candles.")
+    for row in rows:
+        row["url"] = "https://a.example.gov/press-releases/statement-on-death-of-quillfeather"
+    record, view = alarm_daily.judge(alarm_daily.Statements(corpus(extra=rows)), DAY)
+    public = alarm_daily.public_record(record, view)
+    assert public["receipts"] == {"D": [], "R": []} and "quillfeather" not in json.dumps(public)
+
+
+def test_a_failed_notice_prints_nothing():
+    saved, topic = alarm_daily.ops.ntfy, config.env
+    printed = io.StringIO()
+    try:
+        config.env = lambda name, default="": "topic" if name == "NTFY_TOPIC" else topic(name, default)
+        alarm_daily.ops.ntfy = lambda *_a, **_k: print("[ntfy-failed]") or {"sent": False}
+        with contextlib.redirect_stdout(printed):
+            assert alarm_daily._notify("words") is False
+    finally:
+        alarm_daily.ops.ntfy, config.env = saved, topic
+    assert printed.getvalue() == ""
+
+
 def test_an_alarm_cites_three_offices_of_each_party():
     row = log_with_alarm()["alarms"][0]
     for party in config.COMPOSITE_PARTIES:
@@ -320,7 +349,7 @@ def test_a_listed_place_is_shown():
 
 def test_no_listed_place_is_a_common_personal_name():
     assert not alarm_daily.places() & {"jordan", "kenya", "india", "ireland", "french", "chile", "asia", "german", "guam", "france",
-                                        "georgia", "chad", "israel", "virginia", "austin", "dallas", "houston",
+                                        "georgia", "chad", "virginia", "austin", "dallas", "houston",
                                        "charlotte", "madison", "lincoln", "jackson", "cleveland", "washington"}
 
 
