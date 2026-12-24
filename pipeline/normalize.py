@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 
-from . import config, document_families, util
+from . import attribution, config, document_families, util
 
 _WS = re.compile(r"\s+")
 _WORD = re.compile(r"[a-z0-9']+")
@@ -59,6 +59,7 @@ def normalize_records(records, *, run_id: str, roster: dict | None = None):
     seen_ids: set[str] = set()
     statements: list[dict] = []
     rejects = 0
+    reattributed = 0
     sig_members: dict[str, set[str]] = defaultdict(set)
     sig_to_stmts: dict[str, list[dict]] = defaultdict(list)
 
@@ -90,6 +91,15 @@ def normalize_records(records, *, run_id: str, roster: dict | None = None):
                 rejects += 1
                 continue
 
+            # Upstream filed some releases under another member with the same surname. The site and the
+            # term data settle whose they are; the raw record is untouched (pipeline/attribution.py).
+            name = (m.get("name") or "").strip() or (r.get("name") if bio else None)
+            owner = attribution.correct(bio, url, day)
+            if owner:
+                reattributed += 1
+                bio, party, state, chamber = (owner[k] for k in ("bioguide", "party", "state", "chamber"))
+                name = (roster.get(bio) or {}).get("name") or owner["name"]
+
             stmt = {
                 "schema_version": config.__dict__.get("SCHEMA_VERSION", 1) or 1,
                 "id": sid,
@@ -103,7 +113,7 @@ def normalize_records(records, *, run_id: str, roster: dict | None = None):
                 "observed_at": rec.get("collected_at") or util.now_utc_iso(),
                 "member": {
                     "bioguide": bio,
-                    "name": (m.get("name") or "").strip() or (r.get("name") if bio else None),
+                    "name": name,
                     "party": party,
                     "state": state,
                     "chamber": chamber,
@@ -144,6 +154,7 @@ def normalize_records(records, *, run_id: str, roster: dict | None = None):
         "in": len(statements) + rejects,
         "kept": len(statements),
         "rejects": rejects,
+        "reattributed": reattributed,
         "joint_groups": joint_groups,
         "near_joint_groups": near_joint_groups,
         "cosigned_groups": family_stats.get("cosigned_groups", 0),
