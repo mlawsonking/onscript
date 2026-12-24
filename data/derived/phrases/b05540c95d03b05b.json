@@ -4,24 +4,29 @@
   "slug": "b05540c95d03b05b",
   "n": 6,
   "first_seen": {
-    "date": "2026-07-23",
-    "bioguide": "H001042",
-    "statement": "sha256:7b177163b02a29324fb42920e7fb1ac4b4d0e836e6734a5758f75955e6476437",
-    "tie": [],
-    "precision": "day"
+    "date": "2026-07-24",
+    "bioguide": "G000555",
+    "statement": "sha256:c26162f9bffe74c7f1a576aee3c2779366f3b40219675edb3296144974046b17",
+    "tie": [
+      "K000377",
+      "R000608"
+    ],
+    "precision": "day",
+    "lane": 1,
+    "corpus_start": "2025-01-01"
   },
   "df_weight": 1.0,
   "peak_units": 3,
   "series": [
     {
-      "day": "2026-07-23",
-      "D": 1,
+      "day": "2026-07-24",
+      "D": 3,
       "R": 0,
       "I": 0
     },
     {
-      "day": "2026-07-24",
-      "D": 3,
+      "day": "2026-07-27",
+      "D": 1,
       "R": 0,
       "I": 0
     }

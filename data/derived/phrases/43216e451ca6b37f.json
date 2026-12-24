@@ -8,10 +8,12 @@
     "bioguide": "O000176",
     "statement": "sha256:67dbc536c23f45b87293c3fa268161c3fc843dc118ceea16fbc70a7430ec58d7",
     "tie": [],
-    "precision": "day"
+    "precision": "day",
+    "lane": 1,
+    "corpus_start": "2025-01-01"
   },
   "df_weight": 1.0,
-  "peak_units": 3,
+  "peak_units": 4,
   "series": [
     {
       "day": "2025-03-05",
@@ -45,8 +47,14 @@
     },
     {
       "day": "2026-07-12",
-      "D": 3,
+      "D": 4,
       "R": 3,
+      "I": 0
+    },
+    {
+      "day": "2026-11-27",
+      "D": 1,
+      "R": 0,
       "I": 0
     }
   ]

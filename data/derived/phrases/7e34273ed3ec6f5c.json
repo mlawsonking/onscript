@@ -9,19 +9,26 @@
     "statement": "sha256:42ab43dbedadc1fb48b9de9e21c8be2f7cfce73a613d525bf174206805f13e6f",
     "tie": [
       "C001103",
-      "H001104"
+      "H001104",
+      "M001243"
     ],
     "precision": "day",
     "lane": 1,
     "corpus_start": "2025-01-01"
   },
   "df_weight": 1.0,
-  "peak_units": 3,
+  "peak_units": 4,
   "series": [
     {
       "day": "2026-12-03",
       "D": 0,
-      "R": 3,
+      "R": 4,
+      "I": 0
+    },
+    {
+      "day": "2026-12-04",
+      "D": 0,
+      "R": 1,
       "I": 0
     }
   ]

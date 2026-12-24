@@ -5,25 +5,27 @@
   "n": 6,
   "first_seen": {
     "date": "2026-07-30",
-    "bioguide": "C000127",
-    "statement": "sha256:ee6e33480bc0bda6e151e14ba2a4af017e8a858f5fb6ae6a21a3e976217bc944",
-    "tie": [],
+    "bioguide": "B001288",
+    "statement": "sha256:e76755e62def648cc73fe0dd8fb0e181c610e81e1f5403a381e047e1e43c259b",
+    "tie": [
+      "C000127"
+    ],
     "precision": "day",
     "lane": 1,
     "corpus_start": "2025-01-01"
   },
   "df_weight": 1.0,
-  "peak_units": 4,
+  "peak_units": 3,
   "series": [
     {
       "day": "2026-07-30",
-      "D": 1,
+      "D": 2,
       "R": 0,
       "I": 0
     },
     {
       "day": "2026-07-31",
-      "D": 4,
+      "D": 3,
       "R": 0,
       "I": 0
     }

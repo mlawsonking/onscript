@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "run_id": "collect-2026-12-23",
+  "run_id": "collect-2026-12-24",
   "kind": "deterministic",
-  "generated_at": "2026-12-23T23:49:55Z",
-  "focus_day": "2026-12-22",
+  "generated_at": "2026-12-24T10:50:21Z",
+  "focus_day": "2026-12-23",
   "focus_cursor": {
-    "day": "2026-12-22",
+    "day": "2026-12-23",
     "requested": "2026-12-23",
-    "clamped": true,
+    "clamped": false,
     "future": false,
-    "reason": "the corpus already holds 2026-12-23, a day that is not over yet; measuring the product day 2026-12-22 instead"
+    "reason": "the newest day in the corpus is the product day"
   },
   "day_sweep": {
     "window": [
-      "2026-12-17",
-      "2026-12-21"
+      "2026-12-18",
+      "2026-12-22"
     ],
     "records_written": [],
     "boards_written": [],
@@ -28,7 +28,7 @@
   "source_freshness": {
     "ok": true,
     "pushed_at": "2026-12-23T21:18:32Z",
-    "age_hours": 2.52
+    "age_hours": 13.53
   },
   "normalize": {
     "in": 99589,
@@ -60,10 +60,12 @@
   },
   "derived": {
     "ledger_entries": 346122,
-    "phrase_pages": 85,
-    "focus_day": "2026-12-22",
+    "phrase_pages": 0,
+    "phrase_pages_refreshed": 2332,
+    "phrase_pages_absent_from_ledger": 218,
+    "focus_day": "2026-12-23",
     "focus_day_write": "written",
-    "focus_day_top_phrases": 20,
+    "focus_day_top_phrases": 0,
     "coverage_years": [
       "2025",
       "2026"
@@ -73,21 +75,21 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 8.0,
-    "mirror_pull": 20.9,
-    "normalize": 396.4,
-    "ledger_build": 1452.0
+    "restore": 8.7,
+    "mirror_pull": 17.9,
+    "normalize": 718.8,
+    "ledger_build": 2289.6
   },
   "span_scan": {
-    "person_spans_calls": 275132,
-    "person_spans_s": 376.61766204710085,
-    "admitted_form_scans": 275132,
-    "admitted_form_s": 4.652206697975089
+    "person_spans_calls": 275240,
+    "person_spans_s": 594.2974999639455,
+    "admitted_form_scans": 275240,
+    "admitted_form_s": 8.632995845989171
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",
     "component_hashes": {
-      "code_tree": "f72d7d82af6373467e15d9fb8302ca8dd8715a852646d920f8e44664b6cac1c7",
+      "code_tree": "262a55e9993815832d03d1c91278728214ad474d7710d0d711e6aa5ed9336be3",
       "schema_versions": "fbcb0521ab39fdd697817c023f8cff8edfdfc071086190e43622d943fe365af8",
       "method_versions": "9e9a9fb38f42d74c1463cf3790bc52532d4d0ed0c07194971c72280e581d0668",
       "live_thresholds": "96949bf1af33cc0155196eb1b592d6b0f419c2e0262a758b8acc0bd1eb660033",
@@ -95,7 +97,7 @@
       "privacy_forms": "18224ec8f9bdffa5af76e58cfd2b1a7a975b940247e13ea33525ecb9033697fc",
       "nomenclature_index": "860cc931f2746b53b7ef28ab1cbfbfb3340695f47990c74420cbd95368a5e60c"
     },
-    "sha256": "4ab4fddb1c6c09670f4dbd04924a5da1df3141d203365f7af251f72f65530220",
+    "sha256": "e0c4a2634dfdba0264402d4f799097e1cd03d01578c41d7be21cd0b19f517d0a",
     "thresholds_sha": "0291ebf51640f3935241a50dd1066c7221b17caea87cae6cf49085cedf57d376"
   }
 }

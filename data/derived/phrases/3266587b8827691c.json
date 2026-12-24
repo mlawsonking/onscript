@@ -8,7 +8,9 @@
     "bioguide": "K000384",
     "statement": "sha256:dbfaf733d0f7bf672bd52144e377bbf3e068bfbd6f8a60973064fe38f4201ecc",
     "tie": [],
-    "precision": "day"
+    "precision": "day",
+    "lane": 1,
+    "corpus_start": "2025-01-01"
   },
   "df_weight": 1.0,
   "peak_units": 6,
@@ -46,6 +48,18 @@
     {
       "day": "2026-06-30",
       "D": 6,
+      "R": 1,
+      "I": 0
+    },
+    {
+      "day": "2026-07-13",
+      "D": 0,
+      "R": 1,
+      "I": 0
+    },
+    {
+      "day": "2026-07-17",
+      "D": 0,
       "R": 1,
       "I": 0
     }

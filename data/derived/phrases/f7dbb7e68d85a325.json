@@ -8,21 +8,35 @@
     "bioguide": "S000510",
     "statement": "sha256:e3bee79b5c161e2b3bbad0303c44dd234ea3280957bb5a7eda3a83c07a89695d",
     "tie": [
+      "B001292",
       "B001318",
       "M001163",
       "M001227",
-      "S001216"
+      "S001216",
+      "T000482"
     ],
     "precision": "day",
     "lane": 1,
     "corpus_start": "2025-01-01"
   },
   "df_weight": 1.0,
-  "peak_units": 3,
+  "peak_units": 4,
   "series": [
     {
       "day": "2026-09-03",
-      "D": 3,
+      "D": 4,
+      "R": 0,
+      "I": 0
+    },
+    {
+      "day": "2026-09-04",
+      "D": 0,
+      "R": 1,
+      "I": 0
+    },
+    {
+      "day": "2026-10-21",
+      "D": 1,
       "R": 0,
       "I": 0
     }

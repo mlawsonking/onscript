@@ -5,10 +5,11 @@
   "n": 3,
   "first_seen": {
     "date": "2026-06-30",
-    "bioguide": "F000110",
-    "statement": "sha256:a7b47b8d967adcb15fdc50628a5eb7f5fada11e79b40e063ee3c1a5a3055d4ce",
+    "bioguide": "C001103",
+    "statement": "sha256:05f5bb9c4c4c55c2ddeaedc39d388d2d195377bfe98fde6439c057db1c53e379",
     "tie": [
       "C000127",
+      "F000110",
       "G000585",
       "M000194",
       "M001226",
@@ -16,7 +17,9 @@
       "S001230",
       "T000488"
     ],
-    "precision": "day"
+    "precision": "day",
+    "lane": 1,
+    "corpus_start": "2025-01-01"
   },
   "df_weight": 1.0,
   "peak_units": 7,
@@ -24,7 +27,19 @@
     {
       "day": "2026-06-30",
       "D": 7,
-      "R": 1,
+      "R": 2,
+      "I": 0
+    },
+    {
+      "day": "2026-07-16",
+      "D": 1,
+      "R": 0,
+      "I": 0
+    },
+    {
+      "day": "2026-08-07",
+      "D": 1,
+      "R": 0,
       "I": 0
     }
   ]
