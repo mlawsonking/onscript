@@ -26,10 +26,24 @@ class FakeGh:
 
     def __init__(self, held, *, fail=(), corrupt=False):
         self.held, self.fail, self.corrupt = held, list(fail), corrupt
-        self.sleeps = []
+        self.sleeps, self.die_after, self.complete = [], None, []
 
     def __call__(self, args):
+        """`die_after` kills the process after that many changes to the release."""
         verb = "api" if args[0] == "api" else args[1]
+        if verb == "api" and "-X" in args:
+            method, name = args[args.index("-X") + 1], None
+            for held in self.held:
+                if args[3].endswith("/" + self._id(held)):
+                    name = held
+            assert name, args
+            data = self.held.pop(name)
+            if method == "PATCH":
+                new = args[args.index("-f") + 1].removeprefix("name=")
+                assert new not in self.held, "GitHub refuses a rename onto a name in use"
+                self.held[new] = data
+            self._changed()
+            return 0, "", ""
         failing = verb in self.fail
         if failing:
             self.fail.remove(verb)
@@ -38,7 +52,7 @@ class FakeGh:
                 return 1, "", "gh: Server Error (HTTP 502)"
             if self.held is None:
                 return 1, "", "gh: Not Found (HTTP 404)"
-            rows = [{"name": k, "state": "uploaded",
+            rows = [{"name": k, "state": "uploaded", "id": self._id(k), "size": len(v),
                      "digest": "sha256:" + hashlib.sha256(v).hexdigest()} for k, v in self.held.items()]
             return 0, json.dumps({"assets": rows}), ""
         if verb == "download":
@@ -55,19 +69,35 @@ class FakeGh:
                 self.held.pop(path.name, None)        # deleted before the new bytes are sent
             if failing:
                 return 1, "", "HTTP 500"
+            self._changed()
             for path in paths:
                 self.held[path.name] = path.read_bytes()
+                self._changed()
             return 0, "", ""
         raise AssertionError(args)
+
+    @staticmethod
+    def _id(name):
+        return hashlib.sha256(name.encode()).hexdigest()[:12]
+
+    def _changed(self):
+        if self.die_after is not None:
+            self.die_after -= 1
+            if self.die_after < 0:
+                raise KeyboardInterrupt("runner killed")
 
     def sleep(self, seconds):
         self.sleeps.append(seconds)
 
 
-def _fetch(gh):
+def _fetch(gh, *, published=False):
     with tempfile.TemporaryDirectory() as td:
         directory = Path(td) / "_restore"
-        code = R.fetch(directory, run=gh, sleep=gh.sleep)
+        days = Path(td) / "days"
+        days.mkdir()
+        if published:
+            (days / "2026-12-24.json").write_text("{}")
+        code = R.fetch(directory, run=gh, sleep=gh.sleep, published_days=days)
         return code, sorted(p.name for p in directory.iterdir()) if directory.is_dir() else []
 
 
@@ -77,6 +107,11 @@ def _good():
 
 def test_a_missing_release_is_a_first_run():
     assert _fetch(FakeGh(None)) == (0, [])
+
+
+def test_a_missing_release_is_a_loss_once_days_have_been_published():
+    assert _fetch(FakeGh(None), published=True)[0] == 1
+    assert any(R.PUBLISHED_DAYS.glob("*.json")), "this repository has published, so a 404 stops the run"
 
 
 def test_a_transient_failure_is_retried_and_then_verified():
@@ -114,7 +149,51 @@ def test_an_upload_that_fails_once_is_repaired_from_the_local_copy():
 def test_an_upload_that_keeps_failing_says_so():
     gh = FakeGh(_good(), fail=["upload"] * 9)
     assert _publish(gh) == 1
-    assert "state.tar.gz" not in gh.held      # the loss the exit code reports
+    assert gh.held == _good()                 # and the previous copy was never touched
+
+
+def _sided(data):
+    return {"state.tar.gz": data, "state.tar.gz.sha256": f"{hashlib.sha256(data).hexdigest()}  state.tar.gz\n".encode()}
+
+
+def test_a_run_killed_at_any_point_leaves_a_complete_matching_pair():
+    old, new = _sided(b"old state, complete"), _sided(b"new state, complete")
+    outcomes, kills = set(), 0
+    for step in range(40):
+        gh = FakeGh(dict(old))
+        gh.die_after = step
+        with tempfile.TemporaryDirectory() as td:
+            paths = []
+            for name, data in new.items():
+                (Path(td) / name).write_bytes(data)
+                paths.append(Path(td) / name)
+            try:
+                code = R.publish(paths, run=gh, sleep=gh.sleep)
+            except KeyboardInterrupt:
+                kills, code = kills + 1, None
+            gh.die_after = None
+            directory = Path(td) / "_restore"
+            assert R.fetch(directory, run=gh, sleep=gh.sleep) == 0
+            got = {p.name: p.read_bytes() for p in directory.iterdir()}
+            assert got in (old, new), f"killed after change {step}: {sorted(got)}"
+            outcomes.add(got == new)
+            # the next run repairs the release itself
+            assert R.publish(paths, run=gh, sleep=gh.sleep) == 0 and gh.held == new
+        if code == 0:
+            break
+    assert kills >= 6 and outcomes == {True, False}
+
+
+def test_a_state_that_shrank_by_more_than_half_is_refused_unless_a_person_allows_it():
+    gh = FakeGh({"state.tar.gz": b"x" * 5000})
+    assert _publish(gh) == 1 and gh.held == {"state.tar.gz": b"x" * 5000}
+    with tempfile.TemporaryDirectory() as td:
+        path = Path(td) / "state.tar.gz"
+        path.write_bytes(b"small")
+        assert R.publish([path], run=gh, sleep=gh.sleep, allow_shrink=True) == 0
+    assert gh.held == {"state.tar.gz": b"small"}
+    for name in ("collect.yml", "assemble.yml"):
+        assert "--allow-shrink" not in (WORKFLOWS / name).read_text(encoding="utf-8")
 
 
 def test_no_workflow_moves_the_release_around_the_verified_path():
