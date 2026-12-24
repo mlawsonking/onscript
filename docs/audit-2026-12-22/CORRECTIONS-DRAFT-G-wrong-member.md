@@ -23,6 +23,14 @@ A release is now credited to the member whose official site it is on, when the l
 cannot be right (`pipeline/attribution.py`). Phrase pages and tables rebuild with the right names.
 Published day records and posts are not rewritten.
 
+## What moves on the live pages after the fix
+
+Measured by building the phrase ledger twice over the same records, with and without the correction
+(statements 2025-01-01 to 2026-12-22, 95,364 releases): on the 2,382 phrase pages found in both, 19
+change their first use, 467 change at least one day's party count, and 23 change a peak, by one. 135
+releases move from the Republican to the Democratic total. No printed "N of us" changes: no published
+day's own releases include a wrong label.
+
 ## Unit, denominator and method
 
 Releases. 512 of the 95,683 records in the 2026-12-24 `data-latest` state archive (377 Collins, 135
