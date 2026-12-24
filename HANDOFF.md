@@ -13,9 +13,9 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
   identical, two rebuilds byte-identical. The privacy scan (step 5) was cut off by the 120-minute limit
   after 3 minutes, and that version sent no alert. PR 15 raises the limit and alerts. Rerun not done:
   a second dispatch was refused in this session.
-- Shard run 51634247132 (phrase ledger v2 plus the member fix): 107 to 113, 117 and 118 verified and
-  decrypted in `H:\onscript-data\alexandria\shard-artifacts`. 114, 115, 116 and 119 were still running
-  at 19:23Z.
+- Shard run 51634247132 (phrase ledger v2 plus the member fix): all 13 finished, verified and
+  decrypted in `H:\onscript-data\alexandria\shard-artifacts\run-51634247132`, including 115, 116 and 119,
+  which failed the time before. 116 has 159,341 statements and 118 has 61,899, the same as July.
 
 ## What PR 15 changes
 
