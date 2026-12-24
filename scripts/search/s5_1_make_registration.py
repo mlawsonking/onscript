@@ -162,7 +162,10 @@ RULES = {
     "money": r"\$ ?\d[\d,.]*|\b(?:million|billion)\b|\bgrants?\b|\bfunding\b|\bfunds?\b|\bawards?\b|\bawarded\b|\binvestments?\b",
     "announce_verb": r"\bannounc\w+|\baward(?:s|ed|ing)?\b|\bsecur(?:es|ed|ing)\b|\breceiv(?:e|es|ed|ing)\b|\bdeliver(?:s|ed|ing)\b|\bapplaud\w*|\bcelebrat\w+|\bwelcom\w+|\bhighlight\w*|\bunveil\w*|\ballocat\w+|\bcoming to\b|\bbring(?:s|ing)\b|\bheaded to\b|\bheading to\b",
     "source_cue": r"\bthrough\b|\bunder\b|\bfrom\b|\bvia\b|\bby\b|\bpart of\b|\bthanks to\b|\bbecause of\b|\bmade (?:possible|available)\b|\bprovided\b|\bfunded\b|\bauthorized\b|\bcreated\b|\bestablished\b|\bincluded in\b|\bappropriated\b|\bincludes?\b",
-    "title_exclude": r"\bletter\b|\burg(?:e|es|ing)\b|\bcall(?:s|ing)? (?:on|for)\b|\bdemand\w*|\bintroduc\w+|\breintroduc\w+|\bvot(?:e|es|ed|ing)\b|\bpress(?:es|ed)? (?:for|on)\b|\bhearing\b|\bslams?\b|\bblasts?\b|\bcondemn\w*|\boppos\w+|\brepeal\w*|\bquestions?\b|\binvestigat\w+|\bnewsletter\b|\bweekly\b|\bop-?ed\b",
+    "title_exclude": r"\bletter\b|\burg(?:e|es|ing)\b|\bcall(?:s|ing)? (?:on|for)\b|\bdemand\w*|\bintroduc\w+|\breintroduc\w+|\bvot(?:e|es|ed|ing)\b|\bpress(?:es|ed)? (?:for|on)\b|\bhearing\b|\bslams?\b|\bblasts?\b|\bcondemn\w*|\boppos\w+|\brepeal\w*|\bquestions?\b|\binvestigat\w+|\bnewsletter\b|\bweekly\b|\bop-?ed\b|\bpasses\b|\bpassage\b|\brequesting\b|\bpush(?:es|ing)?\b|\bappropriations (?:bill|package)\b|\bndaa\b|\bencourag\w+|\bremind\w*|\bcolumn\b",
+    "specific_money": r"\$ ?\d|\b\d[\d,.]* (?:million|billion)\b",
+    "title_award": r"\bgrants?\b|\bfunding\b|\bfunds\b|\bawards?\b|\bawarded\b",
+    "not_award": r"economic impact payments?|stimulus (?:checks?|payments?)|child tax credit|tax (?:refunds?|credits?|relief|day)|no tax on|taxes on tips|trump accounts?|\bin addition to\b|\bpreviously\b|\bwould (?:repurpose|provide|fund)\b",
     "critical": r"\breckless\w*|\bwasteful\b|\bso-called\b|\bspending spree\b|\brepeal\w*|\brescind\w*|\bclaw(?:s|ed|ing)? ?back\b|\binflationary\b|\bradical\b|\bsocialist\b|\bunspent\b|\bslush\b|\bboondoggle\b|\bcuts? to\b|\bcut(?:s|ting)? (?:medicaid|snap|funding|health)|\bcruel\b|\bdisastrous\b|\bgut(?:s|ted|ting)\b|\bwithh(?:eld|old\w*)\b|\bterminat\w+|\bcancel\w*|\btax (?:hike|increase)s?\b",
     "critical_scope": "the linking sentence itself",
     "disclosed_no": r"\b(?:voted (?:against|no)|vote against|opposed|did not (?:support|vote for)|didn.t (?:support|vote for))\b",
@@ -173,10 +176,11 @@ RULES = {
 }
 
 REG = {
-    "schema_version": 1, "kind": "search-s5.1-registration", "revision": 2,
+    "schema_version": 1, "kind": "search-s5.1-registration", "revision": 3,
     "protocol": "docs/41-S5.1-VOTE-NO-PROTOCOL.md",
     "law_rule": "Public laws enacted 2013-01-03..2026-09-30 that provide or reauthorize money awarded outside the federal government, whose final text passed by recorded vote in at least one chamber with 20 or more Nays in total. Continuing resolutions are in only if full-year or carrying a named disaster or emergency supplemental.",
     "changes_from_revision_1": "Fable review, 2026-12-24: sentence splitter protects abbreviations; critical list cut to unambiguous words; own No vote is a flag, never a mark; gate uses announcement-shaped releases only; placebo window and floor; Tech Hubs, Recompete and Reconnecting Communities need a No on both funding laws; 10 laws added; unread-side sample; first-year headline.",
+    "changes_from_revision_2": "The one tuning round, on 80 Yes-voter releases only: the title or lead must carry a dollar figure, or the title must announce a grant or funding; more non-announcement title words; linking sentences about stimulus checks, tax cuts, other money or proposed uses do not link.",
     "laws": LAWS, "rules": RULES,
     "parameters": {
         "corpus_end": "2026-12-24", "primary_date_source": "scraper", "primary_enacted_from": "2021-01-03",

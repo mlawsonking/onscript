@@ -93,3 +93,9 @@ def test_no_vote_requires_no_on_every_part_and_votes_file_matches_registration()
         v = json.loads(S.VOTES_PATH.read_text(encoding="utf-8"))["laws"]
         assert set(v) == {L["public_law"] for L in REG["laws"]}
         assert {s for x in v.values() for _, s in x["members"].values()} == {"yes", "no"}
+
+
+def test_stimulus_checks_and_vague_credit_do_not_count():
+    t = "Doe is highlighting $1,400 Economic Impact Payments received through the American Rescue Plan."
+    assert mark("Doe Highlights $1,400 Checks", t, "117-2", {"117-2": "no"}) == "NO_LINK"
+    assert mark("Doe Celebrates Air Travel", "Doe welcomed the investment from the One Big Beautiful Bill.", "119-21", {"119-21": "no"}) == "NOT_AN_ANNOUNCEMENT"

@@ -14,7 +14,9 @@ Named output goes to DATA_ROOT/evidence/S5.1, never to the repository.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import pickle
 import random
 import re
 import sys
@@ -22,6 +24,7 @@ import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -191,9 +194,12 @@ class Matcher:
         lead = title + ". " + text[: self.lead]
         if not (rx["announce_verb"].search(lead) and rx["money"].search(lead)):
             return done("NOT_AN_ANNOUNCEMENT")
+        if not (rx["specific_money"].search(lead)
+                or (rx["announce_verb"].search(title) and rx["title_award"].search(title))):
+            return done("NOT_AN_ANNOUNCEMENT")
         reasons = []
         for i, s, named, progs in hits:
-            if not (rx["money"].search(s) and rx["source_cue"].search(s)):
+            if not (rx["money"].search(s) and rx["source_cue"].search(s)) or rx["not_award"].search(s):
                 reasons.append("NO_LINK"); continue
             if rx["critical"].search(s):
                 reasons.append("CRITICAL"); continue
@@ -214,20 +220,49 @@ class Matcher:
 
 
 # --- corpus --------------------------------------------------------------------------------------
-def iter_releases(prefilter=None):
-    for f in sorted(MIRROR.glob("*.jsonl")):
-        if f.stem < "2012-01":
-            continue
-        with open(f, encoding="utf-8") as fh:
-            for line in fh:
-                if not line.strip():
-                    continue
-                r = json.loads(line)
-                m, d = r.get("member") or {}, (r.get("date") or "")[:10]
-                if len(d) == 10 and m.get("bioguide_id"):
-                    yield {"url": r.get("url"), "title": r.get("title") or "", "text": r.get("text") or "", "date": d,
-                           "src": r.get("date_source"), "bio": m["bioguide_id"], "name": m.get("name"),
-                           "state": m.get("state")}
+def _read_month(f):
+    with open(f, encoding="utf-8") as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            m, d = r.get("member") or {}, (r.get("date") or "")[:10]
+            if len(d) == 10 and m.get("bioguide_id"):
+                yield {"url": r.get("url"), "title": r.get("title") or "", "text": r.get("text") or "", "date": d,
+                       "src": r.get("date_source"), "bio": m["bioguide_id"], "name": m.get("name"),
+                       "state": m.get("state")}
+
+
+def _scan_month(f):
+    """(every release without its text, the releases that name any listed law or program with text)."""
+    anyrx = re.compile(Matcher(load_reg()).any.pattern)     # patterns are lowercase; the text is lowered
+    index, named = [], []
+    for r in _read_month(f):
+        if anyrx.search((r["title"] + "\n" + r["text"]).lower()):
+            named.append(r)
+        index.append((r["bio"], r["url"], r["title"] if not r["url"] else "", r["date"], r["src"]))
+    return index, named
+
+
+_CORPUS = None
+
+
+def corpus():
+    """The archive, one process per month file, cached per registration file."""
+    global _CORPUS
+    if _CORPUS is None:
+        key = hashlib.sha256(Matcher(load_reg()).any.pattern.encode()).hexdigest()[:16]   # names only
+        cache = EVID / f"corpus-{key}.pickle"
+        if not cache.exists():
+            files = [f for f in sorted(MIRROR.glob("*.jsonl")) if f.stem >= "2012-01"]
+            index, named = [], []
+            with ProcessPoolExecutor(12) as ex:
+                for i, n in ex.map(_scan_month, files):
+                    index += i
+                    named += n
+            cache.write_bytes(pickle.dumps((index, named)))
+        _CORPUS = pickle.loads(cache.read_bytes())       # our own file, written above
+    return _CORPUS
 
 
 def build_rows(reg, votes, want_side):
@@ -242,23 +277,29 @@ def build_rows(reg, votes, want_side):
     for pl, v in votes["laws"].items():
         for b, (_, s) in v["members"].items():
             sides[b][pl] = s
+    index, named = corpus()
     exposure, rows, seen = defaultdict(Counter), [], set()
-    for r in iter_releases():
-        mine = sides.get(r["bio"])
-        key = (r["bio"], r["url"] or (r["title"], r["date"]))
+    for bio, url, title, day, src in index:
+        mine, key = sides.get(bio), (bio, url or (title, day))
+        if not mine or key in seen:
+            continue
+        seen.add(key)
+        for pl, s in mine.items():
+            if s != want_side:
+                continue
+            if day > enacted[pl]:
+                exposure[(bio, pl)][src] += 1
+                if day <= first_year[pl]:
+                    exposure[(bio, pl)][f"{src}:y1"] += 1
+            elif day >= start[pl]:
+                exposure[(bio, pl)][f"{src}:pre"] += 1
+    seen = set()
+    for r in named:
+        mine, key = sides.get(r["bio"]), (r["bio"], r["url"] or (r["title"], r["date"]))
         if not mine or key in seen:
             continue
         seen.add(key)
         laws = [pl for pl, s in mine.items() if s == want_side]
-        for pl in laws:
-            if r["date"] > enacted[pl]:
-                exposure[(r["bio"], pl)][r["src"]] += 1
-                if r["date"] <= first_year[pl]:
-                    exposure[(r["bio"], pl)][f"{r['src']}:y1"] += 1
-            elif r["date"] >= start[pl]:
-                exposure[(r["bio"], pl)][f"{r['src']}:pre"] += 1
-        if not M.any.search(r["title"]) and not M.any.search(r["text"]):
-            continue
         for pl in laws:
             if r["date"] < start[pl] or r["date"] == enacted[pl]:
                 continue
@@ -429,7 +470,7 @@ def cmd_sample():
         pick += rng.sample(pool, min(reg["parameters"]["read_uncounted_per_party"], len(pool)))
     rng.shuffle(pick)
     want = {(r["bio"], r["url"]) for r in pick}
-    text = {(r["bio"], r["url"]): r["text"] for r in iter_releases() if (r["bio"], r["url"]) in want}
+    text = {(r["bio"], r["url"]): r["text"] for r in corpus()[1] if (r["bio"], r["url"]) in want}
     with open(EVID / "read-sample.jsonl", "w", encoding="utf-8") as f:
         for i, r in enumerate(pick, 1):
             f.write(json.dumps({"n": i, **r, "rolls": [x["url"] for x in votes["laws"][r["law"]]["rolls"]],
