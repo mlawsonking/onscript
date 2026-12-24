@@ -140,7 +140,11 @@ committed record stops advancing. See P12 and docs/04-BUILDLOG.md, Session 46.
   Symptom: an ntfy page titled "OnScript watchdog", or a run in the Actions tab whose conclusion is
   `startup_failure`, `cancelled`, or `timed_out`. In that state GitHub created no job, so the
   in-job dead-man in `collect.yml` and `assemble.yml` could not fire. The page comes from
-  `.github/workflows/watchdog.yml`, which watches both pipelines from outside. Sequence: (1) read
+  `.github/workflows/watchdog.yml`, which watches both pipelines from outside. A job that did
+  start and was then cancelled is a different case: since 2026-12-23 its own dead-man step runs
+  on `failure() || cancelled()` in `collect.yml`, `assemble.yml` and `post.yml` and pages at once
+  with a title ending CANCELLED (RUN A #313 was cancelled mid-redaction that morning and waited
+  7h44m for the watchdog). The watchdog still reports the same run at its next tick. Sequence: (1) read
   the run page to separate a platform fault from a repo fault. A valid workflow file that ran green
   hours earlier and then failed to start is a GitHub dispatch fault, not a code defect. (2) Do
   nothing if the next scheduled pass is close. The readiness gate takes the oldest not-yet-final
@@ -211,9 +215,12 @@ committed record stops advancing. See P12 and docs/04-BUILDLOG.md, Session 46.
   --corpus <restored>\data\state\statements.jsonl.gz`. The committee lane travels with the bill
   lane (both feed the index the verdicts measure); it needs PyYAML, present on the operator machine.
   The verdict pass over the full corpus takes hours; run it detached. S74-17 found the verdict
-  domain had to be counted without the person-span gate (the builder now does so). (3) Diff old and new names
+  domain had to be counted without the person-span gate (the builder now does so). If a run dies
+  after both name tables are written, rerun with `--skip-bills --skip-committees`: only the verdicts
+  are missing. (3) `scripts/nomenclature_refresh_diff.py --old <copy of the old tables>`: diff old and new names
   and verdicts, measure which published selections the new table classes as official names, and
-  draft a corrections entry if any published selection changes. (4) Commit both tables, then
+  draft a corrections entry if any published selection changes. `name-index.yml` runs steps 1 to 3 on
+  the 1st and 15th and leaves the tables and report as an artifact; it commits nothing. (4) Commit both tables, then
   release under the docs/27 order. The index also moves `nomenclature_index_version` in the
   dark concordance and awards data.
 

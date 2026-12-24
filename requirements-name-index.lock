@@ -1,0 +1,6 @@
+# What name-index.yml installs, and nothing else does: PyYAML reads the two public committee files.
+# The daily pipeline never parses YAML. Hashes as in requirements-test.lock.
+pyyaml==6.0.5 \
+    --hash=sha256:16aa9de7f6e3f71936a4bd131b00fe968a35c5964ae7a2af6395c69686860426 \
+    --hash=sha256:f570b8a68c24563f835c398a63114daabc93edac6d96500018bf944ebe6b3e17 \
+    --hash=sha256:0a4ff1cc504d5eb9d6b29df2b701379809d9a98a6d30c09a0ae135feb9b3b5f4

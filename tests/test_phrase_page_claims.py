@@ -39,7 +39,7 @@ UNANCHORED = {
 def test_a_peak_below_the_pages_own_receipts_is_not_printed():
     page = site.phrase_page_body(UNDERCOUNTED, evidence=EVIDENCE)
     assert "At least 40 Democratic source units on 2025-01-28" in page
-    assert "12 members in one day" not in page and "peak 12" not in page      # the line and the chart label
+    assert "12 independent sources in one day" not in page and "peak 12" not in page      # the line and the chart label
     assert "peak at 12" not in page and "At least one day is undercounted" in page     # its description
     assert "holds no more than 12 for any day, so it undercounts" in page
     assert "The Peak figure above is the largest count" not in page
@@ -47,10 +47,10 @@ def test_a_peak_below_the_pages_own_receipts_is_not_printed():
     agreeing = json.loads(json.dumps(EVIDENCE))
     agreeing["phrases"]["6cd624c98e95c190"]["counts"] = {"D": 12, "R": 1}
     page = site.phrase_page_body(UNDERCOUNTED, evidence=agreeing)
-    assert "12 members in one day" in page and "peak 12" in page
+    assert "12 independent sources in one day" in page and "peak 12" in page
     assert "The Peak figure above is the largest count" in page and "undercounts" not in page
     # And with no receipts at all there is nothing to contradict it.
-    assert "12 members in one day" in site.phrase_page_body(UNDERCOUNTED, evidence={"phrases": {}})
+    assert "12 independent sources in one day" in site.phrase_page_body(UNDERCOUNTED, evidence={"phrases": {}})
 
 
 def test_the_rule_is_the_same_for_both_parties():
@@ -85,7 +85,7 @@ def test_no_live_page_index_row_or_chart_prints_a_contradicted_peak():
     for slug in (flagged[:25] + list(rows)[:25]):
         page = site.phrase_page_body(json.loads(
             (config.DERIVED / "phrases" / f"{slug}.json").read_text(encoding="utf-8")))
-        printed = re.search(r">(\d+) members in one day", page)
+        printed = re.search(r">(\d+) independent sources in one day", page)
         assert not printed or int(printed.group(1)) >= ceiling.get(slug, 0), slug
     exemplars = site.adoption_exemplars(site.phrase_records(), "2026-12-20")
     panel = site.adoption_exemplar_panel(exemplars)

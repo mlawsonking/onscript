@@ -615,7 +615,8 @@ def phrases_csv(days: list[tuple[str, dict]]) -> bytes:
         for row in sorted(payload.get("top_synchronized") or [],
                           key=lambda value: (value.get("party") or "", value.get("ngram") or "")):
             fields = _classified_phrase_row(row, day)
-            writer.writerow([day, row.get("party"), row.get("ngram"), row.get("day_peak"),
+            writer.writerow([day, row.get("party"), row.get("ngram"),
+                             row.get("offices", row.get("day_peak")),
                              fields["surface_class"], fields["surface_eligible"],
                              fields["classification_rule"], fields["classifier_version"],
                              fields["family_count"]])
@@ -813,7 +814,7 @@ def watchlist_atom(days: list[tuple[str, dict]], terms: list[str], site_url: str
                 f"<title>{html.escape(party)}: {html.escape(phrase)}</title>"
                 f"<id>urn:onscript:watch:{identity}</id><link href=\"{html.escape(url)}\"/>"
                 f"<updated>{html.escape(day)}T00:00:00Z</updated>"
-                f"<summary>{html.escape(str(row.get('day_peak') or 0))} observed offices</summary>"
+                f"<summary>{html.escape(str(row.get('offices', row.get('day_peak')) or 0))} observed offices</summary>"
                 "</entry>"
             )
     entries = (alarm_page.feed_entries(*alarm, root) if alarm else []) + entries

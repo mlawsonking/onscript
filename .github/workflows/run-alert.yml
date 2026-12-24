@@ -1,0 +1,56 @@
+name: Run alert
+
+# Pages when a collect, assemble or post run ends badly and could not page for itself: its runner was
+# lost, or it died before a job existed. Runs on its own runner after GitHub closes the run, so it
+# does not share the failure (docs/37 rule 14). A run whose dead-man step completed stays quiet here,
+# so one failure is one page. Before this, those cases waited for the watchdog, up to 13 hours.
+#
+# ACTIVATION: workflow_run uses the default branch's copy, so this goes live when it lands on main.
+# Not yet run live. It cannot be exercised from a branch.
+
+on:
+  workflow_run:
+    workflows: ["RUN A — collect", "RUN B assemble", "RUN C post"]
+    types: [completed]
+
+permissions:
+  contents: read   # the checkout of the script
+  actions: read    # the finished run's job record
+
+jobs:
+  check:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.conclusion != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      RUN_PATH: ${{ github.event.workflow_run.path }}
+      RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Page if the run could not page for itself
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/jobs?per_page=100" > "${RUNNER_TEMP}/jobs.json" || true
+          result="$(python3 scripts/ops/unpaged_run.py --conclusion "$RUN_CONCLUSION" --jobs-json "${RUNNER_TEMP}/jobs.json")"
+          echo "$result"
+          if [ "$result" = "quiet" ]; then exit 0; fi
+          curl -fsS -m 10 \
+            -H "Title: OnScript $(basename "$RUN_PATH" .yml) stopped without alerting" \
+            -H "Priority: high" -H "Tags: rotating_light" \
+            -d "${result#page: }. ${RUN_URL}" \
+            "https://ntfy.sh/${NTFY_TOPIC}"
+
+      - name: Dead-man, the run alert itself failed
+        if: failure() || cancelled()
+        run: |
+          curl -fsS -m 10 \
+            -H "Title: OnScript RUN ALERT FAILED" \
+            -H "Priority: high" -H "Tags: rotating_light" \
+            -d "A pipeline run ended ${RUN_CONCLUSION} and the check on it failed. ${RUN_URL}" \
+            "https://ntfy.sh/${NTFY_TOPIC}" || echo "ntfy unreachable (topic unset or network)"

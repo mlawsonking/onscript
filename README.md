@@ -53,14 +53,19 @@ Production is pinned to Python 3.12.10. On the Windows operator machine the conf
 
 ### What anyone can run
 
-These need no secret. The first two need both `data-latest` assets and their `.sha256` files in
+These need no secret. The first two and the last need both `data-latest` assets and their `.sha256` files in
 `release-assets/`.
 
 ```text
 python -m pipeline.release_provenance verify release-assets/state.tar.gz release-assets/raw.tar.gz
 python -m pipeline.archive_restore release-assets --checkout .
 python scripts/reproduce_subset.py
+python scripts/quarterly_restore_drill.py release-assets --salt-free
 ```
+
+The last line is the salt-free restore drill (Audit C, 2026-12-22): from a clean clone it verifies
+provenance, restores through the allowlist and proves every restored file is byte-identical to its
+archive member. Its report says `complete: false` and names the two steps only GitHub can run.
 
 The restored `data/raw/` and `data/state/statements.jsonl.gz` hold the statements in plain JSON, so
 offices, releases, and phrases can also be counted with your own code.
@@ -98,6 +103,25 @@ Published release assets are a privacy-redacted view. The project's own append-o
 was on a drive that failed on 2026-11-30 and was not recovered
 ([`docs/07-OPERATIONS.md`](docs/07-OPERATIONS.md)). Checksum verification, clean-clone restore, and
 environment details are in [`docs/32-RELEASE-PROVENANCE.md`](docs/32-RELEASE-PROVENANCE.md).
+The release on GitHub is overwritten in place; dated, encrypted daily copies kept on the operator
+machine and a second machine are described in `scripts/ops/daily-backup/RESTORE.md` (the backup job
+is written but runs only once it is installed).
+
+What the restore drill proves, and where (Audit C, 2026-12-22):
+
+| Step | Needs the privacy salt? | Where it runs |
+|---|---|---|
+| 1. Clean clone | No | Anywhere (`--salt-free`) |
+| 2. Each asset matches its published `.sha256` | No | Anywhere |
+| 3. Allowlisted restore into the clone | No | Anywhere |
+| 4. Every restored file byte-identical to its archive member; one restored-tree SHA-256 | No | Anywhere |
+| 5. Privacy redaction check (`python -m pipeline.redact --check data/raw data/state data/reference`) | **Yes** | GitHub Actions only (`restore-drill.yml`) |
+| 6. Deterministic rebuild, twice, byte-identical (`pipeline/rebuild.py`) | **Yes** | GitHub Actions only (`restore-drill.yml`) |
+
+The salt exists only as the `PRIVACY_SALT` Actions secret, so steps 5 and 6 cannot run on any
+other computer: the rebuild runs the phrase engine, whose privacy gate is fail-closed without it.
+A `--salt-free` report says `complete: false` and names steps 5 and 6. Without `--salt-free` and
+without the salt, the drill refuses before restoring anything.
 
 ## Operational controls
 
@@ -115,4 +139,4 @@ manifests. Import and call the pure `build_thread()` helper instead.
 Runtime secrets live only in GitHub Actions. Their names are documented in the workflow files;
 values, the ntfy topic, credentials, and app passwords never belong in this repository. The project's
 own rebuild needs one of them, `PRIVACY_SALT`; see "State and reproducibility" for what runs without
-it. Posting and the optional model voice are separate outbound capabilities.
+it, and the restore drill table for which drill steps run where. Posting and the optional model voice are separate outbound capabilities.

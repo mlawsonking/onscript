@@ -49,4 +49,10 @@ python pipeline/rebuild.py
 That command requires the verified raw release asset restored above and the `PRIVACY_SALT` secret,
 which is held only in GitHub Actions. Without the salt it stops at the privacy gate, as do
 `python -m pipeline.redact --check` and the site render. With it, the command rebuilds twice and
-compares the derived-tree hashes.
+compares the derived-tree hashes. Because the salt is held only there, the two-pass rebuild runs in the
+`restore-drill` workflow and not on a local computer. The salt-free part of the drill (provenance,
+allowlisted restore, byte fidelity of every restored file) runs anywhere:
+
+```text
+python scripts/quarterly_restore_drill.py release-assets --salt-free
+```

@@ -21,7 +21,7 @@ except Exception:
 
 from pipeline import (boilerplate, brief, build, claim_rejections, cluster, config, contracts,
                       corrections, distill, duet, eligibility, extract, instrument_fingerprint, llm, nomenclature, ops,
-                      participation, privacy, readiness, roster, util, verify)  # noqa: E402
+                      participation, phrases, privacy, readiness, roster, util, verify)  # noqa: E402
 
 
 def _load_taxonomy() -> list[dict]:
@@ -295,6 +295,10 @@ def assemble(day: str, statements=None, *, readiness_info=None, forced=False) ->
     voice_state = ops.voice_budget_state(day, projected)
     allow_llm_voice = config.llm_voice_enabled() and voice_state != "halt"
 
+    day_top = build.top_synchronized(ledger, day, k=20)
+    by_party_top = build.top_synchronized_by_party(ledger, day, k_per_party=10)
+    phrases.attach_offices(day_top + [r for rows in by_party_top.values() for r in rows], focus)
+
     for party in config.COMPOSITE_PARTIES:
         party_stmts = [s for s in focus if (s.get("member") or {}).get("party") == party]
         annotated = []
@@ -311,9 +315,10 @@ def assemble(day: str, statements=None, *, readiness_info=None, forced=False) ->
         published, dropped, rejected = _screen_talking_points(tps, stmt_by_id, rmap)
 
         # top synchronized phrase for the party that day (with first-sayer name)
+        # The printed "N of us" is offices, so three offices must carry the phrase, as for any claim.
         top_rows = [
-            r for r in build.top_synchronized(ledger, day, k=20)
-            if r["party"] == party and eligibility.eligible_for_surface(
+            r for r in day_top
+            if r["party"] == party and r["offices"] >= config.SYNC_MIN_MEMBERS and eligibility.eligible_for_surface(
                 eligibility.classify_phrase(
                     r.get("ngram") or "", day=day, family_count=r.get("family_count"),
                 ),
@@ -326,7 +331,7 @@ def assemble(day: str, statements=None, *, readiness_info=None, forced=False) ->
             fsb = (r.get("first_seen") or {}).get("bioguide")
             fsm = rmap.get(fsb) or {}
             top_phrase = {
-                "text": r["ngram"], "members": r["day_peak"],
+                "text": r["ngram"], "members": r["offices"], "support_units": r["day_peak"],
                 "family_count": r.get("family_count"),
             }
             # Expose a first-sayer ONLY when the roster fully resolves it (name + party + state).
@@ -383,11 +388,11 @@ def assemble(day: str, statements=None, *, readiness_info=None, forced=False) ->
     # anyone tunes the gate). Additive; never rendered; carries no private-name label (Art. XIII guard
     # above). schema_version stays 1.
     day_json["rejected_keys"] = {p: day_payload[p]["rejected_keys"] for p in config.COMPOSITE_PARTIES}
-    day_json["top_synchronized"] = build.top_synchronized(ledger, day, k=20)
+    day_json["top_synchronized"] = day_top
     # R3 / #146 — each party's OWN top-k, so the per-party columns give both parties equal slots (the
     # pooled top-20 is 88% D by caucus size, not coordination). Computed EVERY day (build-dark); the
     # render is gated on FEATURES["party_columns"], so the flip is a pure release act. Additive.
-    day_json["sync_by_party"] = build.top_synchronized_by_party(ledger, day, k_per_party=10)
+    day_json["sync_by_party"] = by_party_top
     # 1.7a The Duet — the same phrase, both parties, the same day. Computed EVERY day so the archive
     # keeps it and the flag flip is a pure release act (no backfill needed); RENDERING is gated on
     # FEATURES["duet"] (BUILD-PROGRAM §1, build dark / release by gate). Deterministic and $0 — it

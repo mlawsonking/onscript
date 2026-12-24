@@ -252,8 +252,8 @@ TERM_LADDER = (
 
 
 LEXICAL_TABLE_DISCLAIMER = (
-    "This table lists repeated phrase observations, ranked by how many members used the same "
-    "exact phrase. It is not filtered to coordinated messages, so it can include official names, "
+    "This table lists repeated phrase observations, ranked by how many independent sources "
+    "used the same exact phrase, where a joint release counts once. It is not filtered to coordinated messages, so it can include official names, "
     "procedural formulas, and biographical phrasing, not only messages."
 )
 

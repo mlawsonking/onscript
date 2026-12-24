@@ -274,7 +274,7 @@ def build_thread(day: str, party: str, day_json: dict, post_date: str | None = N
         # first day. Unqualified "first recorded" reads as a claim about the phrase's origin in
         # American politics, which is not a claim this instrument can make. §S34 follow-up (3).
         fs = top.get("first_seen") or {}
-        receipts += (f'\nMost synchronized: "{top.get("ngram")}" — {top.get("day_peak")} of us'
+        receipts += (f'\nMost synchronized: "{top.get("ngram")}" — {top.get("offices", top.get("day_peak"))} of us'
                      f' (first recorded in our corpus {fs.get("date")}).')
     posts.append(receipts)
     if dl.get("generator") == "dry_run":

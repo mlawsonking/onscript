@@ -51,8 +51,8 @@ def test_kill_pre_epoch_peak_and_sayer_never_render_and_input_stays_intact():
     assert phrase == original
     assert PRE_EPOCH not in html
     assert "S001168" not in html and "H000001" not in html
-    assert "99 members in one day" not in html
-    assert "7 members in one day" in html
+    assert "99 independent sources in one day" not in html
+    assert "7 independent sources in one day" in html
     assert FIRST_PUBLIC in html and "first active day in the public window" in html
 
 
@@ -61,7 +61,7 @@ def test_search_index_and_page_use_the_same_public_peak_and_first_day():
     rows = _index_from([phrase])
     assert rows == [{"q": phrase["ngram"], "s": "same-stats", "p": 7, "f": FIRST_PUBLIC}]
     html = site.phrase_page_body(phrase)
-    assert f">{rows[0]['p']} members in one day<" in html
+    assert f">{rows[0]['p']} independent sources in one day<" in html
     assert rows[0]["f"] in html
 
 
