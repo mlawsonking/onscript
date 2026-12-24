@@ -24,7 +24,11 @@ TITLE_PREFIX. The repository is public, so the issue says only what the public r
   FAIL, open incident        -> page again when the last page is DAILY_REPEAT_HOURS old, or at once
                                 when a check that was not failing at the last page starts failing.
   FAIL, incident closed by a person (not the workflow) and not yet recovered
-                             -> ACKNOWLEDGED: no page. The heartbeat still reports failure.
+                             -> ACKNOWLEDGED: no page for the checks that were failing then. The
+                                heartbeat still reports failure. A check that starts failing
+                                afterwards is a NEW incident: a new issue, and a page at once.
+  OK, but a check from the incident is `carried` (the fault stands, today is not one of its page
+      days)                  -> hold: neither a page nor a "recovered".
   OK,   incident not yet recovered
                              -> comment "recovered", close it if open, page once (priority low).
 
@@ -34,6 +38,9 @@ write access to the repository can close it, so a stranger cannot silence the pa
 
 Stdlib only and no import from `pipeline`, so it still runs when the probe's Python setup is what
 broke (the November failure mode): the runner's system python3 is enough.
+
+A page is recorded only after it was delivered, so one that ntfy refused is sent again on the next
+tick instead of being counted as seen.
 
 One pager for failures: with the ledger active the probe runs with --no-notify. The watchdog's
 own dead-man still fires when that job fails, so a failed watchdog may page twice (accepted in
@@ -85,6 +92,7 @@ def verdict(job_status: str, result_path: str | None) -> dict:
     """Judge the run. A probe that could not report is a failure, never health."""
     reasons: list[str] = []
     checks: list[str] = []
+    carried: list[str] = []
     if job_status != "success":
         reasons.append(f"the watchdog job itself did not complete (job status '{job_status}'): the "
                        f"pipeline is UNWATCHED until it is fixed")
@@ -110,7 +118,13 @@ def verdict(job_status: str, result_path: str | None) -> dict:
             for a in alarms:
                 reasons.append(str(a.get("detail") or a.get("check") or "alarm"))
                 checks.append(str(a.get("check") or "alarm"))
-    return {"ok": not reasons, "reasons": reasons, "checks": sorted(set(checks))}
+        for f in result.get("findings") or []:
+            if isinstance(f, dict) and (f.get("evidence") or {}).get("carried"):
+                carried.append(str(f.get("check")))
+    out = {"ok": not reasons, "reasons": reasons, "checks": sorted(set(checks))}
+    if carried:
+        out["carried"] = sorted(set(carried))
+    return out
 
 
 # ---------------------------------------------------------------------------------------------
@@ -190,7 +204,12 @@ def _marker(rec: dict) -> str:
 
 
 def run_ledger(v: dict, gh, page, *, now: datetime, run_url: str) -> dict:
-    """Apply one verdict. `page(title, body, priority, click)` sends; returns what was done."""
+    """Apply one verdict. `page(title, body, priority, click)` sends and returns ntfy_send's result
+    (None counts as sent); returns what was done."""
+    def delivered(*message) -> bool:
+        result = page(*message)
+        return result is None or bool(result.get("sent"))
+
     incidents = gh.incidents()
     latest = incidents[0] if incidents else None
     state = None
@@ -208,6 +227,10 @@ def run_ledger(v: dict, gh, page, *, now: datetime, run_url: str) -> dict:
     if v["ok"]:
         if state is None:
             return {"action": "none", "verdict": "ok"}
+        known = {c for r in state["records"] for c in r.get("checks") or []}
+        standing = sorted(known & set(v.get("carried") or []))
+        if standing:
+            return {"action": "standing", "verdict": "ok", "issue": state["number"], "checks": standing}
         gh.comment(state["number"], f"Recovered at {_iso(now)}: the watchdog run {run_url} "
                                     f"completed with zero alarms.\n\n{_marker({'kind': 'recovered', 'at': _iso(now)})}")
         if state["open"]:
@@ -217,22 +240,34 @@ def run_ledger(v: dict, gh, page, *, now: datetime, run_url: str) -> dict:
         return {"action": "recovered", "verdict": "ok", "issue": state["number"]}
 
     # FAIL
+    acknowledged = state is not None and not state["open"] and state["closed_by"] not in BOT_LOGINS
+    if acknowledged:
+        # `seen` records keep the failing set current while nobody is being paged, so a check that
+        # recovers and then fails again is new too.
+        last = next((set(r["checks"]) for r in reversed(state["records"]) if r.get("checks")), set())
+        current = set(v["checks"])
+        if last and current - last:
+            state = None                     # something else broke: it gets its own incident below
+        else:
+            if current != last:
+                gh.comment(state["number"], "Still acknowledged; the failing checks changed.\n\n"
+                           + _marker({"kind": "seen", "at": _iso(now), "checks": v["checks"]}))
+            print(f"incident #{state['number']} acknowledged (closed by a person); not paging. "
+                  f"The external heartbeat still reports failure.")
+            return {"action": "acknowledged", "verdict": "fail", "issue": state["number"]}
+
     if state is None:
         title = f"{TITLE_PREFIX} {', '.join(v['checks'])[:120]}"
         body = (f"Opened by the watchdog at {_iso(now)}.\n\n{reasons}\n\nRun: {run_url}\n\n"
                 f"**Acknowledge by closing this issue.** Until then the watchdog pages again every "
                 f"day. It closes this issue itself, and pages once more, when a run is healthy again.")
         issue = gh.create(title, body)
-        gh.comment(issue["number"], f"Paged at {_iso(now)}.\n\n"
-                                    + _marker({"kind": "paged", "at": _iso(now), "checks": v["checks"]}))
-        page("OnScript incident: action needed", f"{reasons}\n\nTap to open, close the issue to acknowledge.",
-             "high", issue.get("html_url"))
+        if delivered("OnScript incident: action needed",
+                     f"{reasons}\n\nTap to open, close the issue to acknowledge.",
+                     "high", issue.get("html_url")):
+            gh.comment(issue["number"], f"Paged at {_iso(now)}.\n\n"
+                                        + _marker({"kind": "paged", "at": _iso(now), "checks": v["checks"]}))
         return {"action": "opened", "verdict": "fail", "issue": issue["number"]}
-
-    if not state["open"] and state["closed_by"] not in BOT_LOGINS:
-        print(f"incident #{state['number']} acknowledged (closed by a person); not paging. "
-              f"The external heartbeat still reports failure.")
-        return {"action": "acknowledged", "verdict": "fail", "issue": state["number"]}
 
     pages = [r for r in state["records"] if r.get("kind") == "paged"]
     last = max((_parse(r.get("at")) for r in pages), default=None, key=lambda d: d or datetime.min.replace(tzinfo=timezone.utc))
@@ -244,10 +279,10 @@ def run_ledger(v: dict, gh, page, *, now: datetime, run_url: str) -> dict:
     opened = _parse(state.get("opened_at")) or now
     day_n = int((now - opened).total_seconds() // 86400) + 1
     why = f"new failing check(s): {', '.join(new_checks)}" if new_checks and pages else f"still failing, day {day_n}"
-    gh.comment(state["number"], f"Paged at {_iso(now)} ({why}).\n\n{reasons}\n\nRun: {run_url}\n\n"
-                                + _marker({"kind": "paged", "at": _iso(now), "checks": v["checks"]}))
-    page(f"OnScript incident #{state['number']}: {why}", f"{reasons}\n\nClose the issue to acknowledge.",
-         "high", state["url"])
+    if delivered(f"OnScript incident #{state['number']}: {why}",
+                 f"{reasons}\n\nClose the issue to acknowledge.", "high", state["url"]):
+        gh.comment(state["number"], f"Paged at {_iso(now)} ({why}).\n\n{reasons}\n\nRun: {run_url}\n\n"
+                                    + _marker({"kind": "paged", "at": _iso(now), "checks": v["checks"]}))
     return {"action": "repaged", "verdict": "fail", "issue": state["number"], "why": why}
 
 
@@ -269,6 +304,7 @@ def main(argv: list[str] | None = None) -> int:
     def page(title, body, priority, click):
         r = ntfy_send(topic, title, body, priority=priority, click=click)
         sent.append(r)
+        return r
 
     outcome = run_ledger(v, GitHub(args.repo), page, now=_now(), run_url=args.run_url)
     print(json.dumps(outcome))

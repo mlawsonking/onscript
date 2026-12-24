@@ -195,6 +195,8 @@ def _parse_iso(s: str | None) -> datetime | None:
 
 
 def _finding(check: str, level: str, detail: str, **evidence) -> dict:
+    """`carried=True` marks a fault that still stands on a day it does not page, so the incident
+    ledger does not report it as recovered."""
     return {"check": check, "level": level, "detail": detail, "evidence": evidence}
 
 
@@ -552,7 +554,8 @@ def check_roster_horizon(product_day: str, roster_table: dict | None = None) -> 
         return [_finding("roster_horizon", _OK,
                          f"date-effective roster ends {horizon}, {days_left}d ahead (inside the "
                          f"{ROSTER_HORIZON_WARN_DAYS}d warning window; pages on days "
-                         f"{sorted(ROSTER_HORIZON_PAGE_DAYS, reverse=True)}; docs/07 P13)", **evidence)]
+                         f"{sorted(ROSTER_HORIZON_PAGE_DAYS, reverse=True)}; docs/07 P13)",
+                         carried=True, **evidence)]
     if days_left <= ROSTER_HORIZON_WARN_DAYS:
         return [_finding("roster_horizon", _ALARM,
                          f"the date-effective roster ends {horizon}, {days_left}d after product day "
@@ -598,7 +601,8 @@ def check_nomenclature_index(product_day: str, index_age: dict | None = None) ->
     if nomenclature_index_pages(age):
         return [_finding("nomenclature_index", _ALARM, detail, **evidence)]
     return [_finding("nomenclature_index", _OK,
-                     detail + f"; pages when the age is {limit + 1}d and every 7d after", **evidence)]
+                     detail + f"; pages when the age is {limit + 1}d and every 7d after",
+                     carried=True, **evidence)]
 
 
 # ---------------------------------------------------------------------------
