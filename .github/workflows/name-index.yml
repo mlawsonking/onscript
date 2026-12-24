@@ -70,23 +70,29 @@ jobs:
         shell: bash
         run: |
           python -m pip install --disable-pip-version-check -q --require-hashes --only-binary :all: -r requirements-name-index.lock
-          log="${RUNNER_TEMP}/build.log"
-          if ONSCRIPT_DEEP_ROOT="${RUNNER_TEMP}/mirror/state" python -m pipeline.nomenclature_build \
-            --congresses "$CONGRESS" --corpus data/state/statements.jsonl.gz 2>&1 | tee "$log"; then
+          # Only govinfo's own 404 means "not published yet". Any other failure is a failure.
+          published="data/reference/nomenclature/bill-titles-${CONGRESS}.json"
+          if ! git ls-files --error-unmatch "$published" >/dev/null 2>&1; then
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 -m 120 "https://www.govinfo.gov/bulkdata/BILLSTATUS/${CONGRESS}/hr/BILLSTATUS-${CONGRESS}-hr.zip")"
+          else
+            code=200
+          fi
+          if [ "$code" != "404" ]; then
+            ONSCRIPT_DEEP_ROOT="${RUNNER_TEMP}/mirror/state" python -m pipeline.nomenclature_build \
+              --congresses "$CONGRESS" --corpus data/state/statements.jsonl.gz
             echo "built=yes" >> "$GITHUB_OUTPUT"
-          elif git ls-files --error-unmatch "data/reference/nomenclature/bill-titles-${CONGRESS}.json" >/dev/null 2>&1; then
-            exit 1
           else
             echo "built=no" >> "$GITHUB_OUTPUT"
-            echo "::warning::no name table for Congress ${CONGRESS} yet: $(tail -n 1 "$log" | cut -c1-300)"
+            echo "::warning::no bill files for Congress ${CONGRESS} yet"
             curl -fsS -m 10 -H "Title: OnScript name index: Congress ${CONGRESS} not published yet" -H "Priority: default" \
-              -d "The bill files could not be built: $(tail -n 1 "$log" | cut -c1-200). The previous Congress's table still judges. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+              -d "govinfo has no bill files for it yet. The previous Congress's table still judges. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
               "https://ntfy.sh/${NTFY_TOPIC}" || echo "ntfy unreachable (topic unset or network)"
           fi
 
       # The verdict rows are phrases from the corpus, so they pass the privacy gate before they leave.
       - name: Privacy check, then compare with what was published
         if: steps.build.outputs.built == 'yes'
+        shell: bash   # pipefail: a crashed comparison must not hide behind tee
         run: |
           python -m pipeline.redact --check data/reference/nomenclature
           python scripts/nomenclature_refresh_diff.py --congress "$CONGRESS" --old "${RUNNER_TEMP}/old" --out "${RUNNER_TEMP}/out/diff.json" | tee "${RUNNER_TEMP}/out/summary.txt"

@@ -63,9 +63,12 @@ def test_the_name_index_refresh_adds_the_120th_congress_on_the_day_it_is_seated(
     assert "needs.plan.outputs.congresses" in job["strategy"]["matrix"]["congress"]
     assert job["strategy"]["fail-fast"] is False, "an unpublished 120th must not cancel the 119th"
     build = next(s for s in job["steps"] if s.get("id") == "build")
-    # only a Congress with no committed table may fail softly
-    assert build["shell"] == "bash", "pipefail: a failed build must not hide behind tee"
-    assert 'bill-titles-${CONGRESS}.json" >/dev/null 2>&1; then\n  exit 1' in build["run"]
+    # only a Congress with no committed table, and only on govinfo's own 404, may end softly
+    script = build["run"]
+    assert 'if ! git ls-files --error-unmatch "$published"' in script and '!= "404"' in script
+    assert "| tee" not in script and "pipeline.nomenclature_build" in script.split('built=yes')[0]
+    for step in job["steps"]:
+        assert "| tee" not in step.get("run", "") or step.get("shell") == "bash", "pipefail"
 
 
 def test_no_workflow_uses_an_action_pinned_to_the_node_20_releases():

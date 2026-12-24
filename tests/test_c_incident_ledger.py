@@ -184,6 +184,47 @@ def test_a_fault_between_its_page_days_is_not_reported_as_recovered():
     assert seen == [("opened", 1), ("standing", 0), ("repaged", 1), ("recovered", 1)]
 
 
+def test_a_carried_fault_does_not_hide_that_another_one_ended():
+    """Second check of audit D: the acknowledged collect failure ended on a day the roster warning did
+    not page, nothing recorded that, and its return was read as already acknowledged."""
+    gh, start = FakeGitHub(), _t("2026-12-20T13:00")
+    carried = {"ok": True, "reasons": [], "checks": [], "carried": ["roster_horizon"]}
+    _run(gh, _fail("roster_horizon", "collect_conclusion"), start)
+    gh.close(1, by=HUMAN)
+    assert _run(gh, carried, start + timedelta(hours=10))[0]["action"] == "standing"
+    out, p = _run(gh, dict(_fail("collect_conclusion"), carried=["roster_horizon"]), start + timedelta(hours=24))
+    assert (out["action"], out["issue"], len(p)) == ("opened", 2, 1)
+    # and the warning that kept standing is not news on its next page day
+    gh.close(2, by=HUMAN)
+    _run(gh, dict(_fail("collect_conclusion"), carried=["roster_horizon"]), start + timedelta(hours=34))
+
+
+def test_acknowledging_the_roster_warning_does_not_mute_its_expiry():
+    from pipeline import denominators, watchdog
+    gh, seen = FakeGitHub(), []
+    horizon = datetime.fromisoformat(denominators.roster_horizon(denominators.load_roster()))
+    for left in (7, 3, -1, -2):
+        day = (horizon - timedelta(days=left)).date().isoformat()
+        found = watchdog.check_roster_horizon(day)
+        with tempfile.TemporaryDirectory() as d:
+            v = ledger.verdict("success", _write(Path(d), {
+                "findings": found, "alarms": [f for f in found if f["level"] == watchdog._ALARM]}))
+        out, p = _run(gh, v, _t(day + "T13:00"))
+        seen.append((v["checks"], out["action"], len(p)))
+        gh.close(len(gh.issues), by=HUMAN)
+    assert [s[1:] for s in seen] == [("opened", 1), ("acknowledged", 0), ("opened", 1), ("acknowledged", 0)], seen
+
+
+def test_a_closed_issue_whose_page_was_lost_still_pages_for_something_else():
+    gh = FakeGitHub()
+    gh.now = _t("2026-11-01T00:00")
+    ledger.run_ledger(FAIL_BROKEN, gh, lambda *a: {"sent": False}, now=gh.now, run_url="run")
+    gh.close(1, by=HUMAN)
+    assert _run(gh, FAIL_BROKEN, _t("2026-11-01T10:00"))[0]["action"] == "acknowledged"
+    out, p = _run(gh, _fail("domain_health"), _t("2026-11-01T20:00"))
+    assert out["action"] == "opened" and len(p) == 1
+
+
 def test_a_page_that_was_not_delivered_is_sent_again_on_the_next_tick():
     gh = FakeGitHub()
     gh.now = _t("2026-11-01T00:00")

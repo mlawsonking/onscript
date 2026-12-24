@@ -117,7 +117,10 @@ def verdict(job_status: str, result_path: str | None) -> dict:
         else:
             for a in alarms:
                 reasons.append(str(a.get("detail") or a.get("check") or "alarm"))
-                checks.append(str(a.get("check") or "alarm"))
+                # A worse stage of one fault is its own check, so acknowledging the warning does not
+                # mute the thing it warned about.
+                stage = (a.get("evidence") or {}).get("stage")
+                checks.append(str(a.get("check") or "alarm") + (f":{stage}" if stage else ""))
         for f in result.get("findings") or []:
             if isinstance(f, dict) and (f.get("evidence") or {}).get("carried"):
                 carried.append(str(f.get("check")))
@@ -199,6 +202,10 @@ def _records(comments: list[dict]) -> list[dict]:
     return out
 
 
+def _last_checks(records: list[dict]) -> set:
+    return next((set(r["checks"]) for r in reversed(records) if r.get("checks")), set())
+
+
 def _marker(rec: dict) -> str:
     return f"{MARKER} {json.dumps(rec, sort_keys=True)} -->"
 
@@ -230,6 +237,11 @@ def run_ledger(v: dict, gh, page, *, now: datetime, run_url: str) -> dict:
         known = {c for r in state["records"] for c in r.get("checks") or []}
         standing = sorted(known & set(v.get("carried") or []))
         if standing:
+            # Keep the failing set current here too: whatever else had failed is over, so if it fails
+            # again it is new.
+            if _last_checks(state["records"]) != set(standing):
+                gh.comment(state["number"], "No alarm today; still standing.\n\n"
+                           + _marker({"kind": "seen", "at": _iso(now), "checks": standing}))
             return {"action": "standing", "verdict": "ok", "issue": state["number"], "checks": standing}
         gh.comment(state["number"], f"Recovered at {_iso(now)}: the watchdog run {run_url} "
                                     f"completed with zero alarms.\n\n{_marker({'kind': 'recovered', 'at': _iso(now)})}")
@@ -244,14 +256,14 @@ def run_ledger(v: dict, gh, page, *, now: datetime, run_url: str) -> dict:
     if acknowledged:
         # `seen` records keep the failing set current while nobody is being paged, so a check that
         # recovers and then fails again is new too.
-        last = next((set(r["checks"]) for r in reversed(state["records"]) if r.get("checks")), set())
-        current = set(v["checks"])
-        if last and current - last:
+        last = _last_checks(state["records"])
+        current = set(v["checks"]) | (last & set(v.get("carried") or []))
+        if current - last:
             state = None                     # something else broke: it gets its own incident below
         else:
             if current != last:
                 gh.comment(state["number"], "Still acknowledged; the failing checks changed.\n\n"
-                           + _marker({"kind": "seen", "at": _iso(now), "checks": v["checks"]}))
+                           + _marker({"kind": "seen", "at": _iso(now), "checks": sorted(current)}))
             print(f"incident #{state['number']} acknowledged (closed by a person); not paging. "
                   f"The external heartbeat still reports failure.")
             return {"action": "acknowledged", "verdict": "fail", "issue": state["number"]}
@@ -262,11 +274,13 @@ def run_ledger(v: dict, gh, page, *, now: datetime, run_url: str) -> dict:
                 f"**Acknowledge by closing this issue.** Until then the watchdog pages again every "
                 f"day. It closes this issue itself, and pages once more, when a run is healthy again.")
         issue = gh.create(title, body)
-        if delivered("OnScript incident: action needed",
-                     f"{reasons}\n\nTap to open, close the issue to acknowledge.",
-                     "high", issue.get("html_url")):
-            gh.comment(issue["number"], f"Paged at {_iso(now)}.\n\n"
-                                        + _marker({"kind": "paged", "at": _iso(now), "checks": v["checks"]}))
+        sent = delivered("OnScript incident: action needed",
+                         f"{reasons}\n\nTap to open, close the issue to acknowledge.",
+                         "high", issue.get("html_url"))
+        # `opened` records what the issue shows, so closing it acknowledges that much even if ntfy was
+        # down. Only `paged` counts as a page.
+        gh.comment(issue["number"], f"{'Paged' if sent else 'Opened, page not delivered,'} at {_iso(now)}.\n\n"
+                   + _marker({"kind": "paged" if sent else "opened", "at": _iso(now), "checks": v["checks"]}))
         return {"action": "opened", "verdict": "fail", "issue": issue["number"]}
 
     pages = [r for r in state["records"] if r.get("kind") == "paged"]

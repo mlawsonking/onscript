@@ -564,7 +564,7 @@ def check_roster_horizon(product_day: str, roster_table: dict | None = None) -> 
         return [_finding("roster_horizon", _ALARM,
                          f"the date-effective roster ends {horizon}, {-days_left}d before product day "
                          f"{product_day}: pages print bare counts until the roster is refreshed "
-                         f"(docs/07 P13)", **evidence)]
+                         f"(docs/07 P13)", stage="expired", **evidence)]
     if days_left <= ROSTER_HORIZON_WARN_DAYS and days_left not in ROSTER_HORIZON_PAGE_DAYS:
         # R-74.17 (S74-14): inside the warning window the finding is carried on every tick, but it
         # pages only on the set days. A page that fires twice a day for seventeen days and cannot

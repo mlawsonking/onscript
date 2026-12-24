@@ -146,7 +146,7 @@ def test_no_file_defines_the_same_test_twice():
 def test_the_skip_list_is_this_long_and_no_longer():
     """Every entry is a claim no pull request checks. Raise the number only in review."""
     needs = collections.Counter(need for need, _why in _suite.SKIPS.values())
-    assert needs == {_suite.NEEDS_SALT: 4, _suite.NEEDS_DATA: 2}
+    assert needs == {_suite.NEEDS_SALT: 4, _suite.NEEDS_DATA: 2, _suite.NEEDS_WINDOWS: 1}
     for test in [*_suite.SKIPS, *_suite.SALTED_TOO]:
         stem, name = test.split("::")
         assert f"def {name}(" in (ROOT / "tests" / f"{stem}.py").read_text(encoding="utf-8"), test

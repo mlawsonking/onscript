@@ -192,6 +192,12 @@ foreach ($a in 'raw.tar.gz', 'state.tar.gz') {
 }
 $r = Run-Job $j '2027-01-05'
 Check ($r.code -eq 22 -and $r.status.step -eq 'source-size' -and (Same (Sets $j.s.Primary) $nb) -and (Same (Sets $j.s.SecondCopy.path) $sb)) 'a release shrunk to 10 bytes with matching sidecars: exit 22, nothing stored or pruned'
+$last = Join-Path $j.s.Primary $nb[-1]
+$aside = Join-Path $Work 'aside'; New-Item -ItemType Directory -Force $aside | Out-Null
+Get-ChildItem -LiteralPath $last -Filter '*.enc' | Move-Item -Destination $aside
+$r = Run-Job $j '2027-01-05'
+Check ($r.code -eq 22 -and (Same (Sets $j.s.Primary) $nb)) 'the same shrunken release is refused when the newest set has lost its files'
+Get-ChildItem -LiteralPath $aside | Move-Item -Destination $last
 New-FakeRelease $j.s.SourceDir 'recovered'
 
 $n1 = Sets $j.s.Primary; $s1 = Sets $j.s.SecondCopy.path

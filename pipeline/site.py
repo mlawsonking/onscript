@@ -1800,6 +1800,8 @@ def sync_table(day_data, slugs_with_pages, depth: int) -> str:
     )
     body = []
     for r in ts[:20]:
+        if r.get("offices", config.SYNC_MIN_MEMBERS) < config.SYNC_MIN_MEMBERS:
+            continue      # three releases, but fewer than three offices
         ngram = r.get("ngram", "")
         slug = r.get("slug", "")
         party = r.get("party", "")
@@ -2151,6 +2153,8 @@ def _party_column(party, rows, slugs_with_pages, depth, caucus_size) -> str:
             continue
         ngram, slug = r.get("ngram", ""), r.get("slug", "")
         cnt = (r.get("office_counts") or r.get("counts") or {}).get(party, 0)
+        if "office_counts" in r and cnt < config.SYNC_MIN_MEMBERS:
+            continue
         shared = denominators.office_share(cnt, caucus_size)
         denom = (f' <span class="faint">of {esc(shared["eligible"])} ({round(100 * shared["share"], 1)}%)</span>'
                  if shared["denominator_state"] == denominators.STATE_OK else "")

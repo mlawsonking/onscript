@@ -17,7 +17,7 @@
 #
 # Exit codes: 0 ok; 10 settings or key; 11 another run holds the lock, or the clock is behind the
 # newest set; 20 download failed; 21 the release's assets did not match their own published hashes
-# (after retries); 22 the release is under half the size of the newest set (nothing stored, nothing
+# (after retries); 22 the release is under half the size of the largest set (nothing stored, nothing
 # pruned); 30 the new set failed verification; 40 second copy failed; 50 prune failed;
 # 45 today's copy is good at every location, but an older set there is damaged (named in STATUS.json);
 # 99 anything unexpected.
@@ -137,12 +137,15 @@ try {
 
         # A release that shrank by more than half is a broken build until someone looks. Storing it
         # would start the clock on pruning the good sets.
+        # Compared with the largest copy held, not the newest: a damaged set may have lost its files,
+        # and a small release stored once must not become the new measure.
         if ($newest) {
             foreach ($a in 'raw.tar.gz', 'state.tar.gz') {
-                $held = Get-Item -LiteralPath (Join-Path $S.Primary "$newest\$a.enc") -ErrorAction SilentlyContinue
+                $held = @($have | ForEach-Object { Get-Item -LiteralPath (Join-Path $S.Primary "$_\$a.enc") -ErrorAction SilentlyContinue } |
+                    Sort-Object Length -Descending)[0]
                 $now = (Get-Item -LiteralPath (Join-Path $src $a)).Length
                 if ($held -and $now -lt $held.Length * 0.5) {
-                    Fail 'source-size' 22 "$a is $now bytes; the set of $newest holds $($held.Length). Nothing stored, nothing pruned. If the smaller release is right, move the older sets aside and run again"
+                    Fail 'source-size' 22 "$a is $now bytes; the set of $($held.Directory.Name) holds $($held.Length). Nothing stored, nothing pruned. If the smaller release is right, move the older sets aside and run again"
                 }
             }
         }

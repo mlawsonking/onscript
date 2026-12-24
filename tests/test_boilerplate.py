@@ -52,7 +52,11 @@ def test_a_hyphenated_opening_is_not_a_dateline():
                         ("Congress must pass common-sense gun reform.", "congress must pass common-sense"),
                         ("WASHINGTON - We will act.", "we will act"),
                         ("WASHINGTON, DC- We will act.", "we will act"),
-                        ("Washington, D.C.–We will act.", "we will act")):
+                        ("Washington, D.C.–We will act.", "we will act"),
+                        ("Washington, D.C.-Today we will act.", "today we will act"),
+                        ("WASHINGTON, DC -- We will act.", "we will act"),
+                        ("Make no mistake — we will act.", "make no mistake we will act"),
+                        ("The Constitution is ours — all of it.", "the constitution is ours all")):
         assert " ".join(next(boilerplate.sentences(text))).startswith(first), text
 
 
