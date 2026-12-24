@@ -8,6 +8,15 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
   `restore-drill` are active on it.
 - One open draft: PR 15, branch `claude/same-surname-attribution`. Michael merges. PR 13 is his too.
 
+- First live Incident ledger run (51651892133, after the 19:20Z watchdog): verdict ok, no incident opened.
+- Restore drill 51633271558 on main: clean clone, both archives' checksums, 32 of 32 files restored
+  identical, two rebuilds byte-identical. The privacy scan (step 5) was cut off by the 120-minute limit
+  after 3 minutes, and that version sent no alert. PR 15 raises the limit and alerts. Rerun not done:
+  a second dispatch was refused in this session.
+- Shard run 51634247132 (phrase ledger v2 plus the member fix): 107 to 113, 117 and 118 verified and
+  decrypted in `H:\onscript-data\alexandria\shard-artifacts`. 114, 115, 116 and 119 were still running
+  at 19:23Z.
+
 ## What PR 15 changes
 
 1. `pipeline/attribution.py`: releases filed under the wrong same-surname member (977 Susan Collins, 220
@@ -20,7 +29,8 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 4. Watchdog: judges the schedule on scheduled runs; a degraded collect is an alarm. The dead-man steps of
    collect, assemble and post fail when ntfy refuses, so `run-alert` pages instead.
 5. `release_state.py`: a data upload never deletes the only good copy.
-6. Backup job: exit 45 for a damaged older set, 22 for a release under half the largest set held.
+6. Backup job: exit 45 for a damaged older set, 22 for a release under half the largest set held. With the
+   primary lost it judges the size against the second copy and exits 40.
 7. `name-index.yml`: every Congress from the 119th to the seated one; only govinfo's 404 is "not yet".
 8. `restore-drill.yml`: 350 minutes, and a timeout pages.
 
@@ -38,7 +48,7 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 
 ## Next
 
-1. After the merge: check the first assemble, then one watchdog and Incident ledger run.
+1. After the merge: check the first assemble, then run `restore-drill.yml` once and read step 5.
 2. Shards built before phrase ledger v3 are stale; rebuild with `alexandria-shards.yml`.
 3. Jan 3: `name-index.yml` starts trying the 120th; the roster needs a refresh once upstream lists it (docs/07 P13).
 
