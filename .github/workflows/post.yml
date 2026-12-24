@@ -118,11 +118,20 @@ jobs:
         if: ${{ steps.posting.outputs.crashed == 'true' }}
         run: exit 1
 
+      # A cancelled job skips `if: failure()`. RUN A #313 was cancelled on 2026-12-23 at 11:40 UTC,
+      # this step was skipped, and nothing paged until the watchdog's next tick 7h44m later.
+      # `cancelled()` makes the step run for a cancel and for a job timeout (which also concludes
+      # cancelled), and the title says which. A runner that is lost outright runs no step at all;
+      # that case still waits for the watchdog. A cancel made on purpose pages too.
       - name: Dead-man notification
-        if: failure()
+        if: failure() || cancelled()
+        env:
+          JOB_STATUS: ${{ job.status }}
         run: |
+          outcome=FAILED
+          if [ "$JOB_STATUS" = "cancelled" ]; then outcome=CANCELLED; fi
           curl -fsS -m 10 \
-            -H "Title: OnScript RUN C post FAILED" \
+            -H "Title: OnScript RUN C post ${outcome}" \
             -H "Priority: high" -H "Tags: rotating_light" \
             -d "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
             "https://ntfy.sh/${NTFY_TOPIC}" || echo "ntfy unreachable"
