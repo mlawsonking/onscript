@@ -9,6 +9,7 @@ Every rule and number is read from data/reference/search/s5_1-registration.json.
   gate      stage 1: how many comparable No-vote pairs exist, and stop if too few
   measure   stage 2: apply the counting rule, placebo, Yes-voter benchmark
   sample    stage 3: draw the reading packet
+  read      stage 3: error share, interval and adjusted rate from the labels file
 Named output goes to DATA_ROOT/evidence/S5.1, never to the repository.
 """
 from __future__ import annotations
@@ -33,8 +34,16 @@ VOTES_PATH = ROOT / "data/reference/search/s5_1-votes.json"
 EVID = DATA_ROOT / "evidence" / "S5.1"
 MIRROR = DATA_ROOT / "raw" / "congress-press"
 I = re.IGNORECASE
-PARTY = {"Democrat": "D", "Republican": "R", "Democratic": "D", "D": "D", "R": "R"}
+_ABBR = re.compile(r"\b(U\.S|H\.R|H\.J|S|Rep|Reps|Sen|Sens|Dr|Mr|Mrs|Ms|St|Ste|No|Inc|Jr|Sr|Gov|Lt|Ft|Mt|Dept|Co|Corp|Ave|approx|D\.C|[A-Z])\.(?=\s)")
+COMPARABLE = ("COUNTED", "OTHER_LAW", "NO_LINK", "OWN_REQUEST", "AVAILABILITY")   # announcement-shaped
+UNCOUNTED = ("NO_LINK", "CRITICAL", "OTHER_LAW", "NOT_AN_ANNOUNCEMENT")
 _SPLIT = re.compile(r"(?<=[.!?])[\"”’')]*\s+(?=[\"“‘(]?[A-Z0-9$])|\n+")
+
+
+def sentences(text):
+    """Split on sentence ends and line breaks, without breaking after an abbreviation ('U.S. Department')."""
+    held = _ABBR.sub(lambda m: m[1] + "\x00", text)
+    return [s.replace("\x00", ".").strip() for s in _SPLIT.split(held) if s and s.strip()]
 
 
 def load_reg():
@@ -157,7 +166,7 @@ class Matcher:
         name the law or one of its programs, else a dict with `mark` ('COUNTED' or the reason it is not)."""
         rx, title, text = self.rx, title or "", text or ""
         # text can repeat the title or arrive as one line; sentences are the unit either way
-        sents = [title] + [s.strip() for s in _SPLIT.split(text) if s and s.strip()]
+        sents = [title] + sentences(text)
         hits = []
         for i, s in enumerate(sents):
             named = bool(self.alias[pl].search(s))
@@ -169,12 +178,13 @@ class Matcher:
         body = title + "\n" + text
         out = {"hits": [h[1][:600] for h in hits[:4]], "named": any(h[2] for h in hits),
                "programs": sorted({p for h in hits for p in h[3]}),
-               "disclosed_no": any(rx["disclosed_no"].search(h[1]) for h in hits),
-               "comparable": bool(rx["money"].search(body))}
+               "disclosed_no": bool(rx["disclosed_no"].search(body)),
+               "critical_elsewhere": bool(rx["critical"].search(body)),
+               "self_credit": bool(rx["self_credit"].search(body))}
 
         def done(mark, link=None):
-            return {**out, "mark": mark, "link": link and link[:600]}
-        if not out["comparable"]:
+            return {**out, "mark": mark, "comparable": mark in COMPARABLE, "link": link and link[:600]}
+        if not rx["money"].search(body):
             return done("NO_MONEY")
         if rx["title_exclude"].search(title):
             return done("NOT_AN_ANNOUNCEMENT")
@@ -185,7 +195,7 @@ class Matcher:
         for i, s, named, progs in hits:
             if not (rx["money"].search(s) and rx["source_cue"].search(s)):
                 reasons.append("NO_LINK"); continue
-            if rx["critical"].search(s) or rx["disclosed_no"].search(s):
+            if rx["critical"].search(s):
                 reasons.append("CRITICAL"); continue
             others = self.laws_in(s) - {pl}
             if not named:                          # program evidence: every law funding it must be a No
@@ -235,9 +245,10 @@ def build_rows(reg, votes, want_side):
     exposure, rows, seen = defaultdict(Counter), [], set()
     for r in iter_releases():
         mine = sides.get(r["bio"])
-        if not mine or (r["bio"], r["url"]) in seen:
+        key = (r["bio"], r["url"] or (r["title"], r["date"]))
+        if not mine or key in seen:
             continue
-        seen.add((r["bio"], r["url"]))
+        seen.add(key)
         laws = [pl for pl, s in mine.items() if s == want_side]
         for pl in laws:
             if r["date"] > enacted[pl]:
@@ -267,7 +278,13 @@ def scope_of(reg):
             "older_laws_legacy": ({L["public_law"] for L in reg["laws"]} - primary, lambda s: s == "legacy")}
 
 
+def flagged(r):
+    return r["disclosed_no"] or r["critical_elsewhere"] or r["self_credit"]
+
+
 def rates(reg, votes, rows, exposure, want_side, mark="COUNTED"):
+    full_to = reg["parameters"]["full_year_enacted_to"]
+    full = {L["public_law"] for L in reg["laws"] if L["enacted"] <= full_to}
     out = {}
     for scope, (laws, src_ok) in scope_of(reg).items():
         res = {}
@@ -279,7 +296,12 @@ def rates(reg, votes, rows, exposure, want_side, mark="COUNTED"):
             named = {(r["bio"], r["law"]) for r in post}
             comp = {(r["bio"], r["law"]) for r in post if r["comparable"]}
             cnt = {(r["bio"], r["law"]) for r in post if r["mark"] == mark}
-            res[party] = {"vote_pairs": len(cast), "vote_pairs_with_later_release": len(seen_),
+            y1_seen = {k for k in cast if k[1] in full and any(n for s, n in exposure[k].items() if s and s.endswith(":y1") and src_ok(s[:-3]))}
+            y1_cnt = {(r["bio"], r["law"]) for r in post if r["mark"] == mark and r["y1"] and r["law"] in full}
+            clean = {(r["bio"], r["law"]) for r in post if r["mark"] == mark and not flagged(r)}
+            res[party] = {"first_year": {"denominator": len(y1_seen), "counted": len(y1_cnt),
+                                         "rate": len(y1_cnt) / len(y1_seen) if y1_seen else None},
+                          "counted_pairs_no_flag": len(clean), "vote_pairs": len(cast), "vote_pairs_with_later_release": len(seen_),
                           "members": len({b for b, _ in cast}), "members_with_later_release": len({b for b, _ in seen_}),
                           "pairs_naming_law": len(named), "comparable_pairs": len(comp),
                           "comparable_members": len({b for b, _ in comp}),
@@ -309,6 +331,10 @@ def cmd_dev():
     rng = random.Random(reg["parameters"]["dev_seed"])
     post = [r for r in rows if r["period"] == "post"]
     print(Counter(r["mark"] for r in post))
+    for p in ("D", "R"):                 # registered check on the 'critical' word list
+        c = Counter(r["mark"] for r in post if r["party"] == p)
+        link = sum(c[m] for m in ("COUNTED", "CRITICAL", "OTHER_LAW", "OWN_REQUEST", "AVAILABILITY"))
+        print(p, dict(c), "critical share of linking releases", round(c["CRITICAL"] / link, 4) if link else None)
     pick = []
     for party in ("D", "R"):
         for grp in (lambda r: r["mark"] == "COUNTED", lambda r: r["mark"] != "COUNTED"):
@@ -329,14 +355,25 @@ def cmd_gate():
     print("gate", floor, ok, "PROCEED" if any(ok.values()) else "STOP")
 
 
-def placebo(reg, rows, exposure, laws, src_ok):
-    """The same matcher on releases from the year before enactment, when no money from the law can exist."""
-    out = {}
+def placebo(reg, rows):
+    """The same matcher on releases from the year before enactment, when no money from the law can exist.
+    Only laws whose whole year before and after sits inside the scraper source. Kept apart: releases
+    naming the law, and program-only releases, which cannot exist before the law."""
+    p, out = reg["parameters"], {}
+    lo, hi = p["placebo_enacted"]
+    laws = {L["public_law"] for L in reg["laws"] if lo <= L["enacted"] <= hi}
+    src_ok = lambda s: s == p["primary_date_source"]  # noqa: E731
     for party in ("D", "R"):
         sel = [r for r in rows if r["party"] == party and r["law"] in laws and src_ok(r["src"]) and r["mark"] == "COUNTED"]
         pre = {(r["bio"], r["law"]) for r in sel if r["period"] == "pre"}
         y1 = {(r["bio"], r["law"]) for r in sel if r["y1"]}
-        out[party] = {"pre_pairs": len(pre), "first_year_pairs": len(y1), "ratio": len(pre) / len(y1) if y1 else None}
+        named = {k: len({(r["bio"], r["law"]) for r in sel if r["named"] and r[k2] == v})
+                 for k, k2, v in (("pre", "period", "pre"), ("y1", "y1", True))}
+        ok = len(y1) >= p["placebo_min_pairs"]
+        out[party] = {"pre_pairs": len(pre), "first_year_pairs": len(y1), "named_law_only": named,
+                      "ratio": len(pre) / len(y1) if y1 else None,
+                      "verdict": "NOT EVALUABLE" if not ok else
+                      ("ARTIFACT" if len(pre) / len(y1) >= p["placebo_max_ratio"] else "PASS")}
     return out
 
 
@@ -345,7 +382,7 @@ def cmd_measure():
     for side_ in ("no", "yes"):
         reg, votes, rows, exposure = _rows_cached(side_)
         out[side_] = rates(reg, votes, rows, exposure, side_)
-        out[side_]["placebo"] = {s: placebo(reg, rows, exposure, laws, ok) for s, (laws, ok) in scope_of(reg).items()}
+        out[side_]["placebo"] = placebo(reg, rows)
         by_law = {}
         primary, src_ok = scope_of(reg)["primary"]
         for L in reg["laws"]:
@@ -384,6 +421,12 @@ def cmd_sample():
     for p in ("D", "R"):
         pool = [best[k] for k in sorted(best) if best[k]["party"] == p]
         pick += rng.sample(pool, min(n, len(pool)))
+    laws, src_ok = scope_of(reg)["primary"]
+    for p in ("D", "R"):                 # the other side: what the rule left out
+        pool = sorted((r for r in rows if r["party"] == p and r["period"] == "post" and r["mark"] in UNCOUNTED
+                       and r["law"] in laws and src_ok(r["src"]) and (r["bio"], r["law"]) not in best),
+                      key=lambda r: (r["bio"], r["law"], r["date"], r["url"] or ""))
+        pick += rng.sample(pool, min(reg["parameters"]["read_uncounted_per_party"], len(pool)))
     rng.shuffle(pick)
     want = {(r["bio"], r["url"]) for r in pick}
     text = {(r["bio"], r["url"]): r["text"] for r in iter_releases() if (r["bio"], r["url"]) in want}
@@ -391,8 +434,36 @@ def cmd_sample():
         for i, r in enumerate(pick, 1):
             f.write(json.dumps({"n": i, **r, "rolls": [x["url"] for x in votes["laws"][r["law"]]["rolls"]],
                                 "text": text[(r["bio"], r["url"])]}, ensure_ascii=False) + "\n")
-    print(Counter(r["party"] for r in pick))
+    print(Counter((r["party"], r["mark"] == "COUNTED") for r in pick))
+
+
+def wilson(k, n, z=1.96):
+    if not n:
+        return None
+    p, d = k / n, 1 + z * z / n
+    c, h = p + z * z / (2 * n), z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5)
+    return [round(max(0, (c - h) / d), 4), round(min(1, (c + h) / d), 4)]
+
+
+def cmd_read():
+    """labels.json: {"<n>": {"ok": true|false, "why": "..."}}. For an uncounted row, ok means rightly left out."""
+    pick = [json.loads(x) for x in (EVID / "read-sample.jsonl").read_text(encoding="utf-8").splitlines()]
+    lab = json.loads((EVID / "labels.json").read_text(encoding="utf-8"))
+    m = json.loads((EVID / "measure.json").read_text(encoding="utf-8"))["no"]["primary"]
+    out = {}
+    for p in ("D", "R"):
+        for kind in ("COUNTED", "UNCOUNTED"):
+            mine = [r for r in pick if r["party"] == p and (r["mark"] == "COUNTED") == (kind == "COUNTED")]
+            wrong = [r["n"] for r in mine if not lab[str(r["n"])]["ok"]]
+            share = len(wrong) / len(mine) if mine else None
+            out[f"{p}_{kind}"] = {"read": len(mine), "wrong": len(wrong), "share": share, "wilson95": wilson(len(wrong), len(mine)),
+                                  "why": dict(Counter(lab[str(n)]["why"] for n in wrong))}
+            if kind == "COUNTED" and mine:
+                out[f"{p}_{kind}"]["adjusted_pair_rate"] = (m[p]["pair_rate"] or 0) * (1 - share)
+                out[f"{p}_{kind}"]["adjusted_first_year_rate"] = (m[p]["first_year"]["rate"] or 0) * (1 - share)
+    (EVID / "read.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print(json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":
-    {"votes": cmd_votes, "dev": cmd_dev, "gate": cmd_gate, "measure": cmd_measure, "sample": cmd_sample}[sys.argv[1]]()
+    {"votes": cmd_votes, "dev": cmd_dev, "gate": cmd_gate, "measure": cmd_measure, "sample": cmd_sample, "read": cmd_read}[sys.argv[1]]()

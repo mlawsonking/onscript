@@ -57,6 +57,29 @@ def test_program_only_evidence_counts():
     assert mark("Doe Announces School Bus Grant", "Doe announced $1 million under the Clean School Bus Program.") == "COUNTED"
 
 
+def test_abbreviations_do_not_split_the_linking_sentence():
+    t = "Rep. Doe announced a $3 million grant from the U.S. Department of Transportation's Safe Streets and Roads for All program."
+    assert mark("Doe Announces $3 Million", t) == "COUNTED"
+    assert mark("Doe Announces $3 Million", "Doe announced $3 million funded by H.R. 1 for clinics.", "119-21", {"119-21": "no"}) == "COUNTED"
+
+
+def test_neutral_words_are_not_criticism():
+    a = "Doe announced $1 million from the Environmental and Climate Justice Block Grants."
+    b = "Doe announced $1 million through the Infrastructure Investment and Jobs Act to rebuild after the devastating storm."
+    assert mark("Doe Announces $1 Million", a, "117-169", {"117-169": "no"}) == "COUNTED"
+    assert mark("Doe Announces $1 Million", b) == "COUNTED"
+
+
+def test_own_no_vote_is_a_flag_not_a_mark():
+    c = M.classify(GOOD[0], GOOD[1] + " Doe voted against the law.", "117-58", NO)
+    assert c["mark"] == "COUNTED" and c["disclosed_no"]
+
+
+def test_attack_release_is_not_comparable():
+    c = M.classify("Doe on the Infrastructure Law", "The infrastructure investment and jobs act wastes funding.", "117-58", NO)
+    assert not c["comparable"]
+
+
 def test_both_parties_get_the_same_answer():
     """The matcher never receives a party, so a swap cannot change a verdict."""
     import inspect
