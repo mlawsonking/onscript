@@ -1,0 +1,334 @@
+{
+ "reg.core_forms": {
+  "value": 40,
+  "note": "forms in the registered core list"
+ },
+ "reg.sha256": {
+  "value": "6cbee4a8bda77ce876de4be41184362bda758b26fc33ec93b4452142d636b6d5",
+  "note": ""
+ },
+ "reg.recon_probe_forms": {
+  "value": 12,
+  "note": ""
+ },
+ "reg.power_floor_hits": {
+  "value": 200,
+  "note": "registration power_floor rule text: '>= 200 Friday lexicon hits per half'"
+ },
+ "reg.gate": {
+  "value": 1.5,
+  "note": "registration gate.primary: '>= 1.5x'"
+ },
+ "denominator.all_party": {
+  "value": 674970,
+  "note": "20+ words, bioguide and any party, 2013-01-01..2026-07-09"
+ },
+ "denominator.D_R": {
+  "value": 666173,
+  "note": "ALT: same, D and R only"
+ },
+ "pre2013.releases": {
+  "value": 2321,
+  "note": "2001-2012, bioguide and party, any length"
+ },
+ "pre2013.ALT_20words.releases": {
+  "value": 2300,
+  "note": "ALT: 20+ words"
+ },
+ "pre2013.max_offices_any_year": {
+  "value": 10,
+  "note": ""
+ },
+ "pre2013.distinct_offices": {
+  "value": 12,
+  "note": ""
+ },
+ "pre2013.ALT_20words.max_offices_any_year": {
+  "value": 10,
+  "note": ""
+ },
+ "pre2013.ALT_20words.distinct_offices": {
+  "value": 12,
+  "note": ""
+ },
+ "A.core.ratio": {
+  "value": 0.85,
+  "note": ""
+ },
+ "A.core.fri_hits": {
+  "value": 390,
+  "note": "hits (all matches) on Fridays"
+ },
+ "A.core.fri_releases": {
+  "value": 91065,
+  "note": ""
+ },
+ "A.core.fri_per100": {
+  "value": 0.4283,
+  "note": ""
+ },
+ "A.core.monthu_per100": {
+  "value": 0.5039,
+  "note": "mean of the four Mon-Thu rates"
+ },
+ "A.core.ALT_any.ratio": {
+  "value": 0.8457,
+  "note": "ALT: statements with >=1 hit"
+ },
+ "A.core.ALT_any.fri_hits": {
+  "value": 330,
+  "note": "ALT: Friday statements with >=1 hit"
+ },
+ "A.core.ci_lo": {
+  "value": 0.7228,
+  "note": "2000x day bootstrap, seed 20261222"
+ },
+ "A.core.ci_hi": {
+  "value": 0.9965,
+  "note": ""
+ },
+ "A.pos.ratio": {
+  "value": 2.0998,
+  "note": ""
+ },
+ "A.plac.ratio": {
+  "value": 0.9774,
+  "note": ""
+ },
+ "A.broad.ratio": {
+  "value": 0.9487,
+  "note": ""
+ },
+ "A.broad.fri_hits": {
+  "value": 950,
+  "note": ""
+ },
+ "A.broad.ci_lo": {
+  "value": 0.8491,
+  "note": ""
+ },
+ "A.broad.ci_hi": {
+  "value": 1.0498,
+  "note": ""
+ },
+ "A.core.per1k_words.ratio": {
+  "value": 0.8654,
+  "note": "hits per 1,000 words"
+ },
+ "A.core.office_day.ratio": {
+  "value": 0.8164,
+  "note": ""
+ },
+ "A.core.party_D.ratio": {
+  "value": 0.7924,
+  "note": ""
+ },
+ "A.core.party_R.ratio": {
+  "value": 0.9339,
+  "note": ""
+ },
+ "A.core.len_quartile.min": {
+  "value": 0.7809,
+  "note": "within-length-quartile Friday ratios"
+ },
+ "A.core.len_quartile.max": {
+  "value": 1.1045,
+  "note": ""
+ },
+ "A.other_lane_rows": {
+  "value": 25491,
+  "note": "rows in half A not in lane legacy"
+ },
+ "A.other_lane_rows.legacy": {
+  "value": 0,
+  "note": ""
+ },
+ "A.other_lane_rows.scraper": {
+  "value": 24913,
+  "note": ""
+ },
+ "A.other_lane_rows.page_html": {
+  "value": 578,
+  "note": ""
+ },
+ "A.lane_legacy.core.ratio": {
+  "value": 0.8553,
+  "note": ""
+ },
+ "A.lane_legacy.core.ci_lo": {
+  "value": 0.7277,
+  "note": ""
+ },
+ "A.lane_legacy.core.ci_hi": {
+  "value": 1.0032,
+  "note": ""
+ },
+ "A.lane_legacy.pos.ratio": {
+  "value": 2.1067,
+  "note": ""
+ },
+ "B.core.ratio": {
+  "value": 0.9578,
+  "note": ""
+ },
+ "B.core.fri_hits": {
+  "value": 139,
+  "note": "hits (all matches) on Fridays"
+ },
+ "B.core.fri_releases": {
+  "value": 32298,
+  "note": ""
+ },
+ "B.core.fri_per100": {
+  "value": 0.4304,
+  "note": ""
+ },
+ "B.core.monthu_per100": {
+  "value": 0.4493,
+  "note": "mean of the four Mon-Thu rates"
+ },
+ "B.core.ALT_any.ratio": {
+  "value": 0.9827,
+  "note": "ALT: statements with >=1 hit"
+ },
+ "B.core.ALT_any.fri_hits": {
+  "value": 125,
+  "note": "ALT: Friday statements with >=1 hit"
+ },
+ "B.core.ci_lo": {
+  "value": 0.754,
+  "note": "2000x day bootstrap, seed 20261222"
+ },
+ "B.core.ci_hi": {
+  "value": 1.2056,
+  "note": ""
+ },
+ "B.pos.ratio": {
+  "value": 1.7487,
+  "note": ""
+ },
+ "B.plac.ratio": {
+  "value": 0.9564,
+  "note": ""
+ },
+ "B.broad.ratio": {
+  "value": 0.9678,
+  "note": ""
+ },
+ "B.broad.fri_hits": {
+  "value": 313,
+  "note": ""
+ },
+ "B.broad.ci_lo": {
+  "value": 0.829,
+  "note": ""
+ },
+ "B.broad.ci_hi": {
+  "value": 1.1352,
+  "note": ""
+ },
+ "B.core.per1k_words.ratio": {
+  "value": 0.9943,
+  "note": "hits per 1,000 words"
+ },
+ "B.core.office_day.ratio": {
+  "value": 0.9942,
+  "note": ""
+ },
+ "B.core.party_D.ratio": {
+  "value": 0.9396,
+  "note": ""
+ },
+ "B.core.party_R.ratio": {
+  "value": 1.0065,
+  "note": ""
+ },
+ "B.core.len_quartile.min": {
+  "value": 0.825,
+  "note": "within-length-quartile Friday ratios"
+ },
+ "B.core.len_quartile.max": {
+  "value": 1.5178,
+  "note": ""
+ },
+ "B.other_lane_rows": {
+  "value": 227,
+  "note": "rows in half B not in lane scraped"
+ },
+ "B.other_lane_rows.legacy": {
+  "value": 227,
+  "note": ""
+ },
+ "B.other_lane_rows.scraper": {
+  "value": 0,
+  "note": ""
+ },
+ "B.other_lane_rows.page_html": {
+  "value": 0,
+  "note": ""
+ },
+ "B.lane_scraped.core.ratio": {
+  "value": 0.9594,
+  "note": ""
+ },
+ "B.lane_scraped.core.ci_lo": {
+  "value": 0.7546,
+  "note": ""
+ },
+ "B.lane_scraped.core.ci_hi": {
+  "value": 1.2062,
+  "note": ""
+ },
+ "B.lane_scraped.pos.ratio": {
+  "value": 1.7493,
+  "note": ""
+ },
+ "dup.rows_removed": {
+  "value": 7870,
+  "note": "same date and identical lowercased text, extra copies"
+ },
+ "A.core.dedup.ratio": {
+  "value": 0.8467,
+  "note": ""
+ },
+ "B.core.dedup.ratio": {
+  "value": 0.9561,
+  "note": ""
+ },
+ "A.core.loo.min": {
+  "value": 0.8371,
+  "note": "40 leave-one-form-out ratios"
+ },
+ "A.core.loo.max": {
+  "value": 0.8862,
+  "note": ""
+ },
+ "B.core.loo.min": {
+  "value": 0.9294,
+  "note": "40 leave-one-form-out ratios"
+ },
+ "B.core.loo.max": {
+  "value": 1.0034,
+  "note": ""
+ },
+ "A.holiday.eve_per100": {
+  "value": 0.5801,
+  "note": "80 eve days with statements"
+ },
+ "A.holiday.ratio": {
+  "value": 1.2847,
+  "note": "eve rate / same-weekday non-eve rate, weighted by the eves' weekday mix"
+ },
+ "A.holiday.placebo_min_per100": {
+  "value": 0.3032,
+  "note": "500 random date sets"
+ },
+ "A.holiday.placebo_max_per100": {
+  "value": 0.6988,
+  "note": ""
+ },
+ "A.holiday.placebo_share_beating_pct": {
+  "value": 4.6,
+  "note": ""
+ }
+}

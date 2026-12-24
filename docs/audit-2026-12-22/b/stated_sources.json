@@ -1,0 +1,75 @@
+{
+ "friday-night-dump": {
+  "finding": "docs/13 search ledger, S4.4 (L307), REFUTED; no finding card exists",
+  "pre-registration": "data/reference/search/s4_4-registration.json, committed in 85ec804f and public on main, sha256 6cbee4a8bda77ce876de4be41184362bda758b26fc33ec93b4452142d636b6d5",
+  "estimator": "Friday lexicon matches per statement / mean of the four Mon-Thu rates; 95% CI from a 2,000x calendar-day block bootstrap",
+  "window": "2013-01-01 to 2026-07-09, split 2013-2020 / 2021-2026, press-release corpus",
+  "denominator": "674,970 statements of 20+ words with party and bioguide",
+  "rerun, finding": "S4_4_pass1_extract.py then S4_4_pass2_analyze.py (S4.4 scratch, not in repository)",
+  "rerun, numbers and lane check": "p3_numbers.py, p3_receipts.py, p3_lane_check.py (draft assets)",
+  "receipts method": "lowest blake2b(url) per stratum (half x party x Friday/Mon-Thu), hash order within group; two word-list examples (one per party) and four positive-control examples (two per party); illustrations, not a measurement"
+ },
+ "graveyard-2026": {
+  "ledger": "docs/13-SEARCH-LEDGER.md: rows S1.1, S1.3, S1.8, S1.10 (Wave S1 table), S4.2 (Wave S4 AMENDED row), S1.12, S3.7, HX.5 sections; within-lane, shard-lanes and E1 re-validation tables",
+  "programme": "docs/12-SEARCH-PROGRAM.md: S1.1, S1.3, S1.8, S1.10, S1.12, S3.7, S4.2 specs; amendment A2; lesson L3 (placebo targets the headline)",
+  "finding card": "data/derived/findings/S1.10.json (the only shelf entry with a card)",
+  "editorial order": "docs/27 section 6: graveyard shelf entries, not headlines; HX.4/HX.4-D held, number unpublished",
+  "rerun, S1.12": "PYTHONHASHSEED=0 python scripts/search/s1_12_leadership.py",
+  "rerun, S3.7": "PYTHONHASHSEED=0 python scripts/search/build_mov_table.py, then scripts/search/s3_7_safe_seat.py",
+  "rerun, S1.10": "python scripts/search/revalidate_s1_4_s1_10.py",
+  "rerun, S1.1 S1.3 S1.8": "PYTHONHASHSEED=0 python scripts/search/revalidate_s1_isolated.py",
+  "rerun, HX.5": "PYTHONHASHSEED=0 python scripts/search/hx_5_opposition_reuse.py",
+  "S4.2": "verdict recorded from the Wave S4 adversarial review; docs/13 lists no standalone rerun script",
+  "receipts method": "ledger commits resolved read-only against origin/main by scripts/p9_receipts.py in the P9 staging folder; every number copied from that script's output"
+ },
+ "great-intensification": {
+  "finding": "S1.1' and S1.3', CONFIRMED within the propublica lane only (docs/13, shard-lanes revalidation, Session 19); ARTIFACT/REFUTED in the second lane",
+  "registration scope": "hypotheses and bars from docs/12; within-lane halves fixed in docs/18 section 5 after the 2026-07-15 full-span run (docs/13 line 88) had already shown the 2013-2020 medians",
+  "narrative card": "data/derived/findings/GREAT-INTENSIFICATION.json (banked reversal card; its cross-seam numbers are superseded by the within-lane rows and are not used here)",
+  "estimator": "bursts in a phrase's merged daily series (gap 14 days, peak >= 15 distinct units of one party in a day, joint releases once); ignition width = first day to peak day, lifespan = first to last day; median per burst-start year; gate: Spearman direction < 0 in both halves, ratio >= 1.5 (S1.1') or drop >= 30% (S1.3'), density-matched control survives",
+  "window": "propublica lane 2013-01-01 to 2021-01-03 (lane edge, bursts alive at the edge censored); halves 2013-16 / 2017-20 per docs/18 section 5; second panel scraper lane 2021-2026 isolated per R-S50.1",
+  "rerun, finding": "python scripts/search/revalidate_s1_shards.py propublica",
+  "rerun, source-lane isolation": "python scripts/search/build_source_lane_shards.py, then the isolated revalidation (data/derived/search/revalidate_s1_isolated.json)",
+  "rerun, bill-title rider": "python scripts/search/revalidate_nomenclature_rider.py",
+  "receipts method": "median-width bursts (34 d in 2013, 3 d in 2020) from the propublica daily series after the bill-title rider; one led by each party per era; raw mirror walked on the peak day, legacy records only; first three leading-party offices by URL; scripts archived with the draft assets"
+ },
+ "president-naming": {
+  "finding card": "data/derived/findings/S2.9.json (CONFIRMED, twice-confirmed)",
+  "ledger": "docs/13 search ledger, S2.9 (L124) and the within-lane re-validation row (L581); SD.8 for the Congressional Record check",
+  "estimator": "sitting-president surname as a whole word ([a-z']+ tokens, lowercased) per 1,000 words, out-party versus in-party, per year; sitting president = term covering July 1; in-party = chambers-control potus for the year's modal congress; releases of 20+ words from D and R members",
+  "window": "2013-01-03 to 2026-07-09, congresses 113-119; propublica lane 2013-2020, scraped lane 2021-2026; 640,404 releases, 286,882,666 words",
+  "rerun, finding": "python scripts/search/revalidate_s1_9_s2_9.py",
+  "rerun, Congressional Record check": "python scripts/deep/sd8_concordance.py",
+  "receipts method": "out-party releases in the year's home lane containing the sitting president's surname; sha256('p2-boogeyman|'+url) order; first 3 distinct members per presidency with a live link (HTTP 200, non-root path), skipping URLs containing in-the-news, news-coverage, in-the-media or web.archive.org (rule written before the redraw); member names via pipeline.site.member_name; tone never read; draw scripts archived with the draft assets"
+ },
+ "provenance-seam": {
+  "ledger": "docs/13 search ledger: seam warning and correction (2026-07-16), within-lane revalidation (2026-07-17), shard-lanes revalidation (2026-07-17), E1 isolated re-run (2026-07-27)",
+  "rule": "docs/12 Amendment A3, Law L1 (lane isolation); docs/04 ruling R6; docs/13 ruling R-S50.1",
+  "seam evidence": "lane totals, monthly records, offices and same-era party shares recomputed from the 303 raw mirror files by the draft's seam script (p8_seam_evidence.py, archived with the draft assets); every figure matches the ledger",
+  "estimators": "lane share: records by date_source; offices: distinct bioguide IDs per month or year; party share: Democratic records over two-party records, 2013 to 2020; verdict estimators as stated in each ledger row",
+  "window": "mirror 2001-01 to 2026-07; ProPublica lane halves 2013-2016 / 2017-2020; scraped lane halves 2021-2023 / 2024-2026",
+  "rerun, within-lane": "python scripts/search/revalidate_s1_9_s2_9.py; revalidate_s2_3.py; revalidate_s2_wave.py; revalidate_s1_4_s1_10.py",
+  "rerun, shard lanes": "PYTHONHASHSEED=0 python scripts/search/revalidate_s1_isolated.py"
+ },
+ "retrospective-2026": {
+  "day records": "data/derived/days/2026-10-12.json through 2026-11-11.json (Lane 1 by construction: run_assemble.assemble keeps lane == 1)",
+  "manifests": "data/derived/manifest/assemble-<day>.json, post-<day>.json, collect-<run date>.json",
+  "symmetry audits": "data/derived/symmetry/<day>.json (lane1_only true on all 27 freeze days)",
+  "freeze": "Constitution Article VIII (docs/06), Oct 15 to Nov 10; instrument fingerprint be56d40d6b755f580957ad2c7fa6382ebb351864c45469b9cda991bc2614273f on every day record, assembly manifest and symmetry audit in the window",
+  "outage": "GitHub Actions run list, 2026-10-28 to 2026-11-11 (gh run list); docs/26 Session 74-2",
+  "readiness replay": "pipeline.readiness.expected_volume over the Lane-1 counts each scheduled assembly manifest recorded at gate time (the smallest counts for those days; the live gate's baseline was at least as large); READY_RATIO 0.40; MAX_WAIT_DAYS 2 product days = third calendar day",
+  "estimators": "daily and Monday-to-Friday sums of Lane-1 statements per party; phrase floor = 3 distinct offices, same party, same day (sync_min 3), up to 10 phrases kept per party per day; first appearance = first_seen date in the corpus, which starts 2025-01-01",
+  "window": "2026-10-12 to 2026-11-11; election week 2026-11-02 to 11-06; aftermath 2026-11-04 to 11-10",
+  "rerun": "python p7_series.py; python p7_runs.py; python p7_figure.py (scripts archived with the draft assets)",
+  "phrase receipts": "data/derived/phrase-evidence.json (verifier-grade, privacy-checked receipts, held only for each phrase's peak_day; units are distinct source units, a joint release once) and data/derived/phrases/<slug>.json for ngram and first_seen. Rule per day (2026-11-04..11) per party: among phrases whose peak_day is that day, no U+FFFD in the ngram, highest party unit count of 3 or more, ties to grounded_units then slug. Every receipt the file holds for that party on that day is shown. Script: p7_phrase_receipts.py"
+ },
+ "self-audit": {
+  "finding card": "data/derived/findings/S1.9.json (CONFIRMED, twice-validated)",
+  "ledger": "docs/13 search ledger, S1.9",
+  "estimator": "mean pairwise weekly content five-gram Jaccard overlap, per party, matched member counts (cap 40), verbatim co-signed releases excluded",
+  "window": "Congress 117, 2021-01-03 to 2023-01-02, 105 matched weeks",
+  "rerun, finding": "python scripts/search/revalidate_s1_9_s2_9.py",
+  "rerun, name-strip rider": "python scripts/search/revalidate_nomenclature_rider.py",
+  "receipts method": "C117 press-release mirror walked directly; peak = distinct Democratic offices in one ISO week, bar 30+; docs/19 name-span strip, index 117; verbatim co-signed excluded; author knife 2026-08-18; walk script archived with the draft assets"
+ }
+}
