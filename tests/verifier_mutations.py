@@ -55,9 +55,22 @@ def probe(name: str) -> bool:
     if name.startswith("claim_"):
         return _claim_mutation(name)
     if name == "key_quorum":
+        # Three offices but two units (two of them share one joint release), so only the unit
+        # quorum can refuse it; the office quorum (audit 2026-12-22, job A) is satisfied.
+        claim, statements = _legacy_claim(count=3)
+        first, second = claim["statements"][:2]
+        statements = deepcopy(statements)
+        statements[first]["joint_group"] = statements[second]["joint_group"] = "joint:mutation"
+        return verify.verify_talking_point(claim, statements)[0]
+    if name == "office_quorum":
+        # Three units from two offices: one office published once alone and once in a joint
+        # release (the 2026-07-27, 2026-10-15 and 2026-11-20 shape). Only the office quorum refuses.
         claim, statements = _legacy_claim(count=2)
-        claim["statements"] = claim["statements"][:2]
-        claim["fragments"] = claim["fragments"][:2]
+        first, second, _third = claim["statements"]
+        statements = deepcopy(statements)
+        statements[second]["member"] = dict(statements[second]["member"],
+                                             bioguide=statements[first]["member"]["bioguide"])
+        statements[second]["joint_group"] = "joint:mutation"
         return verify.verify_talking_point(claim, statements)[0]
     if name == "support_count":
         claim, statements = _legacy_claim(count=99)

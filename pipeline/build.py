@@ -223,6 +223,19 @@ def phrase_page(ngram: str, entry: dict) -> dict:
     }
 
 
+def existing_phrase_pages(phrases_dir) -> dict[str, str]:
+    """{slug: ngram} for every phrase page already on disk (top.json excluded)."""
+    from pathlib import Path
+    out: dict[str, str] = {}
+    for path in sorted(Path(phrases_dir).glob("*.json")):
+        if path.stem == "top":
+            continue
+        data = util.read_json(path, None)
+        if isinstance(data, dict) and data.get("ngram"):
+            out[data.get("slug") or path.stem] = data["ngram"]
+    return out
+
+
 def coverage_tables(statements: list[dict]) -> dict:
     """Per-year x per-party statement counts (temporal honesty layer, §1.3/§5.4)."""
     by_year: dict[str, dict] = defaultdict(lambda: defaultdict(int))
@@ -776,10 +789,21 @@ def build_derived(statements, ledger, discipline, out_dir, *, focus_day: str, k_
     top_vel = top_by_velocity(ledger, focus_day, k=k_phrases)
     _u.write_json(phrases_dir / "top.json", {"day": focus_day, "by_peak": top_recent, "by_velocity": top_vel})
 
-    # Per-phrase pages for the phrases surfaced in the top tables (bounded).
+    # Per-phrase pages: the phrases surfaced in the top tables, PLUS a sweep of every page already
+    # published (docs/37 rule 17). Audit 2026-12-22 (job A): a page was rewritten only on a run that
+    # surfaced it, while its peak-day evidence was rebuilt from current statements on every run, so
+    # 372 of 2,383 evidence records showed more units than the page's own peak and 95 of the 276
+    # oldest pages printed a "first recorded" date later than the corpus's earliest use. A page whose
+    # phrase has left the ledger keeps its file (permanent pages) and is reported, never invented.
     surfaced = {r["ngram"] for r in top_recent} | {r["ngram"] for r in top_vel}
-    for ngram in surfaced:
+    existing = existing_phrase_pages(phrases_dir)
+    refreshed = absent = 0
+    for ngram in sorted(surfaced | set(existing.values())):
+        if ngram not in ledger:
+            absent += 1
+            continue
         _u.write_json(phrases_dir / f"{phrase_slug(ngram)}.json", phrase_page(ngram, ledger[ngram]))
+        refreshed += 1
 
     # Per-day summary for the focus day (Daily Lines merged later by assemble).
     #
@@ -815,13 +839,15 @@ def build_derived(statements, ledger, discipline, out_dir, *, focus_day: str, k_
     if statements:
         try:
             from . import phrase_evidence
-            phrase_evidence.build_phrase_evidence(statements, out_dir)
+            phrase_evidence.build_phrase_evidence(statements, out_dir, ledger=ledger)
         except Exception as e:  # pragma: no cover - streak safety belt, exercised only on a real defect
             print(f"[phrase-evidence] skipped (skip-and-log): {e}")
 
     return {
         "ledger_entries": len(ledger),
         "phrase_pages": len(surfaced),
+        "phrase_pages_refreshed": refreshed,
+        "phrase_pages_absent_from_ledger": absent,
         "focus_day": focus_day,
         # Honest about work NOT done: a skipped day reports None, never the count it would have
         # written. The manifest must never claim a day summary it did not author.

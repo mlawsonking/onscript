@@ -49,7 +49,9 @@ def test_cluster_collapses_joint_release_to_one_unit():
              {"text": frag, "topics": [], "statement": "sha256:C", "bioguide": "C", "joint_group": "joint:x"},
              {"text": frag, "topics": [], "statement": "sha256:D", "bioguide": "D", "joint_group": "joint:x"}]
     tps = cluster.cluster_day("D", "2026-06-30", mixed)
-    assert len(tps) == 1 and tps[0]["member_count"] == 3
+    # Audit 2026-12-22 (job A): member_count is distinct offices (A, B, C, D = 4). The joint block
+    # still counts once toward the unit quorum and still yields one receipt.
+    assert len(tps) == 1 and tps[0]["member_count"] == 4
     assert len(tps[0]["fragments"]) == 3  # one receipt per unit, not per signatory
 
 

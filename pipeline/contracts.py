@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from . import util
+from . import boilerplate, util
 
 
 SCHEMA_VERSION = 2
@@ -71,7 +71,9 @@ def occurrence_context(text: str, tokens: list[tuple[str, int, int]], token_inde
 
 def phrase_occurrences(statement: dict, phrase: str, claim_id: str) -> list[dict]:
     """Return every exact token-run occurrence of ``phrase`` with source character offsets."""
-    wanted = (phrase or "").split()
+    # Apostrophe typography folds on both sides (boilerplate.fold_token), the same comparison the
+    # support count uses, so every counted statement has its occurrence and offsets.
+    wanted = [boilerplate.fold_token(token) for token in (phrase or "").split()]
     if not wanted:
         return []
     text = statement.get("text") or ""
@@ -85,7 +87,7 @@ def phrase_occurrences(statement: dict, phrase: str, claim_id: str) -> list[dict
     out: list[dict] = []
     for index in range(len(spans) - len(wanted) + 1):
         window = spans[index:index + len(wanted)]
-        if [token for token, _start, _end in window] != wanted:
+        if [boilerplate.fold_token(token) for token, _start, _end in window] != wanted:
             continue
         start, end = window[0][1], window[-1][2]
         occurrence_id = "occ:" + util.sha256_hex(f"{claim_id}\n{sid}\n{start}\n{end}")[:24]
