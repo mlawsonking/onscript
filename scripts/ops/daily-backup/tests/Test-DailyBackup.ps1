@@ -185,6 +185,15 @@ New-FakeRelease $j.s.SourceDir 'recovered'
 $r = Run-Job $j '2027-01-04'
 Check ($r.code -eq 0 -and (Sets $j.s.Primary) -contains '2027-01-04') 'the next good run recovers'
 
+$nb = Sets $j.s.Primary; $sb = Sets $j.s.SecondCopy.path
+foreach ($a in 'raw.tar.gz', 'state.tar.gz') {
+    [IO.File]::WriteAllBytes((Join-Path $j.s.SourceDir $a), (New-Object byte[] 10))
+    Write-Utf8File (Join-Path $j.s.SourceDir "$a.sha256") ("{0}  {1}`n" -f (Get-Sha256Hex (Join-Path $j.s.SourceDir $a)), $a)
+}
+$r = Run-Job $j '2027-01-05'
+Check ($r.code -eq 22 -and $r.status.step -eq 'source-size' -and (Same (Sets $j.s.Primary) $nb) -and (Same (Sets $j.s.SecondCopy.path) $sb)) 'a release shrunk to 10 bytes with matching sidecars: exit 22, nothing stored or pruned'
+New-FakeRelease $j.s.SourceDir 'recovered'
+
 $n1 = Sets $j.s.Primary; $s1 = Sets $j.s.SecondCopy.path
 $r = Run-Job $j '2027-01-02'
 Check ($r.code -eq 11 -and $r.status.step -eq 'clock' -and (Same (Sets $j.s.Primary) $n1) -and (Same (Sets $j.s.SecondCopy.path) $s1)) 'clock behind the newest set: exit 11, nothing written or pruned at either location'
@@ -237,7 +246,7 @@ Add-Sets $j9.s.Primary (Days '2026-10-01' 20)
 Flip (Join-Path $j9.s.Primary '2026-10-20\raw.tar.gz.enc') 77
 $r = Run-Job $j9 '2026-10-21'
 $kept = Sets $j9.s.Primary
-Check ($r.code -eq 0 -and $kept -contains '2026-10-20' -and $kept -contains '2026-10-07' -and $kept -notcontains '2026-10-06' -and $kept.Count -eq 15) 'a damaged older set is left in place, not counted: one more good set is kept in its stead'
+Check ($r.code -eq 45 -and $r.status.result -eq 'ok-damaged-older-set' -and $kept -contains '2026-10-21' -and $kept -contains '2026-10-20' -and $kept -contains '2026-10-07' -and $kept -notcontains '2026-10-06' -and $kept.Count -eq 15) 'a damaged older set is left in place, not counted: one more good set is kept in its stead, and the run does not exit 0'
 Check (@($r.status.warnings | Where-Object { $_ -match 'damaged set\(s\) left in place.*2026-10-20' }).Count -eq 1) 'the damaged set is reported in STATUS warnings'
 
 if ($isWin -and -not $Quick) {
