@@ -219,7 +219,8 @@ committed record stops advancing. See P12 and docs/04-BUILDLOG.md, Session 46.
   after both name tables are written, rerun with `--skip-bills --skip-committees`: only the verdicts
   are missing. (3) `scripts/nomenclature_refresh_diff.py --old <copy of the old tables>`: diff old and new names
   and verdicts, measure which published selections the new table classes as official names, and
-  draft a corrections entry if any published selection changes. (4) Commit both tables, then
+  draft a corrections entry if any published selection changes. `name-index.yml` runs steps 1 to 3 on
+  the 1st and 15th and leaves the tables and report as an artifact; it commits nothing. (4) Commit both tables, then
   release under the docs/27 order. The index also moves `nomenclature_index_version` in the
   dark concordance and awards data.
 

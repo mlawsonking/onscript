@@ -588,7 +588,7 @@ def sparkline_svg(values, width: int = 120, height: int = 28, party: str | None 
     lastx, lasty = pts[-1].split(",")
     return (
         f'<svg class="spark" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
-        f'role="img"><title>Phrase trend</title><desc>{n} observations; peak {vmax} members.</desc>'
+        f'role="img"><title>Phrase trend</title><desc>{n} observations; peak {vmax} independent sources.</desc>'
         f'<polyline fill="none" stroke="{color}" stroke-width="1.5" '
         f'stroke-linejoin="round" stroke-linecap="round" points="{poly}"/>'
         f'<circle cx="{lastx}" cy="{lasty}" r="1.8" fill="{color}"/></svg>'
@@ -1799,8 +1799,9 @@ def sync_table(day_data, slugs_with_pages, depth: int) -> str:
         ngram = r.get("ngram", "")
         slug = r.get("slug", "")
         party = r.get("party", "")
-        counts = r.get("counts") or {}
-        peak = r.get("day_peak")
+        # Offices where the record carries them (from 2026-12-24); older records hold ledger units only.
+        counts = r.get("office_counts") or r.get("counts") or {}
+        peak = r.get("offices", r.get("day_peak"))
         vel = r.get("velocity")
         fs = r.get("first_seen") or {}
         fs_date = fs.get("date", "")
@@ -2145,7 +2146,7 @@ def _party_column(party, rows, slugs_with_pages, depth, caucus_size) -> str:
         if classified["surface_class"] == "unknown":
             continue
         ngram, slug = r.get("ngram", ""), r.get("slug", "")
-        cnt = (r.get("counts") or {}).get(party, 0)
+        cnt = (r.get("office_counts") or r.get("counts") or {}).get(party, 0)
         shared = denominators.office_share(cnt, caucus_size)
         denom = (f' <span class="faint">of {esc(shared["eligible"])} ({round(100 * shared["share"], 1)}%)</span>'
                  if shared["denominator_state"] == denominators.STATE_OK else "")
@@ -2720,7 +2721,7 @@ def phrase_page_body(pdata, depth=1, evidence=None):
         _v = nomenclature.is_nomenclature(ngram, int(_cong)) if _cong else None
         if _v:
             parts.append(f'<p class="nomnote">{_nomenclature_chip(_v).strip()}</p>')
-    parts.append('<p class="subhead">Adoption curve: how many independent members of each party used this exact phrase, by day. '
+    parts.append('<p class="subhead">Adoption curve: how many independent sources in each party used this exact phrase, by day. A source is one office, or one joint release however many offices issued it. '
                  'Where at least three distinct offices can be grounded, peak-day source receipts appear below.</p>')
 
     parts.append('<div class="chartbox scroll">')
@@ -2787,7 +2788,7 @@ def phrase_page_body(pdata, depth=1, evidence=None):
             has_daily_lines(peak_data) or bool(peak_data.get("top_synchronized")))
         peak_date = (f'<a href="{"../" * depth}day/{esc(peak_day)}.html">{esc(peak_day)}</a>'
                      if peak_has_page else esc(peak_day))
-        parts.append(f'<dt>Peak</dt><dd>{esc(peak)} members in one day'
+        parts.append(f'<dt>Peak</dt><dd>{esc(peak)} independent sources in one day'
                      f'<span class="faint"> &middot; {peak_date}</span></dd>')
     if dfw is not None:
         parts.append('<dt>Distinctiveness</dt><dd><span class="faint">The full-history weight is withheld '
@@ -2841,7 +2842,7 @@ def phrases_index_body(top):
             body.append(
                 f"<tr><td>{cell}</td>"
                 f'<td><span class="pill {esc(party)}">{esc(party)}</span></td>'
-                f'<td class="num">{esc(r.get("day_peak"))}</td>'
+                f'<td class="num">{esc(r.get("offices", r.get("day_peak")))}</td>'
                 f'<td class="num">{esc(vel_txt)}</td>'
                 f'<td class="muted"><small>{esc(fs.get("date",""))}</small></td></tr>'
             )

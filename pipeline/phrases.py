@@ -140,6 +140,39 @@ def _unit_key(stmt: dict) -> str:
     return stmt.get("joint_group") or m.get("bioguide") or stmt["id"]
 
 
+def _lane_party(stmt: dict) -> str | None:
+    """The party a statement counts for in the ledger, or None when it does not count at all."""
+    if stmt.get("lane") != 1 or stmt.get("syndicated"):
+        return None
+    party = (stmt.get("member") or {}).get("party")
+    return party if party in config.ALL_PARTIES else None
+
+
+def attach_offices(rows: list[dict], statements: list[dict]) -> list[dict]:
+    """Add the distinct-office counts to synchronized-phrase rows, in place.
+
+    `day_peak` and `counts` are ledger UNITS: a joint release counts once however many offices issued
+    it, which is right for ranking and quorum. "N of us" is offices (ruled 2026-12-23), and units
+    under-state it: on 2026-12-17 the Democratic line printed 15 for "the president's desk". So each
+    row also carries `office_counts` per party and `offices` for its own party, counted over the same
+    day's statements with the ledger's own tokenizer and eligibility, apostrophes folded. Ranking never reads them."""
+    fold = boilerplate.fold_token          # ' and the typographic apostrophe are one, as for claims
+    wanted = {fold(row["ngram"]) for row in rows if row.get("ngram")}
+    found: dict[str, dict[str, set]] = {ngram: {} for ngram in wanted}
+    for stmt in statements:
+        party = _lane_party(stmt)
+        office = (stmt.get("member") or {}).get("bioguide")
+        if not party or not office:
+            continue
+        for ngram in wanted.intersection(fold(g) for g, _n in _doc_ngrams(stmt.get("text", ""), stmt)):
+            found[ngram].setdefault(party, set()).add(office)
+    for row in rows:
+        carried = found.get(fold(row.get("ngram") or ""), {})
+        row["office_counts"] = {p: len(carried.get(p, ())) for p in config.ALL_PARTIES}
+        row["offices"] = row["office_counts"].get(row.get("party"), 0)
+    return rows
+
+
 class PhraseEngine:
     def __init__(self) -> None:
         self.sync_ngrams: set[str] = set()
@@ -160,12 +193,7 @@ class PhraseEngine:
         # Two-lane enforcement (§5.1): only Lane 1 (press releases) feeds any cross-party
         # number. Lane 2 (Bluesky/floor) is enrichment/citations only and is machine-blocked
         # from the ledger, adoption curves, and the discipline index here.
-        if stmt.get("lane") != 1:
-            return None
-        party = (stmt.get("member") or {}).get("party")
-        if stmt.get("syndicated") or party not in config.ALL_PARTIES:
-            return None
-        return party
+        return _lane_party(stmt)
 
     def build(self, statements: list[dict], *, progress: bool = False) -> dict:
         import sys as _sys

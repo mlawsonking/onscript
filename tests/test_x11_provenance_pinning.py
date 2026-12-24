@@ -122,4 +122,4 @@ def test_sbom_and_native_attestation_are_committed_and_pinned():
     for name in ("collect.yml", "assemble.yml"):
         workflow = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
         assert "attestations: write" in workflow and "id-token: write" in workflow
-        assert "actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be" in workflow
+        assert "actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8" in workflow

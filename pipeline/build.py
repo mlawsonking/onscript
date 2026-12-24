@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from . import boilerplate, config, eligibility, privacy, util
+from . import boilerplate, config, eligibility, phrases, privacy, util
 
 
 def phrase_slug(ngram: str) -> str:
@@ -787,6 +787,7 @@ def build_derived(statements, ledger, discipline, out_dir, *, focus_day: str, k_
 
     top_recent = top_synchronized(ledger, focus_day, k=k_phrases)
     top_vel = top_by_velocity(ledger, focus_day, k=k_phrases)
+    phrases.attach_offices(top_recent + top_vel, [s for s in statements if s.get("published_at") == focus_day])
     _u.write_json(phrases_dir / "top.json", {"day": focus_day, "by_peak": top_recent, "by_velocity": top_vel})
 
     # Per-phrase pages: the phrases surfaced in the top tables, PLUS a sweep of every page already
