@@ -71,3 +71,15 @@ def test_an_office_is_counted_when_a_name_follows_the_phrase():
     row = {"ngram": "the 120th congress", "party": "D"}
     phrases.attach_offices([row], statements)
     assert row["offices"] == 3
+
+
+def test_the_post_names_a_phrase_only_with_three_offices_and_never_quotes_the_measured_key():
+    from pipeline import post_bluesky
+    def row(ngram, offices):
+        return {"ngram": ngram, "party": "D", "day_peak": 5, "offices": offices, "family_count": 5,
+                "first_seen": {"date": "2026-12-01"}}
+    day = {"day": "2026-12-16", "daily_lines": {"D": {"composite": "We speak today."}},
+           "top_synchronized": [row("protect rural hospital funding", 2), row("lower prescription drug prices", 4)]}
+    text = "\n".join(post_bluesky.build_thread("2026-12-16", "D", day))
+    assert "rural hospital" not in text
+    assert "Most synchronized: lower prescription drug prices — 4 of us" in text

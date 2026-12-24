@@ -1,0 +1,32 @@
+# DRAFT corrections entry (releases credited to the wrong member, 2026-12-24). NOT PUBLISHED.
+
+Nothing reads this file. Publishing it is Michael's decision. Rerun the numbers on the day it is
+published: the phrase pages rebuild themselves after the fix merges, the day records do not.
+
+Proposed fields (schema_version 3): category `misattribution`, severity `major` (a named person, and
+in one case the wrong party), status `open`, detected_at `2026-12-24`, affected_days: `2026-09-15`,
+`2026-11-10`, and the other 24 days whose tables name a wrong first user.
+
+## Proposed description
+
+The archive we read our press releases from filed some releases under another member with the same
+surname, and we copied the label. Senator Susan Collins's (R-ME) releases were credited to
+Representative Mike Collins (R-GA), and Representative Tim Kennedy's (D-NY) to Senator John Kennedy
+(R-LA). The Republican Daily Line of 2026-09-15 and the Democratic Daily Line of 2026-11-10 said "an
+important step" was first recorded from Mike Collins (R-GA). It was in a release of Susan Collins's
+dated 2025-01-02. The day tables of 26 days named a wrong first user in 27 rows, 21 phrase pages did
+the same, and 28 receipts on 28 phrase pages carried the wrong name: 18 Collins and 10 Kennedy.
+
+## Proposed resolution
+
+A release is now credited to the member whose official site it is on, when the label upstream gave it
+cannot be right (`pipeline/attribution.py`). Phrase pages and tables rebuild with the right names.
+Published day records and posts are not rewritten.
+
+## Unit, denominator and method
+
+Releases. 512 of the 95,683 records in the 2026-12-24 `data-latest` state archive (377 Collins, 135
+Kennedy); 1,197 of 716,545 raw records since 2001 (977 and 220). Published places were found by
+matching the first-use statement id of every day row and phrase page, and the source address of every
+evidence receipt, against those 512. The third line that names Mike Collins, 2026-07-17, is correct:
+that release is his own. The source archive has not been told.

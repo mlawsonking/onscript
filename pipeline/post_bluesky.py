@@ -257,6 +257,8 @@ def build_thread(day: str, party: str, day_json: dict, post_date: str | None = N
     party_rows = [
         row for row in (day_json.get("top_synchronized") or [])
         if isinstance(row, dict) and row.get("party") == party
+        # "N of us" is offices, so it takes three of them, as in the line. Older records lack the field.
+        and row.get("offices", config.SYNC_MIN_MEMBERS) >= config.SYNC_MIN_MEMBERS
     ]
     top = next((
         row for row in party_rows
@@ -274,7 +276,8 @@ def build_thread(day: str, party: str, day_json: dict, post_date: str | None = N
         # first day. Unqualified "first recorded" reads as a claim about the phrase's origin in
         # American politics, which is not a claim this instrument can make. §S34 follow-up (3).
         fs = top.get("first_seen") or {}
-        receipts += (f'\nMost synchronized: "{top.get("ngram")}" — {top.get("offices", top.get("day_peak"))} of us'
+        # No quotation marks: this is the measured key, without the source's punctuation or capitals.
+        receipts += (f'\nMost synchronized: {top.get("ngram")} — {top.get("offices", top.get("day_peak"))} of us'
                      f' (first recorded in our corpus {fs.get("date")}).')
     posts.append(receipts)
     if dl.get("generator") == "dry_run":
