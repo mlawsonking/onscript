@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from . import build, config, fetch, normalize, util
+from . import build, config, document_families, fetch, normalize, roster, util
 from .phrases import PhraseEngine
 from .search import provenance
 
@@ -102,24 +102,60 @@ def load_congress_records(n: int, lane: str | None = None) -> list[dict]:
     return recs
 
 
+class ShardRosterError(RuntimeError):
+    """A shard build was asked to run without a member roster it can collapse cosigned releases with."""
+
+
+def _shard_roster() -> dict:
+    """The member roster for a shard build, or a ShardRosterError.
+
+    The cosigned collapse (document_families._cosigned_from_retrieval) decides that two offices
+    published ONE announcement only from roster surnames; without them every cosigned release
+    counts once PER OFFICE and phrase member counts are inflated. The daily run tolerates that
+    (a missing roster must not cost the day); a shard is a one-time historical build, so it stops.
+    `allow_build=False`: a missing cache is an error here, never a silent full-mirror rebuild, and
+    nothing is written. "Usable" is what the collapse needs: at least one entry whose name yields
+    a headline surname. Checked at first use, never at import time."""
+    rmap = roster.load(allow_build=False)
+    usable = isinstance(rmap, dict) and any(
+        isinstance(row, dict) and document_families.surname_words(row.get("name") or "")
+        for row in rmap.values())
+    if not usable:
+        raise ShardRosterError(
+            "no usable member roster (data/reference/roster.json is missing, empty, or has no "
+            "member names): the cosigned collapse would be off and joint releases would count "
+            "once per office. Restore the roster from the data-latest state before building shards.")
+    return rmap
+
+
 def run_shard(n: int, lane: str | None = None) -> dict | None:
     """Build the ledger/discipline/coverage/summary shards for one Congress.
 
-    `lane=None` writes the combined shards to ALEX/ exactly as before (byte-identical — the daily
+    `lane=None` writes the combined shards to ALEX/ in the same schema as before (the daily
     site/Archive substrate, docs/18 §3.4). A lane writes per-lane shards to ALEX/lanes/. The lane is
     filtered at the record level before normalize; everything downstream is identical, so a per-lane
     shard is schema-identical to a combined one and the Search readers need no special case beyond the
-    path."""
+    path.
+
+    Both pass the member roster to normalize, as the daily run does, so a cosigned release counts
+    once per announcement; a build with no usable roster raises ShardRosterError. Shards built
+    before this change ran with the cosigned collapse off, so their unit counts are NOT comparable
+    with (or byte-identical to) shards built after it."""
     out_dir = ALEX if lane is None else LANES_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
-    # `_lane` is spliced in ONLY for a per-lane run, so the combined shard-{n}.json stays byte-identical
-    # to the pre-change output (docs/18 §3.4) — the daily site/Archive substrate must not shift.
+    # `_lane` is spliced in ONLY for a per-lane run, so the combined shard-{n}.json keeps the schema it had
+    # before lanes existed (docs/18 §3.4) — the daily site/Archive substrate must not shift.
     _lane = {"lane": lane} if lane is not None else {}
     recs = load_congress_records(n, lane=lane)
     if not recs:
         util.write_json(lane_shard_path("shard", n, lane), {"congress": n, **_lane, "records": 0, "empty": True})
         return {"congress": n, **_lane, "records": 0, "statements": 0, "ledger": 0}
-    statements = normalize.normalize_records(recs, run_id=f"alex-{n}" + (f"-{lane}" if lane else ""))
+    # The roster is checked here, at its first use and after the empty-Congress return: an empty
+    # summary carries no count the roster could change, so it needs none. Combined and lane builds
+    # get the same roster, as the daily run does (deterministic.run).
+    rmap = _shard_roster()
+    statements = normalize.normalize_records(recs, run_id=f"alex-{n}" + (f"-{lane}" if lane else ""),
+                                             roster=rmap)
     engine = PhraseEngine()
     ledger = engine.build(statements, progress=len(statements) > 100_000)
     util.write_json(lane_shard_path("ledger", n, lane), ledger, indent=None)
