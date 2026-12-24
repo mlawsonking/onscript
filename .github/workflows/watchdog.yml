@@ -4,7 +4,8 @@ name: WATCHDOG — liveness probe
 # step, but that step lives INSIDE the job. On 2026-07-25 the 11:30 UTC RUN B concluded
 # `startup_failure` with zero jobs created, so the step never existed and the missed day was
 # SILENT. This workflow watches the other two from outside, so a run that dies before its job is
-# born still pages. It is read-only: no commit, no push, no Anthropic call, $0.
+# born still pages. No commit, no push, no Anthropic call, $0. Its only write (Audit C) is its own
+# incident issues, which hold the page-until-acknowledged state.
 #
 # Deliberately NOT a step inside collect.yml/assemble.yml: a probe that shares a process with the
 # thing it watches cannot report that process failing to start. That is the whole bug.
@@ -102,13 +103,28 @@ jobs:
       # the commit lands on the default branch. That push is the release act (docs/37 rule 14).
       # --probe-notices (2026-12-22): GitHub's deprecation and migration notices on our own runs. It
       # announced the runner image change here 41 days before it broke every workflow.
+      #
+      # Audit C (2026-12-22): --no-notify, because the incident ledger (incident-ledger.yml, which
+      # runs after this workflow) is now the one pager for every failure this job sees (one alert
+      # per failure mode), and --result-json, so the heartbeat and the ledger judge the probe's own
+      # verdict instead of its exit code.
+      #
+      # --page-notices-directly (merge of the two, 2026-12-23): a platform notice is an advisory,
+      # not an incident. The probe still pages each new one itself, once, and records it, exactly as
+      # before the ledger existed; it reports them under `advisories` in the result, so the ledger
+      # does not open an incident for a deprecation warning and the heartbeat does not call it a
+      # failure. Without this the ledger's --no-notify would have left every notice unrecorded and
+      # alarming on every tick.
       - name: "Probe: run history, advancing data, the public edge, and GitHub's own notices"
+        id: probe
         run: |
           python -m pipeline.watchdog \
             --collect-runs "${RUNNER_TEMP}/collect-runs.json" \
             --assemble-runs "${RUNNER_TEMP}/assemble-runs.json" \
             --probe-domain --probe-rdap \
-            --probe-notices --paged-notices "${RUNNER_TEMP}/notices/watchdog-notices.json"
+            --probe-notices --paged-notices "${RUNNER_TEMP}/notices/watchdog-notices.json" \
+            --page-notices-directly \
+            --no-notify --result-json "${RUNNER_TEMP}/watchdog-result.json"
 
       # Losing the upload costs one repeated page, so it must not turn the probe red.
       - name: Keep the record of platform notices paged
@@ -121,6 +137,21 @@ jobs:
           if-no-files-found: ignore
           overwrite: true              # a re-run of the same run would otherwise be refused
           retention-days: 90
+
+      # Audit C, merged 2026-12-23: the incident ledger runs in its own workflow, because it needs
+      # an issues permission and this workflow holds no write permission at all. It reads the
+      # probe's verdict from this artifact. If the upload is lost the ledger finds no result and
+      # treats the run as failed, which is the safe direction.
+      - name: Hand the probe's result to the incident ledger
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: watchdog-result
+          path: ${{ runner.temp }}/watchdog-result.json
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
 
       # Vikunja #203. The blind spot this closes: every layer above lives inside GitHub Actions,
       # so nothing here can report GitHub Actions itself being down, or this schedule silently
@@ -140,19 +171,52 @@ jobs:
       # file reaching the default branch (a scheduled workflow only ever runs from there, so the
       # push is the release act), and the HEALTHCHECK_PING_URL secret being created. Until both
       # have happened the external layer does not exist.
+      #
+      # Audit C (2026-12-22): THE PING NOW CARRIES THE VERDICT. From 2026-10-29 to 2026-11-11 all
+      # 27 watchdog runs failed at setup-python (3.12.10 missing from the runner image), and this
+      # step, `if: always()` with a plain ping, told the monitor "healthy" after every one of them,
+      # while the pipeline it watches was down too. The ping still goes out on every run (absence
+      # still means "the watchdog never ran"), but it goes to <url>/fail, the monitor's failure
+      # endpoint (healthchecks.io convention), whenever this job did not complete or the probe
+      # reported an alarm or left no result. Plain bash and jq on purpose: it must still tell the
+      # truth when Python is what broke.
       - name: External heartbeat, proving to a monitor outside GitHub that this probe ran
         if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
         run: |
           if [ -z "$HEALTHCHECK_PING_URL" ]; then
             echo "HEALTHCHECK_PING_URL unset, external heartbeat inactive (see Vikunja #203)."
             exit 0
           fi
-          curl -fsS -m 10 --retry 3 "$HEALTHCHECK_PING_URL" \
-            && echo "heartbeat sent" \
+          result="${RUNNER_TEMP}/watchdog-result.json"
+          verdict=ok; reason="probe completed with zero alarms"
+          if [ "$JOB_STATUS" != "success" ]; then
+            verdict=fail; reason="watchdog job status '$JOB_STATUS': the probe did not complete"
+          elif [ ! -s "$result" ]; then
+            verdict=fail; reason="the probe left no result file"
+          else
+            alarms=$(jq -r '.alarms | length' "$result" 2>/dev/null || echo unreadable)
+            if [ "$alarms" != "0" ]; then
+              verdict=fail; reason="probe reported ${alarms} alarm(s): $(jq -r '[.alarms[].check] | join(", ")' "$result" 2>/dev/null)"
+            fi
+          fi
+          url="$HEALTHCHECK_PING_URL"
+          if [ "$verdict" = fail ]; then url="${url%/}/fail"; fi
+          echo "heartbeat verdict: $verdict ($reason)"
+          curl -fsS -m 10 --retry 3 --data-raw "$reason" "$url" \
+            && echo "heartbeat sent ($verdict)" \
             || echo "::warning::heartbeat ping failed; the external monitor will page on absence"
 
+      # Audit C (2026-12-22): one page per incident, repeated daily until a person acknowledges it.
+      # That is scripts/ops/incident_ledger.py, run by .github/workflows/incident-ledger.yml after
+      # every run of this workflow, whatever its conclusion.
+      #
       # Art. XVI, applied to this workflow too: covers an import-time death, a gh api outage, or a
       # bad checkout. Distinct title from the probe's own page so the two are never confused.
+      # Audit C review: left unconditional on purpose. A failed watchdog may page twice (ledger and
+      # dead-man); a duplicate page is cheaper than a safety net that depends on the new ledger.
+      # Since the merge the ledger also depends on a second workflow starting.
       - name: Dead-man — the watchdog itself failed
         if: failure()
         run: |

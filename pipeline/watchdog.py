@@ -776,6 +776,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--now", help="ISO instant to judge against (testing)")
     ap.add_argument("--product-day", help="override product day (testing)")
     ap.add_argument("--no-notify", action="store_true", help="print only, never page")
+    ap.add_argument("--result-json",
+                    help="also write the full result (findings and alarms) to this file, for the "
+                         "external heartbeat and the incident ledger (scripts/ops/incident_ledger.py)")
     ap.add_argument("--probe-domain", action="store_true",
                     help="live-fetch the public site (network; the workflow passes this)")
     ap.add_argument("--probe-rdap", action="store_true",
@@ -785,6 +788,11 @@ def main(argv: list[str] | None = None) -> int:
                          "GITHUB_REPOSITORY and, in Actions, checks: read)")
     ap.add_argument("--paged-notices", type=Path, metavar="FILE",
                     help="the record of notices already paged, read before and written after")
+    ap.add_argument("--page-notices-directly", action="store_true",
+                    help="treat a new platform notice as an advisory: this probe pages it itself, "
+                         "once, even under --no-notify, and the result file lists it under "
+                         "'advisories' instead of 'alarms', so the incident ledger and the "
+                         "heartbeat judge failures only")
     args = ap.parse_args(argv)
 
     now = _parse_iso(args.now) or datetime.now(timezone.utc)
@@ -800,6 +808,19 @@ def main(argv: list[str] | None = None) -> int:
                       paged_notices=paged)
     report = _report(result)
     print(report)
+    # A platform notice is an advisory, not an incident (merge of the notices probe with the Audit C
+    # incident ledger, 2026-12-23). With --page-notices-directly the probe keeps main's rule for
+    # them, one page each and a record of it, and hands the ledger a result whose alarms are
+    # failures only. Without the flag nothing changes: a notice is an alarm like any other.
+    advisories = ([f for f in result["alarms"] if f["check"] == "runner_notice"]
+                  if args.page_notices_directly else [])
+    failures = [f for f in result["alarms"] if f not in advisories]
+    if args.result_json:
+        # Written before any paging, so a page that fails cannot cost the verdict its evidence.
+        handed = (dict(result, alarms=failures, advisories=advisories, ok=not failures)
+                  if args.page_notices_directly else result)
+        Path(args.result_json).write_text(json.dumps(handed, indent=2, default=str) + "\n",
+                                          encoding="utf-8")
 
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:  # pragma: no cover - Actions only
@@ -809,17 +830,23 @@ def main(argv: list[str] | None = None) -> int:
     for f in result["alarms"]:  # annotate so the run page carries the reason, not just ntfy
         print(f"::error::watchdog {f['check']}: {f['detail']}")
 
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    link = f"\n\nhttps://github.com/{repo}/actions" if repo else ""
     sent = False
-    if result["alarms"] and not args.no_notify:
-        repo = os.environ.get("GITHUB_REPOSITORY", "")
-        body = "\n".join(f"- {f['detail']}" for f in result["alarms"])
-        if repo:
-            body += f"\n\nhttps://github.com/{repo}/actions"
-        sent = ops.ntfy(f"OnScript watchdog: {len(result['alarms'])} alarm(s)", body,
+    if failures and not args.no_notify:
+        body = "\n".join(f"- {f['detail']}" for f in failures)
+        sent = ops.ntfy(f"OnScript watchdog: {len(failures)} alarm(s)", body + link,
                         priority="high").get("sent", False)
+    notices_sent = sent
+    if advisories:
+        # Its own page, whatever --no-notify says about failures: nothing else pages a notice.
+        body = "\n".join(f"- {f['detail']}" for f in advisories)
+        notices_sent = ops.ntfy(f"OnScript watchdog: {len(advisories)} platform notice(s)",
+                                body + link, priority="default").get("sent", False)
     if args.paged_notices:
         # Only a page that left counts as paged; an ntfy outage tries again on the next tick.
-        save_paged_notices(args.paged_notices, paged, result["alarms"] if sent else [], now)
+        save_paged_notices(args.paged_notices, paged,
+                           result["alarms"] if notices_sent else [], now)
 
     # Exit 0 even when alarms fire: the probe did its job, and the page has already been sent. A
     # non-zero exit here would trip the workflow's own `if: failure()` dead-man and page a SECOND

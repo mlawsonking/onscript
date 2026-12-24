@@ -1,0 +1,102 @@
+name: Incident ledger
+
+# Audit C (2026-12-22), split out on 2026-12-23 when the branch met main.
+#
+# One page when the watchdog finds something broken, again every day until a person acknowledges it
+# by closing the incident issue. The rules are in scripts/ops/incident_ledger.py.
+#
+# WHY ITS OWN WORKFLOW. The ledger opens, comments on and closes issues, so it needs an issues
+# permission. watchdog.yml reads GitHub's annotations and an artifact record, and holds no write
+# permission of any kind (tests/test_watchdog_notices.py asserts that). Keeping the ledger here
+# leaves the probe read-only and gives the one write permission to a job that does nothing else.
+# It also puts the pager outside the job it judges: a watchdog run that was cancelled, or that
+# never got a runner, still ends in a completed run, and this workflow still starts.
+#
+# ACTIVATION: a workflow_run workflow executes the default branch's copy of this file, so the
+# ledger goes live the moment this file lands there. That push is the release act (docs/37 rule
+# 14). It needs no new secret: NTFY_TOPIC and the job token are already present.
+#
+# Not yet run live. It cannot be exercised from a branch.
+
+on:
+  workflow_run:
+    workflows: ["WATCHDOG — liveness probe"]
+    types: [completed]
+
+concurrency:
+  group: onscript-incident-ledger
+  cancel-in-progress: false
+
+permissions:
+  contents: read   # the checkout of the ledger script
+  actions: read    # the watchdog run's result artifact
+  issues: write    # the ledger opens, comments on and closes its own incident issues, nothing else
+
+jobs:
+  ledger:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      GH_TOKEN: ${{ github.token }}
+      TRIGGER_PATH: ${{ github.event.workflow_run.path }}
+      TRIGGER_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      WATCHDOG_RUN_ID: ${{ github.event.workflow_run.id }}
+      WATCHDOG_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+      WATCHDOG_RUN_URL: ${{ github.event.workflow_run.html_url }}
+    steps:
+      # docs/37 rule 14: workflow references key on file paths, never display names. The
+      # workflow_run filter above can only match the display name, which is prose and gets
+      # rewritten. This asserts the stable identity and fails loudly into the dead-man below.
+      - name: Assert the trigger is the watchdog workflow on main, by path
+        run: |
+          if [ "$TRIGGER_PATH" != ".github/workflows/watchdog.yml" ]; then
+            echo "::error::the incident ledger was triggered by '$TRIGGER_PATH', not .github/workflows/watchdog.yml. If watchdog.yml was renamed, update the workflow_run filter and this check together."
+            exit 1
+          fi
+          if [ "$TRIGGER_BRANCH" != "main" ]; then
+            echo "::error::the incident ledger was triggered by a watchdog run on '$TRIGGER_BRANCH', not main."
+            exit 1
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+
+      # The probe's own verdict, uploaded by that run. Only the artifact of the run that triggered
+      # this one is read. No artifact, or one that cannot be read, leaves no result file, and the
+      # ledger treats a missing result as a failure: the safe direction.
+      - name: Fetch the probe's result from the watchdog run
+        run: |
+          mkdir -p "${RUNNER_TEMP}/result"
+          artifact="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${WATCHDOG_RUN_ID}/artifacts?per_page=100" \
+            --jq '[.artifacts[] | select(.name == "watchdog-result" and (.expired | not))][0].id // empty')" || artifact=""
+          if [ -n "$artifact" ] \
+             && gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact}/zip" > "${RUNNER_TEMP}/result.zip" \
+             && python3 -m zipfile -e "${RUNNER_TEMP}/result.zip" "${RUNNER_TEMP}/result"; then
+            echo "result read from artifact ${artifact}"
+          else
+            echo "no result artifact on watchdog run ${WATCHDOG_RUN_ID}; the ledger reads that as a failure"
+          fi
+
+      # The runner's own python3 and the standard library only, so a broken setup-python in the
+      # watchdog (the November failure) still pages. The watchdog run's conclusion stands in for the
+      # job status the ledger judged when it was a step of that job: anything but success fails.
+      - name: Incident ledger, paging daily until acknowledged
+        id: ledger
+        run: |
+          python3 scripts/ops/incident_ledger.py \
+            --job-status "$WATCHDOG_CONCLUSION" \
+            --result-json "${RUNNER_TEMP}/result/watchdog-result.json" \
+            --run-url "$WATCHDOG_RUN_URL"
+
+      # Art. XVI: failure visibility for this workflow too. Distinct title, so it is never confused
+      # with an incident page or with the watchdog's own dead-man.
+      - name: Dead-man, the incident ledger itself failed
+        if: failure() || cancelled()
+        run: |
+          curl -fsS -m 10 \
+            -H "Title: OnScript INCIDENT LEDGER FAILED" \
+            -H "Priority: high" -H "Tags: rotating_light" \
+            -d "The incident ledger could not complete, so an open incident may not be paged. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            "https://ntfy.sh/${NTFY_TOPIC}" || echo "ntfy unreachable (topic unset or network)"
