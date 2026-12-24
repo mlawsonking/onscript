@@ -2289,6 +2289,8 @@ def class_lanes_panel(day_data: dict, depth: int = 0) -> str:
     rows, _withheld = privacy.filter_rows(day_data.get("top_synchronized") or [])
     lanes = {"message": [], "nomenclature": [], "procedure": [], "raw": []}
     for row in rows:
+        if row.get("offices", config.SYNC_MIN_MEMBERS) < config.SYNC_MIN_MEMBERS:
+            continue      # three releases, but fewer than three offices
         phrase = row.get("ngram") or row.get("label") or ""
         classification = eligibility.classify_phrase(
             phrase, day=day_data.get("day"), family_count=row.get("family_count")

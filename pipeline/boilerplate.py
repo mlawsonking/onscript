@@ -25,7 +25,7 @@ _STRIP_PATTERNS = [
 ]
 # Dateline prefix e.g. "WASHINGTON, D.C. —" / "WASHINGTON, DC –" / "WASHINGTON —"
 # A place is capitalized words and a few joining ones, at most 31 characters before the comma or dash.
-# A single hyphen separates only beside white space or after a full stop. Until 2026-12-24 any words
+# A single hyphen separates only beside white space or after "D.C.". Until 2026-12-24 any words
 # and any hyphen passed, so sentences lost their openings: "Make no mistake -", and "Twenty-five years
 # later", which was published as "five years later" for 2026-09-11. Over 6,000 releases of 2026 the
 # old rule cut 344 openings that this one keeps. A one-word opening ("Medicaid -") still looks like a
@@ -34,7 +34,7 @@ _PLACE_WORD = r"[A-Z][A-Za-z.]*"
 _DATELINE = re.compile(
     r"^\s*(?=[A-Za-z.\s]{3,31}(?:,|[–—-]))"
     + _PLACE_WORD + r"(?:\s+(?:" + _PLACE_WORD + r"|of|de|la|and|the|on|at|du))*"
-    + r",?\s*(D\.?C\.?)?\s*(?:[–—]|--+|(?<=\.)-|-(?=\s)|(?<=\s)-)\s*",
+    + r",?\s*(D\.?C\.?)?\s*(?:[–—]|--+|(?<=D\.C\.)-|-(?=\s)|(?<=\s)-)\s*",
 )
 # A removed span leaves a sentence break, so the words on either side of a removed address never
 # read as one phrase ("fuel costs to [address] to help", posted 2026-10-20 as "costs to to help").

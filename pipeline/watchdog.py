@@ -602,13 +602,14 @@ def check_nomenclature_index(product_day: str, index_age: dict | None = None) ->
             index_age = nomenclature.index_age(product_day)
         except Exception as e:   # noqa: BLE001 - the probe reports, it never dies on its input
             return [_finding("nomenclature_index", _ALARM,
-                             f"cannot read the committed name index: {type(e).__name__}: {e}")]
+                             f"cannot read the committed name index: {type(e).__name__}: {e}",
+                             stage="unreadable")]
     version, age = index_age.get("index_version"), index_age.get("age_days")
     limit = config.NOMENCLATURE_INDEX_MAX_AGE_DAYS
     if not version or age is None:
         return [_finding("nomenclature_index", _ALARM,
                          "no committed name index: every bill title passes the name gate as a "
-                         "message (docs/07 P14)")]
+                         "message (docs/07 P14)", stage="missing")]
     evidence = {"index_version": version, "age_days": age, "max_age_days": limit}
     if age <= limit:
         return [_finding("nomenclature_index", _OK,

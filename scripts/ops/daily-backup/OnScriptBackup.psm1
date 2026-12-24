@@ -415,6 +415,7 @@ function Test-LocationSet($Loc, [string]$Date, [string]$Passphrase) {
 }
 
 function Copy-FromLocation($Loc, [string]$Rel, [string]$LocalDest) {
+    if ($Loc.kind -eq 'local') { Copy-Item -LiteralPath (Join-Path $Loc.path $Rel) -Destination $LocalDest -ErrorAction Stop; return }
     $remotePath = (Join-RemotePath $Loc.path $Rel) -replace '\\', '/'
     & $script:ScpExe -q -B -o ConnectTimeout=20 "$($Loc.host):$remotePath" $LocalDest 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "could not read $Rel from the second-copy host (scp exit $LASTEXITCODE)" }
@@ -509,5 +510,5 @@ function Invoke-LocationPrune($Loc, [string]$Today, [int]$KeepDaily, [int]$KeepM
 Export-ModuleMember -Function Get-Sha256Hex, Read-Passphrase, Get-KeyId, New-RandomPassphrase,
     Protect-BackupFile, Unprotect-BackupFile, New-BackupSet, Test-BackupCopy, Restore-BackupSet,
     Get-RetentionPlan, Test-IsoDate, Read-Sha256Sums, Write-Sha256Sums, Set-BackupTransportTools,
-    Invoke-RemotePowerShell, Get-LocationSets, Get-RemoteHashes, Test-LocationSet, Send-SetToLocation,
+    Invoke-RemotePowerShell, Get-LocationSets, Get-RemoteHashes, Test-LocationSet, Copy-FromLocation, Send-SetToLocation,
     Send-ToolsToLocation, Remove-LocationSet, Invoke-LocationPrune, Write-Utf8File, Read-PublishedSha256

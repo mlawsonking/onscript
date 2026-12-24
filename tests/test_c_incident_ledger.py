@@ -196,7 +196,8 @@ def test_a_carried_fault_does_not_hide_that_another_one_ended():
     assert (out["action"], out["issue"], len(p)) == ("opened", 2, 1)
     # and the warning that kept standing is not news on its next page day
     gh.close(2, by=HUMAN)
-    _run(gh, dict(_fail("collect_conclusion"), carried=["roster_horizon"]), start + timedelta(hours=34))
+    out, p = _run(gh, _fail("collect_conclusion", "roster_horizon"), start + timedelta(hours=34))
+    assert out["action"] == "acknowledged" and p == []
 
 
 def test_acknowledging_the_roster_warning_does_not_mute_its_expiry():

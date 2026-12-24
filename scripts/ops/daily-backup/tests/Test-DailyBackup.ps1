@@ -247,6 +247,20 @@ Add-Sets $j8.s.SecondCopy.path @('2027-06-01')
 $s0 = Sets $j8.s.SecondCopy.path
 $r = Run-Job $j8 '2026-10-21'
 Check ($r.code -eq 50 -and $r.status.step -eq 'prune-second-copy' -and (Same (Sets $j8.s.SecondCopy.path) (@($s0 + '2026-10-21') | Sort-Object))) 'a future-dated set on the second copy refuses its prune (exit 50) and deletes nothing there'
+$j10 = New-Job 'lostprimary' $null
+$r = Run-Job $j10 '2026-10-20'
+Check ($r.code -eq 0) 'a first run fills both locations'
+Remove-Item -LiteralPath $j10.s.Primary -Recurse -Force
+foreach ($a in 'raw.tar.gz', 'state.tar.gz') {
+    [IO.File]::WriteAllBytes((Join-Path $j10.s.SourceDir $a), (New-Object byte[] 1000))
+    Write-Utf8File (Join-Path $j10.s.SourceDir "$a.sha256") ("{0}  {1}`n" -f (Get-Sha256Hex (Join-Path $j10.s.SourceDir $a)), $a)
+}
+$r = Run-Job $j10 '2026-10-21'
+Check ($r.code -eq 40 -and (Same (Sets $j10.s.SecondCopy.path) @('2026-10-20'))) 'primary lost and the release shrunken: exit 40, the second copy keeps its good set and takes nothing'
+New-FakeRelease $j10.s.SourceDir 'day0'
+Remove-Item -LiteralPath $j10.s.Primary -Recurse -Force
+$r = Run-Job $j10 '2026-10-21'
+Check ($r.code -eq 0 -and (Sets $j10.s.SecondCopy.path).Count -eq 2) 'primary lost and the release whole: the run succeeds'
 $j9 = New-Job 'damaged' @{ MaxDeletesPerRun = 20 }
 Add-Sets $j9.s.Primary (Days '2026-10-01' 20)
 Flip (Join-Path $j9.s.Primary '2026-10-20\raw.tar.gz.enc') 77

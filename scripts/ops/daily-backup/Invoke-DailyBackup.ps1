@@ -207,6 +207,22 @@ try {
                 if ($rc.ok) { $needSend = $false; Log "second copy already holds a verified $Today" }
                 else { Log ("second copy's $Today failed verification (" + ($rc.problems -join '; ') + "); resending"); Remove-LocationSet $second $Today }
             }
+            # The same size rule against the second copy, by its own manifests: a new or emptied primary
+            # has nothing to compare with, and pruning here would follow the small set.
+            if ($needSend -and $remoteSets.Count) {
+                $rm = $null
+                foreach ($d in @($remoteSets | Sort-Object -Descending)) {
+                    $rmFile = Join-Path $toolStage "manifest-$d.json"
+                    try { Copy-FromLocation $second "$d\MANIFEST.json" $rmFile; $rm = [IO.File]::ReadAllText($rmFile) | ConvertFrom-Json } catch { $rm = $null }
+                    Remove-Item -LiteralPath $rmFile -Force -ErrorAction SilentlyContinue
+                    if ($rm) { $rmDate = $d; break }
+                }
+                if (-not $rm) { throw 'no set on the second copy has a readable manifest, so today''s size cannot be judged; nothing sent, nothing pruned' }
+                foreach ($asset in $m.source.assets) {
+                    $was = @($rm.source.assets | Where-Object { $_.name -eq $asset.name })[0]
+                    if ($was -and $asset.bytes -lt $was.bytes * 0.5) { throw "$($asset.name) is $($asset.bytes) bytes; the second copy's set of $rmDate has $($was.bytes). Nothing sent, nothing pruned" }
+                }
+            }
             if ($needSend) { Send-SetToLocation $second $todayDir $Today; Log "second copy written and verified on the far disk" }
             $rc = Test-LocationSet $second $Today $null
             if (-not $rc.ok) { throw ("second copy failed verification: " + ($rc.problems -join '; ')) }

@@ -252,6 +252,7 @@ def run_ledger(v: dict, gh, page, *, now: datetime, run_url: str) -> dict:
         return {"action": "recovered", "verdict": "ok", "issue": state["number"]}
 
     # FAIL
+    acknowledged_checks: set = set()
     acknowledged = state is not None and not state["open"] and state["closed_by"] not in BOT_LOGINS
     if acknowledged:
         # `seen` records keep the failing set current while nobody is being paged, so a check that
@@ -259,7 +260,7 @@ def run_ledger(v: dict, gh, page, *, now: datetime, run_url: str) -> dict:
         last = _last_checks(state["records"])
         current = set(v["checks"]) | (last & set(v.get("carried") or []))
         if current - last:
-            state = None                     # something else broke: it gets its own incident below
+            acknowledged_checks, state = last, None   # something else broke: it gets its own incident below
         else:
             if current != last:
                 gh.comment(state["number"], "Still acknowledged; the failing checks changed.\n\n"
@@ -268,6 +269,10 @@ def run_ledger(v: dict, gh, page, *, now: datetime, run_url: str) -> dict:
                   f"The external heartbeat still reports failure.")
             return {"action": "acknowledged", "verdict": "fail", "issue": state["number"]}
 
+    # What this incident's records say is failing: today's alarms, plus any fault already known here that
+    # still stands on a day it does not page. Without the second, that fault would be news again.
+    known = _last_checks(state["records"]) if state is not None else acknowledged_checks
+    checks = sorted(set(v["checks"]) | (known & set(v.get("carried") or [])))
     if state is None:
         title = f"{TITLE_PREFIX} {', '.join(v['checks'])[:120]}"
         body = (f"Opened by the watchdog at {_iso(now)}.\n\n{reasons}\n\nRun: {run_url}\n\n"
@@ -280,7 +285,7 @@ def run_ledger(v: dict, gh, page, *, now: datetime, run_url: str) -> dict:
         # `opened` records what the issue shows, so closing it acknowledges that much even if ntfy was
         # down. Only `paged` counts as a page.
         gh.comment(issue["number"], f"{'Paged' if sent else 'Opened, page not delivered,'} at {_iso(now)}.\n\n"
-                   + _marker({"kind": "paged" if sent else "opened", "at": _iso(now), "checks": v["checks"]}))
+                   + _marker({"kind": "paged" if sent else "opened", "at": _iso(now), "checks": checks}))
         return {"action": "opened", "verdict": "fail", "issue": issue["number"]}
 
     pages = [r for r in state["records"] if r.get("kind") == "paged"]
@@ -296,7 +301,7 @@ def run_ledger(v: dict, gh, page, *, now: datetime, run_url: str) -> dict:
     if delivered(f"OnScript incident #{state['number']}: {why}",
                  f"{reasons}\n\nClose the issue to acknowledge.", "high", state["url"]):
         gh.comment(state["number"], f"Paged at {_iso(now)} ({why}).\n\n{reasons}\n\nRun: {run_url}\n\n"
-                                    + _marker({"kind": "paged", "at": _iso(now), "checks": v["checks"]}))
+                                    + _marker({"kind": "paged", "at": _iso(now), "checks": checks}))
     return {"action": "repaged", "verdict": "fail", "issue": state["number"], "why": why}
 
 
