@@ -156,8 +156,8 @@ jobs:
         run: |
           outcome=FAILED
           if [ "$JOB_STATUS" = "cancelled" ]; then outcome=CANCELLED; fi
-          curl -fsS -m 10 \
+          curl -fsS -m 10 --retry 3 --retry-all-errors \
             -H "Title: OnScript RUN A (collect) ${outcome}" \
             -H "Priority: high" -H "Tags: rotating_light" \
             -d "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-            "https://ntfy.sh/${NTFY_TOPIC}" || echo "ntfy unreachable (topic unset or network)"
+            "https://ntfy.sh/${NTFY_TOPIC}"

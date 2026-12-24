@@ -33,6 +33,27 @@ def _run(conclusion, created, *, status="completed", camel=False):
             "html_url": "https://github.com/mlawsonking/onscript/actions/runs/1"}
 
 
+def test_a_manual_run_does_not_hide_a_dead_schedule():
+    now = datetime(2026, 12, 24, 18, tzinfo=timezone.utc)
+    manual = dict(_run("success", "2026-12-24T17:00:00Z"), event="workflow_dispatch")
+    old = dict(_run("success", "2026-12-20T10:00:00Z"), event="schedule")
+    fresh = dict(_run("success", "2026-12-24T10:00:00Z"), event="schedule")
+    for runs, alarmed in (([manual, old], True), ([manual], True), ([manual, fresh], False)):
+        got = [f["check"] for f in watchdog.check_runs("collect", runs, now) if f["level"] == "alarm"]
+        assert got == (["collect_scheduler"] if alarmed else []), (runs, got)
+
+
+def test_a_degraded_collect_is_an_alarm_until_a_whole_pull():
+    for degraded in (True, False):
+        derived = _derived(_tmp(f"degraded_{degraded}"))
+        path = derived / "manifest" / "collect-latest.json"
+        path.write_text(json.dumps(dict(json.loads(path.read_text(encoding="utf-8")),
+                                        degraded=degraded, alerts=["upstream stale (90h)"])), encoding="utf-8")
+        found = watchdog.check_manifests(derived, INCIDENT_NOW, INCIDENT_PRODUCT_DAY)
+        hits = [f for f in found if f["check"] == "collect_degraded"]
+        assert bool(hits) is degraded and all("90h" in f["detail"] for f in hits)
+
+
 def _incident_assemble_runs():
     """RUN B history as the API actually reported it on 2026-07-25."""
     return [_run("startup_failure", "2026-07-25T12:31:15Z"),
