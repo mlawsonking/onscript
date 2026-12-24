@@ -24,9 +24,15 @@ _STRIP_PATTERNS = [
     re.compile(r"#\s*#\s*#.*$", re.DOTALL),                     # ### and everything after
 ]
 # Dateline prefix e.g. "WASHINGTON, D.C. —" / "WASHINGTON, DC –" / "WASHINGTON —"
+# A hyphen separates only with white space beside it. Before 2026-12-24 any hyphen did, so a sentence
+# opening on a hyphenated word lost its start: "Twenty-five years later" was measured as "five years
+# later" and published that way for 2026-09-11.
 _DATELINE = re.compile(
-    r"^\s*[A-Z][A-Za-z.\s]{2,30},?\s*(D\.?C\.?)?\s*[–—-]\s*",
+    r"^\s*[A-Z][A-Za-z.\s]{2,30},?\s*(D\.?C\.?)?\s*(?:[–—]|-(?=\s)|(?<=\s)-)\s*",
 )
+# A removed span leaves a sentence break, so the words on either side of a removed address never
+# read as one phrase ("fuel costs to [address] to help", posted 2026-10-20 as "costs to to help").
+STRIPPED = ". "
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 _TOKEN = re.compile(r"[a-z0-9]+(?:['’-][a-z0-9]+)*")
@@ -212,7 +218,7 @@ def clean_text(text: str) -> str:
     """Remove structural boilerplate before tokenization."""
     t = text or ""
     for pat in _STRIP_PATTERNS:
-        t = pat.sub(" ", t)
+        t = pat.sub(STRIPPED, t)
     return t
 
 

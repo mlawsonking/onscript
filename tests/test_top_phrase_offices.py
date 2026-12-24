@@ -59,3 +59,15 @@ def test_every_reader_prints_offices_and_old_records_still_render():
         assert f",{shown}," in line and f",{hidden}," not in line
     source = Path(post_bluesky.__file__).read_text(encoding="utf-8")
     assert '{top.get("offices", top.get("day_peak"))} of us' in source
+
+
+def test_an_office_is_counted_when_a_name_follows_the_phrase():
+    """Audit D, 2026-12-16: the person-name hold read "the 120th Congress. Whitehouse" as a name, so the
+    Democratic line would have printed 17 offices where 21 used the phrase."""
+    texts = ["She will serve in the 120th Congress. Whitehouse is the ranking member.",
+             "The bill returns in the 120th Congress.", "We will fight in the 120th Congress. Smith said so."]
+    statements = [{"id": f"s{i}", "lane": 1, "syndicated": False, "text": text,
+                   "member": {"bioguide": f"D{i:06d}", "party": "D"}} for i, text in enumerate(texts)]
+    row = {"ngram": "the 120th congress", "party": "D"}
+    phrases.attach_offices([row], statements)
+    assert row["offices"] == 3

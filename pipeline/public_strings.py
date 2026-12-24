@@ -34,7 +34,7 @@ SYMMETRY_PROMISE = (
 )
 
 CITATION_PROMISE = (
-    "Every distilled claim links to at least three source publications from distinct supporting units."
+    "Every distilled claim links to at least three source publications from at least three different offices."
 )
 
 DAY_CITATION_NOTE = "Every distilled claim above is citation-backed."
@@ -107,7 +107,7 @@ ANALYTICS_DISCLOSURE = (
 # S67-6. Velocity is a ranked column on the phrases index with no definition anywhere on the site.
 # The wording follows pipeline/build._velocity's docstring, which owns the calculation.
 VELOCITY_DEFINITION = (
-    "Velocity is the day's office count for a phrase divided by the average of its office counts "
+    "Velocity is the day's count of independent sources for a phrase divided by the average of its counts "
     "over the previous 14 days it appeared. A phrase used as much as usual sits near 1."
 )
 

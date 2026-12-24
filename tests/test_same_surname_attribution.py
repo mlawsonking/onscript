@@ -55,9 +55,9 @@ def test_every_condition_is_required():
     url, day = "https://www.lee.house.gov/news/1", "2022-02-02"
     base = table(WRONG=("Senate", "https://lee.senate.gov"), OWNER=("House", "https://lee.house.gov"))
     assert attribution.correct("WRONG", url, day, index=base)["bioguide"] == "OWNER"
-    # nobody owned the site on the date; no label at all; a host that is not an office's
+    # nobody owned the site on the date; a host that is not an office's
     assert attribution.correct("WRONG", url, "2024-02-02", index=base) is None
-    assert attribution.correct(None, url, day, index=base) is None
+    assert attribution.correct(None, url, "2024-02-02", index=base) is None
     assert attribution.correct("WRONG", "https://example.org/x", day, index=base) is None
     assert attribution.correct("WRONG", "https://www.house.gov/lee", day, index=base) is None
     # the labelled member sat in that chamber, so the site alone does not overrule upstream
@@ -66,6 +66,19 @@ def test_every_condition_is_required():
     # two listed owners on the date
     two = table(WRONG=("Senate", None), A=("House", "https://lee.house.gov"), B=("House", "https://lee.house.gov"))
     assert attribution.correct("WRONG", url, day, index=two) is None
+    assert attribution.correct(None, url, day, index=two) is None
+
+
+def test_an_unlabelled_release_is_credited_to_the_one_member_whose_site_it_is():
+    """Upstream left these without a member, and all five senators are of one party."""
+    for site, bio in (("www.boozman.senate.gov", "B001236"), ("www.kennedy.senate.gov", JOHN),
+                      ("www.lgraham.senate.gov", "G000359")):
+        got = attribution.correct(None, f"https://{site}/public/index.cfm/x", "2026-07-01")
+        assert (got["bioguide"], got["party"], got["chamber"]) == (bio, "R", "senate")
+    # Party leadership and caucus sites belong to no one member.
+    for site in ("democrats.senate.gov", "www.majorityleader.gov", "www.speaker.gov",
+                 "www.republicanleader.senate.gov", "democraticleader.house.gov"):
+        assert attribution.correct(None, f"https://{site}/x", "2026-10-01") is None, site
 
 
 def test_the_raw_record_is_not_changed_and_the_run_reports_the_count():

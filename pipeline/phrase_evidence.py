@@ -54,7 +54,10 @@ UNIT_IDENTITY_METHOD = "document_families.METHOD_VERSION"
 # now bound to the ledger row the page prints: a statement is a receipt only if the ledger counted
 # its unit on that day, and the row itself is carried as `page_counts`. Part of the cache key, so a
 # cached record measured under the old rule is rebuilt rather than served.
-EVIDENCE_REVISION = "phrase_evidence@2"
+# @3 (2026-12-24): three distinct OFFICES as well as three units. One office's three releases, two of
+# them joint, were three units and passed ("d-calif reintroduced the", 2026-12-16: Elizabeth Warren
+# three times). Receipts name different offices first.
+EVIDENCE_REVISION = "phrase_evidence@3"
 
 
 def ledger_counted(statement: dict, row: dict | None, party: str) -> bool:
@@ -132,7 +135,7 @@ def _build_one(ngram: str, peak_day: str, statements: list[dict], rmap: dict,
     receipts, so no party count can exceed the page's own series row."""
     from collections import Counter
     surfaces: Counter = Counter()
-    units: dict[str, dict] = {}
+    units: dict[str, list[tuple[str, dict]]] = {}
     for statement in sorted(statements, key=lambda s: (
             str(_unit_key(s)), str((s.get("member") or {}).get("party") or ""),
             _name(s, rmap), str(s.get("url") or ""))):
@@ -161,10 +164,19 @@ def _build_one(ngram: str, peak_day: str, statements: list[dict], rmap: dict,
             # Counted once per UNIT, matching the quorum: a joint release republished by five
             # offices must not make its spelling five times more representative than anyone else's.
             surfaces.update(set(_surface_forms(ngram, statement.get("text") or "")))
-        units.setdefault(str(unit), receipt)
+        units.setdefault(str(unit), []).append((str(member.get("bioguide") or name), receipt))
 
-    receipts = list(units.values())
-    receipts.sort(key=lambda r: (r["party"], r["member"], r["state"], r["url"]))
+    offices = {office for rows in units.values() for office, _receipt in rows}
+    # One receipt per unit. Units with the fewest offices choose first, and each prefers an office no
+    # other receipt names, so three offices show as three names.
+    named: set[str] = set()
+    receipts, repeats = [], []
+    for _unit, rows in sorted(units.items(), key=lambda kv: (len(kv[1]), kv[0])):
+        fresh = next((row for row in rows if row[0] not in named), None)
+        (receipts if fresh else repeats).append((fresh or rows[0])[1])
+        named.add((fresh or rows[0])[0])
+    order = lambda r: (r["party"], r["member"], r["state"], r["url"])  # noqa: E731
+    receipts = sorted(receipts, key=order) + sorted(repeats, key=order)
     counts = {party: sum(1 for r in receipts if r["party"] == party)
               for party in config.COMPOSITE_PARTIES}
     stored = []
@@ -174,7 +186,7 @@ def _build_one(ngram: str, peak_day: str, statements: list[dict], rmap: dict,
     # the day's sources. Kept in the (private, state-side) cache and stripped before the evidence
     # slice is written; see SURFACE_REVISION.
     surface = min(surfaces.items(), key=lambda kv: (-kv[1], kv[0]))[0] if surfaces else ""
-    out = {"peak_day": peak_day, "grounded_units": len(units), "counts": counts,
+    out = {"peak_day": peak_day, "grounded_units": len(units), "grounded_offices": len(offices), "counts": counts,
            "receipts": stored, "surface": surface}
     if ledger_row is not None:
         # The page's own numbers for that day, named separately from the receipt-bound counts.
@@ -249,10 +261,11 @@ def build_phrase_evidence(statements: list[dict], out_dir: Path, *, cache_path: 
                                 ledger_row=row if ledger is not None else None)
             misses += 1
         next_cache[key] = result
-        if int(result.get("grounded_units") or 0) < QUORUM:
+        if min(int(result.get("grounded_units") or 0), int(result.get("grounded_offices") or 0)) < QUORUM:
             omissions += 1
             print(f"[phrase-evidence] omitted {slug} on {peak_day}: "
-                  f"{result.get('grounded_units', 0)} grounded units (<{QUORUM})")
+                  f"{result.get('grounded_units', 0)} grounded units, "
+                  f"{result.get('grounded_offices', 0)} offices (<{QUORUM})")
             continue
         # Art. XIII is checked again immediately before the public slice is written.
         if privacy.is_suppressed(ngram):

@@ -29,8 +29,10 @@ from . import boilerplate, config, document_families, privacy, util
 
 # The phrase ledger's method identity, read by instrument_fingerprint (docs/37 rule 6: stamped at
 # the owning stage). v2 (S74-11): a (congress, party) stratum below BOILERPLATE_DF_MIN_DOCS no
-# longer contributes to DF suppression. v1 is every ledger built before it.
-METHOD_VERSION = "phrase-ledger-v2"
+# longer contributes to DF suppression. v1 is every ledger built before it. v3 (2026-12-24): the
+# dateline strip no longer eats a sentence that opens on a hyphenated word, and a phrase never spans
+# a removed address, number or link (boilerplate._DATELINE, boilerplate.STRIPPED).
+METHOD_VERSION = "phrase-ledger-v3"
 
 
 def _sentence_token_spans(text: str) -> list[list[tuple[str, int, int]]]:
@@ -39,7 +41,7 @@ def _sentence_token_spans(text: str) -> list[list[tuple[str, int, int]]]:
     for pattern in boilerplate._STRIP_PATTERNS:
         current = "".join(chars)
         for match in pattern.finditer(current):
-            chars[match.start():match.end()] = [" "] * (match.end() - match.start())
+            chars[match.start():match.end()] = boilerplate.STRIPPED.ljust(match.end() - match.start())
     cleaned = "".join(chars)
     boundaries = []
     start = 0
@@ -155,7 +157,11 @@ def attach_offices(rows: list[dict], statements: list[dict]) -> list[dict]:
     it, which is right for ranking and quorum. "N of us" is offices (ruled 2026-12-23), and units
     under-state it: on 2026-12-17 the Democratic line printed 15 for "the president's desk". So each
     row also carries `office_counts` per party and `offices` for its own party, counted over the same
-    day's statements with the ledger's own tokenizer and eligibility, apostrophes folded. Ranking never reads them."""
+    day's statements with the ledger's own tokenizer and eligibility, apostrophes folded. Ranking never reads them.
+
+    Person spans are not held here. The hold decides which phrases may be published, and these already
+    are; applied to a count it dropped real uses, such as "the 120th Congress. Whitehouse", and printed
+    17 for the 21 offices of 2026-12-16. Only a number leaves this function."""
     fold = boilerplate.fold_token          # ' and the typographic apostrophe are one, as for claims
     wanted = {fold(row["ngram"]) for row in rows if row.get("ngram")}
     found: dict[str, dict[str, set]] = {ngram: {} for ngram in wanted}
@@ -164,7 +170,8 @@ def attach_offices(rows: list[dict], statements: list[dict]) -> list[dict]:
         office = (stmt.get("member") or {}).get("bioguide")
         if not party or not office:
             continue
-        for ngram in wanted.intersection(fold(g) for g, _n in _doc_ngrams(stmt.get("text", ""), stmt)):
+        for ngram in wanted.intersection(fold(g) for g, _n in _doc_ngrams(stmt.get("text", ""), stmt,
+                                                                          hold_person_spans=False)):
             found[ngram].setdefault(party, set()).add(office)
     for row in rows:
         carried = found.get(fold(row.get("ngram") or ""), {})

@@ -67,17 +67,18 @@ def _committed_index() -> dict:
 def correct(bioguide: str | None, url: str | None, day: str, *, index: dict | None = None) -> dict | None:
     """The member who published `url`, when upstream's label is provably someone else; else None.
 
-    None means "keep the upstream label". A record with no label is left alone: this corrects a
-    wrong attribution, it does not add attributions."""
+    None means "keep the upstream label". A record with no label at all is given the member whose
+    listed site it was on that date, when exactly one was: upstream left 96 releases of five senators
+    unlabelled between 2026-06-30 and 2026-12-22, all of one party, and the corpus dropped them."""
     host = _host(url)
     chamber = _site_chamber(host)
-    if not bioguide or not chamber:
+    if not chamber:
         return None
     index = index if index is not None else _committed_index()
     listed = index["sites"].get(host) or []
-    if any(owner == bioguide for _s, _e, owner, _iv in listed):
+    if bioguide and any(owner == bioguide for _s, _e, owner, _iv in listed):
         return None
-    if any(start <= day < end and seat == chamber for start, end, seat in index["terms"].get(bioguide, ())):
+    if bioguide and any(start <= day < end and seat == chamber for start, end, seat in index["terms"].get(bioguide, ())):
         return None
     owners = {owner: interval for start, end, owner, interval in listed if start <= day < end}
     if len(owners) != 1:

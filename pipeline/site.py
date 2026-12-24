@@ -638,13 +638,13 @@ def curve_svg(series, width: int = 900, height: int = 260, *, peak_label: bool =
     parts = [
         f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
         f'role="img" preserveAspectRatio="xMinYMin meet" style="min-width:{width}px">'
-        '<title>Adoption curve: distinct offices using this phrase each day, by party</title>'
-        + (f'<desc>Democratic offices, drawn as a solid line, peak at {d_peak} on one day; '
-           f'Republican offices, drawn as a dashed line, peak at {r_peak}. ' if peak_label else
-           '<desc>Democratic offices are drawn as a solid line and Republican offices as a dashed line. '
+        '<title>Adoption curve: independent sources (single offices or joint releases) using this phrase each day, by party</title>'
+        + (f'<desc>Democratic sources, drawn as a solid line, peak at {d_peak} on one day; '
+           f'Republican sources, drawn as a dashed line, peak at {r_peak}. ' if peak_label else
+           '<desc>Democratic sources are drawn as a solid line and Republican sources as a dashed line. '
            'At least one day is undercounted. ') +
         f'The horizontal axis runs from {esc(rows[0].get("day"))} through '
-        f'{esc(rows[-1].get("day"))}; the vertical axis counts distinct offices, '
+        f'{esc(rows[-1].get("day"))}; the vertical axis counts independent sources, '
         f'from 0 to {vmax}.</desc>'
     ]
     # y gridlines + labels (0, mid, max)
@@ -829,7 +829,7 @@ def adoption_exemplar_panel(exemplars: dict, depth: int = 0, *,
         over = evidence_over_peak(pick["slug"], pick["peak"], parties=(party,),
                                   since=str(pick["series"][0].get("day") or ""))
         peak_text = (f'At least {esc(over["count"])} source units on {esc(over["day"])}.' if over
-                     else f'Peak {esc(pick["peak"])} offices on {esc(pick["peak_day"])}.')
+                     else f'Peak {esc(pick["peak"])} independent sources on {esc(pick["peak_day"])}.')
         curve = curve_svg(pick["series"], width=440, height=190, peak_label=not over)
         columns.append(
             f'<div class="exemplar chartbox" data-party="{esc(party)}">{head}'
@@ -1567,7 +1567,11 @@ def receipts_strip(party: str, talking_points: list, caucus: int | None = None, 
         # test each row rests on rather than trusting an aggregate.
         shown = len(lis)
         admissible = not boilerplate.is_scaffold_key(key)
-        families_ok = (count >= config.SYNC_MIN_MEMBERS) if isinstance(count, int) else None
+        # `member_count` is offices; the family chip reads the family count when the claim has one.
+        families = (tp.get("counts") or {}).get("families")
+        chip_text = f"{families} families" if isinstance(families, int) else f"{count} members"
+        chip_count = families if isinstance(families, int) else count
+        families_ok = (chip_count >= config.SYNC_MIN_MEMBERS) if isinstance(chip_count, int) else None
         sourced_ok = (urls_present == shown) if shown else None
         # docs/19 §4b req 3 (2nd pass) — the aggregate is a DERIVED CONJUNCTION: it is "verified" only
         # when every check is independently computed AND passes; ANY failed OR unavailable (None) check
@@ -1581,7 +1585,7 @@ def receipts_strip(party: str, talking_points: list, caucus: int | None = None, 
                else _testchip("verification unavailable", None))
         chips = [agg, _testchip("message key", admissible)]
         if isinstance(count, int):
-            chips.append(_testchip(f"{count} families", families_ok))
+            chips.append(_testchip(chip_text, families_ok))
         if shown:
             chips.append(_testchip(f"phrase shown {span_present}/{shown}", None))
             chips.append(_testchip(f"sourced {urls_present}/{shown}", sourced_ok))
@@ -1923,7 +1927,7 @@ being absent here means it never cleared that bar &mdash; not that nobody ever s
       a.textContent = r.q;                      // textContent: a phrase is text, never markup
       var meta = document.createElement("div");
       meta.className = "rhead";
-      meta.textContent = (r.e ? "at least " + r.p + " source units in one day" : "peak " + r.p + " members")
+      meta.textContent = (r.e ? "at least " + r.p + " source units in one day" : "peak " + r.p + " independent sources")
         + (r.f ? " \\u00B7 earliest day in its record " + r.f : "");
       d.appendChild(a); d.appendChild(meta); out.appendChild(d);
     }});
@@ -2639,7 +2643,8 @@ def phrase_evidence_body(pdata: dict, evidence: dict | None = None) -> str:
         if not url or privacy.is_suppressed(" ".join(str(v or "") for v in values)):
             continue
         safe.append({**receipt, "url": url})
-    if len(safe) < 3:
+    # Three offices, not three releases of one office (phrase_evidence.QUORUM reads both).
+    if len({(r.get("member"), r.get("state")) for r in safe}) < 3:
         return ""
 
     # At most three per side: bounded and symmetric even when one party supplied most of the units.
