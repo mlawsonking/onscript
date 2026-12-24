@@ -31,8 +31,10 @@ name: Alexandria phrase shards (manual, private output)
 #   3. The files are the REDACTED view, not the pristine archive (see 1 above).
 #
 # UNPROVEN until its first live dispatch (Constitution Art. XVI): a green badge here is not
-# evidence until a decrypted shard summary has been read. Whether Congresses 115 and 116 finish
-# inside the 6-hour job limit has not been measured.
+# evidence until a decrypted shard summary has been read. Measured on 2026-12-22 with the builds
+# running side by side: 107-114, 117 and 118 passed (113/117 in ~40 min, 114/118 in ~65 min);
+# 115, 116 and 119 were shut down by the runner after 60-75 min. Building one at a time (below)
+# has NOT yet been run; whether 115, 116 and 119 then fit in memory and in 6 hours is unknown.
 on:
   workflow_dispatch:
     inputs:
@@ -163,25 +165,28 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/logs"
-          python scripts/alexandria_shard.py "$CONGRESS" > "$RUNNER_TEMP/logs/combined.log" 2>&1 &
-          combined=$!
-          lanes=""
-          if [ "$CONGRESS" -ge 113 ]; then
-            python scripts/search/build_lane_shards.py "$CONGRESS" > "$RUNNER_TEMP/logs/lanes-first-pass.log" 2>&1 &
-            lanes=$!
-          fi
-          status=0
-          wait "$combined" || status=1
-          if [ -n "$lanes" ]; then wait "$lanes" || status=1; fi
-          tail -n 5 "$RUNNER_TEMP/logs/combined.log"
-          if [ "$status" -ne 0 ]; then
-            echo "::error::a shard build failed; the last lines of each log follow"
-            tail -n 30 "$RUNNER_TEMP"/logs/*.log
+          # ONE BUILD AT A TIME. The combined and lane builds used to run side by side; on
+          # 2026-12-22 (run 51155193983) the runners for 115, 116 and 119 were shut down part way
+          # through this step with exit 143 and no error from the build, which is what a hosted
+          # runner does when it runs out of memory. Memory was not recorded then, so that cause is
+          # inferred; `peak` below records it from now on (counts only, no statement text).
+          peak() {
+            if [ -x /usr/bin/time ]; then
+              /usr/bin/time -f "[peak-memory] $1: %M KB max resident, %e s" "${@:2}"
+            else
+              echo "[peak-memory] $1: /usr/bin/time is not on this runner, not recorded"; "${@:2}"
+            fi
+          }
+          free -m | sed -n 2p
+          if ! peak combined python scripts/alexandria_shard.py "$CONGRESS" > "$RUNNER_TEMP/logs/combined.log" 2>&1; then
+            echo "::error::the combined shard build failed; the last lines of its log follow"
+            tail -n 30 "$RUNNER_TEMP/logs/combined.log"
             exit 1
           fi
+          tail -n 6 "$RUNNER_TEMP/logs/combined.log"
           if [ "$CONGRESS" -ge 113 ]; then
-            python scripts/search/build_lane_shards.py "$CONGRESS" 2>&1 | tee "$RUNNER_TEMP/logs/lanes.log"
-            python scripts/search/build_source_lane_shards.py --only "$CONGRESS" 2>&1 | tee "$RUNNER_TEMP/logs/source-lanes.log"
+            peak lanes python scripts/search/build_lane_shards.py "$CONGRESS" 2>&1 | tee "$RUNNER_TEMP/logs/lanes.log"
+            peak source-lanes python scripts/search/build_source_lane_shards.py --only "$CONGRESS" 2>&1 | tee "$RUNNER_TEMP/logs/source-lanes.log"
             if grep -q "STOP-AND-DIAGNOSE" "$RUNNER_TEMP/logs/lanes.log" "$RUNNER_TEMP/logs/source-lanes.log"; then
               echo "::error::a lane reconciliation failed its acceptance check (docs/18 §3); nothing is uploaded"
               exit 1
