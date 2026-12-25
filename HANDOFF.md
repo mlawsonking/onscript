@@ -56,8 +56,10 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 
 ## Next
 
-1. Check the first scheduled assemble on 6eaa4a0a (phrase ledger v3): phrase pages changed, the Collins and
-   Kennedy releases, the watchdog. Then fix the bill-title table above and rerun `restore-drill.yml`.
+1. Fix the bill-title table above, then rerun `restore-drill.yml`. (The first scheduled runs on 6eaa4a0a were
+   checked on December 25: collect, assemble, post and watchdog all green, 0 alarms; ledger v3 refreshed 2,376
+   phrase pages, 842 with changed data, none added or removed; every link to Susan Collins's, Tim Kennedy's and
+   John Kennedy's official sites in the day and evidence files carries the right member.)
 2. Shards are stale. Rebuild with `alexandria-shards.yml` after PR 17 is decided, so it runs once.
 3. Jan 3: `name-index.yml` starts trying the 120th; the roster needs a refresh once upstream lists it (docs/07 P13).
 
