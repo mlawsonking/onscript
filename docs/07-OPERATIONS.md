@@ -177,8 +177,8 @@ committed record stops advancing. See P12 and docs/04-BUILDLOG.md, Session 46.
   office against upstream's term dates and its `how` and `end-type` fields; say only what
   upstream states. (5) Corrections: an entry is needed when any published day's page printed a
   total the refresh changes. The S74-13 measurement,
-  `X:\onscript-data\drafts\staged\S74-13\stale.py` (now under
-  `H:\onscript-data\drafts\staged\S74-13\`), lists those days (only days whose page prints a
+  `stale.py` in the S74-13 drafts (lost with the X: drive; it is not on H:), compared the committed
+  `data/derived/symmetry` totals with the new roster and grepped the day pages for them. It lists those days (only days whose page prints a
   total belong in `affected_days`), compares like with like (audits written before 2026-11-21
   count voting members only; `--voting-only` gives the same population in the diff), and computes
   the largest effect on a printed share by rendering each committed day record against its
@@ -194,7 +194,8 @@ committed record stops advancing. See P12 and docs/04-BUILDLOG.md, Session 46.
   invariants will fail on it. Rehearsed 2026-12-22 (TR-120): with 300 of 439 House terms listed the
   builder still prints 2029-01-02, so the printed horizon proves nothing by itself; the two seat
   tests (`test_s74_13_roster_refresh`, `test_s74_11_denominators`) are the check, and they pass on a
-  complete list. The refresh also names members the feed lists without a name or party
+  complete list. `scripts\roster_upstream_ready.py` makes the same check against upstream without changing a
+  file: it prints READY, with the build command, or NOT YET. The refresh also names members the feed lists without a name or party
   (`roster.refresh`), from the next collect on.
 - **P14. Refresh the bill-and-committee name index (added 2026-11-22, S74-15).** The name gate
   (`eligibility.classify_phrase`, which feeds Daily Line selection, posting, party columns and
