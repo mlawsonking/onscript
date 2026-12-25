@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-24T10:50:21Z",
+  "generated_at": "2026-12-24T23:42:31Z",
   "window": {
     "start": "2026-12-17",
     "end": "2026-12-23"
   },
   "min_active": 20,
   "span_gated": true,
-  "nomenclature_index_version": "2026-11-23",
+  "nomenclature_index_version": "2026-12-23",
   "caucus": {
     "D": 263,
     "R": 276
@@ -20,8 +20,8 @@
         "day": "2026-12-21",
         "party": "D",
         "offices_using": 20,
-        "offices_active": 67,
-        "office_share": 0.2985,
+        "offices_active": 69,
+        "office_share": 0.2899,
         "members": [
           {
             "bioguide": "B001267",
@@ -72,8 +72,8 @@
         "day": "2026-12-21",
         "party": "D",
         "offices_using": 12,
-        "offices_active": 67,
-        "office_share": 0.1791,
+        "offices_active": 69,
+        "office_share": 0.1739,
         "members": [
           {
             "bioguide": "B001267",
@@ -124,8 +124,8 @@
         "day": "2026-12-21",
         "party": "D",
         "offices_using": 12,
-        "offices_active": 67,
-        "office_share": 0.1791,
+        "offices_active": 69,
+        "office_share": 0.1739,
         "members": [
           {
             "bioguide": "B001267",
@@ -176,8 +176,8 @@
         "day": "2026-12-22",
         "party": "D",
         "offices_using": 9,
-        "offices_active": 52,
-        "office_share": 0.1731,
+        "offices_active": 54,
+        "office_share": 0.1667,
         "members": [
           {
             "bioguide": "B001278",
@@ -281,9 +281,9 @@
         "slug": "fc10f0af5a69262b",
         "day": "2026-12-18",
         "party": "R",
-        "offices_using": 16,
+        "offices_using": 17,
         "offices_active": 59,
-        "office_share": 0.2712,
+        "office_share": 0.2881,
         "members": [
           {
             "bioguide": "B001261",
@@ -311,8 +311,55 @@
             "state": "ND"
           },
           {
+            "bioguide": "C001098",
+            "name": "Ted Cruz",
+            "state": "TX"
+          },
+          {
             "bioguide": "F000474",
             "name": "Mike Flood",
+            "state": "NE"
+          },
+          {
+            "bioguide": "G000386",
+            "name": "Chuck Grassley",
+            "state": "IA"
+          }
+        ],
+        "members_more": 9
+      },
+      {
+        "ngram": "the president’s desk",
+        "slug": "6029b574412e9a5f",
+        "day": "2026-12-18",
+        "party": "R",
+        "offices_using": 14,
+        "offices_active": 59,
+        "office_share": 0.2373,
+        "members": [
+          {
+            "bioguide": "B001322",
+            "name": "Michael Baumgartner",
+            "state": "WA"
+          },
+          {
+            "bioguide": "C001035",
+            "name": "Susan M. Collins",
+            "state": "ME"
+          },
+          {
+            "bioguide": "C001096",
+            "name": "Kevin Cramer",
+            "state": "ND"
+          },
+          {
+            "bioguide": "C001098",
+            "name": "Ted Cruz",
+            "state": "TX"
+          },
+          {
+            "bioguide": "F000463",
+            "name": "Deb Fischer",
             "state": "NE"
           },
           {
@@ -324,9 +371,14 @@
             "bioguide": "H001061",
             "name": "John Hoeven",
             "state": "ND"
+          },
+          {
+            "bioguide": "J000312",
+            "name": "James C. Justice",
+            "state": "WV"
           }
         ],
-        "members_more": 8
+        "members_more": 6
       },
       {
         "ngram": "desk to be signed into law",
@@ -379,58 +431,6 @@
           }
         ],
         "members_more": 9
-      },
-      {
-        "ngram": "the president’s desk",
-        "slug": "6029b574412e9a5f",
-        "day": "2026-12-18",
-        "party": "R",
-        "offices_using": 13,
-        "offices_active": 59,
-        "office_share": 0.2203,
-        "members": [
-          {
-            "bioguide": "B001322",
-            "name": "Michael Baumgartner",
-            "state": "WA"
-          },
-          {
-            "bioguide": "C001035",
-            "name": "Susan M. Collins",
-            "state": "ME"
-          },
-          {
-            "bioguide": "C001096",
-            "name": "Kevin Cramer",
-            "state": "ND"
-          },
-          {
-            "bioguide": "F000463",
-            "name": "Deb Fischer",
-            "state": "NE"
-          },
-          {
-            "bioguide": "G000386",
-            "name": "Chuck Grassley",
-            "state": "IA"
-          },
-          {
-            "bioguide": "H001061",
-            "name": "John Hoeven",
-            "state": "ND"
-          },
-          {
-            "bioguide": "J000312",
-            "name": "James C. Justice",
-            "state": "WV"
-          },
-          {
-            "bioguide": "K000403",
-            "name": "Mike Kennedy",
-            "state": "UT"
-          }
-        ],
-        "members_more": 5
       },
       {
         "ngram": "farm safety net",
