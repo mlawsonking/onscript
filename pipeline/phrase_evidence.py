@@ -57,7 +57,7 @@ UNIT_IDENTITY_METHOD = "document_families.METHOD_VERSION"
 # @3 (2026-12-24): three distinct OFFICES as well as three units. One office's three releases, two of
 # them joint, were three units and passed ("d-calif reintroduced the", 2026-12-16: Elizabeth Warren
 # three times). Receipts name different offices first.
-EVIDENCE_REVISION = "phrase_evidence@3"
+EVIDENCE_REVISION = "phrase_evidence@4"
 
 
 def ledger_counted(statement: dict, row: dict | None, party: str) -> bool:
@@ -157,7 +157,8 @@ def _build_one(ngram: str, peak_day: str, statements: list[dict], rmap: dict,
             "date": peak_day,
             "url": url,
         }
-        if privacy.is_suppressed(" ".join(str(v or "") for v in receipt.values())):
+        if (privacy.is_suppressed(" ".join(str(v or "") for v in receipt.values()))
+                or privacy.source_is_masked(statement)):
             continue
         unit = _unit_key(statement)
         if str(unit) not in units:

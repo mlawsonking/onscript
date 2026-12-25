@@ -352,7 +352,7 @@ def build_concordance(statements, ledger, *, out_dir=None, roster_map=None,
                 # S74-15 P4b: a receipt is a DISTINCT phrase or nothing; the old fallback to
                 # matches[0] repeated one phrase as three receipts (Josh Riley, "around the world").
                 ng = next((g for g in matches if g not in seen_phrase[bio]), None)
-                if ng is not None:
+                if ng is not None and not privacy.source_is_masked(s):
                     seen_phrase[bio].add(ng)
                     receipts[bio].append({"phrase": ng, "date": day, "url": s.get("url")})
 

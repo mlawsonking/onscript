@@ -117,7 +117,7 @@ def _citations(tp: dict, stmt_by_id: dict, rmap: dict, k: int = 3) -> list[dict]
         # are skipped for the three displayed receipts.
         quote = next((q for q in frag_by_stmt.get(sid, [])
                       if boilerplate.contains_gram(q, label) and _attributable(q, s, rmap)), None)
-        if not quote:
+        if not quote or privacy.source_is_masked(s):
             continue
         seen.add(unit)
         seen_offices.add(office)
