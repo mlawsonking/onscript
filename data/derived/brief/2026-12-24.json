@@ -5,25 +5,25 @@
   "numbers": [
     {
       "name": "streak",
-      "value": 165,
+      "value": 166,
       "status": "green",
       "last_missed": "2026-07-10",
-      "temporal_state": "latest_complete",
-      "measured_day": "2026-12-22",
-      "lag_days": 1,
-      "published_record_days": 165,
-      "unattended_streak": 42,
+      "temporal_state": "today",
+      "measured_day": "2026-12-23",
+      "lag_days": 0,
+      "published_record_days": 166,
+      "unattended_streak": 43,
       "unattended_since": "2026-11-11",
-      "note": "site latest_complete: newest published day 2026-12-22 for product day 2026-12-23 (lag 1); 165 consecutive days with a published record; 42 consecutive clean unattended runs (ops.unattended_streak)"
+      "note": "site today: newest published day 2026-12-23 for product day 2026-12-23 (lag 0); 166 consecutive days with a published record; 43 consecutive clean unattended runs (ops.unattended_streak)"
     },
     {
       "name": "spend",
-      "value": 0.3169,
-      "projected": 0.4093,
+      "value": 0.3355,
+      "projected": 0.4333,
       "status": "green",
       "governor": "nominal",
-      "ledger_days": 22,
-      "note": "$0.3169 MTD, $0.41 projected month-end (green <= $8); governor nominal"
+      "ledger_days": 23,
+      "note": "$0.3355 MTD, $0.43 projected month-end (green <= $8); governor nominal"
     },
     {
       "name": "coverage",
@@ -47,29 +47,31 @@
       },
       "status": "green",
       "freshness": {
-        "age_hours": 13.53,
+        "age_hours": 11.55,
         "day": "2026-12-24",
         "status": "green"
       },
       "excluded_reports": 0,
-      "skipped_days": [],
-      "note": "2026-12-22 (2d): D 85/100=85% R 34/46=74% of own same-weekday baseline (green >= 60%); upstream 13.5h (green < 36h)"
+      "skipped_days": [
+        "2026-12-23"
+      ],
+      "note": "2026-12-22 (2d): D 85/100=85% R 34/46=74% of own same-weekday baseline (green >= 60%); upstream 11.6h (green < 36h); 2026-12-23 skipped, a holiday or a baseline under the 20 a ratio needs"
     },
     {
       "name": "verifier_drop",
-      "value": 0.0714,
-      "dropped": 2,
-      "offered": 28,
+      "value": 0.0882,
+      "dropped": 3,
+      "offered": 34,
       "quorum_short_candidates": 4,
       "all_candidates": {
-        "dropped": 6,
-        "offered": 32,
-        "rate": 0.1875
+        "dropped": 7,
+        "offered": 38,
+        "rate": 0.1842
       },
       "unclassified_rows": [],
       "unmeasured_rows": 0,
       "status": "green",
-      "note": "2/28 quorum-eligible claims dropped over 7d (green < 25%); 4 quorum-short candidates not counted (all candidates: 6/32)"
+      "note": "3/34 quorum-eligible claims dropped over 7d (green < 25%); 4 quorum-short candidates not counted (all candidates: 7/38)"
     },
     {
       "name": "reach",

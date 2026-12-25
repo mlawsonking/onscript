@@ -223,13 +223,13 @@ day,party,phrase,observed_offices,surface_class,surface_eligible,classification_
 2026-07-22,R,pay raise for,16,procedural,False,procedural-formula,surface-eligibility-v3,
 2026-07-22,R,peace through strength,23,message,True,affirmative-deterministic-floor,surface-eligibility-v3,
 2026-07-22,R,proud to support,17,message,True,affirmative-deterministic-floor,surface-eligibility-v3,
-2026-07-22,R,stop insider trading act,22,nomenclature,False,bill:hr7008,surface-eligibility-v3,
+2026-07-22,R,stop insider trading act,22,nomenclature,False,bill:hr11142,surface-eligibility-v3,
 2026-07-22,R,the defense industrial,20,message,True,affirmative-deterministic-floor,surface-eligibility-v3,
 2026-07-22,R,the fiscal year,28,message,True,affirmative-deterministic-floor,surface-eligibility-v3,
 2026-07-22,R,the fy27 ndaa,28,message,True,affirmative-deterministic-floor,surface-eligibility-v3,
 2026-07-22,R,the men and women,15,message,True,affirmative-deterministic-floor,surface-eligibility-v3,
 2026-07-22,R,the national defense authorization act,29,message,True,affirmative-deterministic-floor,surface-eligibility-v3,
-2026-07-22,R,the stop insider,22,nomenclature,False,bill:hr7008,surface-eligibility-v3,
+2026-07-22,R,the stop insider,22,nomenclature,False,bill:hr11142,surface-eligibility-v3,
 2026-07-23,D,across the aisle,8,message,True,affirmative-deterministic-floor,surface-eligibility-v3,
 2026-07-23,D,act to ensure,8,nomenclature,False,bill:hr5581,surface-eligibility-v3,
 2026-07-23,D,billions of dollars,7,message,True,affirmative-deterministic-floor,surface-eligibility-v3,
@@ -2077,7 +2077,7 @@ day,party,phrase,observed_offices,surface_class,surface_eligible,classification_
 2026-12-11,D,put food on the table,9,message,True,affirmative-deterministic-floor,surface-eligibility-v3,9
 2026-12-11,D,than 1 billion,14,message,True,affirmative-deterministic-floor,surface-eligibility-v3,15
 2026-12-11,D,the next generation,12,message,True,affirmative-deterministic-floor,surface-eligibility-v3,13
-2026-12-11,R,11270 the farm food,14,message,True,affirmative-deterministic-floor,surface-eligibility-v3,14
+2026-12-11,R,11270 the farm food,14,nomenclature,False,bill:hr8467,surface-eligibility-v3,14
 2026-12-11,R,farm food and,32,nomenclature,False,bill:hr8467,surface-eligibility-v3,32
 2026-12-11,R,farm safety net,9,message,True,affirmative-deterministic-floor,surface-eligibility-v3,9
 2026-12-11,R,farmers and ranchers,16,message,True,affirmative-deterministic-floor,surface-eligibility-v3,16
@@ -2224,3 +2224,23 @@ day,party,phrase,observed_offices,surface_class,surface_eligible,classification_
 2026-12-22,D,the president’s desk,15,message,True,affirmative-deterministic-floor,surface-eligibility-v3,16
 2026-12-22,D,water resources development act,4,nomenclature,False,bill:s601,surface-eligibility-v3,5
 2026-12-22,R,house and senate,5,message,True,affirmative-deterministic-floor,surface-eligibility-v3,5
+2026-12-23,D,desk to be signed into law,5,message,True,affirmative-deterministic-floor,surface-eligibility-v3,6
+2026-12-23,D,expand access to,5,procedural,False,procedural-formula,surface-eligibility-v3,5
+2026-12-23,D,full text of the letter is,4,procedural,False,procedural-formula,surface-eligibility-v3,4
+2026-12-23,D,in federal funding,6,message,True,affirmative-deterministic-floor,surface-eligibility-v3,7
+2026-12-23,D,look forward to working,7,message,True,affirmative-deterministic-floor,surface-eligibility-v3,6
+2026-12-23,D,million in federal,7,message,True,affirmative-deterministic-floor,surface-eligibility-v3,8
+2026-12-23,D,million in federal funding,4,message,True,affirmative-deterministic-floor,surface-eligibility-v3,4
+2026-12-23,D,next two years,5,message,True,affirmative-deterministic-floor,surface-eligibility-v3,4
+2026-12-23,D,past two years,6,message,True,affirmative-deterministic-floor,surface-eligibility-v3,4
+2026-12-23,D,president’s desk to be signed,4,message,True,affirmative-deterministic-floor,surface-eligibility-v3,5
+2026-12-23,D,text of the letter is available,5,unknown,False,title-reference-only,surface-eligibility-v3,4
+2026-12-23,D,the 120th congress,8,message,True,affirmative-deterministic-floor,surface-eligibility-v3,6
+2026-12-23,D,the past two,7,message,True,affirmative-deterministic-floor,surface-eligibility-v3,5
+2026-12-23,D,the president’s desk,5,message,True,affirmative-deterministic-floor,surface-eligibility-v3,6
+2026-12-23,D,the trump administration’s,6,procedural,False,procedural-formula,surface-eligibility-v3,5
+2026-12-23,D,trump administration to,6,procedural,False,procedural-formula,surface-eligibility-v3,5
+2026-12-23,D,was signed into law,5,message,True,affirmative-deterministic-floor,surface-eligibility-v3,5
+2026-12-23,R,farm food and,8,nomenclature,False,bill:hr8467,surface-eligibility-v3,9
+2026-12-23,R,farmers and ranchers,5,message,True,affirmative-deterministic-floor,surface-eligibility-v3,5
+2026-12-23,R,the farm food,7,nomenclature,False,bill:hr8467,surface-eligibility-v3,8
