@@ -156,7 +156,7 @@ def test_a_count_above_the_caucus_renders_no_fraction():
                                   "day": "2026-11-18"}, 32)[1]
     assert "in the caucus" not in unison
     record = {"grounded_units": 3, "peak_day": "2026-11-18", "counts": {"D": 40},
-              "receipts": [{"member": "Member", "party": "D", "state": "CA", "date": "2026-11-18",
+              "receipts": [{"member": f"Member {i}", "party": "D", "state": "CA", "date": "2026-11-18",
                             "url": f"https://example.house.gov/{i}"} for i in range(3)]}
     old = site.DERIVED
     with TemporaryDirectory() as td:

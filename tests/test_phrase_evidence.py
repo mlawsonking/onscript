@@ -71,6 +71,29 @@ def test_quorum_requires_three_exactly_grounded_distinct_units():
         holder.cleanup()
 
 
+def test_three_releases_of_one_office_are_not_three_offices():
+    """Audit D, 2026-12-16 "d-calif reintroduced the": one senator's own release and two of her joint
+    releases were three units, and the page printed three receipts with one name."""
+    def warren(i, joint=None):
+        row = _statement(i, joint=joint)
+        row["member"] = {"bioguide": "W000817", "name": "Elizabeth Warren", "party": "D", "state": "MA"}
+        return row
+    alone = [warren(1), warren(2, "joint:a"), warren(3, "joint:b")]
+    holder, _, _, artifact, _ = _build(alone)
+    holder.cleanup()
+    assert SLUG not in artifact["phrases"]
+    receipt = {"member": "Elizabeth Warren", "party": "D", "state": "MA", "date": DAY}
+    stale = {"phrases": {SLUG: {"grounded_units": 3, "peak_day": DAY, "counts": {"D": 3}, "receipts": [
+        dict(receipt, url=f"https://www.warren.senate.gov/{i}") for i in range(3)]}}}
+    assert site.phrase_evidence_body(_phrase(), stale) == "", "an artifact built before the rule"
+    # The same three units with two co-issuing offices are three offices, and three names are shown.
+    holder, _, _, artifact, _ = _build(alone + [_statement(4, joint="joint:a"), _statement(5, joint="joint:b")])
+    holder.cleanup()
+    record = artifact["phrases"][SLUG]
+    assert (record["grounded_units"], record["grounded_offices"]) == (3, 3)
+    assert len({r["member"] for r in record["receipts"]}) == 3
+
+
 def test_below_quorum_writes_no_section_and_logs_the_omission():
     log = io.StringIO()
     with redirect_stdout(log):

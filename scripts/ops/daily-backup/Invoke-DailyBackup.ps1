@@ -17,7 +17,9 @@
 #
 # Exit codes: 0 ok; 10 settings or key; 11 another run holds the lock, or the clock is behind the
 # newest set; 20 download failed; 21 the release's assets did not match their own published hashes
-# (after retries); 30 the new set failed verification; 40 second copy failed; 50 prune failed;
+# (after retries); 22 the release is under half the size of the largest set (nothing stored, nothing
+# pruned); 30 the new set failed verification; 40 second copy failed; 50 prune failed;
+# 45 today's copy is good at every location, but an older set there is damaged (named in STATUS.json);
 # 99 anything unexpected.
 param(
     [string]$SettingsFile,
@@ -133,6 +135,21 @@ try {
         }
         if (-not $okSource) { Fail 'source-hash' 21 "release assets did not match their published .sha256 after $($S.DownloadAttempts) attempts; nothing stored, nothing pruned" }
 
+        # A release that shrank by more than half is a broken build until someone looks. Storing it
+        # would start the clock on pruning the good sets.
+        # Compared with the largest copy held, not the newest: a damaged set may have lost its files,
+        # and a small release stored once must not become the new measure.
+        if ($newest) {
+            foreach ($a in 'raw.tar.gz', 'state.tar.gz') {
+                $held = @($have | ForEach-Object { Get-Item -LiteralPath (Join-Path $S.Primary "$_\$a.enc") -ErrorAction SilentlyContinue } |
+                    Sort-Object Length -Descending)[0]
+                $now = (Get-Item -LiteralPath (Join-Path $src $a)).Length
+                if ($held -and $now -lt $held.Length * 0.5) {
+                    Fail 'source-size' 22 "$a is $now bytes; the set of $($held.Directory.Name) holds $($held.Length). Nothing stored, nothing pruned. If the smaller release is right, move the older sets aside and run again"
+                }
+            }
+        }
+
         $state.step = 'encrypt'
         $setInc = Join-Path $inc $Today
         $srcUrl = "https://github.com/$($S.Repo)/releases/tag/$($S.Tag)"
@@ -190,6 +207,22 @@ try {
                 if ($rc.ok) { $needSend = $false; Log "second copy already holds a verified $Today" }
                 else { Log ("second copy's $Today failed verification (" + ($rc.problems -join '; ') + "); resending"); Remove-LocationSet $second $Today }
             }
+            # The same size rule against the second copy, by its own manifests: a new or emptied primary
+            # has nothing to compare with, and pruning here would follow the small set.
+            if ($needSend -and $remoteSets.Count) {
+                $rm = $null
+                foreach ($d in @($remoteSets | Sort-Object -Descending)) {
+                    $rmFile = Join-Path $toolStage "manifest-$d.json"
+                    try { Copy-FromLocation $second "$d\MANIFEST.json" $rmFile; $rm = [IO.File]::ReadAllText($rmFile) | ConvertFrom-Json } catch { $rm = $null }
+                    Remove-Item -LiteralPath $rmFile -Force -ErrorAction SilentlyContinue
+                    if ($rm) { $rmDate = $d; break }
+                }
+                if (-not $rm) { throw 'no set on the second copy has a readable manifest, so today''s size cannot be judged; nothing sent, nothing pruned' }
+                foreach ($asset in $m.source.assets) {
+                    $was = @($rm.source.assets | Where-Object { $_.name -eq $asset.name })[0]
+                    if ($was -and $asset.bytes -lt $was.bytes * 0.5) { throw "$($asset.name) is $($asset.bytes) bytes; the second copy's set of $rmDate has $($was.bytes). Nothing sent, nothing pruned" }
+                }
+            }
             if ($needSend) { Send-SetToLocation $second $todayDir $Today; Log "second copy written and verified on the far disk" }
             $rc = Test-LocationSet $second $Today $null
             if (-not $rc.ok) { throw ("second copy failed verification: " + ($rc.problems -join '; ')) }
@@ -219,10 +252,15 @@ try {
 
     $state.result = 'ok'; $state.step = 'done'; $state.exit_code = 0; $state.message = ''
     if (-not $second) { $state.result = 'ok-no-second-copy' }
+    # Damage in an older set is not today's failure, but exit 0 would show it as success in Task Scheduler.
+    if ($pr.damaged.Count -or ($second -and $sr.damaged.Count)) {
+        $state.result = 'ok-damaged-older-set'; $state.exit_code = 45
+        $state.message = "today's copy is good; an older set is damaged. If the other location holds the same date intact, copy that folder over the damaged one"
+    }
     Write-Status
     Log "DONE $($state.result)$(if ($state.warnings.Count) { ' with ' + $state.warnings.Count + ' warning(s)' })"
     $lock.Dispose()
-    exit 0
+    exit $state.exit_code
 } catch {
     Fail $state.step 99 ("unexpected: " + $_.Exception.Message)
 }

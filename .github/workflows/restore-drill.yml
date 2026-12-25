@@ -25,7 +25,7 @@ permissions:
 jobs:
   drill:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 350   # step 6 rebuilds twice with no scan cache; one took over an hour on 2026-12-24
     env:
       PRIVACY_SALT: ${{ secrets.PRIVACY_SALT }}
       NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
@@ -66,7 +66,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Dead-man, the restore drill failed
-        if: failure()
+        if: failure() || cancelled()   # a job that runs out of time ends cancelled
         run: |
           curl -fsS -m 10 -H "Title: OnScript restore drill FAILED" -H "Priority: high" \
             -d "The salt-required restore drill steps failed. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \

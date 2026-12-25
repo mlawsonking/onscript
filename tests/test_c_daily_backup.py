@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,8 +20,7 @@ SUITE = ROOT / "scripts" / "ops" / "daily-backup" / "tests" / "Test-DailyBackup.
 def test_daily_backup_powershell_suite_quick():
     exe = shutil.which("powershell.exe") or shutil.which("powershell")
     if os.name != "nt" or not exe:
-        print("    SKIP daily-backup suite: Windows-only job, needs Windows PowerShell")
-        return
+        raise unittest.SkipTest("the backup job is Windows-only and needs Windows PowerShell")
     # A PowerShell 7 parent leaves its PSModulePath behind, and Windows PowerShell 5.1 then cannot
     # load its own built-in modules (Get-FileHash "not recognized"). Start it as a clean machine would.
     env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}

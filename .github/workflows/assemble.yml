@@ -169,13 +169,12 @@ jobs:
           tar -czf state.tar.gz data/state data/reference/roster.json
           python -m pipeline.release_provenance write state.tar.gz
           # A failed upload still must not cost the day's artifact, so the job goes on, but it is no
-          # longer silent: gh deletes the old asset first, so a failure can leave the release with no
-          # state at all. The page goes out from here because a red job would also stop RUN C.
+          # longer silent. The previous state is still on the release (scripts/release_state.py). The page goes out from here because a red job would also stop RUN C.
           if ! python scripts/release_state.py publish state.tar.gz state.tar.gz.sha256; then
             curl -fsS -m 10 \
               -H "Title: OnScript RUN B could not save its state" \
               -H "Priority: high" -H "Tags: warning" \
-              -d "The data-latest release may have no state asset. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+              -d "The data-latest release still holds the previous state. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
               "https://ntfy.sh/${NTFY_TOPIC}" || echo "ntfy unreachable (topic unset or network)"
           fi
 
@@ -214,8 +213,8 @@ jobs:
         run: |
           outcome=FAILED
           if [ "$JOB_STATUS" = "cancelled" ]; then outcome=CANCELLED; fi
-          curl -fsS -m 10 \
+          curl -fsS -m 10 --retry 3 --retry-all-errors \
             -H "Title: OnScript RUN B (assemble) ${outcome}" \
             -H "Priority: high" -H "Tags: rotating_light" \
             -d "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-            "https://ntfy.sh/${NTFY_TOPIC}" || echo "ntfy unreachable (topic unset or network)"
+            "https://ntfy.sh/${NTFY_TOPIC}"

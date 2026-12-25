@@ -37,7 +37,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
-from pipeline import config  # noqa: E402
+from pipeline import config, util  # noqa: E402
 
 
 def _load(directory: Path, name: str) -> dict:
@@ -123,13 +123,27 @@ def published_items(since: str, until: str = "9999-12-31"):
                 yield str(row.get("day")), party, "unison", _norm(row.get("ngram"))
 
 
+def _judging(directory: Path, congress: int) -> dict:
+    """The verdicts table that judges `congress` in this directory: its own, else the highest one below
+    it, which is what the live gate does for a newly seated Congress (nomenclature.judging_congress)."""
+    for number in range(congress, config.NOMENCLATURE_INDEX_CONGRESS_MIN - 1, -1):
+        table = _load(directory, f"verdicts-{number}.json")
+        if table:
+            return table
+    return {}
+
+
 def measure(old: Path, new: Path, congress: int, since: str,
             until: str = "9999-12-31") -> dict:
-    old_tagged = tagged(_load(old, f"verdicts-{congress}.json"))
-    new_tagged = tagged(_load(new, f"verdicts-{congress}.json"))
+    """Which published selections of THIS Congress's days change class. Days of another Congress are
+    judged by that Congress's table, so they are not this table's to change."""
+    old_tagged = tagged(_judging(old, congress))
+    new_tagged = tagged(_judging(new, congress))
     total = Counter()
     changes = []
     for day, party, surface, phrase in published_items(since, until):
+        if util.congress_for_date(day) != congress:
+            continue
         total[surface] += 1
         was, now = phrase in old_tagged, phrase in new_tagged
         if was != now:

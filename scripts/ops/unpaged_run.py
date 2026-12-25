@@ -2,7 +2,8 @@
 
 The dead-man step at the end of collect, assemble and post pages when the job fails or is cancelled.
 A runner that is lost runs no more steps, and a run that dies before its job exists has none, so
-neither can page. GitHub still closes the run, and run-alert.yml then asks this script, on a
+neither can page. The step also fails when ntfy refuses the page (it does not swallow the error), so
+an undelivered page counts as no page. GitHub still closes the run, and run-alert.yml then asks this script, on a
 different runner, whether the dead-man step ran.
 
 Exit 0 and print `quiet` when the run succeeded or its dead-man step completed; otherwise print

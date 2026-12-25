@@ -53,6 +53,17 @@ def test_a_published_line_is_found_in_the_real_day_records():
     assert "2026-11-19" in out["affected_days_daily_line_or_post"]
 
 
+def test_a_new_congress_is_compared_with_the_table_that_judged_it_and_only_on_its_own_days():
+    phrase = "the bipartisan american affordability"      # printed 2026-11-19, a 119th day
+    with tempfile.TemporaryDirectory() as raw:
+        old = _tables(Path(raw) / "old", {}, {phrase: 1.0})
+        new = _tables(Path(raw) / "new", {}, {phrase: 1.0})
+        (new / "verdicts-120.json").write_text(json.dumps({"verdicts": {"x": {"ratio": 1.0}}}), encoding="utf-8")
+        assert refresh._judging(old, 120) == refresh._load(old, "verdicts-119.json")
+        assert refresh._judging(new, 120)["verdicts"].keys() == {"x"}
+        assert refresh.measure(old, new, 120, "2026-11-01")["items_by_surface"] == {}
+
+
 def test_the_script_tags_what_the_live_gate_tags():
     table = json.loads((config.REFERENCE / "nomenclature" / "verdicts-119.json").read_text(encoding="utf-8"))
     ours = refresh.tagged(table)

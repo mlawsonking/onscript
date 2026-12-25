@@ -195,6 +195,8 @@ def _parse_iso(s: str | None) -> datetime | None:
 
 
 def _finding(check: str, level: str, detail: str, **evidence) -> dict:
+    """`carried=True` marks a fault that still stands on a day it does not page, so the incident
+    ledger does not report it as recovered."""
     return {"check": check, "level": level, "detail": detail, "evidence": evidence}
 
 
@@ -255,6 +257,18 @@ def check_runs(label: str, runs: list[dict] | None, now: datetime,
                             f"{label}: newest completed run is {age}h old (>{max_age_hours}h) — "
                             f"the schedule appears to have stopped firing",
                             age_hours=age, threshold_hours=max_age_hours, run_url=url))
+    elif any(_get(r, "event") for r in completed):
+        # A manual dispatch makes the newest run fresh while the cron is dead, so the schedule is
+        # judged on its own runs. History without `event` (a local caller) keeps the check above.
+        fired = max((str(_get(r, "created_at", "createdAt") or "") for r in completed
+                     if _get(r, "event") == "schedule"), default="")
+        cron_age = _hours_since(_parse_iso(fired), now)
+        if cron_age is None or cron_age > max_age_hours:
+            last = f"is {cron_age}h old" if cron_age is not None else "is not in the recent history"
+            out.append(_finding(f"{label}_scheduler", _ALARM,
+                                f"{label}: the newest scheduled run {last} (>{max_age_hours}h); only "
+                                f"manual runs are keeping it fresh",
+                                age_hours=cron_age, threshold_hours=max_age_hours, run_url=url))
     if not out:
         out.append(_finding(f"{label}_runs", _OK,
                             f"{label}: last completed run succeeded {age}h ago", age_hours=age))
@@ -286,6 +300,12 @@ def check_manifests(derived: Path, now: datetime, product_day: str) -> list[dict
                                 age_hours=age, run_id=collect.get("run_id")))
         else:
             out.append(_finding("collect_freshness", _OK, f"ingest fresh ({age}h)", age_hours=age))
+        # RUN A pages a degraded pull once, in the run itself. Judged here too, it stays an open
+        # incident until a pull is whole again.
+        if collect.get("degraded"):
+            why = "; ".join(str(a) for a in collect.get("alerts") or []) or "no reason recorded"
+            out.append(_finding("collect_degraded", _ALARM,
+                                f"the last collect was degraded: {why}", run_id=collect.get("run_id")))
 
     assemble = util.read_json(mdir / "assemble-latest.json", None)
     if not assemble or not assemble.get("day"):
@@ -544,7 +564,7 @@ def check_roster_horizon(product_day: str, roster_table: dict | None = None) -> 
         return [_finding("roster_horizon", _ALARM,
                          f"the date-effective roster ends {horizon}, {-days_left}d before product day "
                          f"{product_day}: pages print bare counts until the roster is refreshed "
-                         f"(docs/07 P13)", **evidence)]
+                         f"(docs/07 P13)", stage="expired", **evidence)]
     if days_left <= ROSTER_HORIZON_WARN_DAYS and days_left not in ROSTER_HORIZON_PAGE_DAYS:
         # R-74.17 (S74-14): inside the warning window the finding is carried on every tick, but it
         # pages only on the set days. A page that fires twice a day for seventeen days and cannot
@@ -552,7 +572,8 @@ def check_roster_horizon(product_day: str, roster_table: dict | None = None) -> 
         return [_finding("roster_horizon", _OK,
                          f"date-effective roster ends {horizon}, {days_left}d ahead (inside the "
                          f"{ROSTER_HORIZON_WARN_DAYS}d warning window; pages on days "
-                         f"{sorted(ROSTER_HORIZON_PAGE_DAYS, reverse=True)}; docs/07 P13)", **evidence)]
+                         f"{sorted(ROSTER_HORIZON_PAGE_DAYS, reverse=True)}; docs/07 P13)",
+                         carried=True, **evidence)]
     if days_left <= ROSTER_HORIZON_WARN_DAYS:
         return [_finding("roster_horizon", _ALARM,
                          f"the date-effective roster ends {horizon}, {days_left}d after product day "
@@ -581,13 +602,14 @@ def check_nomenclature_index(product_day: str, index_age: dict | None = None) ->
             index_age = nomenclature.index_age(product_day)
         except Exception as e:   # noqa: BLE001 - the probe reports, it never dies on its input
             return [_finding("nomenclature_index", _ALARM,
-                             f"cannot read the committed name index: {type(e).__name__}: {e}")]
+                             f"cannot read the committed name index: {type(e).__name__}: {e}",
+                             stage="unreadable")]
     version, age = index_age.get("index_version"), index_age.get("age_days")
     limit = config.NOMENCLATURE_INDEX_MAX_AGE_DAYS
     if not version or age is None:
         return [_finding("nomenclature_index", _ALARM,
                          "no committed name index: every bill title passes the name gate as a "
-                         "message (docs/07 P14)")]
+                         "message (docs/07 P14)", stage="missing")]
     evidence = {"index_version": version, "age_days": age, "max_age_days": limit}
     if age <= limit:
         return [_finding("nomenclature_index", _OK,
@@ -598,7 +620,8 @@ def check_nomenclature_index(product_day: str, index_age: dict | None = None) ->
     if nomenclature_index_pages(age):
         return [_finding("nomenclature_index", _ALARM, detail, **evidence)]
     return [_finding("nomenclature_index", _OK,
-                     detail + f"; pages when the age is {limit + 1}d and every 7d after", **evidence)]
+                     detail + f"; pages when the age is {limit + 1}d and every 7d after",
+                     carried=True, **evidence)]
 
 
 # ---------------------------------------------------------------------------

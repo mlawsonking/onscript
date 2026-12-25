@@ -36,7 +36,7 @@ SUITE_SALT = "hermetic-suite-salt-not-a-secret"
 # Invented tokens, one form of each length the gate checks. None is a word or a name.
 SUITE_FORMS = ("vexmarrowq", "zzqx vexmarrowq", "zzqx tolliverq vexmarrowq")
 
-NEEDS_SALT, NEEDS_DATA = "salt", "data"
+NEEDS_SALT, NEEDS_DATA, NEEDS_WINDOWS = "salt", "data", "windows"
 
 # {test id: (what it needs, why)}. Keep this short: each line is a claim pull requests do not check.
 SKIPS: dict[str, tuple[str, str]] = {
@@ -52,6 +52,8 @@ SKIPS: dict[str, tuple[str, str]] = {
         NEEDS_DATA, "reads the 107th Congress raw mirror, a release asset"),
     "test_g1_alexandria_gpu_scripts::test_the_crec_window_covers_a_congress_and_is_not_the_whole_lane": (
         NEEDS_DATA, "reads the CREC lane, which exists only on the operator's data volume"),
+    "test_c_daily_backup::test_daily_backup_powershell_suite_quick": (
+        NEEDS_WINDOWS, "runs the backup job, which exists only for Windows PowerShell"),
 }
 
 # These run hermetically against the synthetic list AND in the salted job against the committed one,

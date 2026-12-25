@@ -46,6 +46,33 @@ def test_clean_text_strips_structural_boilerplate():
     assert "ignored trailer" not in cleaned  # dropped after ###
 
 
+def test_a_hyphenated_opening_is_not_a_dateline():
+    """Audit D: "Twenty-five years later" was published as "five years later" on 2026-09-11."""
+    for text, first in (("Twenty-five years later, we remember.", "twenty-five years later"),
+                        ("Congress must pass common-sense gun reform.", "congress must pass common-sense"),
+                        ("WASHINGTON - We will act.", "we will act"),
+                        ("WASHINGTON, DC- We will act.", "we will act"),
+                        ("Washington, D.C.–We will act.", "we will act"),
+                        ("Washington, D.C.-Today we will act.", "today we will act"),
+                        ("WASHINGTON, DC -- We will act.", "we will act"),
+                        ("The U.S.-Mexico relationship matters.", "the u s -mexico relationship".replace(" -", " ")),
+                        ("Make no mistake — we will act.", "make no mistake we will act"),
+                        ("The Constitution is ours — all of it.", "the constitution is ours all")):
+        assert " ".join(next(boilerplate.sentences(text))).startswith(first), text
+
+
+def test_no_phrase_spans_a_removed_address():
+    """2026-10-20: "increased fuel costs to to help" was posted, joined across a removed address."""
+    from pipeline import phrases
+    text = "Report increased fuel costs to press@example.gov to help your neighbors. Call 202-555-0100 today."
+    assert not boilerplate.contains_gram(text, "fuel costs to to help")
+    assert boilerplate.contains_gram(text, "increased fuel costs to")
+    grams = {g for g, _n in phrases._doc_ngrams(text, None, hold_person_spans=False)}
+    assert "increased fuel costs" in grams and not any("to to" in g for g in grams)
+    spans = phrases._sentence_token_spans(text)
+    assert all(text[s:e].lower() == tok for row in spans for tok, s, e in row), "offsets still index the source"
+
+
 def test_sentences_tokenize_and_drop_dateline():
     sents = list(boilerplate.sentences("WASHINGTON — We will protect the border. Costs are too high!"))
     assert sents[0][:4] == ["we", "will", "protect", "the"]  # dateline stripped

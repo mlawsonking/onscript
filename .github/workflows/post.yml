@@ -130,8 +130,8 @@ jobs:
         run: |
           outcome=FAILED
           if [ "$JOB_STATUS" = "cancelled" ]; then outcome=CANCELLED; fi
-          curl -fsS -m 10 \
+          curl -fsS -m 10 --retry 3 --retry-all-errors \
             -H "Title: OnScript RUN C post ${outcome}" \
             -H "Priority: high" -H "Tags: rotating_light" \
             -d "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-            "https://ntfy.sh/${NTFY_TOPIC}" || echo "ntfy unreachable"
+            "https://ntfy.sh/${NTFY_TOPIC}"
