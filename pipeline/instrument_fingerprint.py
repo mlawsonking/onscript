@@ -22,7 +22,7 @@ FINGERPRINT_VERSION = "instrument-v1"
 # These values affect a current measurement or published selection. Constants in
 # config that have no production reader are intentionally absent.
 LIVE_THRESHOLD_NAMES = (
-    "NGRAM_MIN", "NGRAM_MAX", "BOILERPLATE_DF_MIN_DOCS",
+    "NGRAM_MIN", "NGRAM_MAX", "BOILERPLATE_DF_MIN_DOCS", "BOILERPLATE_DF_MIN_CONGRESS_DOCS",
     "BOILERPLATE_DF_SHARE_MAX", "LEDGER_MIN_TOTAL_USES", "SYNC_MIN_MEMBERS",
     "DOCUMENT_FAMILY_JACCARD", "DOCUMENT_FAMILY_MIN_TOKENS",
     "DOCUMENT_FAMILY_SHINGLE_K", "DOCUMENT_FAMILY_MINHASHES",

@@ -31,8 +31,10 @@ from . import boilerplate, config, document_families, privacy, util
 # the owning stage). v2 (S74-11): a (congress, party) stratum below BOILERPLATE_DF_MIN_DOCS no
 # longer contributes to DF suppression. v1 is every ledger built before it. v3 (2026-12-24): the
 # dateline strip no longer eats a sentence that opens on a hyphenated word, and a phrase never spans
-# a removed address, number or link (boilerplate._DATELINE, boilerplate.STRIPPED).
-METHOD_VERSION = "phrase-ledger-v3"
+# a removed address, number or link (boilerplate._DATELINE, boilerplate.STRIPPED). v4 (2026-12-25): a
+# Congress has no vote below 10,000 documents and a stratum none below 200 (it was 40), so the first
+# weeks of a Congress cannot delete a shared message.
+METHOD_VERSION = "phrase-ledger-v4"
 
 
 def _sentence_token_spans(text: str) -> list[list[tuple[str, int, int]]]:
@@ -193,6 +195,7 @@ class PhraseEngine:
         self.first_ties: dict[str, list[str]] = defaultdict(list)
         self._doc_sync_hits: list[tuple[str, str]] = []  # (party, day) for docs with >=1 sync phrase
         self.last_finalize_stats: dict = {}
+        self._voting: list | None = None      # the strata the share test may read, set at finalize
         self._ledger_ngrams: set[str] = set()
         self.corpus_start: str | None = None
 
@@ -279,7 +282,8 @@ class PhraseEngine:
 
     def _df_share(self, ngram: str) -> float:
         """The worst document-frequency share of `ngram` across the (congress, party) strata that
-        hold at least config.BOILERPLATE_DF_MIN_DOCS documents.
+        hold at least config.BOILERPLATE_DF_MIN_DOCS documents, in a Congress that holds at least
+        config.BOILERPLATE_DF_MIN_CONGRESS_DOCS.
 
         S74-11 (F3). The minimum was in config and in the published instrument fingerprint and no
         code read it, so a stratum of a few dozen documents could delete a phrase ledger-wide: the
@@ -287,18 +291,28 @@ class PhraseEngine:
         89 phrases out of a 284,301-phrase ledger (raw mirror through 2026-07-09), "look forward to
         working with" among them, and in the AUDIT-120th replay the fifth day of a new Congress
         deleted 10,765 of 111,828 (the 120-I stratum at 3 documents). Below the minimum a share is not a measurement of a template, so the stratum
-        does not vote. Bumped METHOD_VERSION, below."""
+        does not vote. Bumped METHOD_VERSION, below.
+
+        2026-12-25 (v4): 40 documents was one busy day. In January 2019 "the government shutdown", and in
+        January 2021 "the 25th amendment", were over the cap for weeks and under it for their Congress as
+        a whole. The Congress now needs a record of its own before it can delete anything."""
+        if self._voting is None:
+            size: dict = defaultdict(int)
+            for (congress, _party), docs in self.docs_in_stratum.items():
+                size[congress] += docs
+            self._voting = [
+                stratum for stratum, docs in self.docs_in_stratum.items()
+                if docs >= config.BOILERPLATE_DF_MIN_DOCS
+                and size[stratum[0]] >= config.BOILERPLATE_DF_MIN_CONGRESS_DOCS]
         worst = 0.0
-        for stratum, counts in self.df.items():
-            docs = self.docs_in_stratum[stratum]
-            if docs < config.BOILERPLATE_DF_MIN_DOCS:
-                continue
-            c = counts.get(ngram)
+        for stratum in self._voting:
+            c = self.df[stratum].get(ngram)
             if c:
-                worst = max(worst, c / docs)
+                worst = max(worst, c / self.docs_in_stratum[stratum])
         return worst
 
     def _finalize(self) -> dict:
+        self._voting = None
         ledger: dict[str, dict] = {}
         df_boiler = 0
         for ngram, by_day in self.occ.items():

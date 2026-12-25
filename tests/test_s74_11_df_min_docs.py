@@ -2,8 +2,9 @@
 
 config.BOILERPLATE_DF_MIN_DOCS (40) was published in the instrument fingerprint and read by no
 code, so a (congress, party) stratum of a handful of documents could delete a phrase from the
-whole ledger. This is not a threshold change: the value and its fingerprint entry are unchanged;
-the code now reads it.
+whole ledger. That package left the value at 40. Ledger v4 (2026-12-25) raised it to 200
+and gave the Congress a minimum of 10,000. The two tests of the mechanism run at 40 and 0 so their
+corpora stay small; the values have their own tests.
 """
 from __future__ import annotations
 
@@ -37,8 +38,43 @@ def _corpus() -> list[dict]:
     return rows
 
 
+def _at_forty(test):
+    def run():
+        published = config.BOILERPLATE_DF_MIN_DOCS, config.BOILERPLATE_DF_MIN_CONGRESS_DOCS
+        config.BOILERPLATE_DF_MIN_DOCS, config.BOILERPLATE_DF_MIN_CONGRESS_DOCS = 40, 0
+        try:
+            test()
+        finally:
+            config.BOILERPLATE_DF_MIN_DOCS, config.BOILERPLATE_DF_MIN_CONGRESS_DOCS = published
+    run.__name__, run.__doc__ = test.__name__, test.__doc__
+    return run
+
+
+def test_the_first_weeks_of_a_congress_cannot_delete_a_shared_message():
+    """A line in 30 of the new Congress's first 250 releases stays, and so does its 2026 history."""
+    assert (config.BOILERPLATE_DF_MIN_DOCS, config.BOILERPLATE_DF_MIN_CONGRESS_DOCS) == (200, 10_000)
+    rows = _corpus()[:200]
+    rows += [_stmt(i, f"Again {PHRASE}.", day="2027-01-05", congress=120, bioguide=f"C{i}") for i in range(30)]
+    rows += [_stmt(i, f"The new session opens with project number {i} for our state.", day="2027-01-05",
+                   congress=120) for i in range(30, 250)]
+    ledger = phrases.PhraseEngine().build(rows)
+    row = ledger[max((k for k in ledger if "cost of insulin" in k), key=len)]
+    assert row["daily"]["2027-01-05"]["D"] == 30 and row["daily"]["2026-12-30"]["D"] == 3
+
+
+def test_each_minimum_is_needed_for_a_vote():
+    """Both sides of both published minimums, on the predicate itself."""
+    def share(congress_docs, party_docs):
+        e = phrases.PhraseEngine()
+        e.docs_in_stratum.update({(120, "D"): party_docs, (120, "R"): congress_docs - party_docs})
+        e.df[(120, "D")]["a shared line"] = party_docs // 2
+        return e._df_share("a shared line")
+    assert share(10_000, 200) == 0.5
+    assert share(9_999, 200) == 0.0 and share(10_000, 199) == 0.0
+
+
+@_at_forty
 def test_a_stratum_below_the_minimum_cannot_delete_a_phrase_ledger_wide():
-    assert config.BOILERPLATE_DF_MIN_DOCS == 40  # the published value, unchanged
     engine = phrases.PhraseEngine()
     ledger = engine.build(_corpus())
     assert engine.docs_in_stratum[(119, "D")] == 200 and engine.docs_in_stratum[(120, "D")] == 10
@@ -49,6 +85,7 @@ def test_a_stratum_below_the_minimum_cannot_delete_a_phrase_ledger_wide():
     assert row["df_weight"] == round(1 - 3 / 200, 3)  # the share comes from the stratum that votes
 
 
+@_at_forty
 def test_a_stratum_at_the_minimum_still_suppresses():
     """The cap is unchanged where it applies: the same phrase in 2 of a 40-document stratum (5.0
     percent) survives, in 3 of 40 (7.5 percent) it is boilerplate."""
@@ -67,7 +104,7 @@ def test_a_stratum_at_the_minimum_still_suppresses():
 
 def test_the_phrase_ledger_method_version_is_registered_at_its_owner():
     versions = instrument_fingerprint.method_versions()
-    assert versions["phrase_ledger"] == phrases.METHOD_VERSION == "phrase-ledger-v3"
+    assert versions["phrase_ledger"] == phrases.METHOD_VERSION == "phrase-ledger-v4"
 
 
 def _config_reads(tree: ast.AST) -> set[str]:
