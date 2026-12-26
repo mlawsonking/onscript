@@ -33,8 +33,19 @@ from . import boilerplate, config, document_families, privacy, util
 # dateline strip no longer eats a sentence that opens on a hyphenated word, and a phrase never spans
 # a removed address, number or link (boilerplate._DATELINE, boilerplate.STRIPPED). v4 (2026-12-25): a
 # Congress has no vote below 10,000 documents and a stratum none below 200 (it was 40), so the first
-# weeks of a Congress cannot delete a shared message.
-METHOD_VERSION = "phrase-ledger-v4"
+# weeks of a Congress cannot delete a shared message. v5 (2026-12-26): a capitalised use counts. Two
+# capitalised words in a row may be a person's name, so they were held, and the hold removed them from the
+# counts too: "the farm bill" printed 9 offices on a day 40 offices said it. The hold now decides only
+# whether a phrase may be shown: it still takes SYNC_MIN_MEMBERS uses in a party on a day that are not held.
+METHOD_VERSION = "phrase-ledger-v5"
+
+
+def shown_count(row: dict | None, party: str) -> int:
+    """How many of `party`'s units on a ledger day-row used the phrase where it cannot be a person's
+    name. This is the number that decides whether the phrase may be listed for that party that day; the
+    count that is printed is row[party]. The row stores it only where the two differ."""
+    row = row or {}
+    return int(row.get(f"shown_{party}", row.get(party, 0)) or 0)
 
 
 def _sentence_token_spans(text: str) -> list[list[tuple[str, int, int]]]:
@@ -201,6 +212,8 @@ class PhraseEngine:
         self.sync_ngrams: set[str] = set()
         self.occ: dict[str, dict[str, dict[str, set]]] = {}
         self.family_occ: dict[str, dict[str, dict[str, set]]] = {}
+        # Units whose every use so far touches a possible person's name: counted, not yet showable.
+        self.held_only: dict[tuple[str, str, str], set] = {}
         self.ngram_n: dict[str, int] = {}
         self.df: dict[tuple[int, str], dict[str, int]] = defaultdict(lambda: defaultdict(int))
         self.docs_in_stratum: dict[tuple[int, str], int] = defaultdict(int)
@@ -269,13 +282,19 @@ class PhraseEngine:
             self.docs_in_stratum[stratum] += 1
             self.party_day_docs[(party, day)] += 1
             had_sync = False
-            for ngram, n in _doc_ngrams(s.get("text", ""), s):
+            for (ngram, n), shown in _doc_gram_rows(s.get("text", ""), s).items():
                 if ngram not in self.sync_ngrams:
                     continue
                 had_sync = True
                 self.ngram_n[ngram] = n
                 self.df[stratum][ngram] += 1  # once per doc (_doc_ngrams is a set)
-                self.occ.setdefault(ngram, {}).setdefault(day, {}).setdefault(party, set()).add(unit)
+                units = self.occ.setdefault(ngram, {}).setdefault(day, {}).setdefault(party, set())
+                if shown:
+                    if (ngram, day, party) in self.held_only:
+                        self.held_only[(ngram, day, party)].discard(unit)
+                elif unit not in units:
+                    self.held_only.setdefault((ngram, day, party), set()).add(unit)
+                units.add(unit)
                 family = ((s.get("document_family") or {}).get("family_id")
                           or s.get("joint_group") or s.get("id"))
                 if family:
@@ -342,6 +361,9 @@ class PhraseEngine:
                 entry = {}
                 for party, units in by_party.items():
                     entry[party] = len(units)
+                    held = len(self.held_only.get((ngram, day, party), ()))
+                    if held:
+                        entry[f"shown_{party}"] = len(units) - held
                     entry[f"members_{party}"] = sorted(
                         u for u in units
                         if not str(u).startswith(document_families.UNIT_GROUP_PREFIXES))

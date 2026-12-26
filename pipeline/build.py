@@ -151,10 +151,13 @@ def top_synchronized(ledger: dict, day: str, k: int = 50) -> list[dict]:
         # early cut, not the only one.)
         if privacy.is_suppressed(ngram):
             continue
-        peak = max((d.get(p, 0) for p in config.COMPOSITE_PARTIES), default=0)
-        if peak < config.SYNC_MIN_MEMBERS:
+        # A party may list the phrase when enough of its uses cannot be a person's name; the count it
+        # prints is every use (phrases.shown_count).
+        listed = [p for p in config.COMPOSITE_PARTIES if phrases.shown_count(d, p) >= config.SYNC_MIN_MEMBERS]
+        if not listed:
             continue
-        party = max(config.COMPOSITE_PARTIES, key=lambda p: d.get(p, 0))
+        party = max(listed, key=lambda p: d.get(p, 0))
+        peak = d.get(party, 0)
         # 14-day series (max party count per present day) carried on the row so EVERY table row can
         # draw a sparkline without needing a per-phrase detail page. §Session-7 (D).
         daily = e["daily"]
@@ -164,6 +167,7 @@ def top_synchronized(ledger: dict, day: str, k: int = 50) -> list[dict]:
             "ngram": ngram, "slug": phrase_slug(ngram), "n": e["n"],
             "day_peak": peak, "party": party,
             "counts": {p: d.get(p, 0) for p in config.ALL_PARTIES},
+            "listed_for": listed,
             "family_counts": {p: d.get(f"families_{p}") for p in config.ALL_PARTIES},
             "family_count": d.get(f"families_{party}"),
             "velocity": _velocity(e["daily"], day),
@@ -195,7 +199,7 @@ def top_synchronized_by_party(ledger: dict, day: str, k_per_party: int = 10) -> 
     for p in config.COMPOSITE_PARTIES:
         prows = [
             r for r in allrows
-            if (r.get("counts") or {}).get(p, 0) >= config.SYNC_MIN_MEMBERS
+            if p in r["listed_for"]
             and eligibility.classify_phrase(
                 r.get("ngram") or "", day=day,
                 family_count=(r.get("family_counts") or {}).get(p),
@@ -206,6 +210,30 @@ def top_synchronized_by_party(ledger: dict, day: str, k_per_party: int = 10) -> 
                                   r.get("df_weight", 0)), reverse=True)
         out[p] = prows[:k_per_party]
     return out
+
+
+def most_synchronized(rows: list[dict], party: str, day: str, surface: str) -> dict | None:
+    """The row behind "our most synchronized phrase, used by N of us": of the party's OWN phrases that
+    may be a message, the one the most offices used. `rows` carry `offices` (phrases.attach_offices).
+
+    It was the first eligible row of the pooled top 20, which files a phrase both parties share under the
+    larger caucus only: on 2026-09-11 the Republican line named an 8-office phrase while its own table
+    led with one at 19. It also ranked by independent sources and printed offices. Ties keep table order."""
+    best = None
+    for row in rows or []:
+        offices = (row.get("office_counts") or {}).get(party)
+        if offices is None:
+            offices = row.get("offices") if row.get("party") == party else None
+        if offices is None or offices < config.SYNC_MIN_MEMBERS:
+            continue
+        if best is not None and offices <= best["offices"]:
+            continue
+        family_count = (row.get("family_counts") or {}).get(party, row.get("family_count"))
+        if eligibility.eligible_for_surface(
+                eligibility.classify_phrase(row.get("ngram") or "", day=day, family_count=family_count), surface):
+            best = {**row, "party": party, "offices": offices, "family_count": family_count,
+                    "day_peak": (row.get("counts") or {}).get(party, row.get("day_peak"))}
+    return best
 
 
 def phrase_page(ngram: str, entry: dict) -> dict:
@@ -490,7 +518,8 @@ def _the_unison(statements, ledger, *, window_days, min_active, top_n, members_s
                 offices = _members_on(e, day, p) & active.get((day, p), frozenset())
                 a = len(active.get((day, p), ()))
                 n = len(offices)
-                if n < config.SYNC_MIN_MEMBERS or a < min_active:
+                if (n < config.SYNC_MIN_MEMBERS or a < min_active
+                        or phrases.shown_count(d, p) < config.SYNC_MIN_MEMBERS):
                     continue
                 classified = eligibility.classify_phrase(
                     ngram, day=day, family_count=d.get(f"families_{p}"),

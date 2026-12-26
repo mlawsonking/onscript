@@ -315,19 +315,10 @@ def assemble(day: str, statements=None, *, readiness_info=None, forced=False) ->
         published, dropped, rejected = _screen_talking_points(tps, stmt_by_id, rmap)
 
         # top synchronized phrase for the party that day (with first-sayer name)
-        # The printed "N of us" is offices, so three offices must carry the phrase, as for any claim.
-        top_rows = [
-            r for r in day_top
-            if r["party"] == party and r["offices"] >= config.SYNC_MIN_MEMBERS and eligibility.eligible_for_surface(
-                eligibility.classify_phrase(
-                    r.get("ngram") or "", day=day, family_count=r.get("family_count"),
-                ),
-                "daily_line",
-            )
-        ]
+        # Chosen from the rows the party's own column prints, so the line and the table cannot disagree.
+        r = build.most_synchronized(by_party_top[party], party, day, "daily_line")
         top_phrase = None
-        if top_rows:
-            r = top_rows[0]
+        if r:
             fsb = (r.get("first_seen") or {}).get("bioguide")
             fsm = rmap.get(fsb) or {}
             top_phrase = {
@@ -344,7 +335,8 @@ def assemble(day: str, statements=None, *, readiness_info=None, forced=False) ->
                                    "first_sayer_party": fsm["party"], "first_sayer_state": fsm["state"]})
 
         distillation = distill.daily_line(party, day, party_stmts, published, top_phrase, stmt_by_id,
-                                          allow_llm_voice=allow_llm_voice)
+                                          allow_llm_voice=allow_llm_voice,
+                                          phrases_listed=len(by_party_top[party]))
 
         # REAL token usage from the voice call (0 when the deterministic voice was used) — the
         # symmetry audit + cost ledger report actual spend, never an estimate. §voice-wiring.

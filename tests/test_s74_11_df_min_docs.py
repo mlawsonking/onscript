@@ -104,7 +104,7 @@ def test_a_stratum_at_the_minimum_still_suppresses():
 
 def test_the_phrase_ledger_method_version_is_registered_at_its_owner():
     versions = instrument_fingerprint.method_versions()
-    assert versions["phrase_ledger"] == phrases.METHOD_VERSION == "phrase-ledger-v4"
+    assert versions["phrase_ledger"] == phrases.METHOD_VERSION == "phrase-ledger-v5"
 
 
 def _config_reads(tree: ast.AST) -> set[str]:

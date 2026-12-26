@@ -909,12 +909,12 @@ def atom_feed(rendered: list[tuple[str, dict]], limit: int = 30) -> str:
     entries = []
     selected = list(reversed(rendered[-limit:]))
     for day, data in selected:
-        rows, _ = privacy.filter_rows(data.get("top_synchronized") or [])
-        counts = {p: sum(1 for row in rows if (row or {}).get("party") == p)
-                  for p in config.COMPOSITE_PARTIES}
+        counts = {p: len(party_rows(data, p)) for p in config.COMPOSITE_PARTIES}
         url = f"{config.SITE_URL}/day/{day}.html"
-        summary = (f"Democrats: {counts.get('D', 0)} synchronized phrases; "
-                   f"Republicans: {counts.get('R', 0)} synchronized phrases.")
+        # The rows each party's column lists on the day page, at most ten. It counted the pooled top 20,
+        # which files a phrase under one party only: 17 and 3 for a page that lists 10 and 10 (2026-12-23).
+        summary = (f"Synchronized phrases listed on the day page, at most 10 per party: "
+                   f"Democrats {counts['D']}, Republicans {counts['R']}.")
         entries.append(
             "<entry>"
             f"<title>OnScript — {esc(day)}</title><id>{esc(url)}</id>"
@@ -2138,23 +2138,36 @@ def duet_panel(day_data, depth: int = 0) -> str:
     return "".join(out)
 
 
+def party_rows(day_data: dict, party: str) -> list[dict]:
+    """The rows `party`'s column prints on the day page. The feed counts these same rows."""
+    by_party = day_data.get("sync_by_party")
+    rows = by_party.get(party) if isinstance(by_party, dict) else None
+    if rows is None:
+        pooled = build.collapse_and_rank(
+            [r for r in (day_data.get("top_synchronized") or []) if isinstance(r, dict)], k=10_000)
+        rows = sorted((r for r in pooled if (r.get("counts") or {}).get(party, 0) >= config.SYNC_MIN_MEMBERS),
+                      key=lambda r: (r.get("counts") or {}).get(party, 0), reverse=True)[:10]
+    out = []
+    for r in privacy.filter_rows([r for r in rows if isinstance(r, dict)])[0]:
+        classified = eligibility.classify_phrase(
+            r.get("ngram") or "", family_count=(r.get("family_counts") or {}).get(party),
+        )
+        if classified["surface_class"] == "unknown":
+            continue
+        if "office_counts" in r and (r["office_counts"] or {}).get(party, 0) < config.SYNC_MIN_MEMBERS:
+            continue
+        out.append(r)
+    return out
+
+
 def _party_column(party, rows, slugs_with_pages, depth, caucus_size) -> str:
     """One party's column for the per-party synchronized-phrase display (R3). Each row is that party's
     OWN member count for the phrase, with the caucus denominator so a raw count never reads as a rate."""
     root = "../" * depth
     lis = []
     for r in rows:
-        if not isinstance(r, dict):
-            continue
-        classified = eligibility.classify_phrase(
-            r.get("ngram") or "", family_count=(r.get("family_counts") or {}).get(party),
-        )
-        if classified["surface_class"] == "unknown":
-            continue
         ngram, slug = r.get("ngram", ""), r.get("slug", "")
         cnt = (r.get("office_counts") or r.get("counts") or {}).get(party, 0)
-        if "office_counts" in r and cnt < config.SYNC_MIN_MEMBERS:
-            continue
         shared = denominators.office_share(cnt, caucus_size)
         denom = (f' <span class="faint">of {esc(shared["eligible"])} ({round(100 * shared["share"], 1)}%)</span>'
                  if shared["denominator_state"] == denominators.STATE_OK else "")
@@ -2174,16 +2187,8 @@ def party_columns_table(day_data, slugs_with_pages, depth, caucus) -> str:
     rank-and-truncate artifact (the larger caucus structurally filling a single table). SYNC_MIN
     untouched. Uses the build-time `sync_by_party`; falls back to deriving per-party top-k from the
     stored pooled top_synchronized for historical days written before it existed."""
-    by_party = day_data.get("sync_by_party")
-    cols = []
-    for p in config.COMPOSITE_PARTIES:
-        rows = (by_party or {}).get(p) if isinstance(by_party, dict) else None
-        if rows is None:
-            pooled = build.collapse_and_rank(
-                [r for r in (day_data.get("top_synchronized") or []) if isinstance(r, dict)], k=10_000)
-            rows = sorted((r for r in pooled if (r.get("counts") or {}).get(p, 0) >= config.SYNC_MIN_MEMBERS),
-                          key=lambda r: (r.get("counts") or {}).get(p, 0), reverse=True)[:10]
-        cols.append(_party_column(p, rows, slugs_with_pages, depth, (caucus or {}).get(p)))
+    cols = [_party_column(p, party_rows(day_data, p), slugs_with_pages, depth, (caucus or {}).get(p))
+            for p in config.COMPOSITE_PARTIES]
     root = "../" * depth
     # TR-120: the sentence states what the rows carry. Past the roster horizon (or on a day with no
     # audit) _party_column prints bare counts, and this line used to promise a denominator anyway.

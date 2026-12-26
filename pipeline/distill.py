@@ -84,8 +84,21 @@ def _quote(fragment_text: str, label: str = "") -> str:
     return " ".join(words[:_QUOTE_MAX_WORDS])
 
 
+# A sentence that says nothing else was shared. STATS holds the selected claims and one phrase, never the
+# rest of the party's table, so the model cannot know it, and on 77 of the 111 model-written lines through
+# 2026-12-24 it said so anyway, usually above a full table. Code owns the absence finding (_compose_dry).
+_ABSENCE = re.compile(
+    r"\b(?:no (?:other|single|further|additional|dominant|shared|one)\b|no (?:phrase|message)s?\b|nothing else\b"
+    r"|not shared widely|we decline\b|not given further)", re.IGNORECASE)
+
+
+def drop_absence_sentences(text: str) -> str:
+    """The composite without the sentences that claim nothing else was shared."""
+    return " ".join(s for s in contracts.sentence_parts(text) if not _ABSENCE.search(s)).strip()
+
+
 def build_stats(party: str, day: str, party_statement_count: int, talking_points: list[dict],
-                top_phrase: dict | None) -> dict:
+                top_phrase: dict | None, phrases_listed: int | None = None) -> dict:
     """Code-computed STATS block — the ONLY source of numbers the composite may use (§6.2 P2 rule 3)."""
     tps = []
     selected, shared_nomenclature = eligibility.select_claims(talking_points, day=day, limit=2)
@@ -178,6 +191,8 @@ def build_stats(party: str, day: str, party_statement_count: int, talking_points
             "eligibility_withheld_count": surface_counts.get("unknown", 0),
             "top_phrase_classification": top_classification,
             "claim_ids": [row["claim_id"] for row in selected_entries if row.get("claim_id")],
+            # Rows in the party's own table. Above zero, "no phrase was shared by 3 of us" is false.
+            **({} if phrases_listed is None else {"phrases_listed": phrases_listed}),
             "sync_min": config.SYNC_MIN_MEMBERS}  # the coordination threshold (for the no-coordination line)
 
 
@@ -239,7 +254,7 @@ def _compose_dry(stats: dict, allow_absence_claim: bool = True) -> str:
         # Honest measured ABSENCE: statements went out, but no phrase cleared the coordination bar.
         # This turns an empty column into a finding (the silence story), not a missing feature.
         # Gated: an absence produced by privacy suppression is not a measurement (see docstring).
-        if stats.get("eligibility_withheld_count"):
+        if stats.get("eligibility_withheld_count") or stats.get("phrases_listed"):
             parts.append("No measured phrase met the message-eligibility standard today.")
         elif stats.get("sync_min") is not None:
             parts.append(f"No phrase was shared by {stats['sync_min']} or more of us today.")
@@ -358,7 +373,8 @@ def _has_voiceable_content(stats: dict) -> bool:
 
 
 def daily_line(party: str, day: str, party_statements: list[dict], talking_points: list[dict],
-               top_phrase: dict | None, statements_by_id: dict, allow_llm_voice: bool = False) -> dict:
+               top_phrase: dict | None, statements_by_id: dict, allow_llm_voice: bool = False,
+               phrases_listed: int | None = None) -> dict:
     """Produce + verify one party-day Daily Line. Returns the daily_distillation record (§3).
 
     Voice selection: the real Sonnet voice fires ONLY when allow_llm_voice (run_assemble computes it
@@ -369,7 +385,7 @@ def daily_line(party: str, day: str, party_statements: list[dict], talking_point
     quiet = n < config.QUIET_DAY_MAX_STATEMENTS
     prompt = llm.load_prompt("P3" if quiet else "P2")
 
-    stats = build_stats(party, day, n, talking_points, top_phrase)
+    stats = build_stats(party, day, n, talking_points, top_phrase, phrases_listed)
     stats_blob = json.dumps(stats, ensure_ascii=False)
     generation_request = {
         "method": STRUCTURED_COMPOSITE_VERSION,
@@ -393,6 +409,7 @@ def daily_line(party: str, day: str, party_statements: list[dict], talking_point
         try:  # pragma: no cover - requires ANTHROPIC_API_KEY + LLM_VOICE_ENABLED
             composite, tokens_in, tokens_out = _compose_llm(prompt, stats, party, day)
             model_response_sha256 = util.sha256_hex(composite)
+            composite = drop_absence_sentences(composite)
             if not composite.strip():
                 raise ValueError("empty composite from voice")   # never publish a blank line (HIGH-2)
             generator = "sonnet_direct"     # a real production voice (site.PRODUCTION_GENERATORS)
