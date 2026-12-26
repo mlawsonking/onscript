@@ -79,7 +79,15 @@ NGRAM_MAX = 6
 # Boilerplate: suppress the top DF percentile of n-grams within a (congress, party)
 # corpus, plus a regex list. Per-Congress so 2005's template soup != 2025's (§11.9).
 BOILERPLATE_DF_TOP_PERCENTILE = 0.005        # (legacy percentile knob; superseded by share below)
-BOILERPLATE_DF_MIN_DOCS = 40                 # don't DF-suppress until a stratum has volume
+# The share test below does not run on a small record (ledger v4; 40 releases per stratum before it). In
+# the first weeks of a Congress a real shared message fills over 5% of the few releases there are, and
+# the test then deletes it everywhere, past years included. A Congress votes once it holds
+# MIN_CONGRESS_DOCS releases, all parties together, so both parties start on the same day; a (congress,
+# party) stratum also needs MIN_DOCS of its own. Until then earlier Congresses in the corpus still
+# suppress the standing template phrases. Chosen on replays of January to March 2019, 2021, 2023 and
+# 2025: docs/audit-2026-12-22/JANUARY-PHRASE-RULE.md.
+BOILERPLATE_DF_MIN_CONGRESS_DOCS = 10_000
+BOILERPLATE_DF_MIN_DOCS = 200
 # A candidate phrase is template boilerplate if it appears in > this share of a
 # (congress, party) stratum's statements. Memory-bounded reformulation of the §13
 # "top 0.5% DF percentile" knob (the percentile-over-ALL-ngrams cannot be computed in the

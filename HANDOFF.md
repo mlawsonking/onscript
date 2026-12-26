@@ -1,18 +1,26 @@
-# HANDOFF (2026-12-24)
+# HANDOFF (2026-12-25)
 
 Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md` to `HANDOFF-E`.
 
 ## State
 
-- Main is 6a819b22 (PR 14). Its tests are green; `run-alert`, `incident-ledger`, `name-index` and
-  `restore-drill` are active on it.
-- One open draft: PR 15, branch `claude/same-surname-attribution`. Michael merges. PR 13 is his too.
+- Main is 6eaa4a0a (PR 15 merged 2026-12-25T05:23Z). All tests pass on it, the real-salt privacy ones included.
+- Open drafts, both on main, Michael merges: PR 16 (stop linking to releases that name a masked person) and
+  PR 17 (January phrase rule, phrase ledger v4, and the member list; needs a decision by January 3). PR 13 is his too.
 
 - First live Incident ledger run (51651892133, after the 19:20Z watchdog): verdict ok, no incident opened.
-- Restore drill 51633271558 on main: clean clone, both archives' checksums, 32 of 32 files restored
-  identical, two rebuilds byte-identical. The privacy scan (step 5) was cut off by the 120-minute limit
-  after 3 minutes, and that version sent no alert. PR 15 raises the limit and alerts. Rerun not done:
-  a second dispatch was refused in this session.
+- Restore drill 51735612542 on main 6eaa4a0a (2026-12-25, approved by Michael): **failed at step 5, the
+  privacy scan.** Steps 1 to 4 and 6 passed: clean clone, both checksums, 32 of 32 files restored identical,
+  two rebuilds byte-identical (111 minutes). Step 5 finished in 9 minutes: 66 files scanned, 1 occurrence of a
+  masked name form, in `data/reference/nomenclature/bill-titles-119.json`. `data/raw` and `data/state` are clean.
+  - That file is committed in the public repository, not restored from the release. The form came in with the
+    P14 refresh (842cde9d): the daily redaction counted 0 through December 24 12:41Z and 1 on December 25
+    01:29Z. The manual refresh was built without the salt, so nothing checked it.
+  - The table is not in the release archives (`state.tar.gz` takes only `roster.json` from `data/reference`), and
+    the real-salt test of `site/public` passes. The daily run masks its own copy and keeps going.
+  - Not fixed. Until it is, this drill fails, and so does the privacy check in `name-index.yml`. Fix: have
+    `nomenclature_build` leave out any title that carries an admitted form, then rebuild the table where the
+    salt is (`name-index.yml`) and commit that. Do not look for the name by hand.
 - Shard run 51634247132 (phrase ledger v2 plus the member fix): all 13 finished, verified and
   decrypted in `H:\onscript-data\alexandria\shard-artifacts\run-51634247132`, including 115, 116 and 119,
   which failed the time before. 116 has 159,341 statements and 118 has 61,899, the same as July.
@@ -48,8 +56,11 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 
 ## Next
 
-1. After the merge: check the first assemble, then run `restore-drill.yml` once and read step 5.
-2. Shards built before phrase ledger v3 are stale; rebuild with `alexandria-shards.yml`.
+1. Fix the bill-title table above, then rerun `restore-drill.yml`. (The first scheduled runs on 6eaa4a0a were
+   checked on December 25: collect, assemble, post and watchdog all green, 0 alarms; ledger v3 refreshed 2,376
+   phrase pages, 842 with changed data, none added or removed; every link to Susan Collins's, Tim Kennedy's and
+   John Kennedy's official sites in the day and evidence files carries the right member.)
+2. Shards are stale. Rebuild with `alexandria-shards.yml` after PR 17 is decided, so it runs once.
 3. Jan 3: `name-index.yml` starts trying the 120th; the roster needs a refresh once upstream lists it (docs/07 P13).
 
 ## Waiting for Michael
