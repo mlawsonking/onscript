@@ -909,12 +909,12 @@ def atom_feed(rendered: list[tuple[str, dict]], limit: int = 30) -> str:
     entries = []
     selected = list(reversed(rendered[-limit:]))
     for day, data in selected:
-        rows, _ = privacy.filter_rows(data.get("top_synchronized") or [])
-        counts = {p: sum(1 for row in rows if (row or {}).get("party") == p)
-                  for p in config.COMPOSITE_PARTIES}
+        counts = {p: len(party_rows(data, p)) for p in config.COMPOSITE_PARTIES}
         url = f"{config.SITE_URL}/day/{day}.html"
-        summary = (f"Democrats: {counts.get('D', 0)} synchronized phrases; "
-                   f"Republicans: {counts.get('R', 0)} synchronized phrases.")
+        # The rows each party's column lists on the day page, at most ten. It counted the pooled top 20,
+        # which files a phrase under one party only: 17 and 3 for a page that lists 10 and 10 (2026-12-23).
+        summary = (f"Synchronized phrases listed on the day page, at most 10 per party: "
+                   f"Democrats {counts['D']}, Republicans {counts['R']}.")
         entries.append(
             "<entry>"
             f"<title>OnScript — {esc(day)}</title><id>{esc(url)}</id>"
@@ -1474,6 +1474,16 @@ def _stored_claim_binding_fails(tp: dict, stat_tp: dict | None, day: str | None)
     return not (quote_bound and receipts_bound)
 
 
+def claim_shortfall(tp: dict) -> str | None:
+    """Why a stored claim misses today's three-office, three-link rule, or None when it does not."""
+    offices = (tp.get("counts") or {}).get("offices")
+    if isinstance(offices, int) and offices < config.SYNC_MIN_MEMBERS:
+        return public_strings.CLAIM_TWO_OFFICES_NOTE.format(offices=offices)
+    if not any(isinstance(c, dict) and _safe_http_url(c.get("url")) for c in tp.get("citations") or []):
+        return public_strings.CLAIM_NO_LINKS_NOTE
+    return None
+
+
 def receipts_strip(party: str, talking_points: list, caucus: int | None = None, *,
                    stats_talking_points: list | None = None, day: str | None = None,
                    corrections_href: str = "methodology.html#corrections") -> str:
@@ -1599,6 +1609,9 @@ def receipts_strip(party: str, talking_points: list, caucus: int | None = None, 
                 f'unrelated statements. The defect was corrected on {esc(CLAIM_BINDING_FIX_DATE)}. '
                 f'<a href="{esc(corrections_href)}">See the corrections log.</a></p>'
             )
+        shortfall = claim_shortfall(tp)
+        if shortfall:
+            correction_html += f'<p class="claim-shortfall"><strong>Note:</strong> {esc(shortfall)}</p>'
         more_html = ""
         if isinstance(count, int) and count > len(lis) and lis:
             more_html = f'<div class="rmore"><small>showing {len(lis)} of {esc(count)} members</small></div>'
@@ -2138,23 +2151,36 @@ def duet_panel(day_data, depth: int = 0) -> str:
     return "".join(out)
 
 
+def party_rows(day_data: dict, party: str) -> list[dict]:
+    """The rows `party`'s column prints on the day page. The feed counts these same rows."""
+    by_party = day_data.get("sync_by_party")
+    rows = by_party.get(party) if isinstance(by_party, dict) else None
+    if rows is None:
+        pooled = build.collapse_and_rank(
+            [r for r in (day_data.get("top_synchronized") or []) if isinstance(r, dict)], k=10_000)
+        rows = sorted((r for r in pooled if (r.get("counts") or {}).get(party, 0) >= config.SYNC_MIN_MEMBERS),
+                      key=lambda r: (r.get("counts") or {}).get(party, 0), reverse=True)[:10]
+    out = []
+    for r in privacy.filter_rows([r for r in rows if isinstance(r, dict)])[0]:
+        classified = eligibility.classify_phrase(
+            r.get("ngram") or "", family_count=(r.get("family_counts") or {}).get(party),
+        )
+        if classified["surface_class"] == "unknown":
+            continue
+        if "office_counts" in r and (r["office_counts"] or {}).get(party, 0) < config.SYNC_MIN_MEMBERS:
+            continue
+        out.append(r)
+    return out
+
+
 def _party_column(party, rows, slugs_with_pages, depth, caucus_size) -> str:
     """One party's column for the per-party synchronized-phrase display (R3). Each row is that party's
     OWN member count for the phrase, with the caucus denominator so a raw count never reads as a rate."""
     root = "../" * depth
     lis = []
     for r in rows:
-        if not isinstance(r, dict):
-            continue
-        classified = eligibility.classify_phrase(
-            r.get("ngram") or "", family_count=(r.get("family_counts") or {}).get(party),
-        )
-        if classified["surface_class"] == "unknown":
-            continue
         ngram, slug = r.get("ngram", ""), r.get("slug", "")
         cnt = (r.get("office_counts") or r.get("counts") or {}).get(party, 0)
-        if "office_counts" in r and cnt < config.SYNC_MIN_MEMBERS:
-            continue
         shared = denominators.office_share(cnt, caucus_size)
         denom = (f' <span class="faint">of {esc(shared["eligible"])} ({round(100 * shared["share"], 1)}%)</span>'
                  if shared["denominator_state"] == denominators.STATE_OK else "")
@@ -2174,16 +2200,8 @@ def party_columns_table(day_data, slugs_with_pages, depth, caucus) -> str:
     rank-and-truncate artifact (the larger caucus structurally filling a single table). SYNC_MIN
     untouched. Uses the build-time `sync_by_party`; falls back to deriving per-party top-k from the
     stored pooled top_synchronized for historical days written before it existed."""
-    by_party = day_data.get("sync_by_party")
-    cols = []
-    for p in config.COMPOSITE_PARTIES:
-        rows = (by_party or {}).get(p) if isinstance(by_party, dict) else None
-        if rows is None:
-            pooled = build.collapse_and_rank(
-                [r for r in (day_data.get("top_synchronized") or []) if isinstance(r, dict)], k=10_000)
-            rows = sorted((r for r in pooled if (r.get("counts") or {}).get(p, 0) >= config.SYNC_MIN_MEMBERS),
-                          key=lambda r: (r.get("counts") or {}).get(p, 0), reverse=True)[:10]
-        cols.append(_party_column(p, rows, slugs_with_pages, depth, (caucus or {}).get(p)))
+    cols = [_party_column(p, party_rows(day_data, p), slugs_with_pages, depth, (caucus or {}).get(p))
+            for p in config.COMPOSITE_PARTIES]
     root = "../" * depth
     # TR-120: the sentence states what the rows carry. Past the roster horizon (or on a day with no
     # audit) _party_column prints bare counts, and this line used to promise a denominator anyway.
@@ -2488,7 +2506,7 @@ def day_view_body(day, day_data, slugs_with_pages, depth, prev_day=None, next_da
     )
     parts.append(
         f'<p class="muted"><small>Nightly symmetry audit: {audit_link}. '
-        f'{esc(public_strings.DAY_CITATION_NOTE)}</small></p>'
+        f'{esc(public_strings.DAY_CITATION_SHORT_NOTE if any("claim-shortfall" in p for p in parts) else public_strings.DAY_CITATION_NOTE)}</small></p>'
     )
     # R-36.8: this table lists repeated phrase observations unfiltered by class, so it can include
     # names, procedures, and biography. The heading names that unfiltered nature and the disclaimer
@@ -2645,10 +2663,11 @@ def phrase_evidence_body(pdata: dict, evidence: dict | None = None) -> str:
         if not isinstance(receipt, dict):
             continue
         url = _safe_http_url(receipt.get("url"))
+        withheld = receipt.get("link_withheld") is True
         values = [receipt.get(k) for k in ("member", "party", "state", "date", "url")]
-        if not url or privacy.is_suppressed(" ".join(str(v or "") for v in values)):
+        if not (url or withheld) or privacy.is_suppressed(" ".join(str(v or "") for v in values)):
             continue
-        safe.append({**receipt, "url": url})
+        safe.append({**receipt, "url": "" if withheld else url})
     # Three offices, not three releases of one office (phrase_evidence.QUORUM reads both).
     if len({(r.get("member"), r.get("state")) for r in safe}) < 3:
         return ""
@@ -2680,14 +2699,21 @@ def phrase_evidence_body(pdata: dict, evidence: dict | None = None) -> str:
     rows = []
     for receipt in visible:
         party, state = receipt.get("party"), receipt.get("state")
-        archived = _wayback_url(receipt["url"], receipt.get("date"))
+        if receipt["url"]:
+            archived = _wayback_url(receipt["url"], receipt.get("date"))
+            links = (f'<a href="{esc(receipt["url"])}" rel="nofollow noopener">source</a> '
+                     f'&middot; <a href="{esc(archived)}" rel="nofollow noopener">archived</a>')
+        else:
+            links = '<span class="faint">link withheld for privacy</span>'
         rows.append(
             '<div class="receipt"><div class="rhead">'
             f'{cited_member_name(receipt)} ({esc(party)}-{esc(state)}) &middot; {esc(receipt.get("date"))} '
-            f'&middot; <a href="{esc(receipt["url"])}" rel="nofollow noopener">source</a> '
-            f'&middot; <a href="{esc(archived)}" rel="nofollow noopener">archived</a>'
-            '</div></div>'
+            f'&middot; {links}</div></div>'
         )
+    withheld_n = int(record.get("links_withheld") or 0)
+    withheld_line = ("" if not withheld_n else
+                     f' {esc(withheld_n)} of the {esc(total)} {"is" if withheld_n == 1 else "are"} counted '
+                     f'here without a link, because the release names a private person.')
     return (
         '<h2>Peak-day evidence</h2>'
         f'<p class="subhead">On {esc(day)}, this exact phrase is grounded in {esc(total)} distinct '
@@ -2696,7 +2722,7 @@ def phrase_evidence_body(pdata: dict, evidence: dict | None = None) -> str:
            'The Peak figure above is the largest count for either party; this evidence total counts '
            'grounded units across both parties on that same day. ')
         + 'Showing '
-        f'{esc(len(visible))} of {esc(total)} source receipts.{denominator_line}</p>'
+        f'{esc(len(visible))} of {esc(total)} source receipts.{withheld_line}{denominator_line}</p>'
         + "".join(rows)
     )
 
@@ -3067,6 +3093,9 @@ def methodology_body():
                 f'<td class="num">{esc(c.get("I", 0))}</td></tr>'
             )
         parts.append('<div class="scroll"><table>' + f"<thead>{head}</thead><tbody>{''.join(body)}</tbody></table></div>")
+
+    parts.append("<h2>Capitalized phrases</h2>")
+    parts.append(f"<p>{esc(public_strings.CAPITALISED_USES_NOTE)}</p>")
 
     # (c) live prompt text, verbatim
     parts.append("<h2>Prompt text</h2>")

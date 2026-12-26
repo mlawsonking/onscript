@@ -73,6 +73,19 @@ def test_each_minimum_is_needed_for_a_vote():
     assert share(9_999, 200) == 0.0 and share(10_000, 199) == 0.0
 
 
+def test_another_congress_cannot_lend_its_releases_to_the_minimum():
+    """On January 3 the ledger already holds 95,000 releases of the 119th. A total taken over all
+    Congresses would switch the protection off on day one."""
+    e = phrases.PhraseEngine()
+    e.docs_in_stratum.update({(119, "D"): 60_000, (119, "R"): 40_000, (120, "D"): 250, (120, "R"): 250})
+    e.df[(120, "D")]["a shared line"] = 125
+    e.df[(119, "D")]["a shared line"] = 600
+    assert e._df_share("a shared line") == 0.01   # only the 119th votes
+    e._voting = None
+    e.docs_in_stratum[(120, "R")] = 9_750         # the 120th reaches 10,000 of its own
+    assert e._df_share("a shared line") == 0.5
+
+
 @_at_forty
 def test_a_stratum_below_the_minimum_cannot_delete_a_phrase_ledger_wide():
     engine = phrases.PhraseEngine()
@@ -104,7 +117,7 @@ def test_a_stratum_at_the_minimum_still_suppresses():
 
 def test_the_phrase_ledger_method_version_is_registered_at_its_owner():
     versions = instrument_fingerprint.method_versions()
-    assert versions["phrase_ledger"] == phrases.METHOD_VERSION == "phrase-ledger-v4"
+    assert versions["phrase_ledger"] == phrases.METHOD_VERSION == "phrase-ledger-v5"
 
 
 def _config_reads(tree: ast.AST) -> set[str]:

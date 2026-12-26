@@ -10,6 +10,20 @@ Proposed fields (schema_version 3): category `mislabeled-measure`, severity `min
 status `open`, detected_at `2026-12-22`, affected_days: the 62 days listed by
 `scripts/audit_2026_12_22/a_replay.py`.
 
+## Checked again on 2026-12-26 (review findings 3 and 8)
+
+**Finding 8 holds.** Of 95 counts quoted in Daily Lines since 2026-07-28, 63 are higher when recounted today, 1 is
+lower and 31 match. Some of the rise is releases that arrived later. 2026-12-22 D printed 10, recount 15;
+2026-12-17 D printed 12, recount 21. Both counts quoted on 2026-12-23 match.
+
+**Finding 3 holds, and no published correction covers it.** The composite-binding entry covers 2026-07-15 to
+07-23. The same defect is on two earlier days. Add this paragraph, and add both days to that entry's list:
+
+> On 2026-06-30 the Republican line said 12, 6 and 5 of us for three quotes; each is in one office's release. The
+> Democratic line that day said 53 and 3; those quotes are in 1 and 2. On 2026-07-14 the Republican line gave 3
+> for each of three quotes, which 5, 1 and 1 offices carried, and the Democratic line said 10, 3 and 3 for quotes
+> found in 1 office each.
+
 ## Proposed description
 
 From 2026-06-30 to 2026-12-21 the number in each claim ("N of us carried ...") counted

@@ -271,7 +271,9 @@ def _assert_roster() -> None:
 # It discloses nothing: it is a prefix of a value already published in privacy-forms.json.
 # The pattern also matches the `<private-individual-A>` labels the 2026-07-21 history rewrite wrote,
 # so history and live data are read by one rule.
-_LABEL_RE = re.compile(r"<private-individual(?:-[0-9A-Za-z]+)?>")
+# The second form is the label as the phrase tokenizer leaves it, without its brackets. The rest of a
+# masked name can stand beside it, and 68 ledger phrases did on 2026-12-26; none had been published.
+_LABEL_RE = re.compile(r"<private-individual(?:-[0-9A-Za-z]+)?>|\bprivate-individual-[0-9A-Za-z]+")
 
 
 def label_for(form_hash: str) -> str:
@@ -540,6 +542,9 @@ ENTITY_TYPES = {
     "quarantine": "person.unresolved.quarantine",
 }
 ENTITY_HIERARCHY_VERSION = "person-entities-v1"
+_CAPITALISED = r"[^\W\d_a-z](?:[^\W\d_]|['’.-])*"
+_MASKED_NAME_RE = re.compile(
+    rf"(?:\b{_CAPITALISED}\s+){{0,3}}<private-individual(?:-[0-9A-Za-z]+)?>(?:\s+{_CAPITALISED}){{0,3}}")
 
 
 def _normalized_words(value: str) -> tuple[str, ...]:
@@ -623,6 +628,12 @@ def _person_spans(text: str, statement: dict | None,
          "source": "hmac"}
         for start, end, _form_hash in _suppressed_spans(text)
     ]
+    # A label stands where a name was, and masking can leave the rest of the name in clear beside it. The
+    # label and the capitalised words touching it are one masked name.
+    for match in _MASKED_NAME_RE.finditer(text) if "<private-individual" in text else ():
+        rows.append({"start_char": match.start(), "end_char": match.end(), "classification": "private",
+                     "entity_type": ENTITY_TYPES["private"], "entity_version": ENTITY_HIERARCHY_VERSION,
+                     "source": "label"})
     private_intervals = [(row["start_char"], row["end_char"]) for row in rows]
     roster_names = _roster_names(roster_map)
     author = ((statement or {}).get("member") or {}).get("bioguide")

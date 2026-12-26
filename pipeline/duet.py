@@ -37,7 +37,7 @@ from __future__ import annotations
 
 import re
 
-from . import boilerplate, build, config, eligibility, privacy, verify
+from . import boilerplate, build, config, eligibility, phrases, privacy, verify
 
 # The duet bar: BOTH parties must independently clear the SAME synchronization threshold that a
 # single-party phrase must clear to be called synchronized at all. Not a new knob (§13) — the
@@ -384,7 +384,8 @@ def candidate_rows(ledger: dict, day: str, k: int = 50) -> list[dict]:
             continue
         counts = {p: d.get(p, 0) for p in config.ALL_PARTIES}
         both = min(counts["D"], counts["R"])
-        if both < DUET_MIN_MEMBERS:      # ONE bar, applied to BOTH parties
+        # ONE bar, applied to BOTH parties, and to the uses that decide what may be shown.
+        if min(both, *(phrases.shown_count(d, p) for p in config.COMPOSITE_PARTIES)) < DUET_MIN_MEMBERS:
             continue
         if any(not eligibility.eligible_for_surface(
             eligibility.classify_phrase(
