@@ -1,0 +1,1363 @@
+{
+ "schema_version": 1,
+ "kind": "search-s5.1-registration",
+ "revision": 3,
+ "protocol": "docs/41-S5.1-VOTE-NO-PROTOCOL.md",
+ "law_rule": "Public laws enacted 2013-01-03..2026-09-30 that provide or reauthorize money awarded outside the federal government, whose final text passed by recorded vote in at least one chamber with 20 or more Nays in total. Continuing resolutions are in only if full-year or carrying a named disaster or emergency supplemental.",
+ "changes_from_revision_1": "Fable review, 2026-12-24: sentence splitter protects abbreviations; critical list cut to unambiguous words; own No vote is a flag, never a mark; gate uses announcement-shaped releases only; placebo window and floor; Tech Hubs, Recompete and Reconnecting Communities need a No on both funding laws; 10 laws added; unread-side sample; first-year headline.",
+ "changes_from_revision_2": "The one tuning round, on 80 Yes-voter releases only: the title or lead must carry a dollar figure, or the title must announce a grant or funding; more non-announcement title words; linking sentences about stimulus checks, tax cuts, other money or proposed uses do not link.",
+ "laws": [
+  {
+   "public_law": "113-2",
+   "name": "Disaster Relief Appropriations Act, 2013 (Sandy)",
+   "enacted": "2013-01-29",
+   "votes": {
+    "house": [
+     [
+      2013,
+      23
+     ]
+    ],
+    "senate": [
+     113,
+     1,
+     4
+    ]
+   },
+   "aliases": [
+    "disaster relief appropriations act",
+    "sandy recovery improvement act",
+    "sandy (?:supplemental|relief (?:bill|act|package|law)|aid (?:bill|package))"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "113-4",
+   "name": "Violence Against Women Reauthorization Act of 2013",
+   "enacted": "2013-03-07",
+   "votes": {
+    "house": [
+     [
+      2013,
+      55
+     ]
+    ],
+    "senate": [
+     113,
+     1,
+     19
+    ]
+   },
+   "aliases": [
+    "violence against women reauthorization act of 2013"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "113-6",
+   "name": "Consolidated and Further Continuing Appropriations Act, 2013",
+   "enacted": "2013-03-26",
+   "votes": {
+    "house": [
+     [
+      2013,
+      89
+     ]
+    ],
+    "senate": [
+     113,
+     1,
+     44
+    ]
+   },
+   "aliases": [
+    "consolidated and further continuing appropriations act,? (?:of )?2013"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "113-76",
+   "name": "Consolidated Appropriations Act, 2014",
+   "enacted": "2014-01-17",
+   "votes": {
+    "house": [
+     [
+      2014,
+      21
+     ]
+    ],
+    "senate": [
+     113,
+     2,
+     13
+    ]
+   },
+   "aliases": [
+    "consolidated appropriations act,? (?:of |for )?(?:fiscal year |fy ?)?2014",
+    "(?:fy ?|fiscal year )(?:2014|14) (?:omnibus|consolidated appropriations|government funding (?:bill|package|law)|appropriations (?:package|law))",
+    "2014 omnibus"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "113-79",
+   "name": "Agricultural Act of 2014",
+   "enacted": "2014-02-07",
+   "votes": {
+    "house": [
+     [
+      2014,
+      31
+     ]
+    ],
+    "senate": [
+     113,
+     2,
+     21
+    ]
+   },
+   "aliases": [
+    "agricultur(?:al|e) act of 2014",
+    "2014 farm bill"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "113-235",
+   "name": "Consolidated and Further Continuing Appropriations Act, 2015",
+   "enacted": "2014-12-16",
+   "votes": {
+    "house": [
+     [
+      2014,
+      563
+     ]
+    ],
+    "senate": [
+     113,
+     2,
+     354
+    ]
+   },
+   "aliases": [
+    "consolidated appropriations act,? (?:of |for )?(?:fiscal year |fy ?)?2015",
+    "(?:fy ?|fiscal year )(?:2015|15) (?:omnibus|consolidated appropriations|government funding (?:bill|package|law)|appropriations (?:package|law))",
+    "2015 omnibus",
+    "consolidated and further continuing appropriations act,? (?:of )?2015"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "114-94",
+   "name": "FAST Act",
+   "enacted": "2015-12-04",
+   "votes": {
+    "house": [
+     [
+      2015,
+      673
+     ]
+    ],
+    "senate": [
+     114,
+     1,
+     331
+    ]
+   },
+   "aliases": [
+    "\\bfast act\\b",
+    "fixing america.?s surface transportation"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "114-95",
+   "name": "Every Student Succeeds Act",
+   "enacted": "2015-12-10",
+   "votes": {
+    "house": [
+     [
+      2015,
+      665
+     ]
+    ],
+    "senate": [
+     114,
+     1,
+     334
+    ]
+   },
+   "aliases": [
+    "every student succeeds act"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "114-113",
+   "name": "Consolidated Appropriations Act, 2016",
+   "enacted": "2015-12-18",
+   "votes": {
+    "house": [
+     [
+      2015,
+      705
+     ]
+    ],
+    "senate": [
+     114,
+     1,
+     339
+    ]
+   },
+   "aliases": [
+    "consolidated appropriations act,? (?:of |for )?(?:fiscal year |fy ?)?2016",
+    "(?:fy ?|fiscal year )(?:2016|16) (?:omnibus|consolidated appropriations|government funding (?:bill|package|law)|appropriations (?:package|law))",
+    "2016 omnibus"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "114-223",
+   "name": "Continuing Appropriations and Zika Response and Preparedness Act (FY2017)",
+   "enacted": "2016-09-29",
+   "votes": {
+    "house": [
+     [
+      2016,
+      573
+     ]
+    ],
+    "senate": [
+     114,
+     2,
+     151
+    ]
+   },
+   "aliases": [
+    "zika response and preparedness (?:appropriations )?act"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "114-254",
+   "name": "Further Continuing and Security Assistance Appropriations Act, 2017",
+   "enacted": "2016-12-10",
+   "votes": {
+    "house": [
+     [
+      2016,
+      620
+     ]
+    ],
+    "senate": [
+     114,
+     2,
+     161
+    ]
+   },
+   "aliases": [
+    "further continuing and security assistance appropriations act"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "114-255",
+   "name": "21st Century Cures Act",
+   "enacted": "2016-12-13",
+   "votes": {
+    "house": [
+     [
+      2016,
+      592
+     ]
+    ],
+    "senate": [
+     114,
+     2,
+     157
+    ]
+   },
+   "aliases": [
+    "21st century cures"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "114-322",
+   "name": "Water Infrastructure Improvements for the Nation Act",
+   "enacted": "2016-12-16",
+   "votes": {
+    "house": [
+     [
+      2016,
+      622
+     ]
+    ],
+    "senate": [
+     114,
+     2,
+     163
+    ]
+   },
+   "aliases": [
+    "water infrastructure improvements for the nation",
+    "\\bwiin act\\b"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "115-31",
+   "name": "Consolidated Appropriations Act, 2017",
+   "enacted": "2017-05-05",
+   "votes": {
+    "house": [
+     [
+      2017,
+      249
+     ]
+    ],
+    "senate": [
+     115,
+     1,
+     121
+    ]
+   },
+   "aliases": [
+    "consolidated appropriations act,? (?:of |for )?(?:fiscal year |fy ?)?2017",
+    "(?:fy ?|fiscal year )(?:2017|17) (?:omnibus|consolidated appropriations|government funding (?:bill|package|law)|appropriations (?:package|law))",
+    "2017 omnibus"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "115-56",
+   "name": "Supplemental Appropriations for Disaster Relief Requirements Act, 2017 (Harvey)",
+   "enacted": "2017-09-08",
+   "votes": {
+    "house": [
+     [
+      2017,
+      480
+     ]
+    ],
+    "senate": [
+     115,
+     1,
+     192
+    ]
+   },
+   "aliases": [
+    "(?<!additional )supplemental appropriations for disaster relief requirements"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "115-72",
+   "name": "Additional Supplemental Appropriations for Disaster Relief Requirements Act, 2017",
+   "enacted": "2017-10-26",
+   "votes": {
+    "house": [
+     [
+      2017,
+      566
+     ]
+    ],
+    "senate": [
+     115,
+     1,
+     248
+    ]
+   },
+   "aliases": [
+    "additional supplemental appropriations for disaster relief requirements act"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "115-123",
+   "name": "Bipartisan Budget Act of 2018",
+   "enacted": "2018-02-09",
+   "votes": {
+    "house": [
+     [
+      2018,
+      69
+     ]
+    ],
+    "senate": [
+     115,
+     2,
+     31
+    ]
+   },
+   "aliases": [
+    "bipartisan budget act of 2018"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "115-141",
+   "name": "Consolidated Appropriations Act, 2018",
+   "enacted": "2018-03-23",
+   "votes": {
+    "house": [
+     [
+      2018,
+      127
+     ]
+    ],
+    "senate": [
+     115,
+     2,
+     63
+    ]
+   },
+   "aliases": [
+    "consolidated appropriations act,? (?:of |for )?(?:fiscal year |fy ?)?2018",
+    "(?:fy ?|fiscal year )(?:2018|18) (?:omnibus|consolidated appropriations|government funding (?:bill|package|law)|appropriations (?:package|law))",
+    "2018 omnibus"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "115-244",
+   "name": "Energy and Water, Legislative Branch, and Military Construction and VA Appropriations Act, 2019",
+   "enacted": "2018-09-21",
+   "votes": {
+    "house": [
+     [
+      2018,
+      399
+     ]
+    ],
+    "senate": [
+     115,
+     2,
+     207
+    ]
+   },
+   "aliases": [
+    "energy and water,? legislative branch,? and military construction"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "115-245",
+   "name": "Defense and Labor, HHS, and Education Appropriations Act, 2019",
+   "enacted": "2018-09-28",
+   "votes": {
+    "house": [
+     [
+      2018,
+      405
+     ]
+    ],
+    "senate": [
+     115,
+     2,
+     212
+    ]
+   },
+   "aliases": [
+    "department of defense and labor,? health and human services,? and education appropriations act"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "115-254",
+   "name": "FAA Reauthorization Act of 2018",
+   "enacted": "2018-10-05",
+   "votes": {
+    "house": [
+     [
+      2018,
+      407
+     ]
+    ],
+    "senate": [
+     115,
+     2,
+     220
+    ]
+   },
+   "aliases": [
+    "faa reauthorization act of 2018",
+    "2018 faa reauthorization"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "115-334",
+   "name": "Agriculture Improvement Act of 2018",
+   "enacted": "2018-12-20",
+   "votes": {
+    "house": [
+     [
+      2018,
+      434
+     ]
+    ],
+    "senate": [
+     115,
+     2,
+     259
+    ]
+   },
+   "aliases": [
+    "agriculture improvement act",
+    "2018 farm bill"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "116-6",
+   "name": "Consolidated Appropriations Act, 2019",
+   "enacted": "2019-02-15",
+   "votes": {
+    "house": [
+     [
+      2019,
+      87
+     ]
+    ],
+    "senate": [
+     116,
+     1,
+     26
+    ]
+   },
+   "aliases": [
+    "consolidated appropriations act,? (?:of |for )?(?:fiscal year |fy ?)?2019",
+    "(?:fy ?|fiscal year )(?:2019|19) (?:omnibus|consolidated appropriations|government funding (?:bill|package|law)|appropriations (?:package|law))",
+    "2019 omnibus"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "116-20",
+   "name": "Additional Supplemental Appropriations for Disaster Relief Act, 2019",
+   "enacted": "2019-06-06",
+   "votes": {
+    "house": [
+     [
+      2019,
+      232
+     ]
+    ],
+    "senate": [
+     116,
+     1,
+     129
+    ]
+   },
+   "aliases": [
+    "additional supplemental appropriations for disaster relief act",
+    "2019 disaster (?:relief|supplemental)"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "116-93",
+   "name": "Consolidated Appropriations Act, 2020",
+   "enacted": "2019-12-20",
+   "votes": {
+    "house": [
+     [
+      2019,
+      690
+     ]
+    ],
+    "senate": [
+     116,
+     1,
+     428
+    ]
+   },
+   "aliases": [
+    "(?<!further )consolidated appropriations act,? (?:of )?2020"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "116-94",
+   "name": "Further Consolidated Appropriations Act, 2020",
+   "enacted": "2019-12-20",
+   "votes": {
+    "house": [
+     [
+      2019,
+      689
+     ]
+    ],
+    "senate": [
+     116,
+     1,
+     415
+    ]
+   },
+   "aliases": [
+    "further consolidated appropriations act,? (?:of )?2020"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "116-127",
+   "name": "Families First Coronavirus Response Act",
+   "enacted": "2020-03-18",
+   "votes": {
+    "house": [
+     [
+      2020,
+      102
+     ]
+    ],
+    "senate": [
+     116,
+     2,
+     76
+    ]
+   },
+   "aliases": [
+    "families first (?:coronavirus|act|legislation)"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "116-152",
+   "name": "Great American Outdoors Act",
+   "enacted": "2020-08-04",
+   "votes": {
+    "house": [
+     [
+      2020,
+      155
+     ]
+    ],
+    "senate": [
+     116,
+     2,
+     121
+    ]
+   },
+   "aliases": [
+    "great american outdoors act"
+   ],
+   "programs": [
+    [
+     "Legacy Restoration Fund",
+     "legacy restoration fund"
+    ]
+   ]
+  },
+  {
+   "public_law": "116-260",
+   "name": "Consolidated Appropriations Act, 2021",
+   "enacted": "2020-12-27",
+   "votes": {
+    "house": [
+     [
+      2020,
+      250
+     ],
+     [
+      2020,
+      251
+     ]
+    ],
+    "senate": [
+     116,
+     2,
+     289
+    ]
+   },
+   "aliases": [
+    "consolidated appropriations act,? (?:of |for )?(?:fiscal year |fy ?)?2021",
+    "(?:fy ?|fiscal year )(?:2021|21) (?:omnibus|consolidated appropriations|government funding (?:bill|package|law)|appropriations (?:package|law))",
+    "2021 omnibus",
+    "coronavirus response and relief supplemental appropriations act",
+    "\\bcrrsaa?\\b"
+   ],
+   "programs": [
+    [
+     "Shuttered Venue Operators Grant",
+     "shuttered venues? operators?"
+    ],
+    [
+     "Emergency Rental Assistance",
+     "emergency rental assistance program"
+    ]
+   ]
+  },
+  {
+   "public_law": "117-2",
+   "name": "American Rescue Plan Act",
+   "enacted": "2021-03-11",
+   "votes": {
+    "house": [
+     [
+      2021,
+      72
+     ]
+    ],
+    "senate": [
+     117,
+     1,
+     110
+    ]
+   },
+   "aliases": [
+    "american rescue plan",
+    "\\barpa (?:funds?|funding|money|dollars|grants?)\\b",
+    "\\barp act\\b"
+   ],
+   "programs": [
+    [
+     "State/Local Fiscal Recovery Funds",
+     "(?:state|local)[\\w\\s,/&-]{0,25}fiscal recovery funds?"
+    ],
+    [
+     "Capital Projects Fund",
+     "coronavirus capital projects fund"
+    ],
+    [
+     "Restaurant Revitalization Fund",
+     "restaurant revitalization"
+    ],
+    [
+     "Homeowner Assistance Fund",
+     "homeowner assistance fund"
+    ],
+    [
+     "Shuttered Venue Operators Grant",
+     "shuttered venues? operators?"
+    ],
+    [
+     "Emergency Rental Assistance",
+     "emergency rental assistance program"
+    ]
+   ]
+  },
+  {
+   "public_law": "117-43",
+   "name": "Extending Government Funding and Delivering Emergency Assistance Act",
+   "enacted": "2021-09-30",
+   "votes": {
+    "house": [
+     [
+      2021,
+      311
+     ]
+    ],
+    "senate": [
+     117,
+     1,
+     397
+    ]
+   },
+   "aliases": [
+    "extending government funding and delivering emergency assistance act",
+    "disaster relief supplemental appropriations act,? 2022"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "117-58",
+   "name": "Infrastructure Investment and Jobs Act",
+   "enacted": "2021-11-15",
+   "votes": {
+    "house": [
+     [
+      2021,
+      369
+     ]
+    ],
+    "senate": [
+     117,
+     1,
+     314
+    ]
+   },
+   "aliases": [
+    "infrastructure investment (?:and|&) jobs act",
+    "\\biija\\b",
+    "bipartisan infrastructure (?:law|bill|act|package|deal|framework|investment)",
+    "infrastructure (?:law|bill|act|package) (?:passed|signed|enacted) (?:in|last)"
+   ],
+   "programs": [
+    [
+     "BEAD",
+     "broadband,? equity,? access,?(?: and|,? &)? deployment|\\bbead (?:program|funding|funds|grant|money|allocation)"
+    ],
+    [
+     "Safe Streets and Roads for All",
+     "safe streets (?:and|&) roads for all|\\bss4a\\b"
+    ],
+    [
+     "Clean School Bus Program",
+     "clean school bus"
+    ],
+    [
+     "Bridge Investment Program",
+     "bridge investment program"
+    ],
+    [
+     "NEVI",
+     "national electric vehicle (?:infrastructure|formula)|\\bnevi\\b"
+    ],
+    [
+     "Charging and Fueling Infrastructure",
+     "charging and fueling infrastructure"
+    ],
+    [
+     "Reconnecting Communities",
+     "reconnecting communities"
+    ],
+    [
+     "Rural Surface Transportation Grant",
+     "rural surface transportation grant"
+    ],
+    [
+     "Mega / National Infrastructure Project Assistance",
+     "national infrastructure project assistance"
+    ],
+    [
+     "Airport Terminal Program",
+     "airport terminals? program"
+    ],
+    [
+     "Railroad Crossing Elimination",
+     "railroad crossing elimination"
+    ],
+    [
+     "SMART grants",
+     "strengthening mobility and revolutionizing"
+    ],
+    [
+     "PROTECT",
+     "promoting resilient operations"
+    ],
+    [
+     "State and Local Cybersecurity Grant",
+     "state and local cybersecurity grant"
+    ],
+    [
+     "Clean hydrogen hubs",
+     "regional clean hydrogen hubs?"
+    ]
+   ]
+  },
+  {
+   "public_law": "117-103",
+   "name": "Consolidated Appropriations Act, 2022",
+   "enacted": "2022-03-15",
+   "votes": {
+    "house": [
+     [
+      2022,
+      65
+     ],
+     [
+      2022,
+      66
+     ]
+    ],
+    "senate": [
+     117,
+     2,
+     78
+    ]
+   },
+   "aliases": [
+    "consolidated appropriations act,? (?:of |for )?(?:fiscal year |fy ?)?2022",
+    "(?:fy ?|fiscal year )(?:2022|22) (?:omnibus|consolidated appropriations|government funding (?:bill|package|law)|appropriations (?:package|law))",
+    "2022 omnibus"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "117-159",
+   "name": "Bipartisan Safer Communities Act",
+   "enacted": "2022-06-25",
+   "votes": {
+    "house": [
+     [
+      2022,
+      299
+     ]
+    ],
+    "senate": [
+     117,
+     2,
+     242
+    ]
+   },
+   "aliases": [
+    "bipartisan safer communities act",
+    "safer communities act"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "117-167",
+   "name": "CHIPS and Science Act",
+   "enacted": "2022-08-09",
+   "votes": {
+    "house": [
+     [
+      2022,
+      404
+     ]
+    ],
+    "senate": [
+     117,
+     2,
+     271
+    ]
+   },
+   "aliases": [
+    "chips (?:and|&|\\+) science",
+    "\\bchips act\\b",
+    "chips for america (?:act|fund)"
+   ],
+   "programs": [
+    [
+     "Tech Hubs",
+     "regional technology and innovation hubs?|\\btech hubs? (?:program|designation|funding|grant)"
+    ],
+    [
+     "Recompete Pilot Program",
+     "recompete pilot"
+    ]
+   ]
+  },
+  {
+   "public_law": "117-169",
+   "name": "Inflation Reduction Act",
+   "enacted": "2022-08-16",
+   "votes": {
+    "house": [
+     [
+      2022,
+      420
+     ]
+    ],
+    "senate": [
+     117,
+     2,
+     325
+    ]
+   },
+   "aliases": [
+    "inflation reduction act"
+   ],
+   "programs": [
+    [
+     "Greenhouse Gas Reduction Fund",
+     "greenhouse gas reduction fund"
+    ],
+    [
+     "Climate Pollution Reduction Grants",
+     "climate pollution reduction grants?"
+    ],
+    [
+     "Environmental and Climate Justice Block Grants",
+     "environmental and climate justice block grants?"
+    ],
+    [
+     "Neighborhood Access and Equity",
+     "neighborhood access and equity"
+    ],
+    [
+     "Reconnecting Communities",
+     "reconnecting communities"
+    ],
+    [
+     "Clean Heavy-Duty Vehicles",
+     "clean heavy-duty vehicles? (?:grant|program)"
+    ]
+   ]
+  },
+  {
+   "public_law": "117-180",
+   "name": "Continuing Appropriations and Ukraine Supplemental Appropriations Act, 2023",
+   "enacted": "2022-09-30",
+   "votes": {
+    "house": [
+     [
+      2022,
+      476
+     ]
+    ],
+    "senate": [
+     117,
+     2,
+     351
+    ]
+   },
+   "aliases": [
+    "continuing appropriations and ukraine supplemental",
+    "hermit.?s peak/?(?: ?/? ?| and )calf canyon fire assistance act"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "117-328",
+   "name": "Consolidated Appropriations Act, 2023",
+   "enacted": "2022-12-29",
+   "votes": {
+    "house": [
+     [
+      2022,
+      549
+     ]
+    ],
+    "senate": [
+     117,
+     2,
+     421
+    ]
+   },
+   "aliases": [
+    "consolidated appropriations act,? (?:of |for )?(?:fiscal year |fy ?)?2023",
+    "(?:fy ?|fiscal year )(?:2023|23) (?:omnibus|consolidated appropriations|government funding (?:bill|package|law)|appropriations (?:package|law))",
+    "2023 omnibus"
+   ],
+   "programs": [
+    [
+     "Tech Hubs",
+     "regional technology and innovation hubs?|\\btech hubs? (?:program|designation|funding|grant)"
+    ],
+    [
+     "Recompete Pilot Program",
+     "recompete pilot"
+    ]
+   ]
+  },
+  {
+   "public_law": "118-15",
+   "name": "Continuing Appropriations Act, 2024 and Other Extensions Act",
+   "enacted": "2023-09-30",
+   "votes": {
+    "house": [
+     [
+      2023,
+      513
+     ]
+    ],
+    "senate": [
+     118,
+     1,
+     247
+    ]
+   },
+   "aliases": [
+    "continuing appropriations act,? 2024"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "118-42",
+   "name": "Consolidated Appropriations Act, 2024",
+   "enacted": "2024-03-09",
+   "votes": {
+    "house": [
+     [
+      2024,
+      64
+     ]
+    ],
+    "senate": [
+     118,
+     2,
+     84
+    ]
+   },
+   "aliases": [
+    "(?<!further )consolidated appropriations act,? (?:of )?2024"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "118-47",
+   "name": "Further Consolidated Appropriations Act, 2024",
+   "enacted": "2024-03-23",
+   "votes": {
+    "house": [
+     [
+      2024,
+      102
+     ]
+    ],
+    "senate": [
+     118,
+     2,
+     114
+    ]
+   },
+   "aliases": [
+    "further consolidated appropriations act,? (?:of )?2024"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "118-63",
+   "name": "FAA Reauthorization Act of 2024",
+   "enacted": "2024-05-16",
+   "votes": {
+    "house": [
+     [
+      2024,
+      200
+     ]
+    ],
+    "senate": [
+     118,
+     2,
+     162
+    ]
+   },
+   "aliases": [
+    "faa reauthorization act(?! of (?!2024))",
+    "2024 faa reauthorization"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "118-158",
+   "name": "American Relief Act, 2025",
+   "enacted": "2024-12-21",
+   "votes": {
+    "house": [
+     [
+      2024,
+      517
+     ]
+    ],
+    "senate": [
+     118,
+     2,
+     339
+    ]
+   },
+   "aliases": [
+    "american relief act",
+    "disaster relief supplemental appropriations act,? 2025"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "119-4",
+   "name": "Full-Year Continuing Appropriations and Extensions Act, 2025",
+   "enacted": "2025-03-15",
+   "votes": {
+    "house": [
+     [
+      2025,
+      70
+     ]
+    ],
+    "senate": [
+     119,
+     1,
+     133
+    ]
+   },
+   "aliases": [
+    "full.year continuing (?:appropriations|resolution)"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "119-21",
+   "name": "One Big Beautiful Bill Act",
+   "enacted": "2025-07-04",
+   "votes": {
+    "house": [
+     [
+      2025,
+      190
+     ]
+    ],
+    "senate": [
+     119,
+     1,
+     372
+    ]
+   },
+   "aliases": [
+    "one big,? beautiful bill",
+    "big,? beautiful (?:bill|law|act)",
+    "\\bobbba?\\b",
+    "working families tax cuts?",
+    "\\bh\\.? ?r\\.? ?1\\b(?!\\d)"
+   ],
+   "programs": [
+    [
+     "Rural Health Transformation",
+     "rural health transformation"
+    ],
+    [
+     "FIFA World Cup grants",
+     "fifa world cup grant program"
+    ],
+    [
+     "State Border Security Reinforcement Fund",
+     "state border security reinforcement"
+    ]
+   ]
+  },
+  {
+   "public_law": "119-37",
+   "name": "Continuing Appropriations, Agriculture, Legislative Branch, Military Construction and VA Act, 2026",
+   "enacted": "2025-11-12",
+   "votes": {
+    "house": [
+     [
+      2025,
+      285
+     ]
+    ],
+    "senate": [
+     119,
+     1,
+     618
+    ]
+   },
+   "aliases": [
+    "continuing appropriations,? agriculture,? legislative branch",
+    "continuing appropriations and extensions act,? 2026"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "119-74",
+   "name": "Commerce, Justice, Science; Energy and Water; Interior and Environment Appropriations Act, 2026",
+   "enacted": "2026-01-23",
+   "votes": {
+    "house": [
+     [
+      2026,
+      7
+     ]
+    ],
+    "senate": [
+     119,
+     2,
+     11
+    ]
+   },
+   "aliases": [
+    "commerce,? justice,? science;? (?:and )?energy and water development"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "119-75",
+   "name": "Consolidated Appropriations Act, 2026",
+   "enacted": "2026-02-03",
+   "votes": {
+    "house": [
+     [
+      2026,
+      53
+     ]
+    ],
+    "senate": [
+     119,
+     2,
+     20
+    ]
+   },
+   "aliases": [
+    "consolidated appropriations act,? (?:of |for )?(?:fiscal year |fy ?)?2026",
+    "(?:fy ?|fiscal year )(?:2026|26) (?:omnibus|consolidated appropriations|government funding (?:bill|package|law)|appropriations (?:package|law))",
+    "2026 omnibus"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "119-98",
+   "name": "Secure America Act",
+   "enacted": "2026-06-10",
+   "votes": {
+    "house": [
+     [
+      2026,
+      214
+     ]
+    ],
+    "senate": [
+     119,
+     2,
+     163
+    ]
+   },
+   "aliases": [
+    "secure america act"
+   ],
+   "programs": []
+  },
+  {
+   "public_law": "119-101",
+   "name": "21st Century ROAD to Housing Act",
+   "enacted": "2026-07-11",
+   "votes": {
+    "house": [
+     [
+      2026,
+      224
+     ]
+    ],
+    "senate": [
+     119,
+     2,
+     182
+    ]
+   },
+   "aliases": [
+    "road to housing act"
+   ],
+   "programs": []
+  }
+ ],
+ "rules": {
+  "money": "\\$ ?\\d[\\d,.]*|\\b(?:million|billion)\\b|\\bgrants?\\b|\\bfunding\\b|\\bfunds?\\b|\\bawards?\\b|\\bawarded\\b|\\binvestments?\\b",
+  "announce_verb": "\\bannounc\\w+|\\baward(?:s|ed|ing)?\\b|\\bsecur(?:es|ed|ing)\\b|\\breceiv(?:e|es|ed|ing)\\b|\\bdeliver(?:s|ed|ing)\\b|\\bapplaud\\w*|\\bcelebrat\\w+|\\bwelcom\\w+|\\bhighlight\\w*|\\bunveil\\w*|\\ballocat\\w+|\\bcoming to\\b|\\bbring(?:s|ing)\\b|\\bheaded to\\b|\\bheading to\\b",
+  "source_cue": "\\bthrough\\b|\\bunder\\b|\\bfrom\\b|\\bvia\\b|\\bby\\b|\\bpart of\\b|\\bthanks to\\b|\\bbecause of\\b|\\bmade (?:possible|available)\\b|\\bprovided\\b|\\bfunded\\b|\\bauthorized\\b|\\bcreated\\b|\\bestablished\\b|\\bincluded in\\b|\\bappropriated\\b|\\bincludes?\\b",
+  "title_exclude": "\\bletter\\b|\\burg(?:e|es|ing)\\b|\\bcall(?:s|ing)? (?:on|for)\\b|\\bdemand\\w*|\\bintroduc\\w+|\\breintroduc\\w+|\\bvot(?:e|es|ed|ing)\\b|\\bpress(?:es|ed)? (?:for|on)\\b|\\bhearing\\b|\\bslams?\\b|\\bblasts?\\b|\\bcondemn\\w*|\\boppos\\w+|\\brepeal\\w*|\\bquestions?\\b|\\binvestigat\\w+|\\bnewsletter\\b|\\bweekly\\b|\\bop-?ed\\b|\\bpasses\\b|\\bpassage\\b|\\brequesting\\b|\\bpush(?:es|ing)?\\b|\\bappropriations (?:bill|package)\\b|\\bndaa\\b|\\bencourag\\w+|\\bremind\\w*|\\bcolumn\\b",
+  "specific_money": "\\$ ?\\d|\\b\\d[\\d,.]* (?:million|billion)\\b",
+  "title_award": "\\bgrants?\\b|\\bfunding\\b|\\bfunds\\b|\\bawards?\\b|\\bawarded\\b",
+  "not_award": "economic impact payments?|stimulus (?:checks?|payments?)|child tax credit|tax (?:refunds?|credits?|relief|day)|no tax on|taxes on tips|trump accounts?|\\bin addition to\\b|\\bpreviously\\b|\\bwould (?:repurpose|provide|fund)\\b",
+  "critical": "\\breckless\\w*|\\bwasteful\\b|\\bso-called\\b|\\bspending spree\\b|\\brepeal\\w*|\\brescind\\w*|\\bclaw(?:s|ed|ing)? ?back\\b|\\binflationary\\b|\\bradical\\b|\\bsocialist\\b|\\bunspent\\b|\\bslush\\b|\\bboondoggle\\b|\\bcuts? to\\b|\\bcut(?:s|ting)? (?:medicaid|snap|funding|health)|\\bcruel\\b|\\bdisastrous\\b|\\bgut(?:s|ted|ting)\\b|\\bwithh(?:eld|old\\w*)\\b|\\bterminat\\w+|\\bcancel\\w*|\\btax (?:hike|increase)s?\\b",
+  "critical_scope": "the linking sentence itself",
+  "disclosed_no": "\\b(?:voted (?:against|no)|vote against|opposed|did not (?:support|vote for)|didn.t (?:support|vote for))\\b",
+  "self_credit": "\\bi (?:fought|secured|worked)\\b|\\b(?:fought|worked hard|pushed) (?:for|to)\\b|\\b(?:secured|secures) (?:by|for)\\b",
+  "own_request": "community project funding|community projects? (?:request|fund)|congressionally.directed spending|\\bearmark\\w*|\\b(?:i|he|she|they|we|congress(?:man|woman)|rep(?:resentative)?\\.?|senator|sen\\.?)(?: \\w+){0,2} (?:requested|submitted (?:a |the )?request)|member.directed|at (?:my|his|her|their) request|i (?:personally )?(?:requested|fought to include)",
+  "availability": "notice of funding opportunit\\w+|\\bnofo\\b|applications? (?:are|is|will be) (?:now )?(?:open|due|accepted|available)|(?:accepting|submit) applications|deadline to apply|eligible (?:entities|applicants|organizations) (?:can|may) apply|how to apply|now open for applications|encourag\\w+ [^.]{0,60} to apply",
+  "other_source": "annual appropriations|regular appropriations|cares act|coronavirus aid,? relief|airport improvement program|older americans act"
+ },
+ "parameters": {
+  "corpus_end": "2026-12-24",
+  "primary_date_source": "scraper",
+  "primary_enacted_from": "2021-01-03",
+  "lead_sentences_chars": 600,
+  "placebo_days": 365,
+  "placebo_max_ratio": 0.2,
+  "placebo_enacted": [
+   "2022-01-03",
+   "2025-12-24"
+  ],
+  "placebo_min_pairs": 20,
+  "critical_max_share_dev": 0.05,
+  "full_year_enacted_to": "2025-12-24",
+  "read_uncounted_per_party": 25,
+  "gate_min_members_per_party": 30,
+  "read_sample_per_party": 50,
+  "read_seed": "s5.1-read",
+  "dev_seed": "s5.1-dev",
+  "dev_n": 80,
+  "max_error_publish": 0.1,
+  "max_error_rebuild": 0.3,
+  "within_law_min_no_voters": 20
+ }
+}
