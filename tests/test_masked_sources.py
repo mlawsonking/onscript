@@ -1,6 +1,9 @@
 """A release that names a suppressed person is counted but never linked (audit D check 4, 2026-12-25)."""
 from __future__ import annotations
 
+import tempfile
+from pathlib import Path
+
 from pipeline import duet, phrase_evidence, privacy, run_assemble
 
 DAY = "2026-02-09"
@@ -41,3 +44,51 @@ def test_a_duet_never_quotes_from_a_masked_release():
     rows = [_s(1, extra=f"She spoke of {LABEL}."), _s(2)]
     cites = duet.side_citations(GRAM, rows, {})
     assert [c["url"] for c in cites] == [rows[1]["url"]]
+
+
+def test_a_bill_title_that_names_a_masked_person_never_enters_the_public_table():
+    """The 2026-12-23 table carried one: an official title is a public record, and the file is ours."""
+    import zipfile
+
+    import _suite
+    from pipeline import nomenclature_build as build
+
+    name = max(_suite.SUITE_FORMS, key=len).title()
+    titles = [f"Safe Harbors Number {word} Act" for word in
+              (f"{a}{b}" for a in "abcdefghijk" for b in "lmnopqrstuv")] + [f"{name} Justice Act"]
+    xml = "<billStatus><bill><type>HR</type><number>{n}</number><titles><item><titleTypeCode>{c}</titleTypeCode>" \
+          "<title>{t}</title></item></titles></bill></billStatus>"
+
+    def fetch(congress, bill_type, dest=None):
+        path = Path(tmp) / f"{bill_type}.zip"
+        with zipfile.ZipFile(path, "w") as z:
+            for n, title in enumerate(titles if bill_type == "hr" else []):
+                z.writestr(f"{n}.xml", xml.format(n=n, c=min(build.TITLE_TYPE_ALLOW), t=title))
+        return path
+
+    saved, build.fetch_billstatus = build.fetch_billstatus, fetch
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            table = build.build_bill_titles(119, progress=False)
+    finally:
+        build.fetch_billstatus = saved
+    assert len(table["names"]) == 121 and table["title_items"]["withheld_for_privacy"] == 1
+    assert not any(privacy.contains_admitted_form(k) for k in table["names"])
+
+
+def test_the_name_index_builder_refuses_to_start_without_the_privacy_gate():
+    from pipeline import nomenclature_build as build
+
+    def closed(_text):
+        raise privacy.PrivacyGateError("no salt")
+
+    saved, privacy.contains_admitted_form = privacy.contains_admitted_form, closed
+    fetched = []
+    saved_build, build.build_bill_titles = build.build_bill_titles, lambda c: fetched.append(c)
+    try:
+        build.main(["--congresses", "119", "--skip-committees", "--skip-verdicts"])
+        raise AssertionError("the builder ran without the privacy gate")
+    except privacy.PrivacyGateError:
+        assert not fetched
+    finally:
+        privacy.contains_admitted_form, build.build_bill_titles = saved, saved_build
