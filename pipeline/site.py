@@ -2650,10 +2650,11 @@ def phrase_evidence_body(pdata: dict, evidence: dict | None = None) -> str:
         if not isinstance(receipt, dict):
             continue
         url = _safe_http_url(receipt.get("url"))
+        withheld = receipt.get("link_withheld") is True
         values = [receipt.get(k) for k in ("member", "party", "state", "date", "url")]
-        if not url or privacy.is_suppressed(" ".join(str(v or "") for v in values)):
+        if not (url or withheld) or privacy.is_suppressed(" ".join(str(v or "") for v in values)):
             continue
-        safe.append({**receipt, "url": url})
+        safe.append({**receipt, "url": "" if withheld else url})
     # Three offices, not three releases of one office (phrase_evidence.QUORUM reads both).
     if len({(r.get("member"), r.get("state")) for r in safe}) < 3:
         return ""
@@ -2685,14 +2686,21 @@ def phrase_evidence_body(pdata: dict, evidence: dict | None = None) -> str:
     rows = []
     for receipt in visible:
         party, state = receipt.get("party"), receipt.get("state")
-        archived = _wayback_url(receipt["url"], receipt.get("date"))
+        if receipt["url"]:
+            archived = _wayback_url(receipt["url"], receipt.get("date"))
+            links = (f'<a href="{esc(receipt["url"])}" rel="nofollow noopener">source</a> '
+                     f'&middot; <a href="{esc(archived)}" rel="nofollow noopener">archived</a>')
+        else:
+            links = '<span class="faint">link withheld for privacy</span>'
         rows.append(
             '<div class="receipt"><div class="rhead">'
             f'{cited_member_name(receipt)} ({esc(party)}-{esc(state)}) &middot; {esc(receipt.get("date"))} '
-            f'&middot; <a href="{esc(receipt["url"])}" rel="nofollow noopener">source</a> '
-            f'&middot; <a href="{esc(archived)}" rel="nofollow noopener">archived</a>'
-            '</div></div>'
+            f'&middot; {links}</div></div>'
         )
+    withheld_n = int(record.get("links_withheld") or 0)
+    withheld_line = ("" if not withheld_n else
+                     f' {esc(withheld_n)} of the {esc(total)} {"is" if withheld_n == 1 else "are"} counted '
+                     f'here without a link, because the release names a private person.')
     return (
         '<h2>Peak-day evidence</h2>'
         f'<p class="subhead">On {esc(day)}, this exact phrase is grounded in {esc(total)} distinct '
@@ -2701,7 +2709,7 @@ def phrase_evidence_body(pdata: dict, evidence: dict | None = None) -> str:
            'The Peak figure above is the largest count for either party; this evidence total counts '
            'grounded units across both parties on that same day. ')
         + 'Showing '
-        f'{esc(len(visible))} of {esc(total)} source receipts.{denominator_line}</p>'
+        f'{esc(len(visible))} of {esc(total)} source receipts.{withheld_line}{denominator_line}</p>'
         + "".join(rows)
     )
 
