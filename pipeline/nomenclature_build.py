@@ -25,7 +25,7 @@ import zipfile
 from datetime import date
 from pathlib import Path
 
-from . import boilerplate, config, nomenclature, phrases, util
+from . import boilerplate, config, nomenclature, phrases, privacy, util
 from .deep import lanes
 
 # govinfo bulkdata. Congress 107 is NOT in this collection (404) and 108-112 is a deferred follow-up
@@ -284,6 +284,12 @@ def build_bill_titles(congress: int, *, progress: bool = True) -> dict:
         names.update({k: v for k, v in got.items() if k not in names})
         if progress:
             print(f"[nomenclature] {congress}/{t}: {len(got)} names ({path.stat().st_size/1e6:.1f} MB)", flush=True)
+    # Article XIII. The table is a public file, and an official title can name a person we mask (one did in
+    # the 2026-12-23 refresh). The title leaves the index and only the count of them is kept.
+    masked = [k for k in names if privacy.contains_admitted_form(k)]
+    for key in masked:
+        del names[key]
+    stats["withheld_for_privacy"] = len(masked)
     # An empty or near-empty index is the silent failure this whole item exists to prevent (a tagger
     # that tags nothing looks exactly like a clean corpus). Refuse to write one.
     if len(names) < 100:
@@ -295,7 +301,7 @@ def build_bill_titles(congress: int, *, progress: bool = True) -> dict:
     return _table(
         kind="nomenclature-bill-titles",
         source=f"govinfo BILLSTATUS bulkdata, congress {congress}, types {'/'.join(BILL_TYPES)} (keyless; "
-               f"mirrored + sha256-manifested to {lanes.lane_raw('bills')})",
+               f"mirrored + sha256-manifested in the build's own mirror folder)",
         rationale="Official statute names, so a bill title is never counted as a message. SHORT titles only: "
                   "Official/Display titles are prose and would put ordinary policy English in the index. Names "
                   "are year-stripped at index time so 'Act of 2025' and 'Act, 2026' are one name. Every row "
@@ -361,7 +367,7 @@ def build_committee_names(yaml_paths) -> dict:
     return _table(
         kind="nomenclature-committee-names",
         source="unitedstates/congress-legislators committees-current.yaml + committees-historical.yaml "
-               f"(raw.githubusercontent.com; mirrored to {lanes.lane_raw('committees')}); parsed offline "
+               f"(raw.githubusercontent.com; mirrored in the build's own mirror folder); parsed offline "
                "with PyYAML 6.0.3 and committed as JSON — the daily pipeline never parses YAML.",
         rationale="Institution names, so a committee's name is never counted as a message. This lane is "
                   "load-bearing, not a nicety: the bill lane ALONE scores the live #1 phrase 'national "
@@ -602,6 +608,8 @@ def main(argv=None) -> int:
     ap.add_argument("--corpus", default=None, help="normalized statements (default data/state/statements.jsonl.gz)")
     args = ap.parse_args(argv)
 
+    if not args.skip_bills:
+        privacy.contains_admitted_form("the gate")   # no salt, no table: refuse before hours of fetching
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     if not args.skip_bills:
         for c in [int(x) for x in args.congresses.split(",") if x.strip()]:
