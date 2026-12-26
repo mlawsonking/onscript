@@ -344,6 +344,8 @@ def side_citations(phrase: str, party_statements: list[dict], rmap: dict,
         # Belt: the displayed quote must survive the SAME verifier the Daily Line answers to.
         if not verify.is_verbatim(q, s.get("text") or ""):
             continue
+        if privacy.source_is_masked(s):
+            continue
         seen.add(unit)
         m = s.get("member") or {}
         cites.append({"member": (rmap.get(m.get("bioguide"), {}) or {}).get("name") or m.get("bioguide"),

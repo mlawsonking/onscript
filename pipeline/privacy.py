@@ -295,6 +295,15 @@ def is_suppressed(text) -> bool:
     return contains_admitted_form(text)
 
 
+def source_is_masked(statement: dict) -> bool:
+    """Does this release name a suppressed person anywhere we hold it, by name or by label?
+
+    Such a release still counts, but no public surface links to it: the page behind the address prints
+    the name. Audit D check 4 (2026-12-25) found eight such links on six phrase pages. Call it only on
+    the few releases about to be cited, never over the corpus."""
+    return any(is_suppressed(statement.get(k) or "") for k in ("url", "title", "text"))
+
+
 def contains_admitted_form(text) -> bool:
     """Is an admitted NAME form actually written here?
 
