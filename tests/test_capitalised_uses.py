@@ -70,7 +70,8 @@ def test_the_line_never_says_nothing_else_was_shared():
                   "Across 63 statements today, no message rose to the level of a shared message among us.",
                   "Beyond that, we decline to introduce any topic."):
         assert distill.drop_absence_sentences(f"{kept} {claim}") == kept
-    assert distill.drop_absence_sentences('9 of us carried "no taxpayer left behind".') == '9 of us carried "no taxpayer left behind".'
+    for quoted in ('9 of us carried "no one is above the law".', '9 of us carried “no other country”.'):
+        assert distill.drop_absence_sentences(quoted) == quoted
     stats = distill.build_stats("R", DAY, 26, [], None, phrases_listed=8)
     assert "No phrase was shared" not in distill._compose_dry(stats)
     assert "No phrase was shared" in distill._compose_dry(distill.build_stats("R", DAY, 26, [], None, phrases_listed=0))

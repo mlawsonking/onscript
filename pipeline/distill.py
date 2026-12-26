@@ -85,7 +85,7 @@ def _quote(fragment_text: str, label: str = "") -> str:
 
 
 # A sentence that says nothing else was shared. STATS holds the selected claims and one phrase, never the
-# rest of the party's table, so the model cannot know it, and on 77 of the 111 model-written lines through
+# rest of the party's table, so the model cannot know it, and on 82 of the 111 model-written lines through
 # 2026-12-24 it said so anyway, usually above a full table. Code owns the absence finding (_compose_dry).
 _ABSENCE = re.compile(
     r"\b(?:no (?:other|single|further|additional|dominant|shared|one)\b|no (?:phrase|message)s?\b|nothing else\b"
@@ -93,8 +93,10 @@ _ABSENCE = re.compile(
 
 
 def drop_absence_sentences(text: str) -> str:
-    """The composite without the sentences that claim nothing else was shared."""
-    return " ".join(s for s in contracts.sentence_parts(text) if not _ABSENCE.search(s)).strip()
+    """The composite without the sentences that claim nothing else was shared. Quoted words are a member's,
+    so "no one is above the law" inside a claim is not such a sentence."""
+    return " ".join(s for s in contracts.sentence_parts(text)
+                    if not _ABSENCE.search(re.sub(r"[\"“][^\"”]*[\"”]", " ", s))).strip()
 
 
 def build_stats(party: str, day: str, party_statement_count: int, talking_points: list[dict],

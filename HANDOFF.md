@@ -1,12 +1,15 @@
-# HANDOFF (2026-12-25)
+# HANDOFF (2026-12-26)
 
 Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md` to `HANDOFF-E`.
 
 ## State
 
-- Main is 6eaa4a0a (PR 15 merged 2026-12-25T05:23Z). All tests pass on it, the real-salt privacy ones included.
-- Open drafts, both on main, Michael merges: PR 16 (stop linking to releases that name a masked person) and
-  PR 17 (January phrase rule, phrase ledger v4, and the member list; needs a decision by January 3). PR 13 is his too.
+- Main is 50cc0ab9 (PRs 16 and 17 merged 2026-12-26). Open drafts, Michael merges: **PR 18** (masked releases
+  count again; bill and committee names rebuilt with the privacy list) and then the capitalised-phrases PR
+  (`claude/capitalised-phrases`, contains PR 18; phrase ledger v5). PR 13 is his too.
+- Next, in order: merge PR 18; rerun `restore-drill.yml` on main and read step 5; decide the capitalised-phrases
+  PR (`docs/audit-2026-12-22/CAPITALISED-PHRASES.md`); then rebuild the shards once.
+- Not fixed, needs a rule from Michael: one shared letter counted as several sources (draft J, item 5).
 
 - First live Incident ledger run (51651892133, after the 19:20Z watchdog): verdict ok, no incident opened.
 - Restore drill 51735612542 on main 6eaa4a0a (2026-12-25, approved by Michael): **failed at step 5, the
@@ -18,7 +21,7 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
     01:29Z. The manual refresh was built without the salt, so nothing checked it.
   - The table is not in the release archives (`state.tar.gz` takes only `roster.json` from `data/reference`), and
     the real-salt test of `site/public` passes. The daily run masks its own copy and keeps going.
-  - Not fixed. Until it is, this drill fails, and so does the privacy check in `name-index.yml`. Fix: have
+  - Fixed in PR 18. Until it merges, this drill fails, and so does the privacy check in `name-index.yml`. Fix: have
     `nomenclature_build` leave out any title that carries an admitted form, then rebuild the table where the
     salt is (`name-index.yml`) and commit that. Do not look for the name by hand.
 - Shard run 51634247132 (phrase ledger v2 plus the member fix): all 13 finished, verified and
@@ -44,10 +47,6 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 
 ## Known and not fixed
 
-- **First days of the 120th Congress.** Once a party has 40 releases in a new Congress, any phrase in over
-  5% of them is deleted from the whole ledger, 2026 history included (`phrases._df_share`). Twelve offices
-  sharing one line by Jan 5 vanish. The fix changes a published threshold, so it is Michael's.
-- "Most synchronized" ranks by independent sources and prints offices; on 23 of 205 lines another phrase had more.
 - A thin day can publish once a collect and an upstream push follow its end (`readiness.day_closed`).
 - A one-word opening before a dash is still cut. Text after a mid-release `###` is dropped (4 counts, one low).
 - Masked records keep their original address and an unkeyed id (audit check 4).
@@ -56,15 +55,15 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 
 ## Next
 
-1. Fix the bill-title table above, then rerun `restore-drill.yml`. (The first scheduled runs on 6eaa4a0a were
+1. After PR 18 merges, rerun `restore-drill.yml`. (The first scheduled runs on 6eaa4a0a were
    checked on December 25: collect, assemble, post and watchdog all green, 0 alarms; ledger v3 refreshed 2,376
    phrase pages, 842 with changed data, none added or removed; every link to Susan Collins's, Tim Kennedy's and
    John Kennedy's official sites in the day and evidence files carries the right member.)
-2. Shards are stale. Rebuild with `alexandria-shards.yml` after PR 17 is decided, so it runs once.
+2. Shards are stale. Rebuild with `alexandria-shards.yml` after the capitalised-phrases PR is decided, so it runs once.
 3. Jan 3: `name-index.yml` starts trying the 120th; the roster needs a refresh once upstream lists it (docs/07 P13).
 
 ## Waiting for Michael
 
 Publishing corrections (drafts A, E, F, G and audit B's), installing the daily backup, Bluesky posting and the
 event alarm, repository settings (required checks, private vulnerability reporting), sharing the case study,
-PR 13, the guard's gaps, and the January threshold above. Do not ask for or print the salt.
+PR 13 and the guard's gaps. Do not ask for or print the salt.
