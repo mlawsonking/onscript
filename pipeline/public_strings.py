@@ -34,10 +34,28 @@ SYMMETRY_PROMISE = (
 )
 
 CITATION_PROMISE = (
-    "Every distilled claim links to at least three source publications from at least three different offices."
+    "Since December 24, 2026, every distilled claim links to at least three source publications from at least "
+    "three different offices. Some earlier claims fall short, and their day pages say so."
 )
 
 DAY_CITATION_NOTE = "Every distilled claim above is citation-backed."
+DAY_CITATION_SHORT_NOTE = "A claim above falls short of today's three-office rule; the note beside it says how."
+
+# Finding 13 of the 2026-12-25 review. Published days are not rewritten, so the page says what is missing.
+CLAIM_TWO_OFFICES_NOTE = (
+    "This claim comes from {offices} offices. The count in the line above also counted a joint release as a "
+    "separate source. Since December 24, 2026 a claim needs three different offices."
+)
+CLAIM_NO_LINKS_NOTE = "No source link was stored for this claim. Since December 24, 2026 a claim needs three."
+
+# Finding 2 of the same review (phrase ledger v5).
+CAPITALISED_USES_NOTE = (
+    "Two or more capitalized words in a row may be a private person's name. A phrase is listed for a party "
+    "on a day only when at least three independent sources in that party used it where it cannot be part of "
+    "such a name. Once it is listed, every use is counted, capitalized or not. Uses that touch a name we "
+    "withhold are never counted. The test for stock wording, a phrase in more than 5% of one party's "
+    "releases in a Congress, counts only the uses that cannot be a name."
+)
 
 ABOUT_DESCRIPTION = "A symmetric, citation-backed measurement of observed congressional language."
 

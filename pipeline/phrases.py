@@ -287,7 +287,8 @@ class PhraseEngine:
                     continue
                 had_sync = True
                 self.ngram_n[ngram] = n
-                self.df[stratum][ngram] += 1  # once per doc (_doc_ngrams is a set)
+                if shown:   # the stock-wording test keeps the uses it was set on: a capitalised title is not stock
+                    self.df[stratum][ngram] += 1  # once per doc
                 units = self.occ.setdefault(ngram, {}).setdefault(day, {}).setdefault(party, set())
                 if shown:
                     if (ngram, day, party) in self.held_only:

@@ -1474,6 +1474,16 @@ def _stored_claim_binding_fails(tp: dict, stat_tp: dict | None, day: str | None)
     return not (quote_bound and receipts_bound)
 
 
+def claim_shortfall(tp: dict) -> str | None:
+    """Why a stored claim misses today's three-office, three-link rule, or None when it does not."""
+    offices = (tp.get("counts") or {}).get("offices")
+    if isinstance(offices, int) and offices < config.SYNC_MIN_MEMBERS:
+        return public_strings.CLAIM_TWO_OFFICES_NOTE.format(offices=offices)
+    if not any(isinstance(c, dict) and _safe_http_url(c.get("url")) for c in tp.get("citations") or []):
+        return public_strings.CLAIM_NO_LINKS_NOTE
+    return None
+
+
 def receipts_strip(party: str, talking_points: list, caucus: int | None = None, *,
                    stats_talking_points: list | None = None, day: str | None = None,
                    corrections_href: str = "methodology.html#corrections") -> str:
@@ -1599,6 +1609,9 @@ def receipts_strip(party: str, talking_points: list, caucus: int | None = None, 
                 f'unrelated statements. The defect was corrected on {esc(CLAIM_BINDING_FIX_DATE)}. '
                 f'<a href="{esc(corrections_href)}">See the corrections log.</a></p>'
             )
+        shortfall = claim_shortfall(tp)
+        if shortfall:
+            correction_html += f'<p class="claim-shortfall"><strong>Note:</strong> {esc(shortfall)}</p>'
         more_html = ""
         if isinstance(count, int) and count > len(lis) and lis:
             more_html = f'<div class="rmore"><small>showing {len(lis)} of {esc(count)} members</small></div>'
@@ -2493,7 +2506,7 @@ def day_view_body(day, day_data, slugs_with_pages, depth, prev_day=None, next_da
     )
     parts.append(
         f'<p class="muted"><small>Nightly symmetry audit: {audit_link}. '
-        f'{esc(public_strings.DAY_CITATION_NOTE)}</small></p>'
+        f'{esc(public_strings.DAY_CITATION_SHORT_NOTE if any("claim-shortfall" in p for p in parts) else public_strings.DAY_CITATION_NOTE)}</small></p>'
     )
     # R-36.8: this table lists repeated phrase observations unfiltered by class, so it can include
     # names, procedures, and biography. The heading names that unfiltered nature and the disclaimer
@@ -3080,6 +3093,9 @@ def methodology_body():
                 f'<td class="num">{esc(c.get("I", 0))}</td></tr>'
             )
         parts.append('<div class="scroll"><table>' + f"<thead>{head}</thead><tbody>{''.join(body)}</tbody></table></div>")
+
+    parts.append("<h2>Capitalized phrases</h2>")
+    parts.append(f"<p>{esc(public_strings.CAPITALISED_USES_NOTE)}</p>")
 
     # (c) live prompt text, verbatim
     parts.append("<h2>Prompt text</h2>")
