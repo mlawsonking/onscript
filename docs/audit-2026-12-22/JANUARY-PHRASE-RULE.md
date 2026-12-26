@@ -55,9 +55,13 @@ privacy list. January 2027 may be louder or quieter than these four.
 The page does not describe this rule today. Proposed paragraph, under "What OnScript measures":
 
 > **Stock phrases.** A phrase that appears in more than 5% of a party's releases in one Congress is treated as
-> stock wording, such as "look forward to working", and left out. A new Congress applies this test only after
+> stock wording, such as "the American people", and left out. A new Congress applies this test only after
 > 10,000 releases in all and 200 from the group being tested. Before that a real shared message can pass 5%
 > simply because few releases exist. The same limits apply to every party.
+
+Example checked 2026-12-26 on the 119th Congress so far (56,683 D and 38,439 R releases): "the American people"
+is in 14.3% of D and 10.7% of R releases. The first draft named "look forward to working", which stays under 5%
+in both parties and is counted.
 
 ## Reproduce
 

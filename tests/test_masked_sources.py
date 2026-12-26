@@ -1,10 +1,11 @@
 """A release that names a suppressed person is counted but never linked (audit D check 4, 2026-12-25)."""
 from __future__ import annotations
 
+import json
 import tempfile
 from pathlib import Path
 
-from pipeline import duet, phrase_evidence, privacy, run_assemble
+from pipeline import duet, phrase_evidence, privacy, run_assemble, site
 
 DAY = "2026-02-09"
 GRAM = "equal justice under law"
@@ -25,11 +26,35 @@ def test_the_label_and_a_masked_title_both_mark_a_release():
     assert not privacy.source_is_masked({"url": None, "title": None, "text": None})
 
 
-def test_phrase_evidence_never_links_a_masked_release():
+def test_phrase_evidence_counts_a_masked_release_and_withholds_only_its_link():
     rows = [_s(i) for i in range(1, 4)] + [_s(4, extra=f"She spoke of {LABEL}.")]
     out = phrase_evidence._build_one(GRAM, DAY, rows, {})
-    assert out["grounded_offices"] == 3
-    assert {r["url"] for r in out["receipts"]} == {r["url"] for r in rows[:3]}
+    assert out["grounded_offices"] == out["grounded_units"] == out["counts"]["D"] == 4
+    assert out["links_withheld"] == 1
+    assert [r["url"] for r in out["receipts"]] == [r["url"] for r in rows[:3]] + [""]
+    assert out["receipts"][-1]["link_withheld"] is True and rows[3]["url"] not in json.dumps(out)
+    assert "links_withheld" not in phrase_evidence._build_one(GRAM, DAY, rows[:3], {})
+
+
+def test_a_page_with_two_links_and_one_withheld_keeps_its_evidence_and_says_so():
+    rows = [_s(1), _s(2), _s(3, extra=f"She spoke of {LABEL}.")]
+    record = phrase_evidence._build_one(GRAM, DAY, rows, {})
+    page = site.phrase_evidence_body(
+        {"ngram": GRAM, "slug": "g", "series": [{"day": DAY, "D": 3, "R": 0, "I": 0}]},
+        evidence={"phrases": {"g": record}})
+    assert page.count(">source</a>") == 2 and page.count("link withheld for privacy") == 1
+    assert "grounded in 3 distinct" in page and "1 of the 3 is counted here without a link" in page
+    assert "Member 3" in page and rows[2]["url"] not in page and LABEL not in page
+    assert not privacy.is_suppressed(page)
+
+
+def test_a_joint_release_shows_the_office_whose_link_can_be_shown():
+    rows = [_s(1, extra=f"She spoke of {LABEL}."), _s(2)]
+    for row in rows:
+        row["joint_group"] = "joint:one"
+    out = phrase_evidence._build_one(GRAM, DAY, rows, {})
+    assert out["grounded_units"] == 1 and out["grounded_offices"] == 2
+    assert [r["url"] for r in out["receipts"]] == [rows[1]["url"]] and "links_withheld" not in out
 
 
 def test_a_claim_cites_the_next_office_instead():
