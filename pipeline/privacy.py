@@ -271,7 +271,9 @@ def _assert_roster() -> None:
 # It discloses nothing: it is a prefix of a value already published in privacy-forms.json.
 # The pattern also matches the `<private-individual-A>` labels the 2026-07-21 history rewrite wrote,
 # so history and live data are read by one rule.
-_LABEL_RE = re.compile(r"<private-individual(?:-[0-9A-Za-z]+)?>")
+# The second form is the label as the phrase tokenizer leaves it, without its brackets. The rest of a
+# masked name can stand beside it, and 68 ledger phrases did on 2026-12-26; none had been published.
+_LABEL_RE = re.compile(r"<private-individual(?:-[0-9A-Za-z]+)?>|\bprivate-individual-[0-9A-Za-z]+")
 
 
 def label_for(form_hash: str) -> str:

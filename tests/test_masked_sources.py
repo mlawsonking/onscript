@@ -26,6 +26,17 @@ def test_the_label_and_a_masked_title_both_mark_a_release():
     assert not privacy.source_is_masked({"url": None, "title": None, "text": None})
 
 
+def test_a_phrase_that_carries_the_label_without_its_brackets_is_never_shown():
+    """The tokenizer drops the brackets, so the phrase reads "of private-individual-00000000 surname"."""
+    from pipeline import phrases
+    text = f"We remember the family of {LABEL} Tolliver and their neighbors today."
+    grams = {g for g, _n in phrases._doc_ngrams(text, None) if "private-individual" in g}
+    assert grams and all(privacy.is_suppressed(g) for g in grams)
+    assert not privacy.is_suppressed("a private individual spoke")
+    rows = [{"ngram": g, "party": "D", "day_peak": 5} for g in grams]
+    assert privacy.filter_rows(rows)[0] == []
+
+
 def test_phrase_evidence_counts_a_masked_release_and_withholds_only_its_link():
     rows = [_s(i) for i in range(1, 4)] + [_s(4, extra=f"She spoke of {LABEL}.")]
     out = phrase_evidence._build_one(GRAM, DAY, rows, {})
