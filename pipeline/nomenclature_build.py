@@ -301,7 +301,7 @@ def build_bill_titles(congress: int, *, progress: bool = True) -> dict:
     return _table(
         kind="nomenclature-bill-titles",
         source=f"govinfo BILLSTATUS bulkdata, congress {congress}, types {'/'.join(BILL_TYPES)} (keyless; "
-               f"mirrored + sha256-manifested to {lanes.lane_raw('bills')})",
+               f"mirrored + sha256-manifested in the build's own mirror folder)",
         rationale="Official statute names, so a bill title is never counted as a message. SHORT titles only: "
                   "Official/Display titles are prose and would put ordinary policy English in the index. Names "
                   "are year-stripped at index time so 'Act of 2025' and 'Act, 2026' are one name. Every row "
@@ -367,7 +367,7 @@ def build_committee_names(yaml_paths) -> dict:
     return _table(
         kind="nomenclature-committee-names",
         source="unitedstates/congress-legislators committees-current.yaml + committees-historical.yaml "
-               f"(raw.githubusercontent.com; mirrored to {lanes.lane_raw('committees')}); parsed offline "
+               f"(raw.githubusercontent.com; mirrored in the build's own mirror folder); parsed offline "
                "with PyYAML 6.0.3 and committed as JSON — the daily pipeline never parses YAML.",
         rationale="Institution names, so a committee's name is never counted as a message. This lane is "
                   "load-bearing, not a nicety: the bill lane ALONE scores the live #1 phrase 'national "
