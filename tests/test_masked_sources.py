@@ -30,8 +30,10 @@ def test_a_phrase_that_carries_the_label_without_its_brackets_is_never_shown():
     """The tokenizer drops the brackets, so the phrase reads "of private-individual-00000000 surname"."""
     from pipeline import phrases
     text = f"We remember the family of {LABEL} Tolliver and their neighbors today."
-    grams = {g for g, _n in phrases._doc_ngrams(text, None) if "private-individual" in g}
+    grams = {g for g, _n in phrases._doc_ngrams(text, None, hold_person_spans=False) if "private-individual" in g}
     assert grams and all(privacy.is_suppressed(g) for g in grams)
+    counted = {g for g, _n in phrases._doc_gram_rows(text, None)}     # and the ledger never holds one
+    assert counted and not any("private-individual" in g or "tolliver" in g for g in counted)
     assert not privacy.is_suppressed("a private individual spoke")
     rows = [{"ngram": g, "party": "D", "day_peak": 5} for g in grams]
     assert privacy.filter_rows(rows)[0] == []
