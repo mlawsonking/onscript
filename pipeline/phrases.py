@@ -104,29 +104,43 @@ def _doc_ngrams(text: str, statement: dict | None = None, roster_map: dict | Non
     `hold_person_spans=False` is for the OFFLINE name-index verdict builder only (S74-17 A): the
     verdict domain must also cover phrases the claim clusterer can offer, and the clusterer does not
     apply the person-span gate, so a capitalized bill title it offers as a talking point would
-    otherwise have no verdict at all. The ledger always holds them (the default)."""
-    grams: set[tuple[str, int]] = set()
+    otherwise have no verdict at all. Everything that decides what may be shown holds them."""
+    return {gram for gram, shown in _doc_gram_rows(text, statement, roster_map,
+                                                   hold_person_spans=hold_person_spans).items() if shown}
+
+
+def _doc_gram_rows(text: str, statement: dict | None = None, roster_map: dict | None = None,
+                   *, hold_person_spans: bool = True) -> dict[tuple[str, int], bool]:
+    """{(ngram, n): shown} for a document. `shown` is False when every occurrence touches a possible
+    person's name (two capitalised words in a row that no record explains), so this document may count
+    toward the phrase but may not be what makes the phrase public. An occurrence that touches an
+    admitted private name is not here at all."""
+    grams: dict[tuple[str, int], bool] = {}
     person_rows = (privacy.person_spans(text, statement=statement, roster_map=roster_map)
                    if hold_person_spans else [])
-    held = [
-        (row["start_char"], row["end_char"])
-        for row in person_rows if row["classification"] in {"private", "quarantine"}
-    ]
-    held_before = _held_prefix(text, held)
+    spans = {kind: [(row["start_char"], row["end_char"]) for row in person_rows
+                    if row["classification"] == kind] for kind in ("private", "quarantine")}
+    private_before = _held_prefix(text, spans["private"])
+    held_before = _held_prefix(text, spans["private"] + spans["quarantine"])
     for token_rows in _sentence_token_spans(text):
         toks = [row[0] for row in token_rows]
         # Held counts at this sentence's token boundaries, so the inner loop indexes two small
         # lists instead of walking tuples inside the corpus's hottest comparison.
         at_start = [held_before[row[1]] for row in token_rows]
         at_end = [held_before[row[2]] for row in token_rows]
+        private_start = [private_before[row[1]] for row in token_rows]
+        private_end = [private_before[row[2]] for row in token_rows]
         L = len(toks)
         for n in range(config.NGRAM_MIN, config.NGRAM_MAX + 1):
             for i in range(0, L - n + 1):
-                if at_end[i + n - 1] > at_start[i]:
-                    continue          # the occurrence touches a held span
+                if private_end[i + n - 1] > private_start[i]:
+                    continue          # the occurrence touches a masked person's name
+                shown = at_end[i + n - 1] <= at_start[i]
                 ng = " ".join(toks[i : i + n])
+                if grams.get((ng, n)) or (not shown and (ng, n) in grams):
+                    continue
                 if not boilerplate.is_boilerplate_ngram(ng) and not boilerplate.is_low_content(ng):
-                    grams.add((ng, n))
+                    grams[(ng, n)] = shown
     return grams
 
 
