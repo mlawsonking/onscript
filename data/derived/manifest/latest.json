@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
-  "run_id": "collect-2026-12-26",
+  "run_id": "collect-2026-12-27",
   "kind": "deterministic",
-  "generated_at": "2026-12-26T22:57:56Z",
+  "generated_at": "2026-12-27T10:39:48Z",
   "focus_day": "2026-12-24",
   "focus_cursor": {
     "day": "2026-12-24",
     "requested": "2026-12-24",
     "clamped": false,
     "future": false,
-    "reason": "the corpus ends at 2026-12-24, behind the product day 2026-12-25"
+    "reason": "the corpus ends at 2026-12-24, behind the product day 2026-12-26"
   },
   "day_sweep": {
     "window": [
@@ -28,7 +28,7 @@
   "source_freshness": {
     "ok": true,
     "pushed_at": "2026-12-25T12:01:16Z",
-    "age_hours": 34.94
+    "age_hours": 46.64
   },
   "normalize": {
     "in": 99712,
@@ -76,29 +76,29 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 8.4,
-    "mirror_pull": 17.6,
-    "normalize": 725.7,
-    "ledger_build": 2277.3
+    "restore": 7.5,
+    "mirror_pull": 20.8,
+    "normalize": 530.1,
+    "ledger_build": 1636.7
   },
   "span_scan": {
     "person_spans_calls": 276137,
-    "person_spans_s": 601.559569600134,
+    "person_spans_s": 396.80598030603244,
     "admitted_form_scans": 276137,
-    "admitted_form_s": 7.9703854588590275
+    "admitted_form_s": 7.06543645501074
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",
     "component_hashes": {
-      "code_tree": "c5ae85f5e1ea9795a3ec4c69547308b1cf0614952d8d6162784d6e9285751db5",
+      "code_tree": "91f786f027c96f94ec14b36ac359cb080d137859ede7b04cf309e80f17b8d00b",
       "schema_versions": "fbcb0521ab39fdd697817c023f8cff8edfdfc071086190e43622d943fe365af8",
       "method_versions": "060ae946f98d20f0fe2dc47f4b0372945206664490d43a86868329ef16e607c7",
       "live_thresholds": "b82b74e181db7806ddf1b3d2651fd34c6e43ed454ed216166e902291f02c5b02",
       "prompts": "dc3912235b9cf859bd035a6f32160c31b7c56623c6f711b5846e06b2857d918e",
       "privacy_forms": "18224ec8f9bdffa5af76e58cfd2b1a7a975b940247e13ea33525ecb9033697fc",
-      "nomenclature_index": "827809b486d713f240967790ee375ece479a865451f44f7a02859c619b311957"
+      "nomenclature_index": "2b35316104d6d369f4e2558736e93bcab4a08a302548e43117232ef676f77737"
     },
-    "sha256": "a5a55d902c84043db9264cbec33e315717443d1935db3266055512cf3316233a",
+    "sha256": "22877b33115334c12c1f56babe2c5ad8af75e6c622b6050b51971141b4e1ab68",
     "thresholds_sha": "0291ebf51640f3935241a50dd1066c7221b17caea87cae6cf49085cedf57d376"
   }
 }
