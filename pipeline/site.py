@@ -1914,8 +1914,9 @@ def phrase_search_body(rows: list[dict]) -> str:
 that phrase&rsquo;s public-window adoption curve and first record; where at least three distinct offices
 can be grounded, the page also carries peak-day source receipts.</p>
 <p class="muted"><small>This searches phrases we have built pages for, not the full n-gram ledger:
-a phrase becomes trackable once at least three members of one party used it on a day. So a phrase
-being absent here means it never cleared that bar &mdash; not that nobody ever said it.</small></p>
+a page starts when a phrase ranks in a day&rsquo;s table, and at least three members of one party
+must have used it that day. Common wording, titles and private names never get one. So a phrase being absent here does not
+mean that nobody said it, or that few did.</small></p>
 <input id="q" type="search" placeholder="Try: rule of law" autocomplete="off"
        style="width:100%; padding:10px 12px; font-size:16px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--ink)">
 <p class="muted" id="count" style="margin-top:10px"></p>

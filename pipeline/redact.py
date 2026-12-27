@@ -50,6 +50,11 @@ from pipeline import privacy, util  # noqa: E402
 
 CACHE_NAME = ".redact-cache.json"
 
+# What a clean verdict was measured under, beside the form list. @2 (2026-12-27) also takes the rest of a
+# masked name and withholds the address of a release that carries a mask. Part of the cache's validity, so
+# a file cleared under the older rule is read again once.
+RULE_REVISION = "redact@2"
+
 # Parsed per record, never scanned as raw text. A JSON file stores "’" as an escape or a literal
 # depending on ensure_ascii, and a text-level scan would see the tokens of the ESCAPE ("u2019s")
 # rather than of the value — silently missing exactly the possessive forms the gate exists to catch.
@@ -69,7 +74,9 @@ def redact_obj(obj):
     Keys matter: in `ledger.json` the n-gram IS the key, so a value-only walk would leave the name
     as the index of its own entry."""
     if isinstance(obj, str):
-        return privacy.redact(obj)
+        text, n = privacy.redact(obj)
+        whole, more = privacy.take_whole_name(text)
+        return (whole if more else text), n + more
     # Unchanged containers are returned AS THEMSELVES, not rebuilt. `ledger.json` parses to ~3.3 GB
     # of Python objects and all but a handful of entries are clean; rebuilding every dict would hold
     # two full copies at once (measured ~7 GB peak) on a 16 GB runner, for nothing.
@@ -94,6 +101,13 @@ def redact_obj(obj):
                 raise RedactionError(f"redaction would merge two distinct keys into {k2!r}")
             out[k2] = v2
             n += nk + nv
+        # A release record: the page behind its address prints the name the record masks.
+        url = out.get("url")
+        if isinstance(url, str) and url and any(
+                isinstance(out.get(k), str) and "<private-individual" in out[k] for k in ("url", "title", "text")):
+            withheld = privacy.withhold_address(url)
+            if withheld != url:
+                out["url"], changed, n = withheld, True, n + 1
         return (out if changed else obj), n
     return obj, 0
 
@@ -219,7 +233,7 @@ def redact_tree(roots, *, cache_path: Path | None = None, check: bool = False,
     list's fingerprint as well as the file's, so admitting a new name invalidates every entry — the
     one moment a stale "already clean" answer would be wrong about the whole corpus."""
     t0 = time.time()
-    fp = privacy.forms_fingerprint()
+    fp = f"{privacy.forms_fingerprint()}|{RULE_REVISION}"
     cache = {}
     if cache_path and not check:
         raw = util.read_json(cache_path, {}) or {}

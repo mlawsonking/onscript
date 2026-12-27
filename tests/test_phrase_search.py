@@ -105,3 +105,6 @@ def test_disclosure_states_what_the_index_does_not_cover():
     body = site.phrase_search_body(_ROWS)
     assert "not the full n-gram ledger" in body
     assert "three members" in body
+    # Review of 2026-12-25, finding 16: a page also needs a place in a day's table, so absence never
+    # meant that a phrase had failed the three-member test alone.
+    assert "never cleared that bar" not in body and "does not" in body and "few did" in body

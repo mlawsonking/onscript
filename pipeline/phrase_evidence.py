@@ -254,6 +254,9 @@ def build_phrase_evidence(statements: list[dict], out_dir: Path, *, cache_path: 
     fingerprints = {day: _source_fingerprint(by_day.get(day, []), rmap) for day in peak_days}
 
     unit_identity = document_families.METHOD_VERSION
+    # A name admitted today must reach receipts cached yesterday: the sources of a past day do not change,
+    # so without the form list in the key a link to the newly masked release was served from the cache.
+    forms = privacy.forms_fingerprint()[:16]
     prior = util.read_json(cache_path, {})
     prior_entries = prior.get("entries", {}) if isinstance(prior, dict) else {}
     next_cache, published, surfaces = {}, {}, {}
@@ -263,7 +266,7 @@ def build_phrase_evidence(statements: list[dict], out_dir: Path, *, cache_path: 
                if ledger is not None else None)
         row_sha = util.sha256_hex(json.dumps(row, sort_keys=True))[:16] if row is not None else "-"
         key = (f"{slug}|{peak_day}|{fingerprints[peak_day]}|{unit_identity}|{SURFACE_REVISION}"
-               f"|{EVIDENCE_REVISION}|{row_sha}")
+               f"|{EVIDENCE_REVISION}|{row_sha}|{forms}")
         if key in prior_entries:
             result, hits = prior_entries[key], hits + 1
         else:

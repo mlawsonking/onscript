@@ -631,7 +631,11 @@ def _person_spans(text: str, statement: dict | None,
     # A label stands where a name was, and masking can leave the rest of the name in clear beside it. The
     # label and the capitalised words touching it are one masked name.
     for match in _MASKED_NAME_RE.finditer(text) if "<private-individual" in text else ():
-        rows.append({"start_char": match.start(), "end_char": match.end(), "classification": "private",
+        # A label marked done (`take_whole_name`) already holds its neighbours; what stands beside it now does not.
+        done = re.search(r"<private-individual-[0-9A-Za-z]*x>", match.group(0))
+        start, end = ((match.start() + done.start(), match.start() + done.end()) if done
+                      else (match.start(), match.end()))
+        rows.append({"start_char": start, "end_char": end, "classification": "private",
                      "entity_type": ENTITY_TYPES["private"], "entity_version": ENTITY_HIERARCHY_VERSION,
                      "source": "label"})
     private_intervals = [(row["start_char"], row["end_char"]) for row in rows]
@@ -752,6 +756,42 @@ def redact(text):
             _TEXT_MEMO.clear()
         _TEXT_MEMO[text] = res
     return res
+
+
+def take_whole_name(text: str) -> tuple[str, int]:
+    """Fold the capitalised words touching a label into it: "Jane <label> Smith" is one masked name.
+
+    Masking replaces the form it was given, which can be one word of a name, and the rest stayed in clear
+    in all 121 masked releases of the public archive (measured 2026-12-26). `_person_spans` already reads
+    label and neighbours as one private span, so no count can move. The label gains a final "x", which
+    marks it done: without that mark each daily pass would take three words more. Returns (text, folded)."""
+    if "<private-individual" not in text:
+        return text, 0
+    folded = 0
+
+    def fold(match) -> str:
+        nonlocal folded
+        label = _LABEL_RE.search(match.group(0)).group(0)
+        if label == match.group(0) or label.endswith("x>"):
+            return match.group(0)
+        folded += 1
+        return (label[:-1] if "-" in label[len("<private-individual"):] else label[:-1] + "-0") + "x>"
+    return _MASKED_NAME_RE.sub(fold, text), folded
+
+
+WITHHELD_PATH = "/withheld-"
+
+
+def withhold_address(url: str) -> str:
+    """The office's site and a keyed code, in place of the address of a page that prints a masked name.
+
+    The site stays because attribution reads it. The code keeps two withheld addresses distinct and
+    cannot be checked against a guess without the salt. An address already withheld comes back unchanged."""
+    from urllib.parse import urlsplit
+    parts = urlsplit(url)
+    if not parts.netloc or parts.path.startswith(WITHHELD_PATH):
+        return url
+    return f"{parts.scheme}://{parts.netloc}{WITHHELD_PATH}{keyed_code(url)[:16]}"
 
 
 def forms_fingerprint() -> str:
