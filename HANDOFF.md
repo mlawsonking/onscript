@@ -1,12 +1,18 @@
-# HANDOFF (2026-12-26)
+# HANDOFF (2026-12-27)
 
 Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md` to `HANDOFF-E`.
 
 ## State
 
-- Main is 650d3771 (PR 19 merged 2026-12-27 11:09 CT). PR 20 merged into PR 19's branch, not main, so its change is
-  in **PR 21** (`claude/names-by-day`, base main). Then **the shared-letter PR** (`claude/shared-letters`, base main,
-  built on PR 21). Michael merges, in that order. Never base a PR on another PR's branch again. PR 13 is his too.
+- Main is 1b8e01c1 (PR 21 merged 2026-12-27 14:33 CT). Open drafts, all on main, any order, tested merged together
+  (2e14829e: 1,653 passed, 1 known local failure): **PR 22** shared letters, **PR 24** no day publishes before the
+  source has updated after it ended, **PR 25** cleans the masked releases in the public archive (merging it changes
+  the public download). Never base a PR on another PR's branch. PR 13 is Michael's too.
+- After PR 25 merges, do not rerun the restore drill until one collect has finished on it: step 5 now also fails on an
+  address or a leftover name beside a mask, and the archive holds 121 of each until then.
+- First live incident, issue 23, 2026-12-27 18:19Z: the source skipped December 26 (stale 46.6h) and the roster
+  horizon. It paged. The source updated again 11:39Z; the next good collect clears the first. The second stays until
+  the 120th roster is in (docs/07 P13): `roster_upstream_ready.py` said NOT YET on December 27, 0 House members listed.
 - Shared-letter PR, all three approved by Michael 2026-12-27: near-identical letters count as one source at 60%
   of the shorter text's eight-word runs (`document_families.shared_letters`, families v4); the home page says some
   offices post late; three old day records lose a masked release's address. Correction drafts J5 and J6 are ready,
@@ -23,7 +29,7 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
   52046401119). It does not rerun after a data commit. Since then 16 site files changed, and they add no word the
   swept site did not already hold (one hash fragment aside). 0 mask labels, 0 masked addresses in `site/public`.
 - The home page says "Publication delayed": December 25 holds 0 releases so far, so it is held, as designed.
-- Next, in order: PR 21, the shared-letter PR, the first run on both, then the one shard rebuild.
+- Next: merge PRs 22, 24 and 25, check the first run on them, then the one shard rebuild (needs his yes).
 
 - First live Incident ledger run (51651892133, after the 19:20Z watchdog): verdict ok, no incident opened.
 - Restore drill 51735612542 on main 6eaa4a0a (2026-12-25, approved by Michael): **failed at step 5, the
@@ -61,9 +67,13 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 
 ## Known and not fixed
 
-- A thin day can publish once a collect and an upstream push follow its end (`readiness.day_closed`).
-- A one-word opening before a dash is still cut. Text after a mid-release `###` is dropped (4 counts, one low).
-- Masked records keep their original address and an unkeyed id (audit check 4).
+- A day publishes after the first upstream push that follows it; offices posting later add about a fifth more (142 days:
+  13,851 then, 16,845 on December 26). The site says so (PR 22). Waiting longer would miss the 24-hour goal.
+- Closed, not worth a new phrase ledger: a one-word opening before a dash is cut (nearly all are real places; a wrong
+  cut costs one word), and text after `###` is dropped (a real footer in all but about 60 of 47,079 releases of 2026).
+- Masked records: PR 25 takes out the address and the leftover name. Comparing the archive with the public source can
+  still identify them; only withdrawing or encrypting the archive would stop that. The unkeyed id stays.
+- A claim lost because a source is masked counts as a verifier drop, on purpose: a code of its own would point at it.
 - 116/118: rebuilt from the source archive as of 2026-07-12, both match today's data exactly (159,341 and
   61,899 rows, same order). July's fingerprints differ for a reason that died with the X: drive.
 
