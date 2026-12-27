@@ -48,6 +48,9 @@ so the two can never judge the same day against two different baselines. That se
      holiday Thursdays inside a 3-week window pull the Thursday baseline under the floor. Such a day
      is now held while the collect manifest shows it still OPEN (no upstream push since it ended), up
      to MAX_WAIT_DAYS, after which it publishes as before, unforced. Missing evidence holds nothing.
+     Since 2026-12-27 the hold covers EVERY open day, not only an unjudgeable one. A busy weekday
+     passes the 40% ratio on its first half: 2026-12-10 published on 108 statements and 2026-12-11 on
+     166, both before any push had followed the day, and they hold 263 and 281 now.
      The same evidence ends the opposite wait: a CLOSED day that holds nothing is passed over at once
      instead of holding every later day for MAX_WAIT_DAYS.
 """
@@ -352,13 +355,12 @@ def select_target_day(counts_by_day: dict, is_final, product_day: str, *,
         day_is_closed = closed(day) if closed is not None else None
         r = day_readiness(counts_by_day, day, ratio=ratio, closed=bool(day_is_closed))
         age = (p0 - _d(day)).days
-        # TR-120. Ready only because its volume cannot be judged, and the mirror has not pushed since
-        # the day ended: what is here is the part of the day that had landed by the last push. A
-        # published day is never re-assembled, so publishing now would make that part permanent.
-        if r["ready"] and not r["judgeable"] and day_is_closed is False and age < max_wait:
+        # TR-120, widened 2026-12-27. The mirror has not pushed since the day ended: what is here is the
+        # part of the day that had landed by the last push. A published day is never re-assembled, so
+        # publishing now would make that part permanent, however many statements it is.
+        if r["ready"] and day_is_closed is False and age < max_wait:
             r = {**r, "ready": False,
-                 "reason": (f"{r['count']} statements, no volume to judge them against, and no "
-                            f"upstream push since the day ended")}
+                 "reason": (f"{r['count']} statements, and no upstream push since the day ended")}
         # MIN_PUBLISHABLE guards BOTH routes to publication, not just the forced one (S70). An
         # unjudgeable day is ready by design, so without this guard a dataless Saturday would take
         # the ready route and print an empty "nothing today" page rather than self-healing.

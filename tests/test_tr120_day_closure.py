@@ -90,11 +90,25 @@ def test_missing_evidence_holds_nothing():
     assert sel["day"] == "2026-12-20"
 
 
-def test_a_judgeable_day_is_untouched_by_the_open_day_hold():
-    """A weekday past the ratio still publishes before the push; the ratio is its own evidence."""
-    view = {**{d: n for d, n in COUNTS.items() if d < "2026-12-16"}, "2026-12-16": 200}
-    sel = _select(view, "2026-12-16", "2026-12-16", _manifest("2026-12-17T09:30:00Z", "2026-12-16T15:52:00Z"))
-    assert sel["day"] == "2026-12-16"
+def test_a_busy_weekday_waits_for_the_push_too():
+    """Reversed 2026-12-27. This test used to say a weekday past the 40% ratio publishes before the push,
+    because "the ratio is its own evidence". It was not: these are production's own manifests. 2026-12-10
+    went out on 108 statements and 2026-12-11 on 166; the corpus holds 263 and 281."""
+    for day, landed, ran, pushed, closing_ran, closing_push in (
+            ("2026-12-10", 108, "2026-12-11T20:00:27Z", "2026-12-10T20:36:35Z",
+             "2026-12-12T18:49:22Z", "2026-12-11T21:48:53Z"),
+            ("2026-12-11", 166, "2026-12-12T18:49:22Z", "2026-12-11T21:48:53Z",
+             "2026-12-13T08:07:33Z", "2026-12-12T20:26:19Z")):
+        view = {**{d: n for d, n in COUNTS.items() if d < day}, day: landed}
+        nxt = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+        held = _select(view, day, day, _manifest(ran, pushed))
+        assert held["readiness"]["judgeable"] is True and held["readiness"]["share"] >= readiness.READY_RATIO
+        assert held["day"] is None and "no upstream push since the day ended" in held["reason"]
+        done = _select({**view, day: COUNTS[day]}, day, nxt, _manifest(closing_ran, closing_push))
+        assert done["day"] == day and done["forced"] is False
+        # The wait ends: a mirror that never pushes again cannot hold it past MAX_WAIT_DAYS.
+        late = (date.fromisoformat(day) + timedelta(days=readiness.MAX_WAIT_DAYS)).isoformat()
+        assert _select(view, day, late, _manifest(ran, pushed))["day"] == day
 
 
 def test_an_empty_closed_christmas_does_not_hold_the_day_after():
