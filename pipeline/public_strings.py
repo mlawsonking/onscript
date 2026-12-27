@@ -57,6 +57,14 @@ CAPITALISED_USES_NOTE = (
     "releases in a Congress, counts only the uses that cannot be a name."
 )
 
+# A name judged by the day (build.attach_day_names).
+NAMED_THAT_DAY_NOTE = (
+    "A party's most synchronized phrase is never an official name, such as a bill's title or a committee. A "
+    "phrase counts as a name when at least 80% of the releases that use it use it only inside one, measured "
+    "over the whole Congress and again over that day's releases from both parties. A name stays in the tables "
+    "with its count."
+)
+
 ABOUT_DESCRIPTION = "A symmetric, citation-backed measurement of observed congressional language."
 
 # docs/39 M3, Constitution Article XVII. The homepage note used to say the composite phrasing was
