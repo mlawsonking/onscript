@@ -241,6 +241,38 @@ def is_nomenclature(ngram: str, congress: int) -> dict | None:
     return out
 
 
+def day_counts(ngrams, statements: list[dict], congress: int) -> dict[str, tuple[int, int]]:
+    """{ngram: (releases using it, releases where every use sits inside an official name)} over `statements`.
+
+    is_nomenclature reads the whole Congress, and a phrase can be ordinary all year and a title for a
+    week: "and national security" is a name in 15% of its releases, and in 68 of 77 on 2026-12-11, the
+    day the Farm, Food, and National Security Act passed. Same occurrence rule and same index as the
+    committed table, one day's releases as the corpus. The releases are never split by party (Article IV)."""
+    want: dict[str, list[tuple[str, tuple[str, ...]]]] = {}
+    for ngram in set(ngrams):
+        toks = tuple(ngram.split())
+        if toks:
+            want.setdefault(toks[0], []).append((ngram, toks))
+    idx = load_index(int(congress))
+    out: dict[str, list[int]] = {}
+    for stmt in statements:
+        toks = _toks(stmt.get("text") or "")
+        runs = None
+        here: dict[str, bool] = {}
+        for i, word in enumerate(toks):
+            for ngram, target in want.get(word, ()):
+                if tuple(toks[i:i + len(target)]) != target:
+                    continue
+                if runs is None:
+                    runs = name_spans(toks, idx)
+                here[ngram] = here.get(ngram, True) and classify_occ(toks, i, len(target), runs) is not None
+        for ngram, covered in here.items():
+            row = out.setdefault(ngram, [0, 0])
+            row[0] += 1
+            row[1] += covered
+    return {ngram: (docs, named) for ngram, (docs, named) in out.items()}
+
+
 def tag(rows: list, key: str = "ngram", congress: int | None = None) -> list:
     """Attach row['nomenclature'] in place; NEVER drops a row. Mirrors crec_boilerplate.suppress()'s
     display-time API shape, but tags instead of suppressing.

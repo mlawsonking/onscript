@@ -48,7 +48,7 @@ have some day's count change, and 74 get an earlier first date.
 - **Pieces of official names rise.** "and national security" on December 11 is mostly the title of the Farm, Food,
   and National Security Act. The name index does not class it as a name, because over the whole Congress only
   15% of its releases use it that way. It would be named as both parties' most synchronized phrase that day.
-  Fixing that means judging a name by the day, which is a separate change.
+  Fixed by the section below, "A name judged by the day".
 - The day tables and phrase pages move once, on the first run. The Deep Archive shards need one rebuild.
 
 ## The alternative
@@ -64,3 +64,27 @@ Five have pages today: "the trump administration's" (11.2%), "ranking member of"
 > it is listed, every use is counted, capitalized or not. Uses that touch a name we withhold are never counted.
 > The test for stock wording, a phrase in more than 5% of one party's releases in a Congress, counts only the
 > uses that cannot be a name.
+
+## A name judged by the day (separate draft, on top of this one)
+
+**Decision for Michael: merge it with or right after the ledger change.** It removes the cost above and touches
+nothing else in the replay.
+
+A phrase cannot be a party's most synchronized phrase when at least 80% of that day's releases using it, both
+parties together, use it only inside an official name. That is the existing 80% rule with one day as the corpus,
+added to the whole-Congress rule. The phrase stays in the tables with its count.
+
+Same 178 days, 356 party-days, of which 253 name a phrase. Four change and none loses its phrase:
+
+| Day | Before (offices) | Name that day | After (offices) |
+|---|---|---|---|
+| Dec 11 D | and national security 35 | 68 of 77 releases | bipartisan farm bill 25 |
+| Dec 11 R | and national security 42 | 68 of 77 releases | farmers and ranchers 22 |
+| Dec 18 D | and national security 26 | 45 of 51 releases | the president's desk 14 |
+| Dec 18 R | and national security 21 | 45 of 51 releases | farmers and ranchers 17 |
+
+- Any cutoff from 68% to 88% gives the same four. The next closest picks are "bill into law" (4 of 6) and
+  "of america's veterans" (12 of 19), and both stay.
+- **Limit:** "and national security" still tops both parties' tables on December 11, because tables list names.
+- **Limit:** the replay used the name index of December 26. A bill whose title is not in the index yet is not caught.
+- Only the Daily Line and the post use the day rule. Trend lists still use the whole-Congress rule.

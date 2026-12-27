@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from . import boilerplate, config, eligibility, phrases, privacy, util
+from . import boilerplate, config, eligibility, nomenclature, phrases, privacy, util
 
 
 def phrase_slug(ngram: str) -> str:
@@ -212,13 +212,34 @@ def top_synchronized_by_party(ledger: dict, day: str, k_per_party: int = 10) -> 
     return out
 
 
+def attach_day_names(rows: list[dict], statements: list[dict], day: str) -> list[dict]:
+    """Put `name_day` on each row whose phrase sat inside an official name in some of the day's Lane 1
+    releases: {"docs", "name_docs"}, both parties together. The row keeps it, so the post reads what the
+    line read."""
+    lane1 = [s for s in statements if phrases._lane_party(s)]
+    counts = nomenclature.day_counts([r["ngram"] for r in rows], lane1, util.congress_for_date(day))
+    for row in rows:
+        docs, named = counts.get(row["ngram"], (0, 0))
+        if named:
+            row["name_day"] = {"docs": docs, "name_docs": named}
+    return rows
+
+
+def _a_name_that_day(row: dict) -> bool:
+    seen = row.get("name_day") or {}
+    return bool(seen.get("docs")) and seen["name_docs"] / seen["docs"] >= config.NOMENCLATURE_RATIO_MIN
+
+
 def most_synchronized(rows: list[dict], party: str, day: str, surface: str) -> dict | None:
     """The row behind "our most synchronized phrase, used by N of us": of the party's OWN phrases that
     may be a message, the one the most offices used. `rows` carry `offices` (phrases.attach_offices).
 
     It was the first eligible row of the pooled top 20, which files a phrase both parties share under the
     larger caucus only: on 2026-09-11 the Republican line named an 8-office phrase while its own table
-    led with one at 19. It also ranked by independent sources and printed offices. Ties keep table order."""
+    led with one at 19. It also ranked by independent sources and printed offices. Ties keep table order.
+
+    A phrase that was an official name that day (attach_day_names) is passed over, as one that is a name
+    over the whole Congress already was. It stays in the table with its count."""
     best = None
     for row in rows or []:
         offices = (row.get("office_counts") or {}).get(party)
@@ -227,6 +248,8 @@ def most_synchronized(rows: list[dict], party: str, day: str, surface: str) -> d
         if offices is None or offices < config.SYNC_MIN_MEMBERS:
             continue
         if best is not None and offices <= best["offices"]:
+            continue
+        if _a_name_that_day(row):
             continue
         family_count = (row.get("family_counts") or {}).get(party, row.get("family_count"))
         if eligibility.eligible_for_surface(

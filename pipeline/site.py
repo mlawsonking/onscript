@@ -3096,6 +3096,7 @@ def methodology_body():
 
     parts.append("<h2>Capitalized phrases</h2>")
     parts.append(f"<p>{esc(public_strings.CAPITALISED_USES_NOTE)}</p>")
+    parts.append(f"<p>{esc(public_strings.NAMED_THAT_DAY_NOTE)}</p>")
 
     # (c) live prompt text, verbatim
     parts.append("<h2>Prompt text</h2>")
