@@ -269,6 +269,22 @@ $kept = Sets $j9.s.Primary
 Check ($r.code -eq 45 -and $r.status.result -eq 'ok-damaged-older-set' -and $kept -contains '2026-10-21' -and $kept -contains '2026-10-20' -and $kept -contains '2026-10-07' -and $kept -notcontains '2026-10-06' -and $kept.Count -eq 15) 'a damaged older set is left in place, not counted: one more good set is kept in its stead, and the run does not exit 0'
 Check (@($r.status.warnings | Where-Object { $_ -match 'damaged set\(s\) left in place.*2026-10-20' }).Count -eq 1) 'the damaged set is reported in STATUS warnings'
 
+if ($isWin) {
+    Write-Output "== the installer's SSH check =="
+    $noisy = Join-Path $Work 'noisy.cmd'; $silent = Join-Path $Work 'silent.cmd'
+    Write-Utf8File $noisy "@echo off`r`necho . : File Microsoft.PowerShell_profile.ps1 cannot be loaded 1>&2`r`necho onscript-ssh-ok`r`n"
+    Write-Utf8File $silent "@echo off`r`necho Permission denied 1>&2`r`nexit /b 255`r`n"
+    $was = $global:ErrorActionPreference; $global:ErrorActionPreference = 'Stop'
+    try {
+        Set-BackupTransportTools $noisy 'scp.exe'
+        Check (Test-SshReachable 'fakehost') 'a warning before the answer does not read as a failed connection'
+        $said = @(Invoke-RemotePowerShell 'fakehost' 'ignored')
+        Check ($said.Count -eq 1 -and $said[0] -eq 'onscript-ssh-ok') 'nor does it stop the daily job, which reads only the answer'
+        Set-BackupTransportTools $silent 'scp.exe'
+        Check (-not (Test-SshReachable 'fakehost')) 'a refused connection still stops the install'
+    } finally { $global:ErrorActionPreference = $was; Set-BackupTransportTools 'ssh.exe' 'scp.exe' }
+}
+
 if ($isWin -and -not $Quick) {
     Write-Output "== second copy over (fake) SSH =="
     # The fake ssh runs the very command the media server would run, locally; the fake scp strips
