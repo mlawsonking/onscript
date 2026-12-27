@@ -1884,8 +1884,8 @@ def phrase_search_index() -> list[dict]:
         if privacy.is_suppressed(ngram):
             continue
         window = public_phrase_window(d)
-        if not window["series"]:
-            continue
+        if not window["series"] or d.get("no_longer_tracked"):
+            continue            # the page stays reachable by its address; its count is from earlier rules
         slug = d.get("slug") or p.stem
         over = evidence_over_peak(slug, window["peak_units"])
         row = {"q": ngram, "s": slug, "p": over["count"] if over else _num(window["peak_units"]),
@@ -2415,8 +2415,8 @@ SITE_CURRENT_STATES = frozenset({"today", "latest_complete"})
 def temporal_state_banner(state, day, lag_days=0):
     """Render the honest state line for the homepage under the R-36.4 ladder."""
     if state == "today":
-        return (f'<div class="banner">Press releases for a given day are complete the next morning, '
-                f'so this reading covers the most recent complete day: <strong>{esc(day)}</strong>.</div>')
+        return (f'<div class="banner">Reading for <strong>{esc(day)}</strong>. '
+                f'{esc(public_strings.LATE_POSTING_NOTE)}</div>')
     if state == "latest_complete":
         return f'<div class="banner">This is the latest complete day: <strong>{esc(day)}</strong>.</div>'
     if state == "publication_delayed":
@@ -2450,14 +2450,14 @@ def day_view_body(day, day_data, slugs_with_pages, depth, prev_day=None, next_da
     parts.append(instrument_status_header(depth))
 
     # Time is stated, never implied (R-36.4). The homepage names its measured state so a stale
-    # or degraded reading is never labeled current; press releases for a day complete the next
-    # morning, so the freshest complete reading is the prior day.
+    # or degraded reading is never labeled current. The freshest reading is the prior day's, on the
+    # releases held the next morning; some offices post later than that, and the banner says so.
     if temporal_state is not None:
         parts.append(temporal_state_banner(temporal_state, day, lag_days))
     elif is_today:
         parts.append(
-            f'<div class="banner">Press releases for a given day are complete the next morning, so this '
-            f'&ldquo;today&rdquo; reading covers the most recent complete day: <strong>{esc(day)}</strong>.</div>'
+            f'<div class="banner">Reading for <strong>{esc(day)}</strong>. '
+            f'{esc(public_strings.LATE_POSTING_NOTE)}</div>'
         )
 
     parts.append(banner_html(day_data, symmetry, depth=depth))
@@ -2758,8 +2758,10 @@ def phrase_page_body(pdata, depth=1, evidence=None):
         _v = nomenclature.is_nomenclature(ngram, int(_cong)) if _cong else None
         if _v:
             parts.append(f'<p class="nomnote">{_nomenclature_chip(_v).strip()}</p>')
-    parts.append('<p class="subhead">Adoption curve: how many independent sources in each party used this exact phrase, by day. A source is one office, or one joint release however many offices issued it. '
+    parts.append('<p class="subhead">Adoption curve: how many independent sources in each party used this exact phrase, by day. A source is one office, or one joint release or shared letter however many offices issued it. '
                  'Where at least three distinct offices can be grounded, peak-day source receipts appear below.</p>')
+    if pdata.get("no_longer_tracked"):
+        parts.append(f'<div class="banner">{esc(public_strings.NO_LONGER_TRACKED_NOTE)}</div>')
 
     parts.append('<div class="chartbox scroll">')
     over = evidence_over_peak(pdata.get("slug") or "", peak, evidence)
@@ -3007,7 +3009,10 @@ def methodology_body():
     parts.append(
         "<p><strong>Document-family unit.</strong> One family is one support unit. Near-identical "
         "publications inside the 36-hour candidate window do not become independent support merely "
-        "because several offices published the shared document.</p>"
+        "because several offices published the shared document. "
+        + esc(public_strings.SHARED_LETTER_NOTE.format(share=config.SHARED_LETTER_SHARE_MIN,
+                                                       words=config.SHARED_LETTER_SHINGLE_K))
+        + "</p>"
     )
     parts.append(
         "<p><strong>No number on this site is produced by a language model.</strong> Every count, first-appearance "

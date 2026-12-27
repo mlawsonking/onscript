@@ -4,9 +4,15 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 
 ## State
 
-- Main is 53f7a806 (PR 18 merged 2026-12-26, after that evening's run; the first run on it is the morning of
-  December 27). Open drafts, Michael merges: **PR 19** (`claude/capitalised-phrases`, phrase ledger v5), then
-  **PR 20** (`claude/names-by-day`, on top of PR 19). PR 13 is his too.
+- Main is 650d3771 (PR 19 merged 2026-12-27 11:09 CT). PR 20 merged into PR 19's branch, not main, so its change is
+  in **PR 21** (`claude/names-by-day`, base main). Then **the shared-letter PR** (`claude/shared-letters`, base main,
+  built on PR 21). Michael merges, in that order. Never base a PR on another PR's branch again. PR 13 is his too.
+- Shared-letter PR, all three approved by Michael 2026-12-27: near-identical letters count as one source at 60%
+  of the shorter text's eight-word runs (`document_families.shared_letters`, families v4); the home page says some
+  offices post late; three old day records lose a masked release's address. Correction drafts J5 and J6 are ready,
+  not published. About 520 of 2,370 phrase pages fall under three sources; those keep their numbers and carry a
+  note (`no_longer_tracked`, `NO_LONGER_TRACKED_NOTE`, wording not yet seen by Michael). After the first run, check
+  that note and the counts on a few pages. The rule changes source counts, so **rebuild the shards once, after this PR merges.**
 - Restore drill 52051970070 on main 53f7a806 (2026-12-27 03:40Z to 05:45Z, on Michael's order): **passed.**
   Clean clone, both checksums, 32 of 32 files restored identical, two rebuilds byte-identical. Step 5, the
   privacy scan: 66 files checked, 0 occurrences.
@@ -16,11 +22,8 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 - Masked names on the site: none found. The real-salt sweep of `site/public` passed on 53f7a806 (tests run
   52046401119). It does not rerun after a data commit. Since then 16 site files changed, and they add no word the
   swept site did not already hold (one hash fragment aside). 0 mask labels, 0 masked addresses in `site/public`.
-- Three old day records (2026-07-16, 2026-07-21, 2026-09-15, in `data/derived/days`) still hold a masked
-  release's address under `duets`. Not on the site; not changed; Michael decides.
 - The home page says "Publication delayed": December 25 holds 0 releases so far, so it is held, as designed.
-- Next, in order: Michael decides PR 19, then PR 20; after PR 19 merges, rebuild the shards once.
-- Not fixed, needs a rule from Michael: one shared letter counted as several sources (draft J, item 5).
+- Next, in order: PR 21, the shared-letter PR, the first run on both, then the one shard rebuild.
 
 - First live Incident ledger run (51651892133, after the 19:20Z watchdog): verdict ok, no incident opened.
 - Restore drill 51735612542 on main 6eaa4a0a (2026-12-25, approved by Michael): **failed at step 5, the

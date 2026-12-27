@@ -164,6 +164,13 @@ DOCUMENT_FAMILY_MINHASH_BANDS = 32
 DOCUMENT_FAMILY_WINDOW_HOURS = 36
 DOCUMENT_FAMILY_RECALL_TARGET = 0.995
 
+# One letter, several letterheads (finding 6 of the 2026-12-25 review; cutoff ruled by Michael 2026-12-27).
+# Two releases of one day are one source when this share of the SHORTER one's eight-word runs is also in the
+# longer one. The Jaccard bar above divides by both texts, so a letter behind a long introduction missed it.
+# 0.60 is a published threshold: the methodology page prints it from here.
+SHARED_LETTER_SHARE_MIN = 0.60
+SHARED_LETTER_SHINGLE_K = 8
+
 # Phrase-screening significance gates. These are provisional and frozen until the
 # gold-set review validates them. They are descriptive filters, not causal tests.
 SURGE_MIN_ABSOLUTE_CHANGE = 0.03

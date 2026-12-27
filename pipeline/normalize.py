@@ -158,6 +158,7 @@ def normalize_records(records, *, run_id: str, roster: dict | None = None):
         "joint_groups": joint_groups,
         "near_joint_groups": near_joint_groups,
         "cosigned_groups": family_stats.get("cosigned_groups", 0),
+        "shared_letter_groups": family_stats.get("shared_letter_groups", 0),
         "syndicated": sum(1 for s in statements if s["syndicated"]),
     }
     return statements
