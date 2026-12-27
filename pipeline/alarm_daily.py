@@ -219,7 +219,8 @@ def _receipts(words: list[str], view: View, known: frozenset[str]) -> dict[str, 
         for _count, _id, s in ranked:
             row = {"member": s["member"].get("name"), "url": s["url"]}
             if len(rows) < RECEIPTS and row["member"] and _office(s) not in rows and _address_is_clear(s, view, known, seen) \
-                    and not any(privacy.is_suppressed(value) for value in row.values()):
+                    and not any(privacy.is_suppressed(value) for value in row.values()) \
+                    and not privacy.source_is_masked(s):
                 rows[_office(s)] = row
         out[party] = list(rows.values())
     return out
@@ -274,8 +275,20 @@ def cleaned(row: dict) -> dict:
     return out
 
 
-def update_log(log: dict, verdicts: list[dict], product_day: str) -> dict:
-    """Add this run's verdicts. An alarm, once sounded, stays; a day no run judged says so."""
+def masked_links(log: dict, statements) -> frozenset[str]:
+    """Addresses the log holds whose release has come to name a masked person since."""
+    held = {item.get("url") for row in log.get("alarms") or [] for rows in (row.get("receipts") or {}).values()
+            for item in rows} - {None, ""}
+    return frozenset(s["url"] for s in statements if s.get("url") in held and privacy.source_is_masked(s)) if held else frozenset()
+
+
+def update_log(log: dict, verdicts: list[dict], product_day: str, masked: frozenset[str] = frozenset()) -> dict:
+    """Add this run's verdicts. An alarm, once sounded, stays; a day no run judged says so. `masked` holds
+    addresses that may no longer be linked (`masked_links`)."""
+    if masked:
+        log = {**log, "alarms": [{**row, "receipts": {
+            party: [item for item in rows if item.get("url") not in masked]
+            for party, rows in (row.get("receipts") or {}).items()}} for row in log.get("alarms") or []]}
     days = dict(log.get("days") or {})
     alarms = {row["day"]: cleaned(row) for row in log.get("alarms") or []}
     for verdict in verdicts:
@@ -337,6 +350,7 @@ def run(statements, *, product_day: str, previous: dict | None = None, notify=No
                 codes[day] = _code(nonce, day, "not delivered")
     if public:
         path = log_path or LOG
-        util.write_json(path, update_log(util.read_json(path, {}) or {}, verdicts, product_day))
+        log = util.read_json(path, {}) or {}
+        util.write_json(path, update_log(log, verdicts, product_day, masked_links(log, statements)))
     print(f"[alarm] judged {len(verdicts)} day(s)")
     return {"method_version": alarm.METHOD_VERSION, "nonce": nonce, "codes": codes}
