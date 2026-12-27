@@ -1,18 +1,19 @@
-# HANDOFF (2026-12-26)
+# HANDOFF (2026-12-27)
 
 Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md` to `HANDOFF-E`.
 
 ## State
 
-- Main is 650d3771 (PR 19 merged 2026-12-27 11:09 CT). PR 20 merged into PR 19's branch, not main, so its change is
-  in **PR 21** (`claude/names-by-day`, base main). Then **the shared-letter PR** (`claude/shared-letters`, base main,
-  built on PR 21). Michael merges, in that order. Never base a PR on another PR's branch again. PR 13 is his too.
-- Shared-letter PR, all three approved by Michael 2026-12-27: near-identical letters count as one source at 60%
-  of the shorter text's eight-word runs (`document_families.shared_letters`, families v4); the home page says some
-  offices post late; three old day records lose a masked release's address. Correction drafts J5 and J6 are ready,
-  not published. About 520 of 2,370 phrase pages fall under three sources; those keep their numbers and carry a
-  note (`no_longer_tracked`, `NO_LONGER_TRACKED_NOTE`, wording not yet seen by Michael). After the first run, check
-  that note and the counts on a few pages. The rule changes source counts, so **rebuild the shards once, after this PR merges.**
+- Main is ba5a5972: PRs 22 (shared letters), 24 (hold a day until the source updates) and 25 (masked releases lose
+  their addresses) merged 2026-12-27. PR 13 is Michael's. Never base a PR on another PR's branch.
+- Check after the first collect and assemble on ba5a5972: the alarm notice step (`EVENT_ALARM_NOTICE` is on since
+  2026-12-27 21:18Z), the time PR 25's one full reread takes, the note and counts on a few phrase pages that fell
+  under three sources (`no_longer_tracked`), the home page wording, the masked records in the release. Do not rerun
+  the restore drill before that collect. Then rebuild the shards once, on Michael's yes.
+- Required tests: this PR adds `scripts/push_main.py`; the order of steps is docs/07 P15. The key and the rule are
+  not in place. Michael approved the rule only after this merges and the daily jobs are seen to work with the key.
+- Daily encrypted backup: installed on the operator machine 2026-12-27 from PR 26 (`claude/backup-ssh-warning`),
+  daily at 13:17 Central. Merge PR 26 so the repository matches what is installed.
 - Restore drill 52051970070 on main 53f7a806 (2026-12-27 03:40Z to 05:45Z, on Michael's order): **passed.**
   Clean clone, both checksums, 32 of 32 files restored identical, two rebuilds byte-identical. Step 5, the
   privacy scan: 66 files checked, 0 occurrences.
@@ -23,7 +24,6 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
   52046401119). It does not rerun after a data commit. Since then 16 site files changed, and they add no word the
   swept site did not already hold (one hash fragment aside). 0 mask labels, 0 masked addresses in `site/public`.
 - The home page says "Publication delayed": December 25 holds 0 releases so far, so it is held, as designed.
-- Next, in order: PR 21, the shared-letter PR, the first run on both, then the one shard rebuild.
 
 - First live Incident ledger run (51651892133, after the 19:20Z watchdog): verdict ok, no incident opened.
 - Restore drill 51735612542 on main 6eaa4a0a (2026-12-25, approved by Michael): **failed at step 5, the
