@@ -362,13 +362,29 @@ function Set-BackupTransportTools([string]$Ssh, [string]$Scp) { $script:SshExe =
 
 function Join-RemotePath([string]$a, [string]$b) { $a.TrimEnd('\', '/') + '\' + $b.TrimStart('\', '/') }
 
+function Test-SshReachable([string]$SshHost) {
+    # Does SSH answer without asking for a password? Judged by the answer alone: a machine whose own
+    # profile script is blocked prints a warning first, and under 'Stop' Windows PowerShell 5.1 turns
+    # any warning from ssh into an error, which stopped the install on 2026-12-27.
+    $ErrorActionPreference = 'Continue'
+    $answer = & $script:SshExe -o BatchMode=yes -o ConnectTimeout=15 $SshHost 'echo onscript-ssh-ok' 2>&1
+    return [bool](@($answer | Where-Object { "$_".Trim() -eq 'onscript-ssh-ok' }).Count)
+}
+
 function Invoke-RemotePowerShell([string]$SshHost, [string]$Script) {
     $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes("`$ProgressPreference='SilentlyContinue'; `$ErrorActionPreference='Stop'; " + $Script))
+    $ErrorActionPreference = 'Continue'   # judged by the exit code; see Test-SshReachable
     $out = & $script:SshExe -o BatchMode=yes -o ConnectTimeout=20 $SshHost "powershell -NoProfile -NonInteractive -EncodedCommand $enc" 2>&1
     $code = $LASTEXITCODE
     $text = @($out | ForEach-Object { "$_" } | Where-Object { $_ -notmatch 'Microsoft.PowerShell_profile|running scripts is disabled|about_Execution_Policies|^At line:|^\+ |CategoryInfo|FullyQualifiedErrorId|^\s*$|^\. :' })
     if ($code -ne 0) { throw "remote command failed on the second-copy host (exit $code): $($text -join ' | ')" }
     return $text
+}
+
+function Invoke-Scp([string]$From, [string]$To) {
+    # Callers judge $LASTEXITCODE. A warning on the way is not a failure; see Test-SshReachable.
+    $ErrorActionPreference = 'Continue'
+    & $script:ScpExe -q -B -o ConnectTimeout=20 $From $To 2>&1 | Out-Null
 }
 
 function Get-LocationSets($Loc) {
@@ -417,7 +433,7 @@ function Test-LocationSet($Loc, [string]$Date, [string]$Passphrase) {
 function Copy-FromLocation($Loc, [string]$Rel, [string]$LocalDest) {
     if ($Loc.kind -eq 'local') { Copy-Item -LiteralPath (Join-Path $Loc.path $Rel) -Destination $LocalDest -ErrorAction Stop; return }
     $remotePath = (Join-RemotePath $Loc.path $Rel) -replace '\\', '/'
-    & $script:ScpExe -q -B -o ConnectTimeout=20 "$($Loc.host):$remotePath" $LocalDest 2>&1 | Out-Null
+    Invoke-Scp "$($Loc.host):$remotePath" $LocalDest
     if ($LASTEXITCODE -ne 0) { throw "could not read $Rel from the second-copy host (scp exit $LASTEXITCODE)" }
 }
 
@@ -439,7 +455,7 @@ function Send-SetToLocation($Loc, [string]$LocalSetDir, [string]$Date) {
     Invoke-RemotePowerShell $Loc.host "`$i = Join-Path '$root' '$incomingRel'; if (Test-Path -LiteralPath `$i) { Remove-Item -LiteralPath `$i -Recurse -Force }; New-Item -ItemType Directory -Force -Path `$i | Out-Null" | Out-Null
     $dest = (Join-RemotePath $Loc.path $incomingRel) -replace '\\', '/'
     foreach ($f in @(Get-ChildItem -LiteralPath $LocalSetDir -File)) {
-        & $script:ScpExe -q -B -o ConnectTimeout=20 $f.FullName "$($Loc.host):$dest/$($f.Name)" 2>&1 | Out-Null
+        Invoke-Scp $f.FullName "$($Loc.host):$dest/$($f.Name)"
         if ($LASTEXITCODE -ne 0) { throw "scp of $($f.Name) to the second-copy host failed (exit $LASTEXITCODE)" }
     }
     $incLoc = @{ kind = 'ssh'; host = $Loc.host; path = (Join-RemotePath $Loc.path '.incoming') }
@@ -460,7 +476,7 @@ function Send-ToolsToLocation($Loc, [string]$ToolsDir) {
     Invoke-RemotePowerShell $Loc.host "New-Item -ItemType Directory -Force -Path (Join-Path '$root' '_restore-tools') | Out-Null" | Out-Null
     $dest = (Join-RemotePath $Loc.path '_restore-tools') -replace '\\', '/'
     foreach ($f in @(Get-ChildItem -LiteralPath $ToolsDir -File)) {
-        & $script:ScpExe -q -B -o ConnectTimeout=20 $f.FullName "$($Loc.host):$dest/$($f.Name)" 2>&1 | Out-Null
+        Invoke-Scp $f.FullName "$($Loc.host):$dest/$($f.Name)"
         if ($LASTEXITCODE -ne 0) { throw "scp of restore tool $($f.Name) failed (exit $LASTEXITCODE)" }
     }
 }
@@ -509,6 +525,6 @@ function Invoke-LocationPrune($Loc, [string]$Today, [int]$KeepDaily, [int]$KeepM
 
 Export-ModuleMember -Function Get-Sha256Hex, Read-Passphrase, Get-KeyId, New-RandomPassphrase,
     Protect-BackupFile, Unprotect-BackupFile, New-BackupSet, Test-BackupCopy, Restore-BackupSet,
-    Get-RetentionPlan, Test-IsoDate, Read-Sha256Sums, Write-Sha256Sums, Set-BackupTransportTools,
+    Get-RetentionPlan, Test-IsoDate, Read-Sha256Sums, Write-Sha256Sums, Set-BackupTransportTools, Test-SshReachable,
     Invoke-RemotePowerShell, Get-LocationSets, Get-RemoteHashes, Test-LocationSet, Copy-FromLocation, Send-SetToLocation,
     Send-ToolsToLocation, Remove-LocationSet, Invoke-LocationPrune, Write-Utf8File, Read-PublishedSha256

@@ -49,8 +49,7 @@ if (-not $MediaServer) {
 Say "Second copy goes to $MediaServer at $RemotePath (over SSH)."
 
 # ---- 4. SSH must work non-interactively (read-only check) ----------------------------------------
-$probe = & ssh.exe -o BatchMode=yes -o ConnectTimeout=15 $MediaServer 'echo onscript-ssh-ok' 2>&1
-if (($probe | Out-String) -notmatch 'onscript-ssh-ok') { throw "SSH to $MediaServer did not work without a password prompt; nothing was installed" }
+if (-not (Test-SshReachable $MediaServer)) { throw "SSH to $MediaServer did not work without a password prompt; nothing was installed" }
 
 # ---- 1. install the job ---------------------------------------------------------------------------
 $job = Join-Path $DataRoot '_admin\daily-backup'
