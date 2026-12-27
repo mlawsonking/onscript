@@ -1,7 +1,7 @@
 """Deterministic document-family discovery for same-day publications."""
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import re
 import sys
@@ -10,7 +10,8 @@ import zlib
 from . import config, util
 
 
-METHOD_VERSION = "document-families-v3"
+# v4 (2026-12-27): several offices' copies of one letter are one unit (shared_letters).
+METHOD_VERSION = "document-families-v4"
 _WORD = re.compile(r"[a-z0-9]+(?:['’-][a-z0-9]+)*", re.IGNORECASE)
 _PRIME = 4_294_967_311
 
@@ -372,8 +373,91 @@ def _cosigned_from_retrieval(usable: list[tuple[dict, frozenset[int]]], exact: d
     return out
 
 
+def shared_letters(statements: list[dict]) -> list[dict]:
+    """Group the releases of one day that carry the same letter.
+
+    Offices reissue one letter behind their own introduction, so the two texts can differ by half while the
+    letter is word for word the same. The test is the share of the SHORTER release's eight-word runs found in
+    the longer one. A copy under the cutoff still counts: of the six offices that reissued one letter on
+    2026-08-18, three share only 48% to 58% with the rest, so that letter counts as three sources, not one.
+
+    Releases are read longest first. Each joins the longest-text anchor holding the largest share of it, or
+    becomes an anchor itself, so A-B-C never chains and every member matches its anchor directly. Only anchors
+    are indexed, which makes this exact and close to linear in the text."""
+    by_day: dict[str, list[dict]] = defaultdict(list)
+    for row in statements:
+        if (row.get("member") or {}).get("bioguide"):
+            by_day[str(row.get("published_at") or "")[:10]].append(row)
+    out = []
+    for day in sorted(by_day):
+        usable = []
+        for row in by_day[day]:
+            text = row.get("text") or ""
+            values = shingles(text, config.SHARED_LETTER_SHINGLE_K)
+            if values and len(_WORD.findall(text)) >= config.DOCUMENT_FAMILY_MIN_TOKENS:
+                usable.append((row, values))
+        usable.sort(key=lambda item: (-len(item[1]), item[0].get("id") or ""))
+        holders: dict[int, list[int]] = defaultdict(list)
+        clusters: list[dict] = []
+        for row, values in usable:
+            hits = Counter(anchor for value in values for anchor in holders.get(value, ()))
+            best = max(hits, key=lambda anchor: (hits[anchor], -anchor), default=None)
+            share = hits[best] / len(values) if best is not None else 0.0
+            if share >= config.SHARED_LETTER_SHARE_MIN:
+                clusters[best]["rows"].append(row)
+                clusters[best]["shares"][row.get("id")] = round(share, 6)
+                continue
+            for value in values:
+                holders[value].append(len(clusters))
+            clusters.append({"rows": [row], "shares": {row.get("id"): 1.0}})
+        out.extend(cluster for cluster in clusters
+                   if len({row["member"]["bioguide"] for row in cluster["rows"]}) > 1)
+    return out
+
+
+def _apply_shared_letters(statements: list[dict]) -> int:
+    """Give each shared letter one unit, joined to any family its releases already belong to."""
+    clusters = shared_letters(statements)
+    members: dict[str, list[dict]] = defaultdict(list)
+    for row in statements:
+        if row.get("joint_group"):
+            members[row["joint_group"]].append(row)
+    applied = 0
+    for cluster in clusters:
+        rows = cluster["rows"]
+        groups = sorted({row["joint_group"] for row in rows if row.get("joint_group")})
+        if len(groups) == 1 and all(row.get("joint_group") for row in rows):
+            continue                                    # already one unit
+        anchor = rows[0]
+        family_id = groups[0] if groups else "njoint:" + _content_hash(anchor)[:24]
+        joined = {id(row): row for group in groups for row in members.pop(group, ())}
+        joined.update((id(row), row) for row in rows)
+        family = list(joined.values())
+        members[family_id] = family
+        for row in family:
+            row["joint_group"] = family_id
+            row["document_family"] = {
+                "method_version": METHOD_VERSION,
+                "family_id": family_id,
+                "previous_revisions": sorted({
+                    revision for item in family
+                    if (revision := (item.get("document_family") or {}).get("family_revision"))}),
+                "medoid_statement_id": anchor.get("id"),
+                "member_similarities": cluster["shares"],
+                "retrieval_path": "same-day longest-first eight-word runs",
+                "duplicate_class": "shared_letter",
+                "versions": {
+                    "method": METHOD_VERSION,
+                    "shingle_k": config.SHARED_LETTER_SHINGLE_K,
+                    "share_of_shorter": config.SHARED_LETTER_SHARE_MIN,
+                },
+            }
+        applied += 1
+    return applied
+
+
 def apply_families(statements: list[dict], roster_map: dict | None = None) -> int:
-    """Assign near-duplicate and cosigned families within the bounded candidate window."""
+    """Assign near-duplicate, cosigned and shared-letter families."""
     eligible = []
     for statement in statements:
         group = statement.get("joint_group")
@@ -397,8 +481,10 @@ def apply_families(statements: list[dict], roster_map: dict | None = None) -> in
                 statement["joint_group"] = family["family_id"]
                 if not statement.get("document_family"):
                     statement["document_family"] = dict(family)
+    letters = _apply_shared_letters(statements)
     apply_families.last_stats = {  # type: ignore[attr-defined]
         "near_joint_groups": len(families), "cosigned_groups": len(cosigned),
+        "shared_letter_groups": letters,
     }
     return len(families)
 

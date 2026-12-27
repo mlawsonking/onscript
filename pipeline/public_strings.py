@@ -279,7 +279,7 @@ TERM_LADDER = (
 
 LEXICAL_TABLE_DISCLAIMER = (
     "This table lists repeated phrase observations, ranked by how many independent sources "
-    "used the same exact phrase, where a joint release counts once. It is not filtered to coordinated messages, so it can include official names, "
+    "used the same exact phrase, where a joint release or a shared letter counts once. It is not filtered to coordinated messages, so it can include official names, "
     "procedural formulas, and biographical phrasing, not only messages."
 )
 
@@ -332,6 +332,21 @@ def service_status_note(day: str, site: str) -> str:
     return (f"Service status for {day}: this reading was force-finalized on low source volume "
             f"with no eligible claims, so the party composites are held. "
             f"Methodology and status: {site}/status/.")
+
+
+# Finding 7 of the 2026-12-25 review; wording approved by Michael 2026-12-27. The page said a day's releases
+# "are complete the next morning"; 274 of 306 party-days grew afterwards.
+LATE_POSTING_NOTE = (
+    "This reading covers the releases we held the next morning. Some offices post late, so later counts for "
+    "the same day can be higher."
+)
+
+# Finding 6 of the same review; cutoff ruled by Michael the same day. Filled from config, so it cannot drift.
+SHARED_LETTER_NOTE = (
+    "When several offices release nearly the same letter on the same day, it counts as one source. Two "
+    "releases are the same letter when at least {share:.0%} of the {words}-word runs in the shorter one also "
+    "appear in the longer one. Each office still counts as an office."
+)
 
 
 def publication_lag_note(measured_day: str, lag_days: int) -> str:

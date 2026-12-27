@@ -103,6 +103,15 @@ def _nevada_pair(ngram: str) -> tuple[list[dict], dict]:
     return statements, roster_map
 
 
+def _mostly_own_words(statements: list[dict]) -> None:
+    """Lengthen each office's own block until the pair is under the shared-letter cutoff too, and check that
+    retrieval still pairs them, so only the cosign decision is left to join them."""
+    for index, statement in enumerate(statements):
+        statement["text"] += " " + " ".join(f"own{index}word{n}" for n in range(28))
+    assert document_families.shared_letters(statements) == []
+    assert document_families._retrieval(statements)[1], "the pair must still be a candidate"
+
+
 # --- the identity itself -------------------------------------------------------------------
 
 def test_the_nevada_pair_is_below_the_near_duplicate_bar_and_still_one_unit():
@@ -135,6 +144,7 @@ def test_two_offices_sharing_a_surname_are_not_a_cosigned_pair():
     statements[0]["title"] = "Smith, Smith Announce Funding"
     statements[1]["title"] = "Smith, Smith Announce Funding for the Region"
     roster_map = {"C001113": {"name": "Adrian Smith"}, "R000608": {"name": "Chris Smith"}}
+    _mostly_own_words(statements)
     document_families.apply_families(statements, roster_map)
     assert _unit_key(statements[0]) != _unit_key(statements[1])
 
@@ -153,6 +163,7 @@ def test_an_unrelated_pair_that_names_each_other_is_not_collapsed():
 def test_a_missing_roster_leaves_every_unit_key_untouched():
     """apply_families without a roster is the pre-S66 behaviour, never a crash."""
     statements, _ = _nevada_pair(_ngram_for(DEFECTIVE_SLUGS[0]))
+    _mostly_own_words(statements)
     document_families.apply_families(statements)
     assert _unit_key(statements[0]) != _unit_key(statements[1])
 

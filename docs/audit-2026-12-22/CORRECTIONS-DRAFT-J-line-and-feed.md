@@ -28,17 +28,25 @@ Democratic and 3 Republican phrases; the page lists 10 and 10. Resolution: the f
 offices. 2026-07-27 D has a third such claim, in a line that was withheld. Seven claims on 2026-06-30 and
 2026-07-11 have no stored link. Resolution: the note beside each claim says so. Prose is not rewritten.
 
-## 5. One shared letter counted as several sources (finding 6; no fix yet)
+## 5. One shared letter counted as several sources (finding 6; fixed in the shared-letter pull request)
 
 On 2026-08-18 six Democratic offices reissued one vaccine letter, and we counted them as separate sources. How
 often this happens depends on how much shared wording makes two releases one letter. Of 304 stored claims, 39
 rest on fewer than three distinct texts when 40% of eight-word runs are shared, 28 at 60%, and 7 at 80%. The
-offices did each publish the words; the claim that they are independent is what fails. Choosing the cutoff is a
-published threshold, so it is Michael's. **Do not publish this one before a rule exists.**
+offices did each publish the words; the claim that they are independent is what fails.
 
-## 6. "Complete the next morning" (finding 7; no fix yet)
+Michael chose 60% on 2026-12-27. Resolution: releases of one day are one source when at least 60% of the shorter
+one's eight-word runs are in the longer one (`document_families.shared_letters`, `config.SHARED_LETTER_SHARE_MIN`).
+Replayed on 21,444 releases since June 25: 386 letters are joined, 708 releases change source, and 15,794
+day-by-day source units become 15,621. Of the 304 stored claims, 29 now rest on fewer than three sources (3 did
+before): 23 of the 26 new ones are Democratic, 3 Republican. The 28 above was measured inside each claim; the
+rule reads the whole day, and the two agree on 27. Stored claims are not rewritten. **What it does not fix:** the
+2026-08-18 letter goes from five sources to three, not one, because three of its six copies share only 48% to 58%
+with the rest. At 50% it would be one. **Publish only after the pull request has merged and run once.**
+
+## 6. "Complete the next morning" (finding 7; fixed in the shared-letter pull request)
 
 The home page says press releases for a day are complete the next morning. Over 306 party-days since July 10 we
 published on 13,427 releases and now hold 16,574. 274 of the 306 grew, and 25 were published with under half. For
-2026-12-10, Democrats, 71 became 171. Proposed sentence: "This reading covers the releases we held the next
+2026-12-10, Democrats, 71 became 171. Approved by Michael on 2026-12-27; the page says it once the pull request merges: "This reading covers the releases we held the next
 morning. Some offices post late, so later counts for the same day can be higher."
