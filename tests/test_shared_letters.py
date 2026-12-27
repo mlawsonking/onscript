@@ -7,8 +7,10 @@ morning. Both rulings are Michael's, 2026-12-27.
 from __future__ import annotations
 
 import json
+import tempfile
+from pathlib import Path
 
-from pipeline import config, document_families as families, instrument_fingerprint, phrases, public_strings, site, verify
+from pipeline import build, config, document_families as families, instrument_fingerprint, phrases, public_strings, site, verify
 
 LETTER = " ".join(f"letter{i}" for i in range(100))
 
@@ -104,6 +106,35 @@ def test_the_home_page_no_longer_says_a_day_is_complete_the_next_morning():
                               is_today=True)
     assert public_strings.LATE_POSTING_NOTE in body
     assert "complete the next morning" not in banner + body
+
+
+def test_a_page_whose_phrase_stops_qualifying_keeps_its_numbers_and_says_so():
+    """A real published page, a ledger without its phrase, then the phrase back again."""
+    source = next(p for p in sorted((site.DERIVED / "phrases").glob("*.json"))
+                  if p.stem != "top" and site.public_phrase_window(site._load_json(p))["series"])
+    page = site._load_json(source)
+    page.pop("no_longer_tracked", None)
+    entry = {"ngram": page["ngram"], "n": page["n"], "first_seen": page["first_seen"], "df_weight": 1.0,
+             "peak_units": 3, "boilerplate": False, "daily": {"2026-08-18": {"D": 3}}}
+    saved = site.DERIVED
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp)
+        (out / "phrases").mkdir()
+        target = out / "phrases" / source.name
+        target.write_text(json.dumps(page), encoding="utf-8")
+        try:
+            site.DERIVED = out
+            build.build_derived([], {}, {}, out, focus_day="2026-08-18")
+            marked = site._load_json(target)
+            assert marked == {**page, "no_longer_tracked": True}
+            assert public_strings.NO_LONGER_TRACKED_NOTE in site.phrase_page_body(marked)
+            assert site.phrase_search_index() == []
+            build.build_derived([], {page["ngram"]: entry}, {}, out, focus_day="2026-08-18")
+            back = site._load_json(target)
+            assert "no_longer_tracked" not in back
+            assert public_strings.NO_LONGER_TRACKED_NOTE not in site.phrase_page_body(back)
+        finally:
+            site.DERIVED = saved
 
 
 def test_three_day_records_withhold_the_address_of_a_release_that_names_a_private_person():

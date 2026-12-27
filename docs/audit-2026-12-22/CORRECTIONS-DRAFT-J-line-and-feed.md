@@ -40,7 +40,10 @@ one's eight-word runs are in the longer one (`document_families.shared_letters`,
 Replayed on 21,444 releases since June 25: 386 letters are joined, 708 releases change source, and 15,794
 day-by-day source units become 15,621. Of the 304 stored claims, 29 now rest on fewer than three sources (3 did
 before): 23 of the 26 new ones are Democratic, 3 Republican. The 28 above was measured inside each claim; the
-rule reads the whole day, and the two agree on 27. Stored claims are not rewritten. **What it does not fix:** the
+rule reads the whole day, and the two agree on 27. Stored claims are not rewritten. Of 2,370 phrase pages in
+the replayed ledger, 896 get a lower peak, 520 of them below three sources (466 Democratic, 54 Republican). Those
+520, and about 220 that had already left the ledger, keep their numbers, carry a note and leave phrase search. 9
+pages gain one, because an office's own release now counts beside the letter it joined. **What it does not fix:** the
 2026-08-18 letter goes from five sources to three, not one, because three of its six copies share only 48% to 58%
 with the rest. At 50% it would be one. **Publish only after the pull request has merged and run once.**
 

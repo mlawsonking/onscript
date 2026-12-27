@@ -341,6 +341,12 @@ LATE_POSTING_NOTE = (
     "the same day can be higher."
 )
 
+# A page whose phrase no longer meets the counting rules keeps its record, and says whose rules those were.
+NO_LONGER_TRACKED_NOTE = (
+    "Under our current counting rules this phrase no longer qualifies for tracking. The numbers on this page "
+    "were counted under earlier rules and are kept for the record."
+)
+
 # Finding 6 of the same review; cutoff ruled by Michael the same day. Filled from config, so it cannot drift.
 SHARED_LETTER_NOTE = (
     "When several offices release nearly the same letter on the same day, it counts as one source. Two "

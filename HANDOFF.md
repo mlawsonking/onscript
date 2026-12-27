@@ -10,7 +10,9 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 - Shared-letter PR, all three approved by Michael 2026-12-27: near-identical letters count as one source at 60%
   of the shorter text's eight-word runs (`document_families.shared_letters`, families v4); the home page says some
   offices post late; three old day records lose a masked release's address. Correction drafts J5 and J6 are ready,
-  not published. The rule changes source counts, so **rebuild the shards once, after this PR merges.**
+  not published. About 520 of 2,370 phrase pages fall under three sources; those keep their numbers and carry a
+  note (`no_longer_tracked`, `NO_LONGER_TRACKED_NOTE`, wording not yet seen by Michael). After the first run, check
+  that note and the counts on a few pages. The rule changes source counts, so **rebuild the shards once, after this PR merges.**
 - Restore drill 52051970070 on main 53f7a806 (2026-12-27 03:40Z to 05:45Z, on Michael's order): **passed.**
   Clean clone, both checksums, 32 of 32 files restored identical, two rebuilds byte-identical. Step 5, the
   privacy scan: 66 files checked, 0 occurrences.

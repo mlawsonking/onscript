@@ -1884,8 +1884,8 @@ def phrase_search_index() -> list[dict]:
         if privacy.is_suppressed(ngram):
             continue
         window = public_phrase_window(d)
-        if not window["series"]:
-            continue
+        if not window["series"] or d.get("no_longer_tracked"):
+            continue            # the page stays reachable by its address; its count is from earlier rules
         slug = d.get("slug") or p.stem
         over = evidence_over_peak(slug, window["peak_units"])
         row = {"q": ngram, "s": slug, "p": over["count"] if over else _num(window["peak_units"]),
@@ -2760,6 +2760,8 @@ def phrase_page_body(pdata, depth=1, evidence=None):
             parts.append(f'<p class="nomnote">{_nomenclature_chip(_v).strip()}</p>')
     parts.append('<p class="subhead">Adoption curve: how many independent sources in each party used this exact phrase, by day. A source is one office, or one joint release or shared letter however many offices issued it. '
                  'Where at least three distinct offices can be grounded, peak-day source receipts appear below.</p>')
+    if pdata.get("no_longer_tracked"):
+        parts.append(f'<div class="banner">{esc(public_strings.NO_LONGER_TRACKED_NOTE)}</div>')
 
     parts.append('<div class="chartbox scroll">')
     over = evidence_over_peak(pdata.get("slug") or "", peak, evidence)

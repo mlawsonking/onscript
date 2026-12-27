@@ -847,13 +847,19 @@ def build_derived(statements, ledger, discipline, out_dir, *, focus_day: str, k_
     # surfaced it, while its peak-day evidence was rebuilt from current statements on every run, so
     # 372 of 2,383 evidence records showed more units than the page's own peak and 95 of the 276
     # oldest pages printed a "first recorded" date later than the corpus's earliest use. A page whose
-    # phrase has left the ledger keeps its file (permanent pages) and is reported, never invented.
+    # phrase has left the ledger keeps its file and its numbers (permanent pages), marked so the page says
+    # they are from earlier rules; the mark goes when the phrase returns. The shared-letter rule sends about
+    # 520 pages this way, and without the mark each would print a count that rule rejects.
     surfaced = {r["ngram"] for r in top_recent} | {r["ngram"] for r in top_vel}
     existing = existing_phrase_pages(phrases_dir)
     refreshed = absent = 0
     for ngram in sorted(surfaced | set(existing.values())):
         if ngram not in ledger:
             absent += 1
+            path = phrases_dir / f"{phrase_slug(ngram)}.json"
+            page = _u.read_json(path, None)
+            if isinstance(page, dict) and not page.get("no_longer_tracked"):
+                _u.write_json(path, {**page, "no_longer_tracked": True})
             continue
         _u.write_json(phrases_dir / f"{phrase_slug(ngram)}.json", phrase_page(ngram, ledger[ngram]))
         refreshed += 1
