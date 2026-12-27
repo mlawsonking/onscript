@@ -222,7 +222,9 @@ committed record stops advancing. See P12 and docs/04-BUILDLOG.md, Session 46.
   and verdicts, measure which published selections the new table classes as official names, and
   draft a corrections entry if any published selection changes. `name-index.yml` runs steps 1 to 3 on
   the 1st and 15th, for the 119th Congress and each one seated since, and leaves the tables and report
-  as an artifact; it commits nothing. (4) Commit both tables, then
+  as an artifact; it commits nothing. Take the bill table from that workflow, not from a local build: the
+  builder leaves out titles that name a masked person, which needs `PRIVACY_SALT`, and it refuses to run
+  without it. (4) Commit both tables, then
   release under the docs/27 order. The index also moves `nomenclature_index_version` in the
   dark concordance and awards data.
 

@@ -96,6 +96,9 @@ jobs:
         run: |
           python -m pipeline.redact --check data/reference/nomenclature
           python scripts/nomenclature_refresh_diff.py --congress "$CONGRESS" --old "${RUNNER_TEMP}/old" --out "${RUNNER_TEMP}/out/diff.json" | tee "${RUNNER_TEMP}/out/summary.txt"
+          # The report lists names that left the table, and a masked title leaves it.
+          python -m pipeline.redact --no-cache "${RUNNER_TEMP}/out/diff.json"
+          python -m pipeline.redact --check "${RUNNER_TEMP}/out/diff.json"
           cp "data/reference/nomenclature/bill-titles-${CONGRESS}.json" data/reference/nomenclature/committee-names.json "${RUNNER_TEMP}/out/"
           # Under 1,000 statements the builder writes no verdicts table, by design, and says so.
           verdicts="data/reference/nomenclature/verdicts-${CONGRESS}.json"

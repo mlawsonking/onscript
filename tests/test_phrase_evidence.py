@@ -156,7 +156,7 @@ def test_suppressed_phrase_produces_no_slice_or_evidentiary_section():
         privacy.is_suppressed = original
 
 
-def test_suppressed_receipt_is_removed_before_the_slice_is_written():
+def test_a_suppressed_address_is_removed_before_the_slice_is_written_and_still_counts():
     original = privacy.is_suppressed
     privacy.is_suppressed = lambda text: "blocked-source" in str(text)
     try:
@@ -165,7 +165,7 @@ def test_suppressed_receipt_is_removed_before_the_slice_is_written():
         holder, root, _, artifact, _ = _build(statements)
         try:
             record = artifact["phrases"][SLUG]
-            assert record["grounded_units"] == 3
+            assert record["grounded_units"] == 4 and record["links_withheld"] == 1
             payload = (root / "phrase-evidence.json").read_text(encoding="utf-8")
             assert "blocked-source" not in payload
         finally:

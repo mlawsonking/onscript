@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     print(line)
     if ok:
         print("Run on or after that day, then the suite, the diff and the corrections check (docs/07 P13):\n"
-              f"  scripts/build_date_effective_roster.py --revision {head} --retrieved-at {now} "
+              f"  scripts/build_date_effective_roster.py --revision {head} --retrieved-at <UTC time when you run it> "
               "--split-party-affiliations --out data/reference/date-effective-roster.json")
     return READY if ok else NOT_YET
 

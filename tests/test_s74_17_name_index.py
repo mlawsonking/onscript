@@ -19,13 +19,15 @@ def _load(name):
     return json.loads((REF / name).read_text(encoding="utf-8"))
 
 
-def test_the_tables_are_the_2026_12_23_refresh_on_the_production_corpus():
+def test_the_tables_are_the_2026_12_26_refresh_on_the_production_corpus():
     bills, verdicts, committees = (_load("bill-titles-119.json"), _load("verdicts-119.json"),
                                    _load("committee-names.json"))
-    assert bills["fetch_date"] == committees["fetch_date"] == verdicts["fetch_date"] == "2026-12-23"
-    assert verdicts["index_version"] == "2026-12-23" == nomenclature.index_version()
-    assert verdicts["counts"]["corpus_statements"] == 95128
-    assert bills["bills_parsed"] == 21004 and len(bills["names"]) == 16061
+    assert bills["fetch_date"] == committees["fetch_date"] == verdicts["fetch_date"] == "2026-12-26"
+    assert verdicts["index_version"] == "2026-12-26" == nomenclature.index_version()
+    assert verdicts["counts"]["corpus_statements"] == 95584
+    assert bills["bills_parsed"] == 21053 and len(bills["names"]) == 16182
+    # Built with the salt: a title that names a masked person is left out, and the table says how many.
+    assert bills["title_items"]["withheld_for_privacy"] == 1
     assert "WITHOUT the person-span gate" in verdicts["domain"]
     assert any(a["date"] == "2026-11-23" for a in verdicts["amendments"])
 

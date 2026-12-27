@@ -57,7 +57,10 @@ UNIT_IDENTITY_METHOD = "document_families.METHOD_VERSION"
 # @3 (2026-12-24): three distinct OFFICES as well as three units. One office's three releases, two of
 # them joint, were three units and passed ("d-calif reintroduced the", 2026-12-16: Elizabeth Warren
 # three times). Receipts name different offices first.
-EVIDENCE_REVISION = "phrase_evidence@4"
+# @4 (2026-12-25) dropped releases that name a masked person, counts included. @5 (2026-12-26) keeps them
+# in every count and in the three-office test, and withholds only the address: the receipt has an empty
+# `url` and `link_withheld`, and the record says how many.
+EVIDENCE_REVISION = "phrase_evidence@5"
 
 
 def ledger_counted(statement: dict, row: dict | None, party: str) -> bool:
@@ -157,8 +160,9 @@ def _build_one(ngram: str, peak_day: str, statements: list[dict], rmap: dict,
             "date": peak_day,
             "url": url,
         }
-        if (privacy.is_suppressed(" ".join(str(v or "") for v in receipt.values()))
-                or privacy.source_is_masked(statement)):
+        if privacy.source_is_masked(statement):
+            receipt.update(url="", link_withheld=True)
+        if privacy.is_suppressed(" ".join(str(v or "") for v in receipt.values())):
             continue
         unit = _unit_key(statement)
         if str(unit) not in units:
@@ -168,6 +172,8 @@ def _build_one(ngram: str, peak_day: str, statements: list[dict], rmap: dict,
         units.setdefault(str(unit), []).append((str(member.get("bioguide") or name), receipt))
 
     offices = {office for rows in units.values() for office, _receipt in rows}
+    # Within a unit, an office whose link can be shown speaks first.
+    units = {unit: sorted(rows, key=lambda row: bool(row[1].get("link_withheld"))) for unit, rows in units.items()}
     # One receipt per unit. Units with the fewest offices choose first, and each prefers an office no
     # other receipt names, so three offices show as three names.
     named: set[str] = set()
@@ -176,7 +182,7 @@ def _build_one(ngram: str, peak_day: str, statements: list[dict], rmap: dict,
         fresh = next((row for row in rows if row[0] not in named), None)
         (receipts if fresh else repeats).append((fresh or rows[0])[1])
         named.add((fresh or rows[0])[0])
-    order = lambda r: (r["party"], r["member"], r["state"], r["url"])  # noqa: E731
+    order = lambda r: (r["party"], bool(r.get("link_withheld")), r["member"], r["state"], r["url"])  # noqa: E731
     receipts = sorted(receipts, key=order) + sorted(repeats, key=order)
     counts = {party: sum(1 for r in receipts if r["party"] == party)
               for party in config.COMPOSITE_PARTIES}
@@ -189,6 +195,9 @@ def _build_one(ngram: str, peak_day: str, statements: list[dict], rmap: dict,
     surface = min(surfaces.items(), key=lambda kv: (-kv[1], kv[0]))[0] if surfaces else ""
     out = {"peak_day": peak_day, "grounded_units": len(units), "grounded_offices": len(offices), "counts": counts,
            "receipts": stored, "surface": surface}
+    withheld = sum(1 for r in receipts if r.get("link_withheld"))
+    if withheld:
+        out["links_withheld"] = withheld
     if ledger_row is not None:
         # The page's own numbers for that day, named separately from the receipt-bound counts.
         out["page_counts"] = {party: int(ledger_row.get(party) or 0) for party in config.COMPOSITE_PARTIES}
