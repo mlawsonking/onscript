@@ -4,11 +4,12 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 
 ## State
 
-- Main is 50cc0ab9 (PRs 16 and 17 merged 2026-12-26). Open drafts, Michael merges: **PR 18** (masked releases
-  count again; bill and committee names rebuilt with the privacy list) and then the capitalised-phrases PR
-  (`claude/capitalised-phrases`, contains PR 18; phrase ledger v5). PR 13 is his too.
-- Next, in order: merge PR 18; rerun `restore-drill.yml` on main and read step 5; decide the capitalised-phrases
-  PR (`docs/audit-2026-12-22/CAPITALISED-PHRASES.md`); then rebuild the shards once.
+- Main is 53f7a806 (PR 18 merged 2026-12-26, after that evening's run; the first run on it is the morning of
+  December 27). Open drafts, Michael merges: **PR 19** (`claude/capitalised-phrases`, phrase ledger v5), then
+  **the names-by-day PR** (`claude/names-by-day`, on top of PR 19). PR 13 is his too.
+- Restore drill 52051970070 started on main 53f7a806 at 2026-12-27 03:40Z, on Michael's order. Read step 5.
+- Next, in order: read the drill; after the December 27 morning run check the nine phrase pages PR 18 corrects
+  and that no masked name is on the site; Michael decides PR 19; then rebuild the shards once.
 - Not fixed, needs a rule from Michael: one shared letter counted as several sources (draft J, item 5).
 
 - First live Incident ledger run (51651892133, after the 19:20Z watchdog): verdict ok, no incident opened.
