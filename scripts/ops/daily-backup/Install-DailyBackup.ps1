@@ -85,7 +85,9 @@ Write-Utf8File (Join-Path $job 'settings.json') (($settings | ConvertTo-Json -De
 $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $action = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $job 'Invoke-DailyBackup.ps1')`""
 $trigger = New-ScheduledTaskTrigger -Daily -At $At
-$set = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 3) -MultipleInstances IgnoreNew
+# Priority 5 is an ordinary program's. The default for a task, 7, waits behind everything else: the first run on
+# 2026-12-27 stalled for eight minutes on a two-second call while the machine was fully busy.
+$set = New-ScheduledTaskSettingsSet -StartWhenAvailable -Priority 5 -ExecutionTimeLimit (New-TimeSpan -Hours 3) -MultipleInstances IgnoreNew
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $set `
     -Description 'Daily dated, encrypted, checksummed copy of the OnScript data-latest release, 14 daily + 12 monthly, second copy on the media server. Status: <data root>\backups\data-latest-daily\STATUS.json' -Force | Out-Null
 Say "Registered '$TaskName', daily at $At. Key id $keyId (an identifier, not the key)."
