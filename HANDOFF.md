@@ -6,9 +6,11 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 
 - Main is 53f7a806 (PR 18 merged 2026-12-26, after that evening's run; the first run on it is the morning of
   December 27). Open drafts, Michael merges: **PR 19** (`claude/capitalised-phrases`, phrase ledger v5), then
-  **the names-by-day PR** (`claude/names-by-day`, on top of PR 19). PR 13 is his too.
-- Restore drill 52051970070 started on main 53f7a806 at 2026-12-27 03:40Z, on Michael's order. Read step 5.
-- Next, in order: read the drill; after the December 27 morning run check the nine phrase pages PR 18 corrects
+  **PR 20** (`claude/names-by-day`, on top of PR 19). PR 13 is his too.
+- Restore drill 52051970070 on main 53f7a806 (2026-12-27 03:40Z to 05:45Z, on Michael's order): **passed.**
+  Clean clone, both checksums, 32 of 32 files restored identical, two rebuilds byte-identical. Step 5, the
+  privacy scan: 66 files checked, 0 occurrences.
+- Next, in order: after the December 27 morning run check the nine phrase pages PR 18 corrects
   and that no masked name is on the site; Michael decides PR 19; then rebuild the shards once.
 - Not fixed, needs a rule from Michael: one shared letter counted as several sources (draft J, item 5).
 
@@ -22,7 +24,7 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
     01:29Z. The manual refresh was built without the salt, so nothing checked it.
   - The table is not in the release archives (`state.tar.gz` takes only `roster.json` from `data/reference`), and
     the real-salt test of `site/public` passes. The daily run masks its own copy and keeps going.
-  - Fixed in PR 18. Until it merges, this drill fails, and so does the privacy check in `name-index.yml`. Fix: have
+  - Fixed in PR 18, and drill 52051970070 confirms it. How: have
     `nomenclature_build` leave out any title that carries an admitted form, then rebuild the table where the
     salt is (`name-index.yml`) and commit that. Do not look for the name by hand.
 - Shard run 51634247132 (phrase ledger v2 plus the member fix): all 13 finished, verified and
@@ -56,7 +58,7 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 
 ## Next
 
-1. After PR 18 merges, rerun `restore-drill.yml`. (The first scheduled runs on 6eaa4a0a were
+1. Drill rerun: done, passed. (The first scheduled runs on 6eaa4a0a were
    checked on December 25: collect, assemble, post and watchdog all green, 0 alarms; ledger v3 refreshed 2,376
    phrase pages, 842 with changed data, none added or removed; every link to Susan Collins's, Tim Kennedy's and
    John Kennedy's official sites in the day and evidence files carries the right member.)
