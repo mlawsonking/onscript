@@ -228,6 +228,22 @@ committed record stops advancing. See P12 and docs/04-BUILDLOG.md, Session 46.
   release under the docs/27 order. The index also moves `nomenclature_index_version` in the
   dark concordance and awards data.
 
+- **P15. Require tests before a merge (added 2026-12-27).** Collect, assemble and post save the day by
+  pushing straight to main, and a rule that requires tests refuses them. GitHub lets a deploy key past such a
+  rule. The order matters:
+  1. Merge `scripts/push_main.py`. Without the key the jobs push as they always did.
+  2. The owner runs `scripts/ops/add-push-key.sh` once. It adds the deploy key "onscript daily push" and the
+     secret `DAILY_PUSH_KEY`.
+  3. Wait for one collect, one assemble and one post that say "pushed to main with the daily push key".
+  4. Only then add the rule, as a ruleset of its own, so the key passes the tests rule and not the one that
+     forbids deleting or rewriting main:
+
+         gh api -X POST repos/mlawsonking/onscript/rulesets --input docs/ops/required-tests-ruleset.json
+
+  5. Read the next collect, assemble and post. If one says nothing was pushed, set the ruleset's enforcement
+     to `disabled` and rerun it.
+  Afterwards nobody can push to main directly, the owner included: every change goes through a pull request.
+
 ## §5 Doc map, who's who (so nothing gets lost)
 
 | Doc | Role | Changes |
