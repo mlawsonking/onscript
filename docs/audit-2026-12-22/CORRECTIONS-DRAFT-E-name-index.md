@@ -1,5 +1,9 @@
 # DRAFT corrections entry (name index refresh, 2026-12-23). NOT PUBLISHED.
 
+2026-12-26: the tables were rebuilt again with the privacy list (run 51966094676). No published item changes
+class against the December 23 tables, so the text below stands. If it is published after that merge, the
+version in its resolution is 2026-12-26.
+
 Nothing reads this file. Publishing it is Michael's decision. On release, set `status`, the date fields and the
 resolution's first sentence, append the entry to `data/reference/corrections.json`, and move
 `corrections-count.json` by one. Only 2026-12-15 is listed as affected, because it is the only day whose

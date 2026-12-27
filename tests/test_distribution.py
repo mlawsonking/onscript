@@ -69,7 +69,7 @@ def test_feed_entries_are_symmetric_code_computed_summaries_without_prose():
     for entry in root.findall(f"{ATOM}entry"):
         summary = entry.findtext(f"{ATOM}summary") or ""
         assert re.fullmatch(
-            r"Democrats: \d+ synchronized phrases; Republicans: \d+ synchronized phrases\.", summary)
+            r"Synchronized phrases listed on the day page, at most 10 per party: Democrats \d+, Republicans \d+\.", summary)
         day = (entry.findtext(f"{ATOM}id") or "").removesuffix(".html").rsplit("/", 1)[-1]
         assert entry.findtext(f"{ATOM}updated") == f"{day}T00:00:00Z"
 

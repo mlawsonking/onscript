@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 from datetime import date as date_type
 
-from . import config
+from . import config, phrases
 
 
 # v3: the baseline is computed per party with no shared state, and the rankings split into
@@ -107,7 +107,7 @@ def phrase_metrics(ledger: dict, denominators: dict, day: str,
         for party in config.COMPOSITE_PARTIES:
             trials = _denominator(denominators, party, day)
             successes = int(current.get(party) or 0)
-            if not trials or not successes:
+            if not trials or not successes or not phrases.shown_count(current, party):
                 continue
             # R-36.7: compute each party's baseline from its OWN denominator history, bound to this
             # party. A single prior_days left over from an earlier loop would give one party the

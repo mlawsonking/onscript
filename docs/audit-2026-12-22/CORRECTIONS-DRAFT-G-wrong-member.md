@@ -17,6 +17,14 @@ important step" was first recorded from Mike Collins (R-GA). It was in a release
 dated 2025-01-02. The day tables of 26 days named a wrong first user in 27 rows, 21 phrase pages did
 the same, and 28 receipts on 28 phrase pages carried the wrong name: 18 Collins and 10 Kennedy.
 
+## Measured again on 2026-12-26, after the fix ran
+
+All 798 releases on the two official sites now carry the right member (592 Collins, 206 Kennedy). Three phrase
+pages, no longer in the ledger, still name the wrong first user: `08f15573b22921a1`, `694363d44a4f28b5` and
+`b555b6371751d041`. The day records, which are not rewritten, hold 30 distinct wrong rows on 28 days. Use these
+two numbers. The review's 16 pages counted links before the fix and draft G's 21 counted first users; both are
+history now.
+
 ## Proposed resolution
 
 A release is now credited to the member whose official site it is on, when the label upstream gave it

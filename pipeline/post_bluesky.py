@@ -30,7 +30,7 @@ try:
 except Exception:
     pass
 
-from pipeline import (config, corrections, distill, eligibility, instrument_fingerprint, ops, privacy,
+from pipeline import (build, config, corrections, distill, eligibility, instrument_fingerprint, ops, privacy,
                       public_strings, status_exports, util)  # noqa: E402
 
 SITE = config.SITE_URL      # one source of truth: a receipts link that disagrees with the site is a 404
@@ -254,13 +254,17 @@ def build_thread(day: str, party: str, day_json: dict, post_date: str | None = N
     if post_date and post_date != day:
         body = _state_absolute_date(body, day)
     posts = _split(body, limit=room)
-    party_rows = [
+    # The phrase the line names, by the same rule. A record from before 2026-12-26 keeps the older rule.
+    own = (day_json.get("sync_by_party") or {}).get(party)
+    top = (build.most_synchronized(privacy.filter_rows(own)[0], party, day, "social")
+           if own and all("listed_for" in row for row in own) else None)
+    party_rows = [] if own and all("listed_for" in row for row in own) else [
         row for row in (day_json.get("top_synchronized") or [])
         if isinstance(row, dict) and row.get("party") == party
         # "N of us" is offices, so it takes three of them, as in the line. Older records lack the field.
         and row.get("offices", config.SYNC_MIN_MEMBERS) >= config.SYNC_MIN_MEMBERS
     ]
-    top = next((
+    top = top or next((
         row for row in party_rows
         if eligibility.eligible_for_surface(
             eligibility.classify_phrase(

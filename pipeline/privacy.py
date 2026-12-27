@@ -542,6 +542,9 @@ ENTITY_TYPES = {
     "quarantine": "person.unresolved.quarantine",
 }
 ENTITY_HIERARCHY_VERSION = "person-entities-v1"
+_CAPITALISED = r"[^\W\d_a-z](?:[^\W\d_]|['’.-])*"
+_MASKED_NAME_RE = re.compile(
+    rf"(?:\b{_CAPITALISED}\s+){{0,3}}<private-individual(?:-[0-9A-Za-z]+)?>(?:\s+{_CAPITALISED}){{0,3}}")
 
 
 def _normalized_words(value: str) -> tuple[str, ...]:
@@ -625,6 +628,12 @@ def _person_spans(text: str, statement: dict | None,
          "source": "hmac"}
         for start, end, _form_hash in _suppressed_spans(text)
     ]
+    # A label stands where a name was, and masking can leave the rest of the name in clear beside it. The
+    # label and the capitalised words touching it are one masked name.
+    for match in _MASKED_NAME_RE.finditer(text) if "<private-individual" in text else ():
+        rows.append({"start_char": match.start(), "end_char": match.end(), "classification": "private",
+                     "entity_type": ENTITY_TYPES["private"], "entity_version": ENTITY_HIERARCHY_VERSION,
+                     "source": "label"})
     private_intervals = [(row["start_char"], row["end_char"]) for row in rows]
     roster_names = _roster_names(roster_map)
     author = ((statement or {}).get("member") or {}).get("bioguide")

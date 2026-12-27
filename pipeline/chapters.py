@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 
 from . import alexandria, build, config, llm, privacy, roster, util, verify
+from .phrases import shown_count
 
 CHAPTERS_DIR = config.DERIVED / "chapters"
 MIN_STATEMENTS = 3000          # coverage gate: below this an era is "too thin to characterize"
@@ -37,7 +38,7 @@ def era_top_phrases(ledger: dict, party: str, start: str, end: str, k: int = 8) 
         members: set = set()
         for day, d in e["daily"].items():
             if start <= day < end:
-                c = d.get(party, 0)
+                c = d.get(party, 0) if shown_count(d, party) >= config.SYNC_MIN_MEMBERS else 0
                 if c > peak:
                     peak, peak_day = c, day
                     members = set(d.get(f"members_{party}", []))
@@ -109,7 +110,7 @@ def build_era_inputs(ledger: dict, coverage: dict) -> list[dict]:
                 day_cong[day] = cong
             for party in parties:
                 c = d.get(party, 0)
-                if c >= smin:
+                if shown_count(d, party) >= smin:
                     b = bucket[(cong, party)]
                     cur = b.get(ng)
                     if cur is None or c > cur["peak"]:
@@ -154,7 +155,7 @@ def build_monthly_inputs(ledger: dict, *, min_peak: int = 5, min_phrases: int = 
                 continue
             for party in config.COMPOSITE_PARTIES:
                 c = d.get(party, 0)
-                if c >= config.SYNC_MIN_MEMBERS and not privacy.is_suppressed(ng):
+                if shown_count(d, party) >= config.SYNC_MIN_MEMBERS and not privacy.is_suppressed(ng):
                     # Art. XIII: the month lane uses _collapse_top, not build.collapse_and_rank, so
                     # it needs its own guard. Filtering here keeps it out of both `stats.top_phrases`
                     # and the `fragments` grounding list the chapter voice quotes from.

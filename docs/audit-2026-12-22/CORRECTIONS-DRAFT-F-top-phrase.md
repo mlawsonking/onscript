@@ -19,8 +19,8 @@ number appeared in the Bluesky line "Most synchronized" and in the day tables.
 
 ## Proposed resolution
 
-From the next run the sentence, the post and the day tables count offices. The ranking is unchanged:
-it still counts a joint release once. Published days are not rewritten.
+The sentence, the post and the day tables count offices. If the 2026-12-26 pull request is merged, the
+sentence also names the listed phrase the most offices used (draft J, item 2); the table order is unchanged. Published days are not rewritten.
 
 ## Unit, denominator and method
 
