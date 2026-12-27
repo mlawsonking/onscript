@@ -298,6 +298,7 @@ def assemble(day: str, statements=None, *, readiness_info=None, forced=False) ->
     day_top = build.top_synchronized(ledger, day, k=20)
     by_party_top = build.top_synchronized_by_party(ledger, day, k_per_party=10)
     phrases.attach_offices(day_top + [r for rows in by_party_top.values() for r in rows], focus)
+    build.attach_day_names([r for rows in by_party_top.values() for r in rows], focus, day)
 
     for party in config.COMPOSITE_PARTIES:
         party_stmts = [s for s in focus if (s.get("member") or {}).get("party") == party]
