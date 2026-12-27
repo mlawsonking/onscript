@@ -10,8 +10,16 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 - Restore drill 52051970070 on main 53f7a806 (2026-12-27 03:40Z to 05:45Z, on Michael's order): **passed.**
   Clean clone, both checksums, 32 of 32 files restored identical, two rebuilds byte-identical. Step 5, the
   privacy scan: 66 files checked, 0 occurrences.
-- Next, in order: after the December 27 morning run check the nine phrase pages PR 18 corrects
-  and that no masked name is on the site; Michael decides PR 19; then rebuild the shards once.
+- First morning run on 53f7a806 (December 27, collect 52096143540, assemble 52104851663, post 52105120865, all
+  green): the nine phrase pages PR 18 corrects show the expected counts, and each live page is byte-identical
+  to main. They are the only phrase pages that changed.
+- Masked names on the site: none found. The real-salt sweep of `site/public` passed on 53f7a806 (tests run
+  52046401119). It does not rerun after a data commit. Since then 16 site files changed, and they add no word the
+  swept site did not already hold (one hash fragment aside). 0 mask labels, 0 masked addresses in `site/public`.
+- Three old day records (2026-07-16, 2026-07-21, 2026-09-15, in `data/derived/days`) still hold a masked
+  release's address under `duets`. Not on the site; not changed; Michael decides.
+- The home page says "Publication delayed": December 25 holds 0 releases so far, so it is held, as designed.
+- Next, in order: Michael decides PR 19, then PR 20; after PR 19 merges, rebuild the shards once.
 - Not fixed, needs a rule from Michael: one shared letter counted as several sources (draft J, item 5).
 
 - First live Incident ledger run (51651892133, after the 19:20Z watchdog): verdict ok, no incident opened.
