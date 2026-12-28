@@ -1,27 +1,23 @@
 {
   "schema_version": 1,
-  "run_id": "collect-2026-12-27",
+  "run_id": "collect-2026-12-28",
   "kind": "deterministic",
-  "generated_at": "2026-12-27T23:09:40Z",
+  "generated_at": "2026-12-28T12:13:21Z",
   "focus_day": "2026-12-26",
   "focus_cursor": {
     "day": "2026-12-26",
     "requested": "2026-12-26",
     "clamped": false,
     "future": false,
-    "reason": "the newest day in the corpus is the product day"
+    "reason": "the corpus ends at 2026-12-26, behind the product day 2026-12-27"
   },
   "day_sweep": {
     "window": [
       "2026-12-21",
       "2026-12-25"
     ],
-    "records_written": [
-      "2026-12-25"
-    ],
-    "boards_written": [
-      "2026-12-25"
-    ],
+    "records_written": [],
+    "boards_written": [],
     "held": [],
     "failed": []
   },
@@ -32,7 +28,7 @@
   "source_freshness": {
     "ok": true,
     "pushed_at": "2026-12-27T11:39:02Z",
-    "age_hours": 11.51
+    "age_hours": 24.57
   },
   "normalize": {
     "in": 99718,
@@ -81,16 +77,16 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 8.8,
-    "mirror_pull": 16.7,
-    "normalize": 1045.9,
-    "ledger_build": 2387.1
+    "restore": 6.4,
+    "mirror_pull": 24.5,
+    "normalize": 1045.0,
+    "ledger_build": 2323.5
   },
   "span_scan": {
-    "person_spans_calls": 273012,
-    "person_spans_s": 489.0281255712421,
-    "admitted_form_scans": 273012,
-    "admitted_form_s": 10.51807039493383
+    "person_spans_calls": 273013,
+    "person_spans_s": 473.90838265817456,
+    "admitted_form_scans": 273013,
+    "admitted_form_s": 8.92717279796284
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",
@@ -108,12 +104,12 @@
   },
   "event_alarm": {
     "method_version": "event-alarm-v2",
-    "nonce": "d53be607e7bb363f",
+    "nonce": "e1b170405a05029e",
     "codes": {
-      "2026-12-23": "872d29234cd8129d0aef662619f47b0b",
-      "2026-12-24": "3d91786f46448ff7ac42b756fd6a6faa",
-      "2026-12-25": "187051e9d0018ae8abbd4f32875c6b18",
-      "2026-12-26": "07264248548ca69693492f470f1cbfc5"
+      "2026-12-24": "8dce7698cb0fbc9490c452e6a7e3ad46",
+      "2026-12-25": "80149cd98b709bc4ba7cacd8f562d5ff",
+      "2026-12-26": "6bb83553cd6211520f3a5f68ab3340b4",
+      "2026-12-27": "5d4740cb0e6ce635c7ddea5355fe9539"
     }
   }
 }

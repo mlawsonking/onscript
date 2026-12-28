@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "kind": "owners-brief",
+  "day": "2026-12-28",
+  "numbers": [
+    {
+      "name": "streak",
+      "value": 169,
+      "status": "green",
+      "last_missed": "2026-07-10",
+      "temporal_state": "latest_complete",
+      "measured_day": "2026-12-26",
+      "lag_days": 1,
+      "published_record_days": 169,
+      "unattended_streak": 46,
+      "unattended_since": "2026-11-11",
+      "note": "site latest_complete: newest published day 2026-12-26 for product day 2026-12-27 (lag 1); 169 consecutive days with a published record; 46 consecutive clean unattended runs (ops.unattended_streak)"
+    },
+    {
+      "name": "spend",
+      "value": 0.3355,
+      "projected": 0.3714,
+      "status": "green",
+      "governor": "nominal",
+      "ledger_days": 26,
+      "note": "$0.3355 MTD, $0.37 projected month-end (green <= $8); governor nominal"
+    },
+    {
+      "name": "coverage",
+      "value": null,
+      "status": "unknown",
+      "day": "2026-12-26",
+      "freshness": {
+        "age_hours": 24.57,
+        "day": "2026-12-28",
+        "status": "green"
+      },
+      "skipped_days": [
+        "2026-12-26",
+        "2026-12-25",
+        "2026-12-24"
+      ],
+      "note": "no non-holiday day within 4d carries a per-party baseline over 20 with 3 samples, so coverage is not measured"
+    },
+    {
+      "name": "verifier_drop",
+      "value": 0.1765,
+      "dropped": 3,
+      "offered": 17,
+      "quorum_short_candidates": 2,
+      "all_candidates": {
+        "dropped": 5,
+        "offered": 19,
+        "rate": 0.2632
+      },
+      "unclassified_rows": [],
+      "unmeasured_rows": 0,
+      "status": "green",
+      "note": "3/17 quorum-eligible claims dropped over 7d (green < 25%); 2 quorum-short candidates not counted (all candidates: 5/19)"
+    },
+    {
+      "name": "reach",
+      "value": null,
+      "status": "manual",
+      "note": "monthly hand count (followers + sessions + citations) — not machine-collected"
+    }
+  ],
+  "reds": [],
+  "unknowns": [
+    "coverage"
+  ],
+  "degraded_days": [],
+  "top_phrase": {
+    "ngram": "the president’s desk",
+    "party": "D",
+    "day_peak": 18,
+    "day": "2026-12-21"
+  },
+  "shelf": {
+    "dark": [
+      "annotation_packet",
+      "archive",
+      "authors_vessels",
+      "awards",
+      "bill_brand",
+      "concordance",
+      "credit_claim",
+      "duet",
+      "eval_table",
+      "event_alarm",
+      "floor",
+      "memo_cadence_flag",
+      "memory_hole",
+      "nomenclature_tags",
+      "off_script_alerts",
+      "public_api",
+      "silence_board",
+      "upstream_graph"
+    ],
+    "released": [
+      "owners_brief",
+      "party_columns",
+      "phrase_search"
+    ]
+  },
+  "headline": "UNKNOWN: coverage"
+}
