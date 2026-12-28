@@ -1,19 +1,36 @@
-# HANDOFF (2026-12-27)
+# HANDOFF (2026-12-28)
 
 Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md` to `HANDOFF-E`.
 
 ## State
 
-- Main is ba5a5972: PRs 22 (shared letters), 24 (hold a day until the source updates) and 25 (masked releases lose
-  their addresses) merged 2026-12-27. PR 13 is Michael's. Never base a PR on another PR's branch.
-- Check after the first collect and assemble on ba5a5972: the alarm notice step (`EVENT_ALARM_NOTICE` is on since
-  2026-12-27 21:18Z), the time PR 25's one full reread takes, the note and counts on a few phrase pages that fell
-  under three sources (`no_longer_tracked`), the home page wording, the masked records in the release. Do not rerun
-  the restore drill before that collect. Then rebuild the shards once, on Michael's yes.
-- Required tests: this PR adds `scripts/push_main.py`; the order of steps is docs/07 P15. The key and the rule are
-  not in place. Michael approved the rule only after this merges and the daily jobs are seen to work with the key.
-- Daily encrypted backup: installed on the operator machine 2026-12-27 from PR 26 (`claude/backup-ssh-warning`),
-  daily at 13:17 Central. Merge PR 26 so the repository matches what is installed.
+- PRs 22, 24, 25, 26 and 27 merged 2026-12-27 (code at 1cb562a5). PR 13 is Michael's. Never base a PR on another
+  PR's branch.
+- First run on that code: collect 52185935664, assemble 52202275228, post 52202557930, all green. Checked:
+  - Masked releases: all 121 in `state.tar.gz` have a withheld address, all distinct, no name beside a mask. The one
+    full reread took 17 minutes. `site/public` and `data/derived` hold 0 masks and 0 withheld addresses.
+  - Phrase pages: 712 of 2,594 are no longer tracked, numbers untouched, note live (218 had already left the ledger).
+    142 peaks rose, because capitalised uses count since PR 19 ("the farm bill" 9 to 40). 40 pages recounted from the
+    source text on their peak day: all right. A page can exceed the office count by its own definition: an office
+    that used the phrase alone and in a shared letter is two sources.
+  - Seven live pages equal main. `LATE_POSTING_NOTE` shows only when the home page carries the previous day.
+  - The alarm step judged 4 days. Whether it sent a notice is not in the log, on purpose.
+- Shard rebuild: run 52246765348 (2026-12-28, 07:19Z to 10:29Z, on Michael's yes for that one run): all 13 built, privacy
+  scan 0, hashes match, decrypted to `H:\onscript-data\alexandria\shard-artifacts\run-52246765348`.
+  - Against run 51634247132: same releases (the 119th has 15 more), 2,147,725 phrases before, 954,125 now. 1,203,009
+    dropped, 9,409 added; of the 944,716 kept, 234,778 peaks fell and 38,906 rose.
+  - The drop follows the new counting rules. On their old best day, 537,273 dropped phrases had fewer than three offices
+    and 632,666 came in blocks of 20 or more from the same releases (shared letters). 33,070 (2.7%) fit neither test.
+  - The 107th to 111th hold 94 to 608 releases each and no phrases. The 116th used 14.8 GB of memory, close to the
+    runner's limit.
+- A restore drill rerun still needs Michael's yes.
+- Recount of every day through this code: 918 of 918 "N of us" claims match. 11 of the 16 production checks pass; 5
+  (tests block a merge), 11 (40 clean days, restarted December 23) and 12 (days within 24 hours) fail; 13 and 14 in part.
+- Required tests: the order of steps is docs/07 P15. The push key has been in place since
+  2026-12-28 05:32Z (deploy key "onscript daily push", secret `DAILY_PUSH_KEY`). The rule is still off: Michael approved
+  it only after one collect, one assemble and one post have each logged "pushed to main with the daily push key".
+- Daily encrypted backup: installed on the operator machine 2026-12-27, daily at 13:17 Central, both copies verified,
+  test restore matched the release. A second copy of the key exists off the operator machine.
 - Restore drill 52051970070 on main 53f7a806 (2026-12-27 03:40Z to 05:45Z, on Michael's order): **passed.**
   Clean clone, both checksums, 32 of 32 files restored identical, two rebuilds byte-identical. Step 5, the
   privacy scan: 66 files checked, 0 occurrences.
@@ -23,7 +40,6 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 - Masked names on the site: none found. The real-salt sweep of `site/public` passed on 53f7a806 (tests run
   52046401119). It does not rerun after a data commit. Since then 16 site files changed, and they add no word the
   swept site did not already hold (one hash fragment aside). 0 mask labels, 0 masked addresses in `site/public`.
-- The home page says "Publication delayed": December 25 holds 0 releases so far, so it is held, as designed.
 
 - First live Incident ledger run (51651892133, after the 19:20Z watchdog): verdict ok, no incident opened.
 - Restore drill 51735612542 on main 6eaa4a0a (2026-12-25, approved by Michael): **failed at step 5, the
@@ -38,7 +54,7 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
   - Fixed in PR 18, and drill 52051970070 confirms it. How: have
     `nomenclature_build` leave out any title that carries an admitted form, then rebuild the table where the
     salt is (`name-index.yml`) and commit that. Do not look for the name by hand.
-- Shard run 51634247132 (phrase ledger v2 plus the member fix): all 13 finished, verified and
+- Previous shard run 51634247132 (phrase ledger v2 plus the member fix): all 13 finished, verified and
   decrypted in `H:\onscript-data\alexandria\shard-artifacts\run-51634247132`, including 115, 116 and 119,
   which failed the time before. 116 has 159,341 statements and 118 has 61,899, the same as July.
 
@@ -73,11 +89,10 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
    checked on December 25: collect, assemble, post and watchdog all green, 0 alarms; ledger v3 refreshed 2,376
    phrase pages, 842 with changed data, none added or removed; every link to Susan Collins's, Tim Kennedy's and
    John Kennedy's official sites in the day and evidence files carries the right member.)
-2. Shards are stale. Rebuild with `alexandria-shards.yml` after the capitalised-phrases PR is decided, so it runs once.
+2. Shards: rebuilt 2026-12-28 (see State).
 3. Jan 3: `name-index.yml` starts trying the 120th; the roster needs a refresh once upstream lists it (docs/07 P13).
 
 ## Waiting for Michael
 
-Publishing corrections (drafts A, E, F, G and audit B's), installing the daily backup, Bluesky posting and the
-event alarm, repository settings (required checks, private vulnerability reporting), sharing the case study,
+Publishing corrections (drafts A and E to J), Bluesky posting, private vulnerability reporting, sharing the case study,
 PR 13 and the guard's gaps. Do not ask for or print the salt.
