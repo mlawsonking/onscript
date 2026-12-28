@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import re
 
-from pipeline import config, site
+from pipeline import config, privacy, site
 
 # "the trump administration's": the daily record says 12 on its best day, the receipts ground 40.
 UNDERCOUNTED = {
@@ -78,11 +78,17 @@ def test_no_live_page_index_row_or_chart_prints_a_contradicted_peak():
     ceiling = {slug: max(int((row.get("counts") or {}).get(p) or 0) for p in config.COMPOSITE_PARTIES)
                for slug, row in held.items()}
     rows = {row["s"]: row for row in site.phrase_search_index()}
-    assert len(rows) > 2000
+    # The index holds every record that is still tracked and has a day in the public window, and no other. The
+    # floor is on the records, whose pages are permanent: the index itself shrinks when a counting rule tightens.
+    records = dict(site.phrase_records())
+    assert len(records) > 2000
+    retired = [slug for slug, data in records.items() if data.get("no_longer_tracked")]
+    assert set(rows) == {slug for slug, data in records.items() if not data.get("no_longer_tracked")
+                         and site.public_phrase_window(data)["series"] and not privacy.is_suppressed(data["ngram"])}
     for slug, row in rows.items():
         assert row["p"] >= ceiling.get(slug, 0), slug                  # never below the receipts
     flagged = [slug for slug, row in rows.items() if row.get("e")]
-    for slug in (flagged[:25] + list(rows)[:25]):
+    for slug in (flagged[:25] + list(rows)[:25] + retired[:25]):
         page = site.phrase_page_body(json.loads(
             (config.DERIVED / "phrases" / f"{slug}.json").read_text(encoding="utf-8")))
         printed = re.search(r">(\d+) independent sources in one day", page)
