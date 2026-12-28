@@ -15,8 +15,15 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
     that used the phrase alone and in a shared letter is two sources.
   - Seven live pages equal main. `LATE_POSTING_NOTE` shows only when the home page carries the previous day.
   - The alarm step judged 4 days. Whether it sent a notice is not in the log, on purpose.
-- Shard rebuild: run 52246765348, all 13 Congresses, started 2026-12-28 07:19Z on Michael's yes (that one run only).
-  Next: verify, decrypt and compare with run 51634247132. A restore drill rerun still needs his yes.
+- Shard rebuild: run 52246765348 (2026-12-28, 07:19Z to 10:29Z, on Michael's yes for that one run): all 13 built, privacy
+  scan 0, hashes match, decrypted to `H:\onscript-data\alexandria\shard-artifacts\run-52246765348`.
+  - Against run 51634247132: same releases (the 119th has 15 more), 2,147,725 phrases before, 954,125 now. 1,203,009
+    dropped, 9,409 added; of the 944,716 kept, 234,778 peaks fell and 38,906 rose.
+  - The drop follows the new counting rules. On their old best day, 537,273 dropped phrases had fewer than three offices
+    and 632,666 came in blocks of 20 or more from the same releases (shared letters). 33,070 (2.7%) fit neither test.
+  - The 107th to 111th hold 94 to 608 releases each and no phrases. The 116th used 14.8 GB of memory, close to the
+    runner's limit.
+- A restore drill rerun still needs Michael's yes.
 - Recount of every day through this code: 918 of 918 "N of us" claims match. 11 of the 16 production checks pass; 5
   (tests block a merge), 11 (40 clean days, restarted December 23) and 12 (days within 24 hours) fail; 13 and 14 in part.
 - Required tests: the order of steps is docs/07 P15. The push key has been in place since
@@ -47,7 +54,7 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
   - Fixed in PR 18, and drill 52051970070 confirms it. How: have
     `nomenclature_build` leave out any title that carries an admitted form, then rebuild the table where the
     salt is (`name-index.yml`) and commit that. Do not look for the name by hand.
-- Shard run 51634247132 (phrase ledger v2 plus the member fix): all 13 finished, verified and
+- Previous shard run 51634247132 (phrase ledger v2 plus the member fix): all 13 finished, verified and
   decrypted in `H:\onscript-data\alexandria\shard-artifacts\run-51634247132`, including 115, 116 and 119,
   which failed the time before. 116 has 159,341 statements and 118 has 61,899, the same as July.
 
@@ -82,7 +89,7 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
    checked on December 25: collect, assemble, post and watchdog all green, 0 alarms; ledger v3 refreshed 2,376
    phrase pages, 842 with changed data, none added or removed; every link to Susan Collins's, Tim Kennedy's and
    John Kennedy's official sites in the day and evidence files carries the right member.)
-2. Shards: rebuild under way (see State). The capitalised-phrases PR is merged, so this one run covers it.
+2. Shards: rebuilt 2026-12-28 (see State).
 3. Jan 3: `name-index.yml` starts trying the 120th; the roster needs a refresh once upstream lists it (docs/07 P13).
 
 ## Waiting for Michael
