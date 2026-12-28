@@ -1,4 +1,4 @@
-# HANDOFF (2026-12-27)
+# HANDOFF (2026-12-28)
 
 Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md` to `HANDOFF-E`.
 
@@ -15,13 +15,15 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
     that used the phrase alone and in a shared letter is two sources.
   - Seven live pages equal main. `LATE_POSTING_NOTE` shows only when the home page carries the previous day.
   - The alarm step judged 4 days. Whether it sent a notice is not in the log, on purpose.
-- Next: one shard rebuild (`alexandria-shards.yml`), on Michael's yes. The restore drill may be rerun now, also on his yes.
+- Shard rebuild: run 52246765348, all 13 Congresses, started 2026-12-28 07:19Z on Michael's yes (that one run only).
+  Next: verify, decrypt and compare with run 51634247132. A restore drill rerun still needs his yes.
 - Recount of every day through this code: 918 of 918 "N of us" claims match. 11 of the 16 production checks pass; 5
   (tests block a merge), 11 (40 clean days, restarted December 23) and 12 (days within 24 hours) fail; 13 and 14 in part.
-- Required tests: the order of steps is docs/07 P15. The push key is not in place, so the jobs push with the token.
-  Michael approved the rule only after the daily jobs are seen to work with the key.
+- Required tests: the order of steps is docs/07 P15. The push key has been in place since
+  2026-12-28 05:32Z (deploy key "onscript daily push", secret `DAILY_PUSH_KEY`). The rule is still off: Michael approved
+  it only after one collect, one assemble and one post have each logged "pushed to main with the daily push key".
 - Daily encrypted backup: installed on the operator machine 2026-12-27, daily at 13:17 Central, both copies verified,
-  test restore matched the release. The key is on the operator machine and, separately, on the media server.
+  test restore matched the release. A second copy of the key exists off the operator machine.
 - Restore drill 52051970070 on main 53f7a806 (2026-12-27 03:40Z to 05:45Z, on Michael's order): **passed.**
   Clean clone, both checksums, 32 of 32 files restored identical, two rebuilds byte-identical. Step 5, the
   privacy scan: 66 files checked, 0 occurrences.
@@ -80,11 +82,10 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
    checked on December 25: collect, assemble, post and watchdog all green, 0 alarms; ledger v3 refreshed 2,376
    phrase pages, 842 with changed data, none added or removed; every link to Susan Collins's, Tim Kennedy's and
    John Kennedy's official sites in the day and evidence files carries the right member.)
-2. Shards are stale. Rebuild with `alexandria-shards.yml` after the capitalised-phrases PR is decided, so it runs once.
+2. Shards: rebuild under way (see State). The capitalised-phrases PR is merged, so this one run covers it.
 3. Jan 3: `name-index.yml` starts trying the 120th; the roster needs a refresh once upstream lists it (docs/07 P13).
 
 ## Waiting for Michael
 
-Publishing corrections (drafts A, E, F, G and audit B's), installing the daily backup, Bluesky posting and the
-event alarm, repository settings (required checks, private vulnerability reporting), sharing the case study,
+Publishing corrections (drafts A and E to J), Bluesky posting, private vulnerability reporting, sharing the case study,
 PR 13 and the guard's gaps. Do not ask for or print the salt.
