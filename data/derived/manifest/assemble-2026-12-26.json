@@ -1,0 +1,105 @@
+{
+  "schema_version": 2,
+  "run_id": "assemble-2026-12-28",
+  "kind": "assemble",
+  "generated_at": "2026-12-28T14:41:39Z",
+  "day": "2026-12-26",
+  "dry_run": false,
+  "extract_cost": {
+    "stage": "extract",
+    "model": "claude-haiku-4-5",
+    "generator": "deterministic",
+    "new_statements": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "est_cost_usd": 0.0
+  },
+  "per_party_llm": {
+    "D": {
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "claims_published": 0,
+      "claims_dropped": 0,
+      "claims_quorum_short": 0
+    },
+    "R": {
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "claims_published": 0,
+      "claims_dropped": 0,
+      "claims_quorum_short": 0
+    }
+  },
+  "daily_voice_cost_usd": 0.0,
+  "llm_voice_enabled": true,
+  "voice_used": true,
+  "voice_budget_state": "nominal",
+  "month_to_date_usd": 0.33546,
+  "governor_state": "nominal",
+  "degraded": false,
+  "corrections_count": 17,
+  "instrument_fingerprint": {
+    "fingerprint_version": "instrument-v1",
+    "component_hashes": {
+      "code_tree": "b80d6703208ad2cddac6d541ecc40d38f750beae2e791c4b0a175afdbed2bc58",
+      "schema_versions": "fbcb0521ab39fdd697817c023f8cff8edfdfc071086190e43622d943fe365af8",
+      "method_versions": "67b6abf09a5f487bfb44d89fa1295e818ee56ca1c6146aef41baf34f272de1cf",
+      "live_thresholds": "2b13228220a6400e1268ecd65dfa2cc823c2a361175a7a506af1f7e87b9b147f",
+      "prompts": "dc3912235b9cf859bd035a6f32160c31b7c56623c6f711b5846e06b2857d918e",
+      "privacy_forms": "18224ec8f9bdffa5af76e58cfd2b1a7a975b940247e13ea33525ecb9033697fc",
+      "nomenclature_index": "2b35316104d6d369f4e2558736e93bcab4a08a302548e43117232ef676f77737"
+    },
+    "sha256": "edf9dbd4c624823270506f38cb8bcfe18e4caf8ccf77d0ed2eb9ab9a4dadaddd",
+    "thresholds_sha": "0291ebf51640f3935241a50dd1066c7221b17caea87cae6cf49085cedf57d376"
+  },
+  "event": "schedule",
+  "unattended": true,
+  "final": true,
+  "forced_finalize": false,
+  "readiness": {
+    "ready": true,
+    "share": null,
+    "count": 4,
+    "baseline": 11.0,
+    "judgeable": false,
+    "baseline_method": "trailing 6-week same-weekday median",
+    "regime": "holiday",
+    "holiday": "year-end",
+    "closed": true,
+    "reason": "holiday regime (year-end): the day is closed, so it is not held for volume (4 statements; trailing 6-week same-weekday median 11)"
+  },
+  "symmetry": {
+    "prompts_sha": {
+      "P1": "0cddc44ce3b70062f8bce6e98e50132553ff16b3e383a51a29fd867b3b134e9f",
+      "P2": "34735652cb8c728c56711364edf3ffabf4ff1f0070cd62ca0128d32dc99073d7",
+      "P3": "a26cc6b283268c6cf4a874ec585b535395e9c1233055fcc9e7cbdc25a6bab424"
+    },
+    "thresholds_sha": "0291ebf51640f3935241a50dd1066c7221b17caea87cae6cf49085cedf57d376"
+  },
+  "alerts": [],
+  "publication_state": "published",
+  "content_address": "sha256:6c277eee63f528fa32f0943a27f5e0635597e8f75b086c4eb55a5f00a89b3e3a",
+  "revision": 1,
+  "revision_chain": [
+    {
+      "revision": 1,
+      "content_address": "sha256:6c277eee63f528fa32f0943a27f5e0635597e8f75b086c4eb55a5f00a89b3e3a",
+      "supersedes": null,
+      "instrument_fingerprint": {
+        "fingerprint_version": "instrument-v1",
+        "component_hashes": {
+          "code_tree": "b80d6703208ad2cddac6d541ecc40d38f750beae2e791c4b0a175afdbed2bc58",
+          "schema_versions": "fbcb0521ab39fdd697817c023f8cff8edfdfc071086190e43622d943fe365af8",
+          "method_versions": "67b6abf09a5f487bfb44d89fa1295e818ee56ca1c6146aef41baf34f272de1cf",
+          "live_thresholds": "2b13228220a6400e1268ecd65dfa2cc823c2a361175a7a506af1f7e87b9b147f",
+          "prompts": "dc3912235b9cf859bd035a6f32160c31b7c56623c6f711b5846e06b2857d918e",
+          "privacy_forms": "18224ec8f9bdffa5af76e58cfd2b1a7a975b940247e13ea33525ecb9033697fc",
+          "nomenclature_index": "2b35316104d6d369f4e2558736e93bcab4a08a302548e43117232ef676f77737"
+        },
+        "sha256": "edf9dbd4c624823270506f38cb8bcfe18e4caf8ccf77d0ed2eb9ab9a4dadaddd",
+        "thresholds_sha": "0291ebf51640f3935241a50dd1066c7221b17caea87cae6cf49085cedf57d376"
+      }
+    }
+  ],
+  "correction_ids": []
+}
