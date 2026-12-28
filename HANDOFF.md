@@ -4,16 +4,24 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 
 ## State
 
-- Main is ba5a5972: PRs 22 (shared letters), 24 (hold a day until the source updates) and 25 (masked releases lose
-  their addresses) merged 2026-12-27. PR 13 is Michael's. Never base a PR on another PR's branch.
-- Check after the first collect and assemble on ba5a5972: the alarm notice step (`EVENT_ALARM_NOTICE` is on since
-  2026-12-27 21:18Z), the time PR 25's one full reread takes, the note and counts on a few phrase pages that fell
-  under three sources (`no_longer_tracked`), the home page wording, the masked records in the release. Do not rerun
-  the restore drill before that collect. Then rebuild the shards once, on Michael's yes.
-- Required tests: this PR adds `scripts/push_main.py`; the order of steps is docs/07 P15. The key and the rule are
-  not in place. Michael approved the rule only after this merges and the daily jobs are seen to work with the key.
-- Daily encrypted backup: installed on the operator machine 2026-12-27 from PR 26 (`claude/backup-ssh-warning`),
-  daily at 13:17 Central. Merge PR 26 so the repository matches what is installed.
+- PRs 22, 24, 25, 26 and 27 merged 2026-12-27 (code at 1cb562a5). PR 13 is Michael's. Never base a PR on another
+  PR's branch.
+- First run on that code: collect 52185935664, assemble 52202275228, post 52202557930, all green. Checked:
+  - Masked releases: all 121 in `state.tar.gz` have a withheld address, all distinct, no name beside a mask. The one
+    full reread took 17 minutes. `site/public` and `data/derived` hold 0 masks and 0 withheld addresses.
+  - Phrase pages: 712 of 2,594 are no longer tracked, numbers untouched, note live (218 had already left the ledger).
+    142 peaks rose, because capitalised uses count since PR 19 ("the farm bill" 9 to 40). 40 pages recounted from the
+    source text on their peak day: all right. A page can exceed the office count by its own definition: an office
+    that used the phrase alone and in a shared letter is two sources.
+  - Seven live pages equal main. `LATE_POSTING_NOTE` shows only when the home page carries the previous day.
+  - The alarm step judged 4 days. Whether it sent a notice is not in the log, on purpose.
+- Next: one shard rebuild (`alexandria-shards.yml`), on Michael's yes. The restore drill may be rerun now, also on his yes.
+- Recount of every day through this code: 918 of 918 "N of us" claims match. 11 of the 16 production checks pass; 5
+  (tests block a merge), 11 (40 clean days, restarted December 23) and 12 (days within 24 hours) fail; 13 and 14 in part.
+- Required tests: the order of steps is docs/07 P15. The push key is not in place, so the jobs push with the token.
+  Michael approved the rule only after the daily jobs are seen to work with the key.
+- Daily encrypted backup: installed on the operator machine 2026-12-27, daily at 13:17 Central, both copies verified,
+  test restore matched the release. The key is on the operator machine and, separately, on the media server.
 - Restore drill 52051970070 on main 53f7a806 (2026-12-27 03:40Z to 05:45Z, on Michael's order): **passed.**
   Clean clone, both checksums, 32 of 32 files restored identical, two rebuilds byte-identical. Step 5, the
   privacy scan: 66 files checked, 0 occurrences.
@@ -23,7 +31,6 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 - Masked names on the site: none found. The real-salt sweep of `site/public` passed on 53f7a806 (tests run
   52046401119). It does not rerun after a data commit. Since then 16 site files changed, and they add no word the
   swept site did not already hold (one hash fragment aside). 0 mask labels, 0 masked addresses in `site/public`.
-- The home page says "Publication delayed": December 25 holds 0 releases so far, so it is held, as designed.
 
 - First live Incident ledger run (51651892133, after the 19:20Z watchdog): verdict ok, no incident opened.
 - Restore drill 51735612542 on main 6eaa4a0a (2026-12-25, approved by Michael): **failed at step 5, the
