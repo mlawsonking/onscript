@@ -5,16 +5,16 @@
   "numbers": [
     {
       "name": "streak",
-      "value": 167,
-      "status": "red",
-      "last_missed": "2026-12-25",
-      "temporal_state": "publication_delayed",
-      "measured_day": "2026-12-24",
-      "lag_days": 2,
-      "published_record_days": 167,
-      "unattended_streak": 44,
+      "value": 168,
+      "status": "green",
+      "last_missed": "2026-07-10",
+      "temporal_state": "latest_complete",
+      "measured_day": "2026-12-25",
+      "lag_days": 1,
+      "published_record_days": 168,
+      "unattended_streak": 45,
       "unattended_since": "2026-11-11",
-      "note": "site publication_delayed: newest published day 2026-12-24 for product day 2026-12-26 (lag 2); 167 consecutive days with a published record; 44 consecutive clean unattended runs (ops.unattended_streak); Playbook P1"
+      "note": "site latest_complete: newest published day 2026-12-25 for product day 2026-12-26 (lag 1); 168 consecutive days with a published record; 45 consecutive clean unattended runs (ops.unattended_streak)"
     },
     {
       "name": "spend",
@@ -22,20 +22,25 @@
       "projected": 0.3852,
       "status": "green",
       "governor": "nominal",
-      "ledger_days": 24,
+      "ledger_days": 25,
       "note": "$0.3355 MTD, $0.39 projected month-end (green <= $8); governor nominal"
     },
     {
       "name": "coverage",
       "value": null,
       "status": "unknown",
-      "day": "2026-12-24",
+      "day": "2026-12-25",
       "freshness": {
-        "age_hours": 46.64,
+        "age_hours": 11.51,
         "day": "2026-12-27",
-        "status": "red"
+        "status": "green"
       },
-      "note": "newest symmetry report is 2026-12-24 (3d old), cannot describe current coverage"
+      "skipped_days": [
+        "2026-12-25",
+        "2026-12-24",
+        "2026-12-23"
+      ],
+      "note": "no non-holiday day within 4d carries a per-party baseline over 20 with 3 samples, so coverage is not measured"
     },
     {
       "name": "verifier_drop",
@@ -60,9 +65,7 @@
       "note": "monthly hand count (followers + sessions + citations) — not machine-collected"
     }
   ],
-  "reds": [
-    "streak"
-  ],
+  "reds": [],
   "unknowns": [
     "coverage"
   ],
@@ -100,5 +103,5 @@
       "phrase_search"
     ]
   },
-  "headline": "RED: streak"
+  "headline": "UNKNOWN: coverage"
 }
