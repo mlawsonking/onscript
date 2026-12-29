@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "run_id": "collect-2026-12-28",
+  "run_id": "collect-2026-12-29",
   "kind": "deterministic",
-  "generated_at": "2026-12-28T12:13:21Z",
-  "focus_day": "2026-12-26",
+  "generated_at": "2026-12-29T02:35:02Z",
+  "focus_day": "2026-12-27",
   "focus_cursor": {
-    "day": "2026-12-26",
-    "requested": "2026-12-26",
-    "clamped": false,
+    "day": "2026-12-27",
+    "requested": "2026-12-28",
+    "clamped": true,
     "future": false,
-    "reason": "the corpus ends at 2026-12-26, behind the product day 2026-12-27"
+    "reason": "the corpus already holds 2026-12-28, a day that is not over yet; measuring the product day 2026-12-27 instead"
   },
   "day_sweep": {
     "window": [
-      "2026-12-21",
-      "2026-12-25"
+      "2026-12-22",
+      "2026-12-26"
     ],
     "records_written": [],
     "boards_written": [],
@@ -23,16 +23,16 @@
   },
   "days_present": [
     "2025-01-01",
-    "2026-12-26"
+    "2026-12-28"
   ],
   "source_freshness": {
     "ok": true,
-    "pushed_at": "2026-12-27T11:39:02Z",
-    "age_hours": 24.57
+    "pushed_at": "2026-12-28T13:58:50Z",
+    "age_hours": 12.6
   },
   "normalize": {
-    "in": 99718,
-    "kept": 95812,
+    "in": 99724,
+    "kept": 95818,
     "rejects": 3906,
     "reattributed": 702,
     "joint_groups": 195,
@@ -48,11 +48,11 @@
   },
   "per_party": {
     "D": {
-      "statements_in": 56773,
+      "statements_in": 56778,
       "members_covered": 263
     },
     "R": {
-      "statements_in": 38485,
+      "statements_in": 38486,
       "members_covered": 276
     },
     "I": {
@@ -65,7 +65,7 @@
     "phrase_pages": 0,
     "phrase_pages_refreshed": 1882,
     "phrase_pages_absent_from_ledger": 712,
-    "focus_day": "2026-12-26",
+    "focus_day": "2026-12-27",
     "focus_day_write": "written",
     "focus_day_top_phrases": 0,
     "coverage_years": [
@@ -77,16 +77,16 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 6.4,
-    "mirror_pull": 24.5,
-    "normalize": 1045.0,
-    "ledger_build": 2323.5
+    "restore": 6.2,
+    "mirror_pull": 23.1,
+    "normalize": 973.0,
+    "ledger_build": 1929.9
   },
   "span_scan": {
-    "person_spans_calls": 273013,
-    "person_spans_s": 473.90838265817456,
-    "admitted_form_scans": 273013,
-    "admitted_form_s": 8.92717279796284
+    "person_spans_calls": 273029,
+    "person_spans_s": 393.919428380942,
+    "admitted_form_scans": 273029,
+    "admitted_form_s": 7.300533084921199
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",
@@ -104,12 +104,12 @@
   },
   "event_alarm": {
     "method_version": "event-alarm-v2",
-    "nonce": "e1b170405a05029e",
+    "nonce": "b22d813d2b1b3291",
     "codes": {
-      "2026-12-24": "8dce7698cb0fbc9490c452e6a7e3ad46",
-      "2026-12-25": "80149cd98b709bc4ba7cacd8f562d5ff",
-      "2026-12-26": "6bb83553cd6211520f3a5f68ab3340b4",
-      "2026-12-27": "5d4740cb0e6ce635c7ddea5355fe9539"
+      "2026-12-24": "bd9cd59354b44019ef14cfca09f13f67",
+      "2026-12-25": "6ce28602f183cfb5bde53aca399c8466",
+      "2026-12-26": "6e4e674aa3eb48e2638a5765565ee37f",
+      "2026-12-27": "f26d44c2a7e015c17083770e01170f67"
     }
   }
 }
