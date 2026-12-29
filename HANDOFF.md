@@ -4,7 +4,7 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 
 ## State
 
-- PRs 22, 24, 25, 26 and 27 merged 2026-12-27 (code at 1cb562a5). PR 13 is Michael's. Never base a PR on another
+- PRs 22, 24, 25, 26 and 27 merged 2026-12-27, PRs 28 and 29 on 2026-12-28 (code at ed949b14). PR 13 is Michael's. Never base a PR on another
   PR's branch.
 - First run on that code: collect 52185935664, assemble 52202275228, post 52202557930, all green. Checked:
   - Masked releases: all 121 in `state.tar.gz` have a withheld address, all distinct, no name beside a mask. The one
@@ -24,11 +24,15 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
   - The 107th to 111th hold 94 to 608 releases each and no phrases. The 116th used 14.8 GB of memory, close to the
     runner's limit.
 - A restore drill rerun still needs Michael's yes.
-- Recount of every day through this code: 918 of 918 "N of us" claims match. 11 of the 16 production checks pass; 5
-  (tests block a merge), 11 (40 clean days, restarted December 23) and 12 (days within 24 hours) fail; 13 and 14 in part.
-- Required tests: the order of steps is docs/07 P15. The push key has been in place since
-  2026-12-28 05:32Z (deploy key "onscript daily push", secret `DAILY_PUSH_KEY`). The rule is still off: Michael approved
-  it only after one collect, one assemble and one post have each logged "pushed to main with the daily push key".
+- Recount of every day through this code: 918 of 918 "N of us" claims match. 12 of the 16 production checks pass; 11
+  (40 clean days, restarted December 23) and 12 (days within 24 hours) fail; 13 and 14 in part. Check 5 (tests block a
+  merge) passes since the rule went on; the recount itself was not repeated for that.
+- Required tests: **the rule is on** since 2026-12-28 22:24Z (ruleset `require-tests`, 30744832, check `hermetic`). A pull
+  request cannot merge into main until that check passes. Only a deploy key passes the rule, and "onscript daily push"
+  (secret `DAILY_PUSH_KEY`) is the only one.
+  - First jobs with the rule on, all green, each logged "pushed to main with the daily push key": collect 52434048273,
+    assemble 52444020031, post 52444315590 (2026-12-29 UTC). "Bypassed rule violations" in those logs is expected.
+  - If a job later says nothing was pushed: docs/07 P15 step 5.
 - Daily encrypted backup: installed on the operator machine 2026-12-27, daily at 13:17 Central, both copies verified,
   test restore matched the release. A second copy of the key exists off the operator machine.
 - Restore drill 52051970070 on main 53f7a806 (2026-12-27 03:40Z to 05:45Z, on Michael's order): **passed.**
