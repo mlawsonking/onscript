@@ -5,16 +5,16 @@
   "numbers": [
     {
       "name": "streak",
-      "value": 169,
+      "value": 170,
       "status": "green",
       "last_missed": "2026-07-10",
-      "temporal_state": "latest_complete",
-      "measured_day": "2026-12-26",
-      "lag_days": 1,
-      "published_record_days": 169,
-      "unattended_streak": 46,
+      "temporal_state": "today",
+      "measured_day": "2026-12-27",
+      "lag_days": 0,
+      "published_record_days": 170,
+      "unattended_streak": 47,
       "unattended_since": "2026-11-11",
-      "note": "site latest_complete: newest published day 2026-12-26 for product day 2026-12-27 (lag 1); 169 consecutive days with a published record; 46 consecutive clean unattended runs (ops.unattended_streak)"
+      "note": "site today: newest published day 2026-12-27 for product day 2026-12-27 (lag 0); 170 consecutive days with a published record; 47 consecutive clean unattended runs (ops.unattended_streak)"
     },
     {
       "name": "spend",
@@ -22,20 +22,21 @@
       "projected": 0.3714,
       "status": "green",
       "governor": "nominal",
-      "ledger_days": 26,
+      "ledger_days": 27,
       "note": "$0.3355 MTD, $0.37 projected month-end (green <= $8); governor nominal"
     },
     {
       "name": "coverage",
       "value": null,
       "status": "unknown",
-      "day": "2026-12-26",
+      "day": "2026-12-27",
       "freshness": {
         "age_hours": 24.57,
         "day": "2026-12-28",
         "status": "green"
       },
       "skipped_days": [
+        "2026-12-27",
         "2026-12-26",
         "2026-12-25",
         "2026-12-24"
