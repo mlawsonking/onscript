@@ -2,19 +2,19 @@
   "schema_version": 1,
   "run_id": "collect-2026-12-29",
   "kind": "deterministic",
-  "generated_at": "2026-12-29T02:35:02Z",
-  "focus_day": "2026-12-27",
+  "generated_at": "2026-12-29T11:30:46Z",
+  "focus_day": "2026-12-28",
   "focus_cursor": {
-    "day": "2026-12-27",
+    "day": "2026-12-28",
     "requested": "2026-12-28",
-    "clamped": true,
+    "clamped": false,
     "future": false,
-    "reason": "the corpus already holds 2026-12-28, a day that is not over yet; measuring the product day 2026-12-27 instead"
+    "reason": "the newest day in the corpus is the product day"
   },
   "day_sweep": {
     "window": [
-      "2026-12-22",
-      "2026-12-26"
+      "2026-12-23",
+      "2026-12-27"
     ],
     "records_written": [],
     "boards_written": [],
@@ -28,7 +28,7 @@
   "source_freshness": {
     "ok": true,
     "pushed_at": "2026-12-28T13:58:50Z",
-    "age_hours": 12.6
+    "age_hours": 21.53
   },
   "normalize": {
     "in": 99724,
@@ -65,7 +65,7 @@
     "phrase_pages": 0,
     "phrase_pages_refreshed": 1882,
     "phrase_pages_absent_from_ledger": 712,
-    "focus_day": "2026-12-27",
+    "focus_day": "2026-12-28",
     "focus_day_write": "written",
     "focus_day_top_phrases": 0,
     "coverage_years": [
@@ -77,16 +77,16 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 6.2,
-    "mirror_pull": 23.1,
-    "normalize": 973.0,
-    "ledger_build": 1929.9
+    "restore": 8.2,
+    "mirror_pull": 21.6,
+    "normalize": 1246.6,
+    "ledger_build": 2820.0
   },
   "span_scan": {
-    "person_spans_calls": 273029,
-    "person_spans_s": 393.919428380942,
-    "admitted_form_scans": 273029,
-    "admitted_form_s": 7.300533084921199
+    "person_spans_calls": 273032,
+    "person_spans_s": 577.3489513810221,
+    "admitted_form_scans": 273032,
+    "admitted_form_s": 10.151757933934505
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",
@@ -104,12 +104,12 @@
   },
   "event_alarm": {
     "method_version": "event-alarm-v2",
-    "nonce": "b22d813d2b1b3291",
+    "nonce": "283d4b343ded4e24",
     "codes": {
-      "2026-12-24": "bd9cd59354b44019ef14cfca09f13f67",
-      "2026-12-25": "6ce28602f183cfb5bde53aca399c8466",
-      "2026-12-26": "6e4e674aa3eb48e2638a5765565ee37f",
-      "2026-12-27": "f26d44c2a7e015c17083770e01170f67"
+      "2026-12-25": "9cc979b9975c8dc0e881c85e37f2647c",
+      "2026-12-26": "6e9b6e7950b0a9883239efb8351d62df",
+      "2026-12-27": "689fa7ebef56e994e5e6cdeeb15190d2",
+      "2026-12-28": "f28e83a3bfbbb3ecd377df1d0b62a3e6"
     }
   }
 }
