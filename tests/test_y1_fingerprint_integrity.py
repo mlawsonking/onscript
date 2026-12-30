@@ -32,7 +32,7 @@ def test_method_versions_import_the_live_owning_authorities():
     versions = fp.method_versions()
     # v3 folds cosigned releases into the project unit key (S66-1, docs/39 C1); v4 folds shared letters.
     assert versions["document_families"] == document_families.METHOD_VERSION == "document-families-v4"
-    assert versions["surface_eligibility"] == eligibility.CLASSIFIER == "surface-eligibility-v3"
+    assert versions["surface_eligibility"] == eligibility.CLASSIFIER == "surface-eligibility-v4"
     assert versions["phrase_statistics"] == surges.METHOD_VERSION
     assert versions["participation"] == participation.METHOD_VERSION
     assert versions["denominators"] == denominators.METHOD_VERSION
