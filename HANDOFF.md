@@ -95,6 +95,13 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
    John Kennedy's official sites in the day and evidence files carries the right member.)
 2. Shards: rebuilt 2026-12-28 (see State).
 3. Jan 3: `name-index.yml` starts trying the 120th; the roster needs a refresh once upstream lists it (docs/07 P13).
+4. January rehearsal, 2026-12-29, on main a387e466 (last January's releases moved forward 728 days, synthetic privacy list,
+   no network, model off): December 31 to January 5 collected, assembled and rendered with no error. Party totals drop out
+   from January 3 as designed. It found one weak result: "the 120th Congress" led lines as a message. Fixed by
+   `eligibility._names_only_a_congress` (surface-eligibility-v4). Not rehearsed: the model's own wording, posting, and
+   whether each day waits for its full count (tests cover that).
+5. `attribution.correct` stops at the roster horizon, so from January 3 until the roster refresh it no longer moves a release
+   off a wrong same-surname label. Upstream fixed both known labels in April 2026, so nothing is wrong today.
 
 ## Waiting for Michael
 

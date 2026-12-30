@@ -6,7 +6,7 @@ import re
 from . import boilerplate, nomenclature, privacy, util
 
 
-CLASSIFIER = "surface-eligibility-v3"
+CLASSIFIER = "surface-eligibility-v4"    # v4: the name of a Congress is a name, not a message
 SURFACE_CLASSES = (
     "message", "unknown", "nomenclature", "procedural", "biographical", "private",
 )
@@ -28,6 +28,19 @@ _TITLE_REFERENCE = re.compile(
     r"\b(?:text of the )?letter is available\b",
     re.IGNORECASE,
 )
+
+_CONGRESS_NUMBER = re.compile(r"\d{1,3}(?:st|nd|rd|th)")
+
+
+def _names_only_a_congress(phrase: str) -> bool:
+    """"for the 120th Congress": nothing left but the Congress's own name once the function words go.
+
+    The name tables hold bills and committees, so this name passed as a message. Six Daily Lines led with
+    it between 2026-12-02 and 2026-12-16, and a rehearsal of January 2027 led with it on swearing-in week.
+    Any other word keeps the phrase out of this rule ("leadership for the 120th congress")."""
+    words = [w for w in (phrase or "").lower().split() if w not in boilerplate.STOPWORDS]
+    return (len(words) == 2 and words[1] in {"congress", "congress's", "congress\u2019s"}
+            and bool(_CONGRESS_NUMBER.fullmatch(words[0])))
 
 
 def _family_count(claim: dict, *, legacy: bool = True) -> int | None:
@@ -70,6 +83,8 @@ def classify_phrase(phrase: str, *, day: str | None = None, congress: int | None
         verdict = nomenclature.is_nomenclature(value, era) if era else None
         if verdict:
             cls, rule = "nomenclature", f'{verdict.get("lane")}:{verdict.get("cite")}'
+        elif _names_only_a_congress(value):
+            cls, rule = "nomenclature", "congress-name-only"
         elif _TITLE_REFERENCE.search(value):
             cls, rule = "unknown", "title-reference-only"
         elif boilerplate.is_scaffold_key(value) or _PROCEDURAL.search(value):
