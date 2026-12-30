@@ -2,14 +2,14 @@
   "schema_version": 1,
   "run_id": "collect-2026-12-30",
   "kind": "deterministic",
-  "generated_at": "2026-12-30T00:56:31Z",
+  "generated_at": "2026-12-30T11:09:22Z",
   "focus_day": "2026-12-28",
   "focus_cursor": {
     "day": "2026-12-28",
     "requested": "2026-12-28",
     "clamped": false,
     "future": false,
-    "reason": "the newest day in the corpus is the product day"
+    "reason": "the corpus ends at 2026-12-28, behind the product day 2026-12-29"
   },
   "day_sweep": {
     "window": [
@@ -28,7 +28,7 @@
   "source_freshness": {
     "ok": true,
     "pushed_at": "2026-12-29T13:22:03Z",
-    "age_hours": 11.57
+    "age_hours": 21.78
   },
   "normalize": {
     "in": 99837,
@@ -66,8 +66,8 @@
     "phrase_pages_refreshed": 1934,
     "phrase_pages_absent_from_ledger": 712,
     "focus_day": "2026-12-28",
-    "focus_day_write": "written",
-    "focus_day_top_phrases": 20,
+    "focus_day_write": "skipped-final",
+    "focus_day_top_phrases": null,
     "coverage_years": [
       "2025",
       "2026"
@@ -77,16 +77,16 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 8.0,
-    "mirror_pull": 21.6,
-    "normalize": 1178.5,
-    "ledger_build": 2441.6
+    "restore": 5.3,
+    "mirror_pull": 21.8,
+    "normalize": 816.9,
+    "ledger_build": 1675.6
   },
   "span_scan": {
-    "person_spans_calls": 273263,
-    "person_spans_s": 496.4214256568948,
-    "admitted_form_scans": 273263,
-    "admitted_form_s": 9.004411821928443
+    "person_spans_calls": 273367,
+    "person_spans_s": 351.92436321008836,
+    "admitted_form_scans": 273367,
+    "admitted_form_s": 4.059792120076281
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",
@@ -104,12 +104,12 @@
   },
   "event_alarm": {
     "method_version": "event-alarm-v2",
-    "nonce": "4b0a2b2b1cf7f2fc",
+    "nonce": "2176f90e0a6ff239",
     "codes": {
-      "2026-12-25": "75705ef8ef758442c1aa6f410219d216",
-      "2026-12-26": "3efc7161743c321fd9ea65725b7463ba",
-      "2026-12-27": "51f7ceff0b21bcf01d9269e7bd35b0f7",
-      "2026-12-28": "2389c37e127ee97556086087f4ee61df"
+      "2026-12-26": "e0fbc3bdf09a013a5e4ebf8b342b83c2",
+      "2026-12-27": "85005f34cddf8f78f0f8dff3daf068f6",
+      "2026-12-28": "8660ffbb3439899b69387a1770fb5c52",
+      "2026-12-29": "e8faca3f06b06567ba869ad80ac76e5f"
     }
   }
 }
