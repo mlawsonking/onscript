@@ -403,7 +403,7 @@ def page(title: str, body: str, depth: int = 0, description: str = "", path: str
         dark_nav += f'<a href="{root}awards.html">Awards</a>'
     if config.feature_on("event_alarm"):
         dark_nav += f'<a href="{root}{alarm_page.PATH}">Alarm</a>'
-    if config.feature_on("words_beside_votes"):
+    if config.feature_on("words_beside_votes") and (DERIVED / "votes" / "index.json").is_file():
         dark_nav += f'<a href="{root}votes/index.html">Votes</a>'
     if config.feature_on("phrase_search"):
         dark_nav += f'<a href="{root}phrases/search.html">Search</a>'
@@ -4256,6 +4256,21 @@ def annotation_packet_pages() -> list[str]:
     return written
 
 
+def withdraw_votes() -> None:
+    """Remove the published votes pages. The build does not clear its output tree and site/public is served as it
+    stands, so turning the flag off has to take the pages down, as the annotation packet does."""
+    folder = OUT / "votes"
+    if not folder.is_dir():
+        return
+    pages = [p for p in folder.glob("*.html") if re.fullmatch(r"index|(?:hr|s|hjres|sjres)\d+", p.stem)]
+    for path in pages:
+        path.unlink()
+    if not any(folder.iterdir()):
+        folder.rmdir()
+    if pages:
+        print(f"[words-votes] {len(pages)} page(s) withdrawn")
+
+
 def render_votes() -> list[str]:
     """Write votes/index.html and one page per bill from the committed records. Returns the paths written.
 
@@ -4264,6 +4279,7 @@ def render_votes() -> list[str]:
     index = _load_json(DERIVED / "votes" / "index.json")
     if not index:
         print("[words-votes] no index yet, so no page is written")
+        withdraw_votes()
         return []
     pages = {}
     for row in index["bills"]:
@@ -4501,6 +4517,8 @@ def build_site():
             written.extend(render_votes())
         except Exception as e:  # noqa: BLE001  an optional section never costs the render
             print(f"[words-votes] pages skipped (skip-and-log): {e}")
+    else:
+        withdraw_votes()
 
     # ---- methodology.html ----
     (OUT / "methodology.html").write_text(

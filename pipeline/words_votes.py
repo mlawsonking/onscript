@@ -12,12 +12,12 @@ import time
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
-from urllib.parse import urlsplit
 
-from . import attribution, bill_mentions, config, denominators, document_families, privacy, roll_calls, util
+from . import attribution, bill_mentions, bill_versions, config, denominators, document_families, privacy, roll_calls, util
 
-METHOD_NOTE = "words-beside-votes-v1"
+METHOD_NOTE = "words-beside-votes-v2"
 FOLDER = "votes"
+RULES = f"{bill_mentions.RULE_VERSION}+{bill_versions.RULE_VERSION}"
 
 
 # --- whose release is it ---------------------------------------------------------------------------
@@ -40,21 +40,41 @@ def own_release(statement: dict, index: dict) -> str | None:
     return who
 
 
-_PRESS_PATH = re.compile(r"/(?:in-the-news|news-clips?|press-clips?|news-articles?|news-coverage)(?:/|$)", re.I)
 _BYLINE = re.compile(r"\s*By[ \t]+([A-Z][^\n]{1,110})(?:\n|$)")
+_DAY = r"(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day"
+_STATION = re.compile(r"[^\n]{0,60}\((?:AP|CNN|Reuters|WOLF|[A-Z]{2,4} News|[KW][A-Z]{2,3}(?:[-/ ]?TV)?)\)\s*[-\u2013\u2014]")
+_CUT_SHORT = re.compile(r"\n\s*(?:\.\s?\.\s?\.|\u2026)\s*$")
+_FROM_A_RELEASE = re.compile(r"\baccording to (?:a|the) (?:news|press) release\b", re.I)
+_DATELINE = re.compile(r"\(?[A-Z][A-Za-z.,' \-]{2,45}\)?\s?(?:[-\u2013\u2014:]|\u2015)")
+_LOCAL_DATELINE = re.compile(r"(?!WASHINGTON)[A-Z][A-Z ,\-]+[A-Z.] ?[\u2013\u2014-]")
+_QUOTED = re.compile(r"[\u201c\"][^\u201d\"]*[\u201d\"]")
 
 
 def press_article(statement: dict, name: str) -> bool:
     """Is this a news outlet's article copied onto the member's site? It is then not the member's own release.
 
-    Two plain signs: the site files it under a press-clippings address, or the text opens with a byline that does
-    not carry the member's surname. A member's own opinion piece ("By Rep. Jane Doe") stays."""
-    if _PRESS_PATH.search(urlsplit(statement.get("url") or "").path):
+    Only the text decides, never the address, because offices file their own releases under "in the news" too.
+    Any one sign is enough: a byline without the member's surname (a member's own opinion piece, "By Rep. Jane Doe",
+    stays); a wire or station tag after the place; a text cut short with a last line of dots; "according to a news
+    release"; a local dateline with the newspaper form "Doe, R-Hometown" and a weekday where a release says today; or no
+    dateline and the member quoted the way reporters do, "Doe said Friday"."""
+    text = (statement.get("text") or "").strip()
+    if _STATION.match(text) or _CUT_SHORT.search(text) or _FROM_A_RELEASE.search(text):
         return True
-    byline = _BYLINE.match(statement.get("text") or "")
+    words = document_families.surname_words(name)
+    surname = r"[\s\-]".join(map(re.escape, words))
+    lead = text[:350]
+    if words and _LOCAL_DATELINE.match(text) and re.search(rf"\b{_DAY}\b", lead) and not re.search(r"\btoday\b", lead, re.I) \
+            and re.search(rf"\b{surname}(?:,? Jr\.)?, [RDI]-[A-Z]", text, re.I):
+        return True
+    if words and not _DATELINE.match(text):
+        plain = re.sub(r"\([^)\n]*\)", "", _QUOTED.sub("", text))
+        if re.search(rf"\b{surname}\b,?\s+(?:[^.\n]{{0,60}}\s)?(?:said|told\s[^.\n]{{1,40}})\s+{_DAY}\b", plain, re.I):
+            return True
+    byline = _BYLINE.match(text)
     if not byline or byline[1].rstrip().endswith((".", ":", ",", ";")) and len(byline[1]) > 60:
         return False
-    wanted = " ".join(document_families.surname_words(name))
+    wanted = " ".join(words)
     return not wanted or f" {wanted} " not in f" {' '.join(document_families._name_words(byline[1]))} "
 
 
@@ -90,8 +110,10 @@ def bill_titles(rolls: list[dict]) -> dict[str, str]:
     return {bill: " | ".join(texts) for bill, texts in out.items()}
 
 
-def match(statements, rolls: list[dict], *, roster_table: dict) -> tuple[dict, dict]:
-    """({bill: {bioguide: [(statement, how many bill numbers the release prints)]}}, counts)."""
+def match(statements, rolls: list[dict], *, roster_table: dict) -> tuple[dict, dict, dict]:
+    """({bill: {bioguide: [(statement, how many bill numbers the release prints)]}}, counts, {bill left out: why}).
+
+    The number comes first, then pipeline/bill_versions.py asks whether release and votes are about the same law."""
     titles, index = bill_titles(rolls), attribution.build_index(roster_table)
     found: dict[str, dict[str, list]] = defaultdict(lambda: defaultdict(list))
     stats: dict[str, int] = defaultdict(int)
@@ -114,8 +136,17 @@ def match(statements, rolls: list[dict], *, roster_table: dict) -> tuple[dict, d
         numbers = bill_mentions.count_numbers(statement.get("title"), statement.get("text"))
         for bill in named:
             found[bill][who].append((statement, numbers))
-            stats["matches"] += 1
-    return found, dict(stats)
+    replaced, other = bill_versions.review(found, rolls)
+    for bill, offices in other.items():
+        for who, ids in offices.items():
+            found[bill][who] = [item for item in found[bill][who] if item[0]["id"] not in ids]
+            stats["names_another_act"] += len(ids)
+    left_out = {bill: replaced[bill] for bill in sorted(found, key=bill_mentions.order_key) if bill in replaced}
+    for bill in left_out:
+        stats["text_replaced"] += sum(map(len, found.pop(bill).values()))
+    kept = {bill: {who: items for who, items in offices.items() if items} for bill, offices in found.items()}
+    stats["matches"] = sum(len(items) for offices in kept.values() for items in offices.values())
+    return kept, dict(stats), left_out
 
 
 # --- the page record ----------------------------------------------------------------------------------
@@ -197,7 +228,7 @@ def bill_record(bill: str, rolls: list[dict], releases: dict[str, list], *, rost
     listed = {m["bioguide"] for m in members}
     everyone = {who for roll in cast for who, m in roll.items() if roll_calls._side(m[3]) in ("yes", "no", "present")}
     return {"schema_version": 1, "object_type": "words_beside_votes", "method": METHOD_NOTE, "bill": bill,
-            "rule": bill_mentions.RULE_VERSION, "label": bill_mentions.label(bill), "congress": roll_calls.CONGRESS,
+            "rule": RULES, "label": bill_mentions.label(bill), "congress": roll_calls.CONGRESS,
             "votes": votes, "members": members, "voted_without_release": len(everyone - listed)}
 
 
@@ -207,7 +238,7 @@ def build(statements, out_dir: Path, *, rolls: list[dict] | None = None, roster_
     folder = Path(out_dir) / FOLDER
     rolls = roll_calls.load_store(roll_calls.SEED, folder / "roll-calls") if rolls is None else rolls
     roster_table = denominators.load_roster() if roster_table is None else roster_table
-    found, stats = match(statements, rolls, roster_table=roster_table)
+    found, stats, left_out = match(statements, rolls, roster_table=roster_table)
     by_bill = defaultdict(list)
     for row in rolls:
         by_bill[row["bill"]].append(row)
@@ -231,11 +262,12 @@ def build(statements, out_dir: Path, *, rolls: list[dict] | None = None, roster_
             changed += 1
     _write_if_changed(folder / "index.json", {
         "schema_version": 1, "object_type": "words_beside_votes_index", "method": METHOD_NOTE,
-        "rule": bill_mentions.RULE_VERSION, "congress": roll_calls.CONGRESS,
+        "rule": RULES, "congress": roll_calls.CONGRESS,
         "roll_calls": len(rolls), "bills_voted_on": len(by_bill),
         "votes_through": {c: max((r["date"] for r in rolls if r["chamber"] == c), default=None) for c in ("house", "senate")},
+        "left_out": [{"bill": bill, "label": bill_mentions.label(bill), "why": why} for bill, why in left_out.items()],
         "bills": index})
-    stats = {**stats, "bills": len(index), "files_changed": changed,
+    stats = {**stats, "bills": len(index), "bills_left_out": len(left_out), "files_changed": changed,
              "elapsed_seconds": round(time.perf_counter() - started, 1)}
     print(f"[words-votes] {stats}")
     return stats
