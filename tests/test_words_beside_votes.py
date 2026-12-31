@@ -10,7 +10,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import _suite
-from pipeline import (attribution, bill_mentions, build, config, denominators, document_families, roll_calls, site,
+from pipeline import (attribution, bill_mentions, bill_versions, build, config, denominators, document_families, roll_calls, site,
                       votes_page, words_votes)
 
 ROSTER = denominators.load_roster()
@@ -273,10 +273,23 @@ def test_what_is_left_out():
 
 
 def test_a_news_article_copied_onto_a_members_site_is_not_their_release():
-    def article(url, text):
-        return words_votes.press_article({"url": url, "text": text}, "Jane Q. Doe-Smith")
+    def article(url, text, name="Jane Q. Doe-Smith"):
+        return words_votes.press_article({"url": url, "text": text}, name)
     site_url = "https://doesmith.house.gov/"
-    assert article(site_url + "media/in-the-news/bill-passes", "TOWN \u2014 A bill passed.")
+    # The address decides nothing, either way. Real openings from one member's "in the news" folder, both kinds:
+    for folder in ("media/in-the-news/1", "media/press-releases/1"):
+        def bresnahan(text, folder=folder):
+            return article("https://bresnahan.house.gov/" + folder, text, "Robert P. Bresnahan, Jr.")
+        assert not bresnahan("WASHINGTON DC \u2014 On May 7, U.S. Representative Rob Bresnahan, Jr. (PA-08) released the following "
+                             "statement after his legislation, H.R. 1286, passed.")
+        assert not bresnahan("WASHINGTON, DC \u2014 On Thursday, June 5, the U.S. House passed Representative Bresnahan\u2019s bill, H.R. 2987.")
+        assert bresnahan("TOBYHANNA \u2014 U.S. Rep. Rob Bresnahan Jr., on Monday said it is so.\n\n\u201cYes,\u201d said Bresnahan, R-Dallas Township.")
+        assert bresnahan("TOBYHANNA, MONROE CO. (WOLF) \u2014 Veterans may soon find relief, thanks to H.R. 1286.")
+        assert bresnahan("WILKES-BARRE \u2014 He voted for H.R. 1968.\n\n...")
+        assert bresnahan("WILKES-BARRE \u2014 The bill, according to a news release from his office, is H.R. 5695.")
+        assert article("https://www.heinrich.senate.gov/" + folder,
+                       "For months, Democrats have.\n\nRanking member Martin Heinrich (D-N.M.) said Friday.", "Martin Heinrich")
+    assert not article(site_url + "news/1", "WASHINGTON, D.C. \u2014 Today, Congresswoman Jane Doe-Smith, R-Hometown, voted Tuesday.")
     assert article(site_url + "news/1", "By Pat Reporter\n\nRep. Doe-Smith voted for H.R. 1234.")
     assert article(site_url + "news/1", "By Example County Leader\n\nToday, H.R. 1234 passed.")
     assert not article(site_url + "news/1", "By Rep. Jane Doe-Smith (Published in the Day)\n\nH.R. 1234 is here.")
@@ -360,6 +373,76 @@ def test_a_stage_vote_is_labelled_and_an_unclear_one_is_not():
     assert not stage("On the Motion S. 1353", "Motion to Concur in the House Amendment to S. 1353")
 
 
+def test_every_position_shown_carries_its_question_and_stage():
+    """H.R. 1: more than three votes, most of them on amendments. Each row must stand on its own."""
+    rolls = [r for r in roll_calls.load_store(roll_calls.SEED) if r["bill"] == "hr1"]
+    who = next(m[0] for r in rolls if r["chamber"] == "senate" for m in r["members"])
+    roster = denominators.load_roster()
+    statement = {"id": "x", "published_at": DAY, "title": "T", "text": "H.R. 1", "url": "https://a.senate.gov/1", "member": {}}
+    record = words_votes.bill_record("hr1", rolls, {who: [(statement, 1)]}, roster_table=roster, surnames={})
+    member, = record["members"]
+    for count in (len(member["positions"]), 1, 2, 3):
+        shown = votes_page._positions({**member, "positions": member["positions"][:count]}, record["votes"])
+        rows = re.findall(r"<li>.*?</li>", shown)
+        assert len(rows) == count
+        for (at, position), row in zip(member["positions"], rows):
+            vote = record["votes"][at]
+            assert votes_page.esc(vote["question"]) in row and f">{position}<" in row
+            assert (votes_page.STAGE_VOTE in row) == votes_page.is_stage_vote(vote)
+    assert len(member["positions"]) > votes_page.SHOWN_POSITIONS
+    assert any(votes_page.is_stage_vote(record["votes"][at]) for at, _p in member["positions"])
+
+
+# --- is it the same law? ---------------------------------------------------------------------------------------------
+
+def reviewed(bill, *texts, day="2026-12-28"):
+    """The real roll calls on a bill, and one office per text."""
+    rolls = [r for r in roll_calls.load_store(roll_calls.SEED) if r["bill"] == bill]
+    found = {bill: {f"M{i}": [({"id": f"r{i}", "published_at": day, "title": "", "text": text}, 1)] for i, text in enumerate(texts)}}
+    replaced, other = bill_versions.review(found, rolls)
+    return replaced.get(bill), sorted(i for ids in (other.get(bill) or {}).values() for i in ids)
+
+
+def test_a_release_that_gives_the_number_another_acts_name_is_left_out():
+    farm = "This effort, officially The Farm, Food, and National Security Act of 2026, is designated H.R. 1 \u2013 a sign."
+    assert reviewed("hr1", farm, "H.R. 1, the One Big Beautiful Bill Act, passed.", "I voted for H.R. 1.") == (None, ["r0"])
+    nickname = "The One Big Beautiful Bill Act, also known as the Working Families Tax Cuts Act (H.R. 1), passed."
+    assert reviewed("hr1", nickname, nickname, "H.R. 1, the Working Families Tax Cuts Act.") == (None, [])
+    assert reviewed("hr4", "H.R. 4, the Recissions Act of 2025", "The Rescissions Act (H.R. 4)", "H.R. 4, the Rescissions Act") == (None, [])
+    assert reviewed("hr4638", "The Federal Working Animal Protection Act (H.R. 4638)") == (None, [])      # its other official name
+
+
+def test_only_a_name_tied_to_the_number_is_read():
+    def names(text, bill="hr22"):
+        return bill_versions.names_given("", text, bill)
+    assert names("H.R. 22, the bipartisan SAVE Act, passed.") == {"SAVE Act"}
+    assert names("The SAVE Act (H.R. 22) and the Laken Riley Act (H.R. 29) passed.") == {"SAVE Act"}
+    assert names("the SAVE Act of 2025 (H.R. 22), Laken Riley Act (S. 5)") == {"SAVE Act"}
+    for text in ("H.R. 22 and the Laken Riley Act passed.", "He voted for H.R. 22. The Clean Air Act stands.",
+                 "H.R. 22, a Congressional Review Act measure", "H.R. 22 would amend the Clean Air Act"):
+        assert names(text) == set(), text
+
+
+def test_a_bill_whose_text_became_another_law_is_left_out_whole():
+    parks = "Today, the House passed the bipartisan America the Beautiful Act (H.R. 6703)."
+    assert reviewed("hr6703", parks, "H.R. 6703, the bipartisan America the Beautiful Act, as amended.")[0]
+    assert reviewed("hr6703", parks, "H.R. 6703 passed.") == (None, ["r0"])                    # one office may have misprinted
+    for bill in ("hr2347", "hr5334", "hr6500", "s1071", "s1318", "s1383"):                     # the official record alone
+        assert reviewed(bill, f"I voted on {bill_mentions.label(bill)}.")[0], bill
+    mocked = "H.R. 28, the Child Predator Empowerment Act"                                     # a taunt is not another law
+    assert reviewed("hr28", mocked, mocked)[0] is None
+    for bill in ("hr1", "hr22", "hr29", "s9", "hr5371", "hr7148"):
+        assert reviewed(bill, f"I voted on {bill_mentions.label(bill)}.") == (None, []), bill
+
+
+def test_a_bill_left_out_has_no_page_and_is_counted_on_the_index():
+    rolls = [r for r in roll_calls.load_store(roll_calls.SEED) if r["bill"] == "hr2347"]
+    index, records, _rows = built([release("A000001", text="I voted on H.R. 2347.")], rolls)
+    assert not records and [row["label"] for row in index["left_out"]] == ["H.R. 2347"]
+    html = votes_page.index_body(index)
+    assert "1 bill left out" in html and "H.R. 2347." in html
+
+
 # --- new roll calls ------------------------------------------------------------------------------------------------
 
 def collected(files, folder, today="2026-01-20"):
@@ -439,7 +522,28 @@ def test_on_writes_the_pages_the_link_and_the_sitemap_rows():
     on = _site(True, True)
     assert {"votes/index.html", "votes/hr1234.html"} <= on.keys()
     assert b"/votes/hr1234.html" in on["sitemap.xml"] and b"votes/index.html" in on["index.html"]
-    assert "votes/index.html" not in _site(False, True)                 # on, but nothing built yet
+    early = _site(False, True)                                          # on, but nothing built yet
+    assert "votes/index.html" not in early and not any(b"votes/index.html" in page for page in early.values())
+
+
+def test_turning_the_flag_off_takes_the_published_pages_down():
+    saved = site.OUT
+    try:
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            site.OUT = Path(tmp)
+            site.withdraw_votes()                                       # nothing published: nothing happens
+            assert not list(Path(tmp).iterdir())
+            (Path(tmp) / "votes").mkdir()
+            for name in ("index.html", "hr1.html", "sjres7.html", "notes.html"):
+                (Path(tmp) / "votes" / name).write_text("x", encoding="utf-8")
+            site.withdraw_votes()
+            assert [p.name for p in (Path(tmp) / "votes").iterdir()] == ["notes.html"]   # only pages this feature writes
+            (Path(tmp) / "votes" / "notes.html").unlink()
+            (Path(tmp) / "votes" / "hr1.html").write_text("x", encoding="utf-8")
+            site.withdraw_votes()
+            assert not (Path(tmp) / "votes").exists()
+    finally:
+        site.OUT = saved
 
 
 def test_the_daily_run_touches_nothing_while_off():
