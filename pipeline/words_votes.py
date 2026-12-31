@@ -15,8 +15,9 @@ from pathlib import Path
 
 from . import attribution, bill_mentions, bill_versions, config, denominators, document_families, privacy, roll_calls, util
 
-METHOD_NOTE = "words-beside-votes-v2"
+METHOD_NOTE = "words-beside-votes-v3"
 FOLDER = "votes"
+WINDOW_DAYS = 7                                          # chosen once, before counting: evaluation/votes/window.json
 RULES = f"{bill_mentions.RULE_VERSION}+{bill_versions.RULE_VERSION}"
 
 
@@ -110,10 +111,47 @@ def bill_titles(rolls: list[dict]) -> dict[str, str]:
     return {bill: " | ".join(texts) for bill, texts in out.items()}
 
 
-def match(statements, rolls: list[dict], *, roster_table: dict) -> tuple[dict, dict, dict]:
-    """({bill: {bioguide: [(statement, how many bill numbers the release prints)]}}, counts, {bill left out: why}).
+_AMENDMENT_TO = re.compile(r"\b(?:Senate|House)(?:[- ]passed)?\s+[Aa]mendments?\s+to\s+(?:the\s+)?$")
+_AMENDED_BY = re.compile(r"^[^.\n]{0,60}\bas\s+amended\s+by\s+the\s+(?:Senate|House)\b")
 
-    The number comes first, then pipeline/bill_versions.py asks whether release and votes are about the same law."""
+
+def votes_near(statement: dict, bill: str, rolls: list[dict], chamber: str) -> tuple[list[int], str | None]:
+    """(places in `rolls` of the votes this release may stand beside, or why there is none).
+
+    A vote counts when it was taken in the member's own chamber within WINDOW_DAYS of the release and no roll call
+    put a new text in place between the vote and the release. A release about the other chamber's amendment stands
+    only beside a vote on concurring in one: the text may have changed with no roll call at all."""
+    day = date.fromisoformat(statement["published_at"])
+    own = [at for at, row in enumerate(rolls) if row["chamber"] == chamber]
+    if not own:
+        return [], "no_vote_in_own_chamber"
+    near = [at for at in own if abs((day - date.fromisoformat(rolls[at]["date"])).days) <= WINDOW_DAYS]
+    if not near:
+        return [], "not_near_a_vote"
+    changes = bill_versions.new_text_dates(bill, rolls)
+    near = [at for at in near if not any(rolls[at]["date"] < changed <= statement["published_at"] for changed in changes)]
+    for value in (statement.get("title") or "", statement.get("text") or ""):
+        for found in bill_mentions._BILL.finditer(value) if near else ():
+            if bill_mentions._bill_of(found) == bill and (
+                    _AMENDMENT_TO.search(value[max(0, found.start() - 60):found.start()]) or _AMENDED_BY.search(value[found.end():found.end() + 120])):
+                near = [at for at in near if bill_versions._BETWEEN.search(f"{rolls[at]['question']} {rolls[at].get('vote_title') or ''}")]
+    return (near, None) if near else ([], "older_text")
+
+
+def in_order(rolls: list[dict]) -> list[dict]:
+    return sorted(rolls, key=lambda r: (r["date"], r["chamber"], r["session"], r["number"]))
+
+
+def match(statements, rolls: list[dict], *, roster_table: dict, removed: list | None = None) -> tuple[dict, dict, dict]:
+    """({bill: {bioguide: [(statement, how many bill numbers it prints, places of the votes near it)]}}, counts,
+    {bill left out: why}). `removed`, when given, collects (why, bill, member, statement id) for the audit.
+
+    In order: the number is this bill's, the release is this member's own, release and votes are about the same law
+    (pipeline/bill_versions.py), the release is about the bill, and a vote in the member's chamber was close to it."""
+    def drop(why, bill, who, statement):
+        stats[why] += 1
+        if removed is not None:
+            removed.append((why, bill, who, statement["id"]))
     titles, index = bill_titles(rolls), attribution.build_index(roster_table)
     found: dict[str, dict[str, list]] = defaultdict(lambda: defaultdict(list))
     stats: dict[str, int] = defaultdict(int)
@@ -122,29 +160,48 @@ def match(statements, rolls: list[dict], *, roster_table: dict) -> tuple[dict, d
             continue
         named, refused = bill_mentions.named_bills(statement.get("title"), statement.get("text"),
                                                    statement.get("published_at"), titles)
-        for why in refused.values():
-            stats[f"refused_{why}"] += 1
-        if not named:
+        if not named and not refused:
             continue
         who = own_release(statement, index)
+        for bill, why in refused.items():
+            drop(f"refused_{why}", bill, who, statement)
+        if not named:
+            continue
         if not who:
-            stats["not_on_own_site"] += len(named)
+            for bill in named:
+                drop("not_on_own_site", bill, None, statement)
             continue
         if press_article(statement, ((roster_table.get("offices") or {}).get(who) or {}).get("name") or ""):
-            stats["press_article"] += len(named)
+            for bill in named:
+                drop("press_article", bill, who, statement)
             continue
         numbers = bill_mentions.count_numbers(statement.get("title"), statement.get("text"))
         for bill in named:
             found[bill][who].append((statement, numbers))
     replaced, other = bill_versions.review(found, rolls)
-    for bill, offices in other.items():
-        for who, ids in offices.items():
-            found[bill][who] = [item for item in found[bill][who] if item[0]["id"] not in ids]
-            stats["names_another_act"] += len(ids)
     left_out = {bill: replaced[bill] for bill in sorted(found, key=bill_mentions.order_key) if bill in replaced}
-    for bill in left_out:
-        stats["text_replaced"] += sum(map(len, found.pop(bill).values()))
-    kept = {bill: {who: items for who, items in offices.items() if items} for bill, offices in found.items()}
+    by_bill = defaultdict(list)
+    for row in rolls:
+        by_bill[row["bill"]].append(row)
+    kept: dict[str, dict[str, list]] = {}
+    for bill, offices in found.items():
+        mine = in_order(by_bill[bill])
+        for who, items in offices.items():
+            for statement, numbers in items:
+                seat = _seat(roster_table, who, statement["published_at"]) or {}
+                near: list[int] = []
+                if bill in left_out:
+                    why = "text_replaced"
+                elif statement["id"] in (other.get(bill) or {}).get(who, ()):
+                    why = "names_another_act"
+                elif not bill_mentions.is_central(statement.get("title"), statement.get("text"), bill):
+                    why = "not_central"
+                else:
+                    near, why = votes_near(statement, bill, mine, seat.get("chamber") or "")
+                if why:
+                    drop(why, bill, who, statement)
+                else:
+                    kept.setdefault(bill, {}).setdefault(who, []).append((statement, numbers, tuple(near)))
     stats["matches"] = sum(len(items) for offices in kept.values() for items in offices.values())
     return kept, dict(stats), left_out
 
@@ -185,8 +242,10 @@ def _sort_name(name: str, surname: str) -> tuple:
 
 def bill_record(bill: str, rolls: list[dict], releases: dict[str, list], *, roster_table: dict,
                 surnames: dict[str, str]) -> dict:
-    """Everything one bill page shows. `rolls` are this bill's roll calls, `releases` this bill's matches."""
-    rolls = sorted(rolls, key=lambda r: (r["date"], r["chamber"], r["session"], r["number"]))
+    """Everything one bill page shows. `rolls` are this bill's roll calls, `releases` this bill's matches.
+
+    A member's releases are grouped by the votes near them, so a release is only ever next to those votes."""
+    rolls = in_order(rolls)
     cast = [{m[0]: m for m in row["members"]} for row in rolls]
     votes = []
     for row in rolls:
@@ -206,30 +265,32 @@ def bill_record(bill: str, rolls: list[dict], releases: dict[str, list], *, rost
         name = ((roster_table.get("offices") or {}).get(who) or {}).get("name") or ""
         if not name:
             continue                                     # never show an id in place of a name
-        positions, absent, seats = [], defaultdict(list), []
-        for at, row in enumerate(rolls):
-            mine = cast[at].get(who)
-            if mine:
-                positions.append([at, mine[3]])
-                # The House file prints XX as the state of a delegate; the roster names the place.
-                state = (_seat(roster_table, who, row["date"]) or {}).get("state") if mine[2] == "XX" else mine[2]
-                if not seats or seats[-1][:2] != [mine[1], state]:
-                    seats.append([mine[1], state, row["date"]])
-            else:
-                absent[_why_absent(roster_table, who, row)].append(at)
         found = sorted(found, key=lambda item: (item[0]["published_at"], item[0]["id"]))
+        seats, groups = [], []
+        for near in sorted({item[2] for item in found}):
+            positions, absent = [], defaultdict(list)
+            for at in near:
+                row, mine = rolls[at], cast[at].get(who)
+                if mine:
+                    positions.append([at, mine[3]])
+                    # The House file prints XX as the state of a delegate; the roster names the place.
+                    state = (_seat(roster_table, who, row["date"]) or {}).get("state") if mine[2] == "XX" else mine[2]
+                    if [mine[1], state] not in [seat[:2] for seat in seats]:
+                        seats.append([mine[1], state, row["date"]])
+                else:
+                    absent[_why_absent(roster_table, who, row)].append(at)
+            groups.append({"positions": positions, **({"absent": dict(sorted(absent.items()))} if absent else {}),
+                           "releases": [release_row(*item[:2]) for item in found if item[2] == near]})
         if not seats:
             seat = _seat(roster_table, who, found[0][0]["published_at"])
             seats = [[seat["party"], seat["state"], found[0][0]["published_at"]]] if seat else []
-        members.append({"bioguide": who, "name": name, "seats": seats, "positions": positions,
-                        **({"absent": dict(sorted(absent.items()))} if absent else {}),
-                        "releases": [release_row(*item) for item in found]})
+        members.append({"bioguide": who, "name": name, "seats": seats, "groups": groups})
     members.sort(key=lambda m: (_sort_name(m["name"], surnames.get(m["bioguide"], "")), m["bioguide"]))
     listed = {m["bioguide"] for m in members}
     everyone = {who for roll in cast for who, m in roll.items() if roll_calls._side(m[3]) in ("yes", "no", "present")}
     return {"schema_version": 1, "object_type": "words_beside_votes", "method": METHOD_NOTE, "bill": bill,
             "rule": RULES, "label": bill_mentions.label(bill), "congress": roll_calls.CONGRESS,
-            "votes": votes, "members": members, "voted_without_release": len(everyone - listed)}
+            "window_days": WINDOW_DAYS, "votes": votes, "members": members, "voted_without_release": len(everyone - listed)}
 
 
 def build(statements, out_dir: Path, *, rolls: list[dict] | None = None, roster_table: dict | None = None) -> dict:
@@ -255,7 +316,7 @@ def build(statements, out_dir: Path, *, rolls: list[dict] | None = None, roster_
                       "senate_votes": sum(v["chamber"] == "senate" for v in record["votes"]),
                       "first_vote": record["votes"][0]["date"], "last_vote": record["votes"][-1]["date"],
                       "members": len(record["members"]),
-                      "releases": sum(len(m["releases"]) for m in record["members"])})
+                      "releases": sum(len(g["releases"]) for m in record["members"] for g in m["groups"])})
     for path in sorted((folder / "bills").glob("*.json")):
         if path.name not in kept:                        # a refused number or a withdrawn match leaves no page
             path.unlink()
@@ -263,7 +324,7 @@ def build(statements, out_dir: Path, *, rolls: list[dict] | None = None, roster_
     _write_if_changed(folder / "index.json", {
         "schema_version": 1, "object_type": "words_beside_votes_index", "method": METHOD_NOTE,
         "rule": RULES, "congress": roll_calls.CONGRESS,
-        "roll_calls": len(rolls), "bills_voted_on": len(by_bill),
+        "window_days": WINDOW_DAYS, "roll_calls": len(rolls), "bills_voted_on": len(by_bill),
         "votes_through": {c: max((r["date"] for r in rolls if r["chamber"] == c), default=None) for c in ("house", "senate")},
         "left_out": [{"bill": bill, "label": bill_mentions.label(bill), "why": why} for bill, why in left_out.items()],
         "bills": index})
@@ -286,17 +347,18 @@ def _write_if_changed(path: Path, value: dict) -> int:
 
 
 def member_rows(bioguide: str, folder: Path | None = None) -> list[dict]:
-    """One member's rows across every bill, for a member page: the bill, the votes, the positions, the releases."""
+    """One member's rows across every bill, for a member page: the bill, the votes near a release, the releases.
+    A bill gives one row for each group of votes, so a release never travels without the votes it was near."""
     out = []
     for path in sorted(((folder or config.DERIVED / FOLDER) / "bills").glob("*.json"),
                        key=lambda p: bill_mentions.order_key(p.stem)):
         record = util.read_json(path, {}) or {}
         for member in record.get("members") or []:
-            if member["bioguide"] == bioguide:
+            for group in member["groups"] if member["bioguide"] == bioguide else ():
                 out.append({"bill": record["bill"], "label": record["label"], "title": page_title(record),
                             "votes": [{**record["votes"][at], "position": position}
-                                      for at, position in member["positions"]],
-                            "absent": member.get("absent") or {}, "releases": member["releases"]})
+                                      for at, position in group["positions"]],
+                            "absent": group.get("absent") or {}, "releases": group["releases"]})
     return out
 
 

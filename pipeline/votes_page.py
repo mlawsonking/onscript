@@ -145,23 +145,19 @@ def _position(vote: dict, position: str) -> str:
             f'<a href="#{esc(vote["id"])}">{esc(vote_name(vote))}</a>, {day_words(vote["date"])}</div>{_stage(vote)}</li>')
 
 
-def _positions(member: dict, votes: list[dict]) -> str:
-    cast = [(votes[at], position) for at, position in member["positions"]]
+def _positions(group: dict, votes: list[dict]) -> str:
+    cast = [(votes[at], position) for at, position in group["positions"]]
     parts = []
     if cast:
         rows = '<ul class="wv-l">' + "".join(_position(vote, position) for vote, position in cast) + "</ul>"
         parts.append(rows if len(cast) <= SHOWN_POSITIONS else
                      f'<details class="wv-more"><summary>{_plural(len(cast), "recorded position")}</summary>{rows}</details>')
-    absent = member.get("absent") or {}
+    absent = group.get("absent") or {}
     for why, wording in ABSENT.items():
         if absent.get(why):
             days = sorted({votes[at]["date"] for at in absent[why]})
             listed = " or ".join(day_words(d) for d in days) if len(days) < 3 else f"the days of {_plural(len(absent[why]), 'vote')}"
             parts.append(f'<div class="wv-sub">{wording.format(days=listed)}</div>')
-    if absent.get("other_chamber") and not cast and set(absent) == {"other_chamber"}:
-        held = CHAMBER[votes[absent["other_chamber"][0]]["chamber"]]
-        own = "Senate" if held == "House" else "House"
-        parts.append(f'<div class="wv-sub">Serves in the {own}. The votes listed here were in the {held}.</div>')
     return "".join(parts)
 
 
@@ -177,8 +173,8 @@ def _release(row: dict) -> str:
     return f'<li>{when}{notes}</div><div class="wv-title">{_link(row["url"], esc(row["title"] or "Untitled release"))}</div></li>'
 
 
-def _releases(member: dict) -> str:
-    rows = member["releases"]
+def _releases(group: dict) -> str:
+    rows = group["releases"]
     shown = '<ul class="wv-l">' + "".join(_release(r) for r in rows[:SHOWN_RELEASES]) + "</ul>"
     if len(rows) > SHOWN_RELEASES:
         rest = rows[SHOWN_RELEASES:]
@@ -190,34 +186,37 @@ def _releases(member: dict) -> str:
 def bill_body(record: dict) -> str:
     votes, members = record["votes"], record["members"]
     titles = list(dict.fromkeys(v["title"] for v in votes if v.get("title")))
-    releases = sum(len(m["releases"]) for m in members)
+    releases = sum(len(g["releases"]) for m in members for g in m["groups"])
     without = record["voted_without_release"]
     lede = f'<p class="wv-lede">{esc(titles[-1])}</p>' if titles else ""
     many = " More than one title was printed over time, so each vote shows its own." if len(titles) > 1 else ""
     rows = "".join(
         f'<tr><td class="c1"><div class="wv-name">{esc(m["name"])}</div><div class="wv-seat">{_seat(m)}</div></td>'
-        f'<td class="c2" data-h="Recorded votes">{_positions(m, votes)}</td>'
-        f'<td data-h="Own releases that print {esc(record["label"])}">{_releases(m)}</td></tr>' for m in members)
+        f'<td class="c2" data-h="Recorded votes">{_positions(g, votes)}</td>'
+        f'<td data-h="Own releases that print {esc(record["label"])}">{_releases(g)}</td></tr>' for m in members for g in m["groups"])
     return f"""{STYLE}
 <p class="muted"><a href="index.html">All bills</a></p>
 <h1>{esc(record["label"])}: words beside votes</h1>
 {lede}
 <p>This page puts two public records next to each other: the official roll calls on {esc(record["label"])}, and the releases on
 members' own official sites that print that number. It draws no conclusion from either one.</p>
-<p class="muted">{_plural(len(votes), "official vote")} &middot; <a href="#members">{_plural(len(members), "member")} with a release that
-prints the number</a> &middot; {_plural(releases, "release")}</p>
+<p>Only roll call votes are shown. Congress also decides by voice vote or unanimous consent, and no one's position is recorded then.
+Those votes are not shown here. Only releases dated within {record["window_days"]} days of a roll call in the member's own chamber are
+listed, each next to the roll calls it was near.</p>
+<p class="muted">{_plural(len(votes), "official vote")} &middot; <a href="#members">{_plural(len(members), "member")} with a release near
+a vote</a> &middot; {_plural(releases, "release")}</p>
 <h2>Official votes</h2>
 <p class="subhead">Each vote was on the question shown, in the official wording. A vote on an amendment or on procedure is not a vote on
 the final bill.{many}</p>
 <ul class="wv-votes">{"".join(_official_vote(v, len(titles) > 1) for v in votes)}</ul>
-<h2 id="members">Members with a release that prints {esc(record["label"])}</h2>
-<p class="subhead">In order of surname. Party and state are as printed on the roll call, or as the roster lists them on the release
+<h2 id="members">Members with a release near a vote on {esc(record["label"])}</h2>
+<p class="subhead">In order of surname. A member with releases near votes at different times has a row for each time. Party and state are as printed on the roll call, or as the roster lists them on the release
 date when there is no vote. Releases are in date order. The dates are only dates: this page does not say that a release was about a
 vote, or that one led to the other.</p>
 <table class="wv"><thead><tr><th scope="col" class="c1">Member</th><th scope="col" class="c2">Recorded votes</th>
 <th scope="col">Own releases that print the number</th></tr></thead><tbody>{rows}</tbody></table>
-<p>{_plural(without, "other member")} voted on at least one of these questions. We hold no release from {"that member" if without == 1 else "them"} that we could match to
-the number {esc(record["label"])}. Our archive cannot say whether an office published nothing or was not captured.</p>
+<p>{_plural(without, "other member")} voted on at least one of these questions. We list no release from {"that member" if without == 1 else "them"} here: we
+hold none that prints {esc(record["label"])} and passed the rules below. Our archive cannot say whether an office published nothing or was not captured.</p>
 {limits()}"""
 
 
@@ -226,9 +225,14 @@ def limits() -> str:
 <ul class="tight">
 <li>A release counts only when it prints the bill's own type and number. A bill's name alone does not count, so some releases about a
 bill are missing here.</li>
+<li>The number must be in the title or the opening, or in a sentence about voting or passage. A bill named only in a list or in
+background does not count.</li>
+<li>The release must be dated within 7 days of a roll call on the bill in the member's own chamber. When a roll call changed the
+bill's text after a vote, later releases are not shown beside that vote.</li>
+<li>Voice votes and unanimous consent leave no record of each member's position, so they are not shown.</li>
 <li>A House bill and its Senate companion have different numbers. They are never treated as one bill.</li>
-<li>Bill numbers start over with each Congress. When a release ties a number to an earlier Congress or to a state legislature, that
-number is left out for that release.</li>
+<li>Bill numbers start over with each Congress. When the sentences around a number point to an earlier Congress, a year before
+2025 or a state legislature, that number is left out for that release.</li>
 <li>When a release ties the number to the name of an act that is not a name we know for the bill, that release is left out.</li>
 <li>Congress can replace the text of a bill with a different law and keep the number. When we see signs of that, or cannot rule it
 out, the whole bill is left out and listed on the <a href="index.html">index</a>. Our signs can miss a case.</li>
@@ -265,6 +269,7 @@ def index_body(index: dict) -> str:
     return f"""{STYLE}
 <h1>Words beside votes</h1>
 <p class="wv-lede">How each member is recorded on a bill, next to that member's own releases that print the bill's number.</p>
+<p>Only roll call votes are shown, not votes taken without one, and only releases dated within {index["window_days"]} days of a roll call.</p>
 <p>Both columns are public records. These pages put them side by side and draw no conclusion.</p>
 <p class="muted">119th Congress &middot; {_plural(index["roll_calls"], "official roll call")} on {_plural(index["bills_voted_on"], "bill")}
 and joint resolutions &middot; {len(bills):,} of them have a page here{left} &middot; {dates}</p>
@@ -272,7 +277,7 @@ and joint resolutions &middot; {len(bills):,} of them have a page here{left} &mi
 <p class="subhead">In order of bill number. The title is the one printed on the latest roll call.</p>
 <table class="wv-index"><thead><tr><th scope="col">Bill</th><th scope="col">Title</th><th scope="col">Latest vote</th>
 <th scope="col" class="num">Votes</th><th scope="col" class="num">Members</th></tr></thead><tbody>{rows}</tbody></table>
-<p class="muted"><small>Votes counts the official roll calls on the bill. Members counts those with at least one release that prints the
-number.</small></p>
+<p class="muted"><small>Votes counts the official roll calls on the bill. Members counts those with at least one release
+near a vote.</small></p>
 {_left_out(index)}
 {limits()}"""

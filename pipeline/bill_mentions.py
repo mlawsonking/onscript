@@ -4,6 +4,9 @@ A bill is named only when its own type and number are printed: H.R. 1234, S. 5, 
 A bill's popular name, a companion bill's number, or a description never counts. When the text gives any sign
 that a number belongs to an earlier Congress or to a state legislature, the number is refused for the whole
 release, because the same number is used again every two years and a wrong link is worse than a missing one.
+A year before 2025 in the same sentence or the one before or after is such a sign.
+
+A bill that is named only in a list or a background paragraph is not what the release is about: see `is_central`.
 """
 from __future__ import annotations
 
@@ -12,7 +15,7 @@ from functools import lru_cache
 
 from . import config, util
 
-RULE_VERSION = "bill-mentions-v1"
+RULE_VERSION = "bill-mentions-v2"
 FIRST_DAY, LAST_DAY = "2025-01-03", "2027-01-02"       # the 119th Congress, both days included
 EARLIER = range(113, 119)                               # Congresses with a committed table of official bill names
 
@@ -119,6 +122,69 @@ def _refusal(bill: str, text: str, start: int, end: int, sentence: tuple[int, in
     return None
 
 
+_OLD_YEAR_ANYWHERE = re.compile(r"(?<![\d$.,\-])(?:19\d\d|20[01]\d|202[0-4])(?!\d|,\d|\.\d)"
+                                r"|\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten|several|many)\s+years\s+ago\b")
+_LAST_YEAR = re.compile(r"\blast\s+year\b", re.I)
+
+
+def with_neighbors(text: str, start: int, end: int) -> str:
+    """The sentence holding text[start:end], with the one before and the one after."""
+    left, right = sentence_span(text, start, end)
+    before, after = len(text[:left].rstrip()), right + len(text[right:]) - len(text[right:].lstrip())
+    first = sentence_span(text, before - 1, before)[0] if before else left
+    last = sentence_span(text, after, after + 1)[1] if after < len(text) else right
+    return text[first:last]
+
+
+def _earlier_time(text: str, start: int, end: int, day: str) -> bool:
+    near = with_neighbors(text, start, end)
+    near = _BILL.sub(" ", near)                          # "H.R. 2024" is a number, not a year
+    return bool(_OLD_YEAR_ANYWHERE.search(near) or (day < "2026" and _LAST_YEAR.search(near))
+                or any(_CONGRESS_WORDS.search(cue.group(0)) for cue in _EARLIER.finditer(near)))
+
+
+# --- is the bill what the release is about? ------------------------------------------------------------------------
+
+OPENING = 500                                            # characters of the text that count as its opening
+LIST_SIZE = 3                                            # this many bill numbers in one sentence is a list
+_ANY_NUMBER = re.compile(r"\b(?:H\.?\s?R\.?|S\.|[HS]\.?\s?(?:J|Con)\.?\s?Res\.?|[HS]\.?\s?Res\.?)\s*(\d{1,5})\b")
+_VOTE_WORDS = re.compile(r"\b(?:vot(?:e|ed|es|ing)|pass(?:ed|es|ing|age)?|roll\s?call|cloture|motion\s+to\s+proceed"
+                         r"|adopt(?:ed|s|ion)?|approv(?:ed|es|al)|reject(?:ed|s|ion)?|defeat(?:ed|s)?|considers?|consideration|veto(?:ed)?)\b", re.I)
+_VOTE_REACH = 160
+
+
+def _lines_around(text: str, start: int, end: int) -> tuple[str, str, str]:
+    left, right = text.rfind("\n", 0, start) + 1, text.find("\n", end)
+    right = len(text) if right < 0 else right
+    before = text[:left].rstrip()
+    return before[before.rfind("\n") + 1:], text[left:right], text[right:].lstrip().split("\n", 1)[0]
+
+
+def _in_a_list(text: str, start: int, end: int) -> bool:
+    left, right = sentence_span(text, start, end)
+    if len(set(_ANY_NUMBER.findall(text[left:right]))) >= LIST_SIZE:
+        return True
+    before, own, after = _lines_around(text, start, end)
+    leads = lambda line: bool((m := _ANY_NUMBER.search(line)) and (m.start() <= 6 or len(line) - m.end() <= 6))  # noqa: E731
+    return leads(own) and (leads(before) or leads(after))
+
+
+def is_central(title: str, text: str, bill: str) -> bool:
+    """Is the bill's number in the title, in the opening, or in one sentence with voting or passage? Never in a list."""
+    title, text = title or "", text or ""
+    if any(_bill_of(m) == bill for m in _BILL.finditer(title)) and len(set(_ANY_NUMBER.findall(title))) < LIST_SIZE:
+        return True
+    for match in _BILL.finditer(text):
+        if _bill_of(match) != bill or _in_a_list(text, match.start(), match.end()):
+            continue
+        if match.start() < OPENING:
+            return True
+        left, right = sentence_span(text, match.start(), match.end())
+        if _VOTE_WORDS.search(text[max(left, match.start() - _VOTE_REACH):min(right, match.end() + _VOTE_REACH)]):
+            return True
+    return False
+
+
 def _bill_of(match: re.Match) -> str:
     kind = next(k for k, v in match.groupdict().items() if v)
     return f"{kind}{int(next(g for g in reversed(match.groups()) if g and g.isdigit()))}"
@@ -139,7 +205,8 @@ def named_bills(title: str, text: str, day: str, bills: dict[str, str]) -> tuple
             if bill not in bills:
                 continue
             sentence = sentence_span(value, match.start(), match.end())
-            why = _refusal(bill, value, match.start(), match.end(), sentence, bills[bill])
+            why = _refusal(bill, value, match.start(), match.end(), sentence, bills[bill]) or (
+                "earlier_year" if _earlier_time(value, match.start(), match.end(), day) else None)
             if why:
                 refused.setdefault(bill, why)
             else:

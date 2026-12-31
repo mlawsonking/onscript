@@ -25,7 +25,7 @@ from difflib import SequenceMatcher
 
 from . import bill_mentions
 
-RULE_VERSION = "bill-versions-v1"
+RULE_VERSION = "bill-versions-v2"
 MIN_OFFICES = 2                                         # one office can misprint a number; two is a sign about the bill
 
 _WORD = r"(?:[A-Z0-9][\w'\u2019&./\-]*|\([A-Z][A-Za-z\-]+\)|of|and|the|for|to|in|on|a|an|by|or|with|from|its|our|&)"
@@ -88,21 +88,40 @@ def _name_before(text: str) -> str | None:
     return " ".join([*parts, "Act"]) if parts else None
 
 
-def names_given(title: str, text: str, bill: str) -> set[str]:
-    """The act names a release ties to this number: "H.R. 1234, the X Act", "the X Act (H.R. 1234)"."""
-    out = set()
+def tied_names(title: str, text: str, bill: str) -> list[tuple[str, ...]]:
+    """For each mention of this number, the act names printed next to it, on either side.
+
+    Lists run both ways, "H.R. 1 - X Act, H.R. 2 - Y Act" and "X Act (H.R. 1), Y Act (H.R. 2)", so the name before
+    the number can belong to the previous bill. Both sides are kept, and one that fits is enough."""
+    out = []
     for value in (title or "", text or ""):
         for match in bill_mentions._BILL.finditer(value) if bill_mentions._QUICK.search(value) else ():
             if bill_mentions._bill_of(match) != bill:
                 continue
             name = _name_before(value[max(0, match.start() - 320):match.start()])
-            if not name:
-                after = _AFTER.match(value[match.end():match.end() + 320])
-                # "H.R. 5, H.R. 6 and the X Act" is a list, and "a Congressional Review Act resolution" is not a name
-                name = after and not re.search(r"\b(?:H\.?\s?R|S)\.\s?\d", after[1]) and after[1] or None
-            if name and "Congressional Review Act" not in name:
-                out.add(" ".join(name.split()))
+            after = _AFTER.match(value[match.end():match.end() + 320])
+            # "H.R. 5, H.R. 6 and the X Act" is a list, and "a Congressional Review Act resolution" is not a name
+            other = after and not re.search(r"\b(?:H\.?\s?R|S)\.\s?\d", after[1]) and after[1] or None
+            names = tuple(" ".join(n.split()) for n in (name, other) if n and "Congressional Review Act" not in n)
+            if names:
+                out.append(names)
     return out
+
+
+def names_given(title: str, text: str, bill: str) -> set[str]:
+    return {name for names in tied_names(title, text, bill) for name in names}
+
+
+def new_text_dates(bill: str, rolls: list[dict]) -> list[str]:
+    """Days on which a roll call put a different text in place: the second chamber passing the bill as amended, or
+    either chamber answering the other with an amendment. A vote taken before such a day was on the older text."""
+    home = "senate" if bill.startswith("s") else "house"
+    out = set()
+    for row in rolls:
+        asked = f"{row['question']} {row.get('vote_title') or ''}".lower()
+        if (row["chamber"] != home and "as amended" in asked) or ("concur" in asked and re.search(r"with (?:an )?amendment", asked)):
+            out.add(row["date"])
+    return sorted(out)
 
 
 class Bill:
@@ -176,7 +195,8 @@ def review(found: dict[str, dict[str, list]], rolls: list[dict]) -> tuple[dict[s
         record = Bill(bill, mine, table)
         why = record.official_sign()
         releases = [(who, s) for who, items in (found.get(bill) or {}).items() for s, _n in items]
-        given = {(who, s["id"]): names_given(s.get("title"), s.get("text"), bill) for who, s in releases}
+        tied = {(who, s["id"]): tied_names(s.get("title"), s.get("text"), bill) for who, s in releases}
+        given = {key: {name for names in mentions for name in names} for key, mentions in tied.items()}
         by_name = defaultdict(set)
         for (who, _id), names in given.items():
             for name in names:
@@ -186,7 +206,12 @@ def review(found: dict[str, dict[str, list]], rolls: list[dict]) -> tuple[dict[s
             still = {who for who, s in releases if s["published_at"] >= record.moved_on
                      and any(same_act(n, t) for n in given[(who, s["id"])] for t in record.titles)}
             why = None if len(still) >= MIN_OFFICES else why
-        strange = {name: who for name, who in by_name.items() if not record.fits(name)}
+        by_name = defaultdict(set)                       # now only names of mentions where neither side fits
+        for (who, _id), mentions in tied.items():
+            for names in mentions:
+                if not any(map(record.fits, names)):
+                    by_name[names[0]].add(who)
+        strange = by_name
         for name in strange if not why else ():
             offices = set().union(*(who for n, who in strange.items() if same_act(n, name)))
             if len(offices) >= MIN_OFFICES and (record.moved or _plain(name) in official):
@@ -194,7 +219,7 @@ def review(found: dict[str, dict[str, list]], rolls: list[dict]) -> tuple[dict[s
         if why:
             replaced[bill] = why
             continue
-        for (who, ident), names in given.items():
-            if names and names <= set(strange):
+        for (who, ident), mentions in tied.items():
+            if mentions and not any(record.fits(name) for names in mentions for name in names):
                 other.setdefault(bill, defaultdict(set))[who].add(ident)
     return replaced, other

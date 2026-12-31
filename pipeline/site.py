@@ -4290,11 +4290,11 @@ def render_votes() -> list[str]:
             for field in ("title", "described", "question"):
                 if privacy.is_suppressed(vote.get(field) or ""):
                     vote[field] = ""
-        for member in record["members"]:
-            member["releases"] = [
+        for group in (g for member in record["members"] for g in member["groups"]):
+            group["releases"] = [
                 {"date": r["date"], "withheld": True}
                 if any(privacy.is_suppressed(r.get(k) or "") for k in ("title", "url")) else r
-                for r in member["releases"]]
+                for r in group["releases"]]
         pages[f"votes/{row['bill']}.html"] = page(
             f"OnScript \u00b7 {record['label']}: words beside votes", votes_page.bill_body(record), depth=1,
             description=f"The official roll calls on {record['label']}, next to members' own releases that print its number.",
