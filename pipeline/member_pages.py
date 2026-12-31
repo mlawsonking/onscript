@@ -30,6 +30,7 @@ from . import attribution, boilerplate, build, config, denominators, eligibility
 # Not named *METHOD_VERSION: it identifies a page's shape, not an instrument the fingerprint stamps.
 PAGE_REVISION = "member_pages@1"
 DIRNAME = "members"
+ROSTER_FROM = "2001-01-01"
 REFRESH_DAYS = 28
 
 # A phrase counts as repeated when the member's own releases carry it on this many different days. Three
@@ -91,6 +92,13 @@ def members_since_epoch(roster_table: dict, as_of: str) -> dict[str, list[dict]]
         if any((s["end"] or "9999") > config.STAGE1_EPOCH for s in held):
             found[bio] = held
     return found
+
+
+def shown_seats(own_seats: list[dict]) -> list[dict]:
+    """Seats as published. The roster leaves out terms that ended before 2001, so a start it gives before
+    then can be the second or a later term of a long service (Grassley: 1999-01-06). Such a start is
+    dropped, and the page says only "before 2001", which is true either way."""
+    return [{**s, "start": s["start"] if s["start"] >= ROSTER_FROM else None} for s in own_seats]
 
 
 def official_site(row: dict, as_of: str) -> str:
@@ -442,7 +450,7 @@ def build_records(statements: list[dict], ledger: dict, *, as_of: str, phrases_d
         records[bio] = {
             "schema_version": 1, "revision": PAGE_REVISION, "as_of": as_of, "bioguide": bio,
             "name": row.get("name"), "sort": sort_key(row.get("name") or "", official_site(row, as_of)),
-            "site": official_site(row, as_of), "seats": own_seats, "roster_through": horizon,
+            "site": official_site(row, as_of), "seats": shown_seats(own_seats), "roster_through": horizon,
             "archive_start": archive_start,
             "held": {
                 "total": len(mine), "first": min(dates, default=None), "last": max(dates, default=None),

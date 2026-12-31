@@ -277,6 +277,18 @@ def test_a_party_change_and_a_chamber_change_show_the_roster_dates():
     assert {_seat(records[b], "2026-03") for b in ("K000401", "H001082", "B001299")} == {"in"}
 
 
+def test_a_start_the_roster_may_have_cut_off_is_never_printed():
+    """The roster drops terms that ended before 2001, so it starts Chuck Grassley's service on 1999-01-06."""
+    index, records = world([])
+    cut = {bio for bio, held in MEMBERS.items() if any(s["start"] < "2001-01-01" for s in held)}
+    assert {"G000386", "S000033", "M000934"} <= cut and len(cut) > 40
+    for bio in MEMBERS:
+        page = text_of(html_of(index, records[bio]))
+        assert (" before 2001 " in page.split("What we hold")[0]) == (bio in cut), bio
+        assert not re.search(r"\b(19\d\d|2000)-\d\d-\d\d\b", page + json.dumps(records[bio])), bio
+    assert "before 2001 2029-01-03 Senate, Iowa Republican" in text_of(html_of(index, records["G000386"]))
+
+
 def test_a_member_with_nothing_held_gets_the_same_page_and_no_claim_of_silence():
     index, records = world([])
     page = text_of(html_of(index, records["G000596"]))                # left 2026-01-05

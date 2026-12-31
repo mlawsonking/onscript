@@ -227,13 +227,14 @@ def _coverage(record: dict) -> str:
 
 def _seats(record: dict) -> str:
     rows = "".join(
-        f'<tr><td class="md">{esc(s["start"])}</td><td class="md">{esc(s["end"]) if s["end"] else "no end listed"}</td>'
+        f'<tr><td class="md">{esc(s["start"]) if s["start"] else "before 2001"}</td><td class="md">{esc(s["end"]) if s["end"] else "no end listed"}</td>'
         f'<td>{CHAMBER.get(s["chamber"], esc(s["chamber"]))}, {esc(place(s))}</td>'
         f'<td>{esc(PARTY.get(s["party"], "Not listed"))}</td></tr>' for s in record["seats"])
     return ('<div class="scroll mseats"><table><thead><tr><th scope="col">From</th><th scope="col">Until</th>'
             '<th scope="col">Seat</th><th scope="col">Party</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div><p class="muted"><small>From our roster file, which covers terms from 2001 '
-            'on, so earlier service can be missing. Back-to-back terms in one seat are joined. An end date in the future is the '
+            'on, so earlier service can be missing. &ldquo;Before 2001&rdquo; means the member already held the seat then, '
+            'and our file does not show when that began. Back-to-back terms in one seat are joined. An end date in the future is the '
             'scheduled end of the term.</small></p>')
 
 
