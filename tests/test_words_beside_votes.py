@@ -1,0 +1,448 @@
+"""Words beside votes: the number rule, the official tally check, whose release it is, and that off means off."""
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import re
+import tempfile
+from collections import defaultdict
+from pathlib import Path
+
+import _suite
+from pipeline import (attribution, bill_mentions, build, config, denominators, document_families, roll_calls, site,
+                      votes_page, words_votes)
+
+ROSTER = denominators.load_roster()
+INDEX = attribution.build_index(ROSTER)
+DAY = "2026-03-10"
+BILLS = {b: "" for b in ("hr1", "hr2", "hr5", "hr22", "hr1234", "hr5376", "hr7301", "s1", "s5", "s18", "s1234",
+                         "hjres31", "hjres42", "hjres140", "sjres7", "sjres84")}
+
+
+def named(text, *, title="", day=DAY, bills=BILLS):
+    return bill_mentions.named_bills(title, text, day, bills)[0]
+
+
+# --- the number rule ----------------------------------------------------------------------------------
+
+def test_every_ordinary_spelling_of_a_number_is_read():
+    for text, bill in (
+            ("Today I voted on H.R. 1234.", "hr1234"), ("H.R.1234, the Example Act", "hr1234"), ("HR 1234", "hr1234"),
+            ("HR. 1234", "hr1234"), ("H. R. 1234", "hr1234"), ("H.R 1234 passed", "hr1234"), ("H.R. No. 1234", "hr1234"),
+            ("H.R.\u00a01234", "hr1234"), ("the Example Act (H.R. 1234)", "hr1234"), ("H.R. 1234/S. 5", "s5"),
+            ("voted for S. 5", "s5"), ("S.5, the Laken Riley Act", "s5"), ("H.J.Res. 31", "hjres31"),
+            ("H.J. Res. 31", "hjres31"), ("H. J. Res. 31", "hjres31"), ("HJ Res 31", "hjres31"), ("H.J. RES. 31", "hjres31"),
+            ("House Joint Resolution 31", "hjres31"), ("S.J.Res. 7", "sjres7"), ("SJ Res 7", "sjres7"),
+            ("Senate Joint Resolution 7", "sjres7")):
+        assert bill in named(text), text
+    assert named("", title="Statement on H.R. 1") == {"hr1"}
+
+
+def test_a_list_of_bills_gives_each_of_them():
+    text = "Votes this week:\n\u2022 H.R. 1 (No)\n\u2022 H.R. 22 (Yes)\n\u2022 S. 5 (Yes)\n\u2022 H.J.Res. 140 (No)"
+    assert named(text) == {"hr1", "hr22", "s5", "hjres140"}
+    assert bill_mentions.count_numbers("H.R. 1", text) == 4
+
+
+def test_numbers_that_are_not_these_bills_are_not_read():
+    for text in ("The U.S. 5 highway", "along U. S. 5 near", "Section 5", "page 22", "$5 billion", "H.Res. 5", "H. Res. 5",
+                 "HRes 5", "S.Res. 5", "S. Res. 5", "S.Con.Res. 7", "H.Con.Res. 14", "S.Amdt. 5", "S. 5th Street", "102 S. 5 Main",
+                 "1200 S. 18 Street", "S. 5,000", "S. 5.2", "S. 5%", "S. 5 million", "S-5 Capitol", "SH-1", "Room S 1",
+                 "202-225-1234", "HB 1234", "SB 5", "House Bill 1", "Senate Bill 5", "H.R. 12345", "H.R. 12", "CHR 1",
+                 "A6313/S5", "S. Rept. 5", "H. Rept. 22", "Harry S. Truman", "J.S. 5", "R.S. 5", "347 U.S. 483", "GS-5"):
+        assert not named(text), text
+
+
+def test_a_house_bill_and_its_companion_stay_apart():
+    assert named("H.R. 1234, companion to a Senate bill") == {"hr1234"}
+    assert named("The Senate companion is S. 1234.") == {"s1234"}
+    assert named("H.J.Res. 42") == {"hjres42"} and named("S.J.Res. 7") == {"sjres7"}
+
+
+def test_a_vote_on_the_rule_is_not_a_vote_on_the_bill():
+    assert roll_calls.bill_id("H RES", "780") is None and roll_calls.bill_id("H CON RES", "14") is None
+    assert roll_calls.bill_id("H J RES", "20") == "hjres20" and roll_calls.bill_id("PN", "1429") is None
+    assert not named("I voted against H.Res. 5, the rule.")
+
+
+def test_a_number_from_an_earlier_congress_is_refused_for_the_whole_release():
+    for text in (
+            "In the 118th Congress, the House passed H.R. 2.", "The House passed H.R. 2 last Congress. We must pass H.R. 2 again.",
+            "H.R. 2 (118th)", "H.R. 2 in the previous Congress", "In 2021, I voted against H.R. 1 on the floor.",
+            "May 10, 2024: She introduced H.R. 1234.", "In November 2023, he voted for H.R. 22.",
+            "Congress enacted relief (H.R. 1234, P.L. 116-20).", "H.R. 1234 \u2014 118th Congress (2023-2024) Example Act",
+            "In February of 2024 they introduced S. 5.", "H.R. 7301, the Emergency Housing Protections and Relief Act of 2020",
+            "the Example Relief Act of 2019 (H.R. 1234)",
+            "H.R. 5376, the Build Back Better Act, passed.", "H.R. 1, the For the People Act"):
+        assert not named(text), text
+
+
+def test_a_date_or_an_old_law_nearby_does_not_refuse_a_current_number():
+    for text in (
+            "In the 119th Congress, H.R. 22 passed.", "H.R. 22 amends the National Voter Registration Act of 1993.",
+            "On March 9, 2026, the House passed H.R. 22.", "H.R. 1, the One Big Beautiful Bill Act",
+            "New York\u2019s 14th Congressional District would lose under H.R. 1."):
+        assert named(text), text
+
+
+def test_a_state_bill_is_refused():
+    assert not named("The bipartisan HR 1 passed the New Mexico Legislature unanimously.")
+    assert not named("The Alaska State House of Representatives adopted House Joint Resolution 31.")
+
+
+def test_only_releases_dated_inside_the_congress_are_read():
+    for day, read in (("2025-01-02", False), ("2025-01-03", True), ("2027-01-02", True), ("2027-01-03", False), ("", False)):
+        assert bool(named("H.R. 1", day=day)) is read, day
+
+
+def test_a_number_with_no_roll_call_is_ignored():
+    assert not named("H.R. 9999") and named("H.R. 9999", bills={"hr9999": ""})
+
+
+# --- the official files -----------------------------------------------------------------------------------
+
+def house_xml(positions, *, bill="H R 1234", yea=None, nay=None, question="On Passage", number=10):
+    count = lambda *words: sum(p[3] in words for p in positions)  # noqa: E731
+    votes = "".join(f'<recorded-vote><legislator name-id="{i}" sort-field="{i}" party="{p}" state="{s}">x</legislator>'
+                    f"<vote>{v}</vote></recorded-vote>" for i, p, s, v in positions)
+    return (f"<rollcall-vote><vote-metadata><congress>119</congress><session>2nd</session><rollcall-num>{number}</rollcall-num>"
+            f"<legis-num>{bill}</legis-num><vote-question>{question}</vote-question><vote-result>Passed</vote-result>"
+            f"<action-date>8-Jan-2026</action-date><vote-desc>Example Act</vote-desc><vote-totals><totals-by-vote>"
+            f"<yea-total>{count('Yea', 'Aye') if yea is None else yea}</yea-total>"
+            f"<nay-total>{count('Nay', 'No') if nay is None else nay}</nay-total>"
+            f"<present-total>{count('Present')}</present-total><not-voting-total>{count('Not Voting')}</not-voting-total>"
+            f"</totals-by-vote></vote-totals></vote-metadata><vote-data>{votes}</vote-data></rollcall-vote>").encode()
+
+
+FOUR = [("A000001", "D", "NY", "Aye"), ("A000002", "R", "TX", "No"), ("A000003", "I", "VT", "Present"),
+        ("A000004", "D", "CA", "Not Voting")]
+
+
+def test_positions_are_kept_word_for_word_through_the_compact_store():
+    row = roll_calls.read_one(house_xml(FOUR), "house", 2, 10, "https://clerk.house.gov/evs/2026/roll010.xml", {})
+    with tempfile.TemporaryDirectory() as tmp:
+        assert roll_calls.write_store([row], Path(tmp)) == ["house-2026-01.json"]
+        assert roll_calls.write_store([row], Path(tmp)) == []          # unchanged content writes nothing
+        back, = roll_calls.load_store(Path(tmp))
+    assert [tuple(m) for m in back["members"]] == FOUR
+    assert (back["bill"], back["question"], back["title"], back["date"]) == ("hr1234", "On Passage", "Example Act", "2026-01-08")
+
+
+def test_a_roll_call_that_does_not_add_up_is_refused():
+    def refused(raw, number=10):
+        try:
+            roll_calls.read_one(raw, "house", 2, number, "u", {})
+        except roll_calls.Refused:
+            return True
+        return False
+    assert not refused(house_xml(FOUR))
+    assert refused(house_xml(FOUR, yea=2)) and refused(house_xml(FOUR, nay=0))
+    assert refused(house_xml(FOUR + [FOUR[0]])), "a member listed twice"
+    assert refused(house_xml([*FOUR[:3], ("A000004", "D", "CA", "Maybe")])), "a position we do not know"
+    assert refused(house_xml(FOUR), number=11), "the file of another vote"
+    assert refused(b"<rollcall-vote>")
+
+
+def test_a_stored_roll_call_that_was_altered_is_refused():
+    row = roll_calls.read_one(house_xml(FOUR), "house", 2, 10, "u", {})
+    content = roll_calls.pack([row])["house-2026-01.json"]
+    content["rolls"][0]["cast"] = content["rolls"][0]["cast"].replace("A", "O")
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+        (Path(tmp) / "house-2026-01.json").write_text(json.dumps(content), encoding="utf-8")
+        assert roll_calls.load_store(Path(tmp)) == []
+
+
+def test_the_committed_roll_calls_all_add_up():
+    rows = roll_calls.load_store(roll_calls.SEED)
+    stored = sum(len(json.loads(p.read_text(encoding="utf-8"))["rolls"]) for p in roll_calls.SEED.glob("*.json"))
+    assert len(rows) == stored > 500
+    assert {r["chamber"] for r in rows} == {"house", "senate"} and {r["congress"] for r in rows} == {119}
+    assert all(r["url"].startswith(("https://clerk.house.gov/", "https://www.senate.gov/")) and len(r["sha256"]) == 64 for r in rows)
+    known = ROSTER["offices"]
+    for row in rows:                                   # everyone who is listed held a seat in that chamber that day
+        for who, _party, state, _position in row["members"]:
+            seat = denominators.active_interval(known[who], row["date"])
+            assert seat and (seat["chamber"].lower(), seat["state"]) == (row["chamber"], state), (row["url"], who)
+
+
+# --- whose release it is -------------------------------------------------------------------------------------
+
+def _hosts_119():
+    out = {}
+    for who, office in ROSTER["offices"].items():
+        seat = denominators.active_interval(office, DAY)
+        host = attribution._host((seat or {}).get("official_url"))
+        if host and host not in attribution._SHARED_HOSTS:
+            out[who] = host
+    return out
+
+
+def test_no_member_is_ever_credited_with_a_release_on_a_namesakes_site():
+    hosts, by_surname = _hosts_119(), defaultdict(list)
+    for who in hosts:
+        by_surname[document_families.surname_words(ROSTER["offices"][who]["name"])[-1]].append(who)
+    pairs = [(a, b) for group in by_surname.values() for a in group for b in group if a != b]
+    assert len(pairs) > 60
+    for labelled, owner in pairs:
+        row = {"member": {"bioguide": labelled}, "url": f"https://{hosts[owner]}/news/1", "published_at": DAY}
+        assert words_votes.own_release(row, INDEX) in (owner, None), (labelled, owner)
+    collins, kennedy = ("C001129", "C001035"), ("K000393", "K000402")
+    for labelled, owner in (collins, kennedy):
+        row = {"member": {"bioguide": labelled}, "url": f"https://www.{hosts[owner]}/n", "published_at": DAY}
+        assert words_votes.own_release(row, INDEX) == owner
+
+
+def test_leadership_and_unknown_sites_belong_to_no_member():
+    for url in ("https://www.speaker.gov/x", "https://www.majorityleader.gov/x", "https://democrats.senate.gov/x",
+                "https://example.com/x", "", None):
+        assert words_votes.own_release({"member": {"bioguide": "J000299"}, "url": url, "published_at": DAY}, INDEX) is None
+
+
+# --- the record -------------------------------------------------------------------------------------------------
+
+def small_roster(**people):
+    """{id: (name, party word, state, chamber, start, end)}"""
+    return {"offices": {who: {"name": name, "intervals": [{
+        "party": party, "state": state, "chamber": chamber, "start": start, "end_exclusive": end, "voting_status": voting,
+        "official_url": f"https://{who.lower()}.{chamber.lower()}.gov"}]}
+        for who, (name, party, state, chamber, start, end, voting) in people.items()}}
+
+
+PEOPLE = small_roster(
+    A000001=("Ann Zed", "Democrat", "NY", "House", "2025-01-03", "2027-01-03", "voting"),
+    A000002=("Bob Alder", "Republican", "TX", "House", "2025-01-03", "2027-01-03", "voting"),
+    A000003=("Cy Mott", "Independent", "VT", "House", "2025-01-03", "2027-01-03", "voting"),
+    A000005=("Di Late", "Democrat", "AZ", "House", "2026-02-01", "2027-01-03", "voting"),
+    A000006=("Ed Gone", "Republican", "OH", "House", "2025-01-03", "2025-12-01", "voting"),
+    A000007=("Flo Upper", "Republican", "ME", "Senate", "2025-01-03", "2031-01-03", "voting"),
+    A000008=("Gus Isle", "Democrat", "GU", "House", "2025-01-03", "2027-01-03", "nonvoting"))
+
+
+def release(who, day="2026-03-01", text="I spoke about H.R. 1234 today.", **more):
+    chamber = PEOPLE["offices"][who]["intervals"][0]["chamber"].lower()
+    return {"id": f"{who}-{day}", "lane": 1, "syndicated": False, "joint_group": None, "title": f"Release {day}", "text": text,
+            "published_at": day, "url": f"https://{who.lower()}.{chamber}.gov/news/{day}", "member": {"bioguide": who}, **more}
+
+
+def built(statements, rolls=None):
+    rolls = rolls or [roll_calls.read_one(house_xml(FOUR[:3]), "house", 2, 10, "https://clerk.house.gov/evs/2026/roll010.xml", {})]
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+        words_votes.build(statements, Path(tmp), rolls=rolls, roster_table=PEOPLE)
+        folder = Path(tmp) / "votes"
+        records = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (folder / "bills").glob("*.json")}
+        return json.loads((folder / "index.json").read_text(encoding="utf-8")), records, words_votes.member_rows("A000001", folder)
+
+
+def test_two_records_side_by_side_and_the_gaps_said_plainly():
+    everyone = [release(who, "2025-06-01" if who == "A000006" else "2026-03-01") for who in PEOPLE["offices"] if who != "A000003"]
+    index, records, rows = built(everyone)
+    members = {m["bioguide"]: m for m in records["hr1234"]["members"]}
+    assert members["A000001"]["positions"] == [[0, "Aye"]] and members["A000002"]["positions"] == [[0, "No"]]
+    assert {w: list(m.get("absent") or {}) for w, m in members.items()} == {
+        "A000001": [], "A000002": [], "A000005": ["not_yet_seated"], "A000006": ["no_longer_seated"],
+        "A000007": ["other_chamber"], "A000008": ["nonvoting"]}
+    assert "A000003" not in members and records["hr1234"]["voted_without_release"] == 1
+    assert index["bills"][0]["members"] == 6 and rows[0]["votes"][0]["position"] == "Aye"
+    html = votes_page.bill_body(records["hr1234"])
+    for words in ("Not yet in office on January 8, 2026.", "No longer in office on January 8, 2026.", "Serves in the Senate.",
+                  "Holds a nonvoting seat.", "1 other member voted", "On Passage", "January 8, 2026", "March 1, 2026"):
+        assert words in html, words
+
+
+def test_what_is_left_out():
+    text = "I spoke about H.R. 1234 today."
+    assert not built([release("A000001", syndicated=True)])[1]
+    assert not built([release("A000001", lane=2)])[1]
+    _index, records, _rows = built([release("A000001", url="https://a000002.house.gov/news/1")])
+    assert not records, "a release on another member's site is credited to nobody"
+    row = built([release("A000001", joint_group="g1", text=text + " And S. 5.")])[1]["hr1234"]["members"][0]["releases"][0]
+    assert row["joint"] is True and row["bills_named"] == 2 and "text" not in row and "quote" not in row
+
+
+def test_a_news_article_copied_onto_a_members_site_is_not_their_release():
+    def article(url, text):
+        return words_votes.press_article({"url": url, "text": text}, "Jane Q. Doe-Smith")
+    site_url = "https://doesmith.house.gov/"
+    assert article(site_url + "media/in-the-news/bill-passes", "TOWN \u2014 A bill passed.")
+    assert article(site_url + "news/1", "By Pat Reporter\n\nRep. Doe-Smith voted for H.R. 1234.")
+    assert article(site_url + "news/1", "By Example County Leader\n\nToday, H.R. 1234 passed.")
+    assert not article(site_url + "news/1", "By Rep. Jane Doe-Smith (Published in the Day)\n\nH.R. 1234 is here.")
+    assert not article(site_url + "media/press-releases/1", "By passing H.R. 1234 today, the House acted.")
+    assert not article(site_url + "news/in-the-news-again-doe-smith", "WASHINGTON \u2014 Today I voted.")
+
+
+def test_a_title_field_that_swallowed_the_release_keeps_its_first_part():
+    row = words_votes.release_row({"id": "x", "published_at": DAY, "url": "https://a.house.gov/1", "member": {},
+                                   "title": "A  Short\nTitle\n\nMarch 7 | Posted in\n\nWashington, D.C. ...", "text": ""}, 1)
+    assert row["title"] == "A Short Title"
+
+
+def test_a_release_that_names_a_masked_person_shows_its_date_only():
+    masked = _suite.SUITE_FORMS[0]
+    _index, records, _rows = built([release("A000001", text=f"H.R. 1234 and {masked}")])
+    row, = records["hr1234"]["members"][0]["releases"]
+    assert set(row) == {"date", "id", "withheld"}
+    html = votes_page.bill_body(records["hr1234"])
+    assert "Title and link not shown, for privacy." in html and "a000001.house.gov" not in html
+
+
+def test_the_parties_are_interchangeable():
+    swap = {"D": "R", "R": "D", "I": "I"}
+    words = {"Democrat": "Republican", "Republican": "Democrat", "Independent": "Independent"}
+    everyone = [release(who, "2025-06-01" if who == "A000006" else "2026-03-01") for who in PEOPLE["offices"]]
+    one = built(everyone)[1]["hr1234"]
+    saved = json.loads(json.dumps(PEOPLE))
+    try:
+        for office in PEOPLE["offices"].values():
+            for interval in office["intervals"]:
+                interval["party"] = words[interval["party"]]
+        flipped = [(i, swap[p], s, v) for i, p, s, v in FOUR[:3]]
+        rolls = [roll_calls.read_one(house_xml(flipped), "house", 2, 10, "https://clerk.house.gov/evs/2026/roll010.xml", {})]
+        other = built(everyone, rolls)[1]["hr1234"]
+    finally:
+        PEOPLE.clear()
+        PEOPLE.update(saved)
+    for member in other["members"]:
+        member["seats"] = [[swap[p], s, d] for p, s, d in member["seats"]]
+    for record in (one, other):
+        for vote in record["votes"]:
+            vote.pop("sha256")
+    assert one == other
+
+
+def test_a_member_who_changed_party_shows_both_with_dates():
+    member = {"seats": [["R", "CA", "2025-01-09"], ["I", "CA", "2026-03-01"]]}
+    assert votes_page._seat(member) == "R-CA; I-CA on March 1, 2026"
+
+
+# --- the page ----------------------------------------------------------------------------------------------------
+
+BANNED = re.compile(r"\b(support(?:s|ed|er)?|oppos\w+|score\w*|rank\w*|percent\w*|%|flip|hypocri\w*|contradict\w*|inconsisten\w*|"
+                    r"despite|however|claim(?:s|ed)|but voted|agree(?:s|ment)?|most|only \d|party line|\u2014)\b|\u2014", re.I)
+
+
+def test_no_verdict_word_and_everything_escaped():
+    rows = [release("A000001"), release("A000002", title="<script>alert(1)</script> & more"),
+            release("A000005", url="javascript:alert(1)")]
+    index, records, _rows = built(rows)
+    html = votes_page.bill_body(records["hr1234"]) + votes_page.index_body(index)
+    assert "<script" not in html and "&lt;script&gt;" in html and 'href="javascript' not in html
+    prose = re.sub(r"<style>.*?</style>|<[^>]+>", " ", html, flags=re.S)
+    found = BANNED.search(prose)
+    assert not found, found
+    for tag in ('scope="col"', "<h1>", 'data-h="Recorded votes"', 'id="members"'):
+        assert tag in html
+    assert "not a vote on\nthe final bill" in html
+
+
+def test_a_stage_vote_is_labelled_and_an_unclear_one_is_not():
+    def stage(question, described=""):
+        return votes_page.is_stage_vote({"question": question, "described": described})
+    for question in ("On the Cloture Motion S. 5", "On Agreeing to the Amendment", "On Motion to Recommit", "On the Motion to Proceed S. 5",
+                     "On the Amendment S.Amdt. 8 to S. 5", "On the Motion (Motion to Waive the Budget Act)"):
+        assert stage(question), question
+    for question in ("On Passage", "On Passage of the Bill H.R. 1", "On the Joint Resolution S.J.Res. 7",
+                     "On Motion to Suspend the Rules and Pass, as Amended", "On Motion to Concur in the Senate Amendment"):
+        assert not stage(question), question
+    assert not stage("On the Motion S. 1353", "Motion to Concur in the House Amendment to S. 1353")
+
+
+# --- new roll calls ------------------------------------------------------------------------------------------------
+
+def collected(files, folder, today="2026-01-20"):
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        value = files.get(url)
+        if isinstance(value, Exception):
+            raise value
+        return value
+    saved = roll_calls.SEED
+    roll_calls.SEED = Path(folder) / "no-seed"
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            return words_votes.collect_new(Path(folder), today=today, get=get), asked
+    finally:
+        roll_calls.SEED = saved
+
+
+def test_new_roll_calls_are_added_and_a_refusal_never_stops_the_rest():
+    url = lambda n: roll_calls.house_url(2026, n)  # noqa: E731
+    files = {url(1): house_xml(FOUR, number=1), url(2): house_xml(FOUR, yea=9, number=2), url(3): house_xml(FOUR, number=3)}
+    with tempfile.TemporaryDirectory() as tmp:
+        stats, _asked = collected(files, tmp)
+        assert (stats["kept"], stats["refused"]) == (2, 1)
+        files[url(2)] = house_xml(FOUR, number=2)                      # corrected at the source, then read again
+        stats, _asked = collected(files, tmp)
+        rows = roll_calls.load_store(Path(tmp) / "votes" / "roll-calls")
+        assert [r["number"] for r in rows] == [1, 2, 3]
+        assert json.loads((Path(tmp) / "votes" / "roll-calls-cursor.json").read_text())["house-2"] == {"last": 3, "refused": []}
+
+
+def test_a_busy_server_ends_the_reading_and_keeps_what_was_read():
+    url = lambda n: roll_calls.house_url(2026, n)  # noqa: E731
+    with tempfile.TemporaryDirectory() as tmp:
+        stats, asked = collected({url(1): house_xml(FOUR, number=1), url(2): roll_calls.Busy("403")}, tmp)
+        assert stats["kept"] == 1 and url(3) not in asked
+
+
+def test_the_next_congress_is_never_asked_for():
+    with tempfile.TemporaryDirectory() as tmp:
+        stats, asked = collected({}, tmp, today="2027-01-03")
+        assert "skipped" in stats and asked == []
+
+
+# --- off means off ---------------------------------------------------------------------------------------------------
+
+def _site(with_votes: bool, on: bool) -> dict[str, bytes]:
+    tmp = Path(tempfile.mkdtemp(prefix="onscript-votes-"))
+    derived, out = tmp / "derived", tmp / "public"
+    (derived / "days").mkdir(parents=True)
+    if with_votes:
+        rolls = [roll_calls.read_one(house_xml(FOUR[:3]), "house", 2, 10, "https://clerk.house.gov/evs/2026/roll010.xml", {})]
+        with contextlib.redirect_stdout(io.StringIO()):
+            words_votes.build([release("A000001")], derived, rolls=rolls, roster_table=PEOPLE)
+    saved = (site.DERIVED, site.OUT, config.DERIVED, config.FEATURES["words_beside_votes"])
+    try:
+        site.DERIVED, site.OUT, config.DERIVED, config.FEATURES["words_beside_votes"] = derived, out, derived, on
+        with contextlib.redirect_stdout(io.StringIO()):
+            site.build_site()
+    finally:
+        site.DERIVED, site.OUT, config.DERIVED, config.FEATURES["words_beside_votes"] = saved
+    return {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+
+
+def test_the_flag_ships_off_and_off_is_byte_identical():
+    assert config.FEATURES["words_beside_votes"] is False
+    plain, holding = _site(False, False), _site(True, False)
+    timed = re.compile(rb"\d{4}-\d\d-\d\dT[\d:.]+(?:Z|\+00:00)")
+    assert plain.keys() == holding.keys() and not any(p.startswith("votes/") for p in plain)
+    assert {k: timed.sub(b"T", v) for k, v in plain.items()} == {k: timed.sub(b"T", v) for k, v in holding.items()}
+    assert b"votes/" not in plain["sitemap.xml"] and b"votes/index.html" not in plain["index.html"]
+
+
+def test_on_writes_the_pages_the_link_and_the_sitemap_rows():
+    on = _site(True, True)
+    assert {"votes/index.html", "votes/hr1234.html"} <= on.keys()
+    assert b"/votes/hr1234.html" in on["sitemap.xml"] and b"votes/index.html" in on["index.html"]
+    assert "votes/index.html" not in _site(False, True)                 # on, but nothing built yet
+
+
+def test_the_daily_run_touches_nothing_while_off():
+    called = []
+    saved, state = (words_votes.build, words_votes.collect_new), config.STATE
+    words_votes.build = words_votes.collect_new = lambda *a, **k: called.append(a)
+    try:
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            config.STATE = Path(tmp) / "state"
+            build.build_derived([release("A000001")], {}, {}, Path(tmp), focus_day=DAY)
+            assert not called and not (Path(tmp) / "votes").exists()
+            config.FEATURES["words_beside_votes"] = True
+            words_votes.build = lambda *a, **k: 1 / 0
+            build.build_derived([release("A000001")], {}, {}, Path(tmp), focus_day=DAY)   # a failure is logged, not raised
+            assert (Path(tmp) / "days" / f"{DAY}.json").exists()
+    finally:
+        config.FEATURES["words_beside_votes"] = False
+        (words_votes.build, words_votes.collect_new), config.STATE = saved, state

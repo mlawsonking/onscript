@@ -13,10 +13,11 @@ FOLDER = "votes"
 SHOWN_POSITIONS, SHOWN_RELEASES = 3, 2
 CHAMBER = {"house": "House", "senate": "Senate"}
 STAGE_VOTE = "Amendment or procedure"
-# The passage questions, as the two chambers print them. Any other question gets the neutral stage label.
-_FINAL = ("on passage", "on motion to suspend the rules and pass", "on the joint resolution", "on motion to concur",
-          "on agreeing to the conference report", "passage, objections", "on overriding the veto",
-          "on motion to suspend the rules and concur", "shall the bill pass", "shall the joint resolution pass")
+# Words that make a question plainly one about an amendment or about procedure. A question with none of them, or one
+# about concurring with the other chamber, gets no label: the official wording stands alone.
+_STAGE = ("recommit", "commit", "amendment", "amdt", "cloture", "proceed", "table", "waive", "adjourn", "recess", "consideration",
+          "previous question", "point of order", "appeal", "decision of the chair", "discharge", "reconsider", "postpone", "instruct",
+          "germane")
 ABSENT = {
     "not_yet_seated": "Not yet in office on {days}.",
     "no_longer_seated": "No longer in office on {days}.",
@@ -51,7 +52,11 @@ table.wv-index td{vertical-align:top;overflow-wrap:anywhere}
  table.wv tr{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:12px 14px;margin:0 0 12px}
  table.wv td,table.wv .c1,table.wv .c2{border:0;padding:0;width:auto}table.wv td+td{margin-top:12px}
  table.wv td[data-h]:before{content:attr(data-h);display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-bottom:4px}
- table.wv-index th:nth-child(3),table.wv-index td:nth-child(3){display:none}
+ table.wv-index,table.wv-index tbody{display:block}table.wv-index thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ table.wv-index tr{display:grid;grid-template-columns:1fr auto auto;gap:2px 14px;padding:11px 0;border-top:1px solid var(--line)}
+ table.wv-index td{border:0;padding:0}table.wv-index td:nth-child(2){grid-column:1/-1;grid-row:2;font-size:15px}
+ table.wv-index td:nth-child(3){display:none}
+ table.wv-index td.num{font-size:13px;color:var(--muted)}table.wv-index td[data-w]:after{content:" " attr(data-w)}
 }
 </style>"""
 
@@ -74,6 +79,10 @@ def _plural(count: int, one: str, many: str | None = None) -> str:
     return f"{count:,} {one if count == 1 else many or one + 's'}"
 
 
+def _word(count: int, one: str) -> str:
+    return one if count == 1 else one + "s"
+
+
 def _link(url: str, text: str) -> str:
     """`text` is already escaped. Only web addresses become links."""
     url = str(url or "").strip()
@@ -91,13 +100,14 @@ def _adds(vote: dict) -> bool:
 
 
 def is_stage_vote(vote: dict) -> bool:
-    """True when the official wording is plainly not passage. An unclear question gets no label at all."""
-    asked, described = vote["question"].lower(), (vote.get("described") or "").lower()
-    if asked.startswith(_FINAL):
-        return False
-    if asked.startswith("on the motion") and not asked.startswith(("on the motion to ", "on the motion (motion to ")):
-        return any(word in asked + described for word in ("commit", "recess", "waive", "table", "proceed", "adjourn"))
-    return "concur" not in asked and "conference report" not in asked
+    """True when the official wording is plainly about an amendment or procedure. Anything else gets no label."""
+    asked = vote["question"].lower()
+    if asked.startswith("on the motion") and not re.match(r"on the motion \(?(?:motion )?to ", asked):
+        asked += " " + (vote.get("described") or "").lower()     # the Senate prints the motion itself in the description
+    if "cloture" in asked:
+        return True
+    return "concur" not in asked and "conference report" not in asked and any(
+        re.search(rf"\b{word}\b", asked) for word in _STAGE)
 
 
 # --- one bill ------------------------------------------------------------------------------------------
@@ -229,8 +239,9 @@ def index_body(index: dict) -> str:
     bills = index["bills"]
     rows = "".join(
         f'<tr><td><a href="{esc(b["bill"])}.html">{esc(b["label"])}</a></td><td>{esc(b["title"])}</td>'
-        f'<td class="wv-day">{day_short(b["last_vote"])}</td><td class="num">{b["house_votes"] + b["senate_votes"]}</td>'
-        f'<td class="num">{b["members"]}</td></tr>' for b in bills)
+        f'<td class="wv-day">{day_short(b["last_vote"])}</td><td class="num" data-w="{_word(b["house_votes"] + b["senate_votes"], "vote")}">'
+        f'{b["house_votes"] + b["senate_votes"]}</td>'
+        f'<td class="num" data-w="{_word(b["members"], "member")}">{b["members"]}</td></tr>' for b in bills)
     through = index["votes_through"]
     dates = " and ".join(f"{CHAMBER[c]} votes through {day_words(d)}" for c, d in sorted(through.items()) if d)
     return f"""{STYLE}
