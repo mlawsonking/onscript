@@ -1,0 +1,191 @@
+{
+ "printed": {
+  "A.loo": [
+   0.83,
+   0.88
+  ],
+  "B.loo": [
+   0.93,
+   1.01
+  ],
+  "A.holiday": 1.31,
+  "A.quartiles": [
+   0.78,
+   1.11
+  ]
+ },
+ "statements": 674970,
+ "variants": {
+  "A.loo.drop_matches_won_by_the_form": [
+   0.8319,
+   0.8862
+  ],
+  "A.loo.releases_with_any_other_form": [
+   0.8293,
+   0.8895
+  ],
+  "A.loo.each_form_counted_alone": [
+   0.8757,
+   0.9326
+  ],
+  "B.loo.drop_matches_won_by_the_form": [
+   0.9294,
+   1.0034
+  ],
+  "B.loo.releases_with_any_other_form": [
+   0.9609,
+   1.041
+  ],
+  "B.loo.each_form_counted_alone": [
+   0.9336,
+   1.0163
+  ],
+  "A.quartiles.audit_words_all_days": [
+   0.8708,
+   1.1045,
+   1.0515,
+   0.7809
+  ],
+  "A.quartiles.audit_words_weekdays": [
+   0.9192,
+   1.0636,
+   1.0548,
+   0.7809
+  ],
+  "A.quartiles.audit_words_all_days_cut_left": [
+   0.8763,
+   1.1038,
+   1.0544,
+   0.7798
+  ],
+  "A.quartiles.space_words_all_days": [
+   0.95,
+   1.0967,
+   0.9985,
+   0.783
+  ],
+  "A.quartiles.characters_all_days": [
+   0.9274,
+   1.1399,
+   0.959,
+   0.7915
+  ],
+  "A.holiday.vs_same_weekdays_by_eve_days": 1.2847,
+  "A.holiday.vs_same_weekdays_by_eve_releases": 1.3223,
+  "A.holiday.vs_all_other_weekdays": 1.1828
+ },
+ "length_quarters": {
+  "A": [
+   {
+    "words_over": -1,
+    "words_up_to": 197,
+    "ratio": 0.87080603,
+    "friday_matches": 31,
+    "friday_releases": 22708
+   },
+   {
+    "words_over": 197,
+    "words_up_to": 324,
+    "ratio": 1.10450421,
+    "friday_matches": 51,
+    "friday_releases": 22839
+   },
+   {
+    "words_over": 324,
+    "words_up_to": 539,
+    "ratio": 1.05153501,
+    "friday_matches": 75,
+    "friday_releases": 23236
+   },
+   {
+    "words_over": 539,
+    "words_up_to": 1000000000,
+    "ratio": 0.78089302,
+    "friday_matches": 233,
+    "friday_releases": 22282
+   }
+  ],
+  "B": [
+   {
+    "words_over": -1,
+    "words_up_to": 219,
+    "ratio": 1.42990424,
+    "friday_matches": 17,
+    "friday_releases": 8456
+   },
+   {
+    "words_over": 219,
+    "words_up_to": 359,
+    "ratio": 0.82502517,
+    "friday_matches": 15,
+    "friday_releases": 8306
+   },
+   {
+    "words_over": 359,
+    "words_up_to": 596,
+    "ratio": 1.51777695,
+    "friday_matches": 32,
+    "friday_releases": 7986
+   },
+   {
+    "words_over": 596,
+    "words_up_to": 1000000000,
+    "ratio": 0.87153277,
+    "friday_matches": 75,
+    "friday_releases": 7550
+   }
+  ]
+ },
+ "curly_apostrophes_counted": {
+  "A": {
+   "ratio": 0.84643565,
+   "friday_matches": 401,
+   "ci_lo": 0.7204,
+   "ci_hi": 0.9882,
+   "band1.ratio": 0.85036734,
+   "band1.friday_matches": 31,
+   "band2.ratio": 1.13538486,
+   "band2.friday_matches": 54,
+   "band3.ratio": 1.02312308,
+   "band3.friday_matches": 76,
+   "band4.ratio": 0.77954143,
+   "band4.friday_matches": 240
+  },
+  "B": {
+   "ratio": 0.91223857,
+   "friday_matches": 150,
+   "ci_lo": 0.7259,
+   "ci_hi": 1.1275,
+   "band1.ratio": 1.42978863,
+   "band1.friday_matches": 18,
+   "band2.ratio": 0.75947812,
+   "band2.friday_matches": 15,
+   "band3.ratio": 1.54306564,
+   "band3.friday_matches": 35,
+   "band4.ratio": 0.81884722,
+   "band4.friday_matches": 82
+  }
+ },
+ "placebo_over_200_seeds": {
+  "eve_days": 80,
+  "eve_rate_per100": 0.5801,
+  "lowest_per100": [
+   0.176,
+   0.3121
+  ],
+  "highest_per100": [
+   0.6295,
+   0.8777
+  ],
+  "share_at_or_above_eve_rate_pct": [
+   2.2,
+   6.8
+  ],
+  "eve_rate_inside_range_in": 200,
+  "ratio_to_placebo_mean": [
+   1.2497,
+   1.2999
+  ]
+ },
+ "command": "scripts/corrections_2026_12/essays_friday_variants.py --data H:/onscript-data"
+}

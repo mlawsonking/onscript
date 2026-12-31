@@ -1,0 +1,25 @@
+{
+ "schema_version": 3,
+ "correction_id": "corr-2026-12-23-name-index-snapshot-stale",
+ "severity": "minor",
+ "category": "stale-reference-snapshot",
+ "status": "resolved",
+ "affected_days": [
+  "2026-12-11",
+  "2026-12-15",
+  "2026-12-22"
+ ],
+ "logged": "2026-12-30",
+ "day": "2026-12-11",
+ "detected_at": "2026-12-23",
+ "acknowledged_at": "2026-12-30",
+ "contained_at": "2026-12-24",
+ "corrected_at": "2026-12-24",
+ "closed_at": "2026-12-30",
+ "original_url": "https://www.onscript.news/day/2026-12-15.html",
+ "corrected_url": null,
+ "detection_method": "The list of official bill and committee names was rebuilt from government records. Every phrase the site selected from 2026-07-27 to 2026-12-22 was then checked against the old list and the list in use on 2026-12-30: 4,492 selections, counting one phrase once for each day, party and place it appeared.",
+ "root_cause": "The site keeps a dated list that separates official names from shared messages. The list in use was built on 2026-11-23. A phrase first shared after that date had not been measured, so it was treated as a message even when it was part of a bill's name. Bill names added after that date were missing.",
+ "description": "On two days a Daily Line presented part of a bill's official name as a shared message. On 2026-12-15 the Republican line and its Bluesky post carried \"Access to Critical Breakthrough Products\". That is part of the Ensuring Patient Access to Critical Breakthrough Products Act. On 2026-12-22 the Democratic line carried \"Health Care Extenders and Improvement\". That is part of the Health Care Extenders and Improvement Act. That line was not posted to Bluesky. On 2026-12-11 the repeated-phrase tables for both parties listed \"11270 the farm food\" as an ordinary phrase. It comes from the number and name of H.R. 11270, the Farm, Food, and National Security Act. Two more phrases from bill names were in the stored records for 2026-12-15 (Democratic) and 2026-12-17 (Republican), but those day pages did not present them as shared messages. No other selection in the period changes, and none changes the other way. The number of offices given for each phrase is not affected. Only calling it a message was wrong.",
+ "resolution": "The list was rebuilt on 2026-12-23 and has been in use since 2026-12-24, starting with the page for 2026-12-23. It was rebuilt again on 2026-12-26, and the result above is the same with either version. Published day records are not rewritten. The list is still a dated copy, so a phrase from a new bill can be missed again until the next rebuild."
+}

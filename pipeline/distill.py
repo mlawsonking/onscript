@@ -90,7 +90,7 @@ def _quote(fragment_text: str, label: str = "") -> str:
 _ABSENCE = re.compile(
     r"\b(?:no (?:other|single|further|additional|dominant|shared|one)\b|no (?:phrase|message)s?\b|nothing else\b"
     r"|not shared widely|we decline\b|not given further"
-    # The other wordings: the first list left the claim standing in 28 lines (corr-2026-12-30-nothing-else-shared).
+    # The other wordings: the first list left the claim standing in 31 lines (corr-2026-12-30-nothing-else-shared).
     r"|\b(?:this|it) (?:is|was|remains) the (?:only|one|sole|extent)\b|\bonly (?:one|a single)\b"
     r"|\b(?:do|does|did) not (?:\w+ ){0,2}(?:converge|additional|broader|further|other|any|common|shared|dominant|unified)\b"
     r"|\bnothing further\b|\bnot presenting a unified\b|\bno (?:claims|talking points)\b"
