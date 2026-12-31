@@ -34,7 +34,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline import (alarm_page, boilerplate, build, config, contracts, corrections, denominators, distill,
                       eligibility, extract, nomenclature, privacy,
-                      public_strings, roster, status_exports, surges, util, verify)  # noqa: E402
+                      public_strings, roster, status_exports, surges, util, verify, votes_page)  # noqa: E402
 from pipeline.phrase_window import public_phrase_window  # noqa: E402
 
 # Windows console: emit UTF-8 (member text contains curly quotes, accents).
@@ -403,6 +403,8 @@ def page(title: str, body: str, depth: int = 0, description: str = "", path: str
         dark_nav += f'<a href="{root}awards.html">Awards</a>'
     if config.feature_on("event_alarm"):
         dark_nav += f'<a href="{root}{alarm_page.PATH}">Alarm</a>'
+    if config.feature_on("words_beside_votes"):
+        dark_nav += f'<a href="{root}votes/index.html">Votes</a>'
     if config.feature_on("phrase_search"):
         dark_nav += f'<a href="{root}phrases/search.html">Search</a>'
     # The signed post log links into the nav only once the accounts have actually posted (§Session-8);
@@ -4254,6 +4256,50 @@ def annotation_packet_pages() -> list[str]:
     return written
 
 
+def render_votes() -> list[str]:
+    """Write votes/index.html and one page per bill from the committed records. Returns the paths written.
+
+    The privacy list is asked again here, because a record can be older than the list. A page whose record is
+    gone is removed: this directory is served as it stands."""
+    index = _load_json(DERIVED / "votes" / "index.json")
+    if not index:
+        print("[words-votes] no index yet, so no page is written")
+        return []
+    pages = {}
+    for row in index["bills"]:
+        record = _load_json(DERIVED / "votes" / "bills" / f"{row['bill']}.json")
+        if not record:
+            continue
+        for vote in record["votes"]:
+            for field in ("title", "described", "question"):
+                if privacy.is_suppressed(vote.get(field) or ""):
+                    vote[field] = ""
+        for member in record["members"]:
+            member["releases"] = [
+                {"date": r["date"], "withheld": True}
+                if any(privacy.is_suppressed(r.get(k) or "") for k in ("title", "url")) else r
+                for r in member["releases"]]
+        pages[f"votes/{row['bill']}.html"] = page(
+            f"OnScript \u00b7 {record['label']}: words beside votes", votes_page.bill_body(record), depth=1,
+            description=f"The official roll calls on {record['label']}, next to members' own releases that print its number.",
+            path=f"votes/{row['bill']}.html")
+        if privacy.is_suppressed(row.get("title") or ""):
+            row["title"] = ""
+    index["bills"] = [row for row in index["bills"] if f"votes/{row['bill']}.html" in pages]
+    pages["votes/index.html"] = page(
+        "OnScript \u00b7 Words beside votes", votes_page.index_body(index), depth=1,
+        description="Official roll calls, next to members' own releases that print the bill's number.",
+        path="votes/index.html")
+    folder = OUT / "votes"
+    folder.mkdir(parents=True, exist_ok=True)
+    for path, content in pages.items():
+        (OUT / path).write_text(content, encoding="utf-8")
+    for old in folder.glob("*.html"):
+        if f"votes/{old.name}" not in pages:
+            old.unlink()
+    return sorted(pages)
+
+
 def build_site():
     global _CARD_INDEX
     OUT.mkdir(parents=True, exist_ok=True)
@@ -4448,6 +4494,13 @@ def build_site():
                  path=alarm_page.PATH),
             encoding="utf-8")
         written.append(alarm_page.PATH)
+
+    # ---- votes/ (words beside votes): dark, and absent from the output while dark ----
+    if config.feature_on("words_beside_votes"):
+        try:
+            written.extend(render_votes())
+        except Exception as e:  # noqa: BLE001  an optional section never costs the render
+            print(f"[words-votes] pages skipped (skip-and-log): {e}")
 
     # ---- methodology.html ----
     (OUT / "methodology.html").write_text(

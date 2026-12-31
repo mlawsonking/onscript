@@ -74,6 +74,13 @@ def collect(*, offline: bool, start: str, end: str, focus_day: str | None, do_ex
     absent = pull.get("months_missing", 0) - len(not_started)
     if absent:
         alerts.append(f"{absent} months missing")
+    # Dark: new official roll calls (words beside votes). Bounded in time, and never a reason to lose the day.
+    if config.feature_on("words_beside_votes") and not offline:
+        try:
+            from . import words_votes
+            words_votes.collect_new(config.DERIVED, today=product_day)
+        except Exception as e:  # noqa: BLE001
+            print(f"[roll-calls] skipped (skip-and-log): {e}")
     res = deterministic.run(records, run_id=run_id, focus_day=focus_day, source_freshness=freshness,
                             product_day=product_day)
     statements = res["statements"]

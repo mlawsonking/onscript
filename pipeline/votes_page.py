@@ -1,0 +1,248 @@
+"""The public pages of words beside votes: one per bill, and an index. Pure: the caller passes the records.
+
+Rendered only when FEATURES["words_beside_votes"] is on. Every string from a release or an official file is
+escaped here. Nothing is ranked: bills go by number, votes by date, members by surname, releases by date.
+"""
+from __future__ import annotations
+
+import html
+import re
+from datetime import date
+
+FOLDER = "votes"
+SHOWN_POSITIONS, SHOWN_RELEASES = 3, 2
+CHAMBER = {"house": "House", "senate": "Senate"}
+STAGE_VOTE = "Amendment or procedure"
+# The passage questions, as the two chambers print them. Any other question gets the neutral stage label.
+_FINAL = ("on passage", "on motion to suspend the rules and pass", "on the joint resolution", "on motion to concur",
+          "on agreeing to the conference report", "passage, objections", "on overriding the veto",
+          "on motion to suspend the rules and concur", "shall the bill pass", "shall the joint resolution pass")
+ABSENT = {
+    "not_yet_seated": "Not yet in office on {days}.",
+    "no_longer_seated": "No longer in office on {days}.",
+    "not_seated": "Not in office on {days}.",
+    "nonvoting": "Holds a nonvoting seat. The House file does not list this member on {days}.",
+    "not_listed": "The official file does not list this member on {days}.",
+}
+
+STYLE = """<style>
+.wv-lede{font-size:18px;line-height:1.5;margin:4px 0 14px;max-width:46em;overflow-wrap:anywhere}
+.wv-votes{list-style:none;margin:14px 0;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.wv-votes li{display:grid;grid-template-columns:minmax(150px,200px) 1fr;gap:4px 18px;padding:12px 16px;border-top:1px solid var(--line)}
+.wv-votes li:first-child{border-top:0}.wv-votes li:target{background:var(--mark-bg)}
+.wv-when{font-weight:700;font-size:14.5px}.wv-when small{display:block;font-weight:400;color:var(--muted)}
+.wv-q{font-size:15.5px;overflow-wrap:anywhere}.wv-sub{font-size:13px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.wv-stage{display:inline-block;font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:0 7px;margin-top:4px}
+table.wv{table-layout:fixed}table.wv td{vertical-align:top;padding:14px 12px 14px 0}table.wv th{padding-left:0}
+table.wv tr:hover td{background:none}
+table.wv .c1{width:23%}table.wv .c2{width:31%}
+.wv-name{font-weight:700;overflow-wrap:anywhere}.wv-seat{font-size:13px;color:var(--muted)}
+ul.wv-l{list-style:none;margin:0;padding:0}ul.wv-l>li+li{margin-top:9px}
+.wv-cast{font-weight:700}.wv-chips{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:8px 0 0;padding:0;list-style:none}
+.wv-title{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+details.wv-more{margin-top:9px;font-size:14px}details.wv-more summary{cursor:pointer;color:var(--blue)}
+details.wv-more ul{margin-top:8px}
+table.wv-index td:first-child{white-space:nowrap;font-weight:700}table.wv-index .wv-day{white-space:nowrap}
+table.wv-index td{vertical-align:top;overflow-wrap:anywhere}
+@media(max-width:640px){
+ .wv-votes li{grid-template-columns:1fr;padding:12px}
+ table.wv,table.wv tbody,table.wv tr,table.wv td{display:block;width:auto}
+ table.wv thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ table.wv tr{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:12px 14px;margin:0 0 12px}
+ table.wv td,table.wv .c1,table.wv .c2{border:0;padding:0;width:auto}table.wv td+td{margin-top:12px}
+ table.wv td[data-h]:before{content:attr(data-h);display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-bottom:4px}
+ table.wv-index th:nth-child(3),table.wv-index td:nth-child(3){display:none}
+}
+</style>"""
+
+
+def esc(value) -> str:
+    return html.escape(str(value if value is not None else ""), quote=True)
+
+
+def day_words(day: str) -> str:
+    value = date.fromisoformat(day)
+    return f"{value.strftime('%B')} {value.day}, {value.year}"
+
+
+def day_short(day: str) -> str:
+    value = date.fromisoformat(day)
+    return f"{value.strftime('%b')} {value.day}, {value.year}"
+
+
+def _plural(count: int, one: str, many: str | None = None) -> str:
+    return f"{count:,} {one if count == 1 else many or one + 's'}"
+
+
+def _link(url: str, text: str) -> str:
+    """`text` is already escaped. Only web addresses become links."""
+    url = str(url or "").strip()
+    return f'<a href="{esc(url)}" rel="noopener">{text}</a>' if url.lower().startswith(("https://", "http://")) else text
+
+
+def vote_name(vote: dict) -> str:
+    return f"{CHAMBER[vote['chamber']]} {vote['number']}"
+
+
+def _adds(vote: dict) -> bool:
+    """Does the Senate's longer description say anything the printed question does not?"""
+    words = lambda text: set(re.findall(r"[a-z0-9]+", (text or "").lower())) - {"to", "the"}  # noqa: E731
+    return bool(words(vote.get("described")) - words(vote["question"]))
+
+
+def is_stage_vote(vote: dict) -> bool:
+    """True when the official wording is plainly not passage. An unclear question gets no label at all."""
+    asked, described = vote["question"].lower(), (vote.get("described") or "").lower()
+    if asked.startswith(_FINAL):
+        return False
+    if asked.startswith("on the motion") and not asked.startswith(("on the motion to ", "on the motion (motion to ")):
+        return any(word in asked + described for word in ("commit", "recess", "waive", "table", "proceed", "adjourn"))
+    return "concur" not in asked and "conference report" not in asked
+
+
+# --- one bill ------------------------------------------------------------------------------------------
+
+def _official_vote(vote: dict, show_title: bool) -> str:
+    totals = vote["totals"]
+    counted = f"{totals['yes']} to {totals['no']}"
+    if totals["present"]:
+        counted += f", {totals['present']} present"
+    if totals["not_voting"]:
+        counted += f", {totals['not_voting']} not voting"
+    amendment = f"<div class='wv-sub'>Amendment: {esc(vote['amendment'])}</div>" if vote.get("amendment") else ""
+    described = f"<div class='wv-sub'>{esc(vote['described'])}</div>" if _adds(vote) else ""
+    title = f"<div class='wv-sub'>Title printed on this vote: {esc(vote['title'])}</div>" if show_title and vote.get("title") else ""
+    stage = f"<div><span class='wv-stage'>{STAGE_VOTE}</span></div>" if is_stage_vote(vote) else ""
+    return (f'<li id="{esc(vote["id"])}"><div class="wv-when">{esc(vote_name(vote))}<small>{day_words(vote["date"])}</small></div>'
+            f'<div><div class="wv-q">{esc(vote["question"])}</div>{described}{amendment}{title}'
+            f'<div class="wv-sub">{esc(vote["result"])}, {counted}. {_link(vote["url"], "Official record")}</div>{stage}</div></li>')
+
+
+def _seat(member: dict) -> str:
+    seats = [(f"{esc(p)}-{esc(s)}", since) for p, s, since in member["seats"]]
+    if not seats:
+        return ""
+    first = seats[0][0]
+    return first + "".join(f"; {seat} on {day_words(since)}" for seat, since in seats[1:])
+
+
+def _positions(member: dict, votes: list[dict]) -> str:
+    cast = [(votes[at], position) for at, position in member["positions"]]
+    parts = []
+    if cast and len(cast) <= SHOWN_POSITIONS:
+        parts.append('<ul class="wv-l">' + "".join(
+            f'<li><span class="wv-cast">{esc(position)}</span><div class="wv-sub">{esc(vote["question"])}<br>'
+            f'<a href="#{esc(vote["id"])}">{esc(vote_name(vote))}</a>, {day_words(vote["date"])}</div></li>'
+            for vote, position in cast) + "</ul>")
+    elif cast:
+        parts.append(f'<details class="wv-more"><summary>{_plural(len(cast), "recorded position")}</summary><ul class="wv-chips">'
+                     + "".join(f'<li><a href="#{esc(vote["id"])}">{esc(vote_name(vote))}</a> '
+                               f'<span class="wv-cast">{esc(position)}</span></li>' for vote, position in cast)
+                     + "</ul></details>")
+    absent = member.get("absent") or {}
+    for why, wording in ABSENT.items():
+        if absent.get(why):
+            days = sorted({votes[at]["date"] for at in absent[why]})
+            listed = " or ".join(day_words(d) for d in days) if len(days) < 3 else f"the days of {_plural(len(absent[why]), 'vote')}"
+            parts.append(f'<div class="wv-sub">{wording.format(days=listed)}</div>')
+    if absent.get("other_chamber") and not cast and set(absent) == {"other_chamber"}:
+        held = CHAMBER[votes[absent["other_chamber"][0]]["chamber"]]
+        own = "Senate" if held == "House" else "House"
+        parts.append(f'<div class="wv-sub">Serves in the {own}. The votes listed here were in the {held}.</div>')
+    return "".join(parts)
+
+
+def _release(row: dict) -> str:
+    when = f'<div class="wv-sub">{day_words(row["date"])}'
+    if row.get("withheld"):
+        return f"<li>{when}. Title and link not shown, for privacy.</div></li>"
+    notes = ""
+    if row.get("joint"):
+        notes += " &middot; joint release"
+    if row.get("bills_named"):
+        notes += f" &middot; prints {row['bills_named']} different bill numbers"
+    return f'<li>{when}{notes}</div><div class="wv-title">{_link(row["url"], esc(row["title"] or "Untitled release"))}</div></li>'
+
+
+def _releases(member: dict) -> str:
+    rows = member["releases"]
+    shown = '<ul class="wv-l">' + "".join(_release(r) for r in rows[:SHOWN_RELEASES]) + "</ul>"
+    if len(rows) > SHOWN_RELEASES:
+        rest = rows[SHOWN_RELEASES:]
+        shown += (f'<details class="wv-more"><summary>{_plural(len(rest), "more release")}</summary><ul class="wv-l">'
+                  + "".join(_release(r) for r in rest) + "</ul></details>")
+    return shown
+
+
+def bill_body(record: dict) -> str:
+    votes, members = record["votes"], record["members"]
+    titles = list(dict.fromkeys(v["title"] for v in votes if v.get("title")))
+    releases = sum(len(m["releases"]) for m in members)
+    without = record["voted_without_release"]
+    lede = f'<p class="wv-lede">{esc(titles[-1])}</p>' if titles else ""
+    many = " More than one title was printed over time, so each vote shows its own." if len(titles) > 1 else ""
+    rows = "".join(
+        f'<tr><td class="c1"><div class="wv-name">{esc(m["name"])}</div><div class="wv-seat">{_seat(m)}</div></td>'
+        f'<td class="c2" data-h="Recorded votes">{_positions(m, votes)}</td>'
+        f'<td data-h="Own releases that print {esc(record["label"])}">{_releases(m)}</td></tr>' for m in members)
+    return f"""{STYLE}
+<p class="muted"><a href="index.html">All bills</a></p>
+<h1>{esc(record["label"])}: words beside votes</h1>
+{lede}
+<p>This page puts two public records next to each other: the official roll calls on {esc(record["label"])}, and the releases on
+members' own official sites that print that number. It draws no conclusion from either one.</p>
+<p class="muted">{_plural(len(votes), "official vote")} &middot; <a href="#members">{_plural(len(members), "member")} with a release that
+prints the number</a> &middot; {_plural(releases, "release")}</p>
+<h2>Official votes</h2>
+<p class="subhead">Each vote was on the question shown, in the official wording. A vote on an amendment or on procedure is not a vote on
+the final bill.{many}</p>
+<ul class="wv-votes">{"".join(_official_vote(v, len(titles) > 1) for v in votes)}</ul>
+<h2 id="members">Members with a release that prints {esc(record["label"])}</h2>
+<p class="subhead">In order of surname. Party and state are as printed on the roll call, or as the roster lists them on the release
+date when there is no vote. Releases are in date order. The dates are only dates: this page does not say that a release was about a
+vote, or that one led to the other.</p>
+<table class="wv"><thead><tr><th scope="col" class="c1">Member</th><th scope="col" class="c2">Recorded votes</th>
+<th scope="col">Own releases that print the number</th></tr></thead><tbody>{rows}</tbody></table>
+<p>{_plural(without, "other member")} voted on at least one of these questions. We hold no release from {"that member" if without == 1 else "them"} that we could match to
+the number {esc(record["label"])}. Our archive cannot say whether an office published nothing or was not captured.</p>
+{limits()}"""
+
+
+def limits() -> str:
+    return """<h2>How releases are matched</h2>
+<ul class="tight">
+<li>A release counts only when it prints the bill's own type and number. A bill's name alone does not count, so some releases about a
+bill are missing here.</li>
+<li>A House bill and its Senate companion have different numbers. They are never treated as one bill.</li>
+<li>Bill numbers start over with each Congress. When a release ties a number to an earlier Congress or to a state legislature, that
+number is left out for that release.</li>
+<li>A release is listed under a member only when it is on that member's own official site. Releases from party leadership sites are left
+out. So are news articles that an office copied onto its site.</li>
+<li>Votes come from the House Clerk and the Senate. Each one was added up again and matched its official totals.</li>
+<li>The archive starts on January 1, 2025. These pages cover the 119th Congress only.</li>
+</ul>"""
+
+
+# --- the index -------------------------------------------------------------------------------------------
+
+def index_body(index: dict) -> str:
+    bills = index["bills"]
+    rows = "".join(
+        f'<tr><td><a href="{esc(b["bill"])}.html">{esc(b["label"])}</a></td><td>{esc(b["title"])}</td>'
+        f'<td class="wv-day">{day_short(b["last_vote"])}</td><td class="num">{b["house_votes"] + b["senate_votes"]}</td>'
+        f'<td class="num">{b["members"]}</td></tr>' for b in bills)
+    through = index["votes_through"]
+    dates = " and ".join(f"{CHAMBER[c]} votes through {day_words(d)}" for c, d in sorted(through.items()) if d)
+    return f"""{STYLE}
+<h1>Words beside votes</h1>
+<p class="wv-lede">How each member is recorded on a bill, next to that member's own releases that print the bill's number.</p>
+<p>Both columns are public records. These pages put them side by side and draw no conclusion.</p>
+<p class="muted">119th Congress &middot; {_plural(index["roll_calls"], "official roll call")} on {_plural(index["bills_voted_on"], "bill")}
+and joint resolutions &middot; {len(bills):,} of them have at least one matching release &middot; {dates}</p>
+<h2>Bills</h2>
+<p class="subhead">In order of bill number. The title is the one printed on the latest roll call.</p>
+<table class="wv-index"><thead><tr><th scope="col">Bill</th><th scope="col">Title</th><th scope="col">Latest vote</th>
+<th scope="col" class="num">Votes</th><th scope="col" class="num">Members</th></tr></thead><tbody>{rows}</tbody></table>
+<p class="muted"><small>Votes counts the official roll calls on the bill. Members counts those with at least one release that prints the
+number.</small></p>
+{limits()}"""
