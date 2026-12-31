@@ -24,8 +24,9 @@ from pathlib import Path
 from . import attribution, config, denominators, util
 
 # Not named *METHOD_VERSION: it identifies this file's shape, not an instrument the fingerprint stamps.
-REVISION = "member_search@1"
+REVISION = "member_search@2"
 FILENAME = "member-search.json"
+NICKNAMES = config.REFERENCE / "member-nicknames.json"
 ROSTER_BEGINS = "2001-01-03"
 SHOWN_FIRST = 50
 
@@ -85,6 +86,16 @@ def family_first(name: str, site: str) -> tuple[str, str]:
     return " ".join(words[cut:]), " ".join(words[:cut])
 
 
+def _own_site(name: str, site: str) -> bool:
+    """Whether an address is the member's own. The roster gives clerk.house.gov for one member's last days; a
+    member's own site has a word of the member's name in it, and the shared ones do not."""
+    host = attribution._host(site)
+    label = re.sub(r"[^a-z]", "", host.split(".")[0])
+    plain = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode().lower().replace("'", "")
+    return host.endswith((".house.gov", ".senate.gov")) and any(
+        w in label for w in re.findall(r"[a-z]+", plain) if len(w) > 2)
+
+
 def _listed_site(row: dict, as_of: str) -> str:
     listed = [(iv["start"], iv["official_url"]) for iv in row.get("intervals") or []
               if iv.get("official_url") and (iv.get("start") or "") <= as_of]
@@ -99,8 +110,27 @@ def _credited(bio: str, url: str, day: str, sites: dict) -> bool:
     return not on_day or bio in on_day
 
 
-def build(statements, *, as_of: str, roster_table: dict | None = None) -> dict:
-    """The whole index, from the statements and the committed roster. Reads no text and no title."""
+def _addresses_without_text(records, held_urls: set, as_of: str, sites: dict) -> Counter:
+    """Per member, the releases we hold only as an address: collected with no text, so in no count."""
+    bare, seen = Counter(), set()
+    for rec in records:
+        url, day = (rec.get("url") or "").strip(), (rec.get("date") or "")[:10]
+        if not url or url in held_urls or url in seen or (rec.get("text") or "").strip() \
+                or len(day) != 10 or day > as_of:
+            continue
+        seen.add(url)
+        label = rec.get("member") or {}
+        bio = label.get("bioguide_id") or label.get("bioguide") or None
+        owner = attribution.correct(bio, url, day)
+        bio = owner["bioguide"] if owner else bio
+        if bio and _credited(bio, url, day, sites):
+            bare[bio] += 1
+    return bare
+
+
+def build(statements, records=(), *, as_of: str, roster_table: dict | None = None,
+          nicknames: dict | None = None) -> dict:
+    """The whole index, from the statements, the raw records and the committed roster. Quotes no text."""
     table = roster_table if roster_table is not None else denominators.load_roster()
     offices, sites = table.get("offices") or {}, attribution.build_index(table)["sites"]
     members = {}
@@ -108,21 +138,28 @@ def build(statements, *, as_of: str, roster_table: dict | None = None) -> dict:
         held = seats(row, as_of)
         if any((s["end"] or "9999") > config.STAGE1_EPOCH for s in held):
             members[bio] = held
+    nicknames = nicknames if nicknames is not None else (util.read_json(NICKNAMES, None) or {}).get("names") or {}
+    joint, reprints, held_urls = Counter(), Counter(), set()
     count, elsewhere, newest, uncredited, begins = Counter(), Counter(), {}, 0, None
     for s in statements:
         day = s["published_at"]
         if s.get("lane") != 1 or day > as_of:
             continue
         begins = min(begins or day, day)
+        held_urls.add(s["url"])
         bio = (s.get("member") or {}).get("bioguide")
         if bio in members and _credited(bio, s["url"], day, sites):
             count[bio] += 1
+            # The two marks the member pages count, read the same way.
+            joint[bio] += bool(s.get("joint_group"))
+            reprints[bio] += bool(s.get("syndicated"))
             newest[bio] = max(newest.get(bio, ""), day)
         else:
             uncredited += 1
             # Filed under someone else while the site was this member's: "we hold none" would be false.
             for start, end, owner, _iv in sites.get(attribution._host(s["url"])) or []:
                 elsewhere[owner] += bool(bio and owner != bio and start <= day < end)
+    bare = _addresses_without_text(records, held_urls, as_of, sites)
     rows = []
     for bio, held in members.items():
         site = _listed_site(offices[bio], as_of)
@@ -132,9 +169,11 @@ def build(statements, *, as_of: str, roster_table: dict | None = None) -> dict:
         rows.append({
             "id": bio, "name": offices[bio].get("name"), "family": family, "given": given, "seats": held,
             # An address that has passed to a later member is not a link to this one.
-            "site": site if not begun or max(begun)[1] == bio else "",
+            "site": site if _own_site(offices[bio].get("name"), site) and (not begun or max(begun)[1] == bio) else "",
             # None: no site is listed yet, so no release could be credited. That is not a count of zero.
             "held": count[bio] if site else None, "newest": newest.get(bio),
+            "joint": joint[bio], "reprints": reprints[bio], "without_text": bare[bio],
+            "also": [n["name"] for n in nicknames.get(bio) or []],
             **({"elsewhere": elsewhere[bio]} if elsewhere[bio] else {}),
         })
     rows.sort(key=lambda r: (r["family"], r["given"], r["id"]))
@@ -142,13 +181,16 @@ def build(statements, *, as_of: str, roster_table: dict | None = None) -> dict:
             "roster_through": denominators.roster_horizon(table), "uncredited": uncredited, "members": rows}
 
 
-def refresh(statements, *, as_of: str, out_dir: Path, roster_table: dict | None = None) -> dict:
+def refresh(statements, records=(), *, as_of: str, out_dir: Path, roster_table: dict | None = None) -> dict:
     """Write the index when something in it other than its date changed."""
-    record = build(statements, as_of=as_of, roster_table=roster_table)
+    record = build(statements, records, as_of=as_of, roster_table=roster_table)
     if not record["members"]:
         return {"members": 0, "written": False}          # no roster: keep what is there
     path = Path(out_dir) / FILENAME
-    prior = util.read_json(path, None)
+    try:
+        prior = util.read_json(path, None)
+    except (OSError, ValueError):
+        prior = None                                     # a damaged file is replaced, never kept
     horizon = record["roster_through"] or ""
     # A day that crosses the roster's last day changes what may be said about every seat, so it is written.
     if isinstance(prior, dict) and {**prior, "as_of": as_of} == record \
@@ -177,10 +219,11 @@ def page_data(index: dict, *, safe_url, written=()) -> dict:
     pages = set(written)
     return {
         "asOf": as_of, "through": horizon, "epoch": config.STAGE1_EPOCH, "states": STATES,
+        "begins": index["releases_begin"] or as_of,
         "rows": [[m["name"], m["family"], [_packed_seat(s, as_of, horizon) for s in m["seats"]], m["held"],
                   m["newest"] or "", safe_url(m["site"]) or "",
                   f"../members/{m['id']}.html" if f"members/{m['id']}.html" in pages else "",
-                  m.get("elsewhere", 0)]
+                  m.get("elsewhere", 0), m["joint"], m["reprints"], m["without_text"], m["also"]]
                  for m in index["members"]],
     }
 
@@ -221,6 +264,7 @@ MATCH_JS = r"""
   function prepare(row, states, epoch) {
     var recent = row[2].filter(function (s) { return s[1] === "" || s[1] === "?" || s[1] > epoch; });
     var name = plain(row[0]), family = plain(row[1]), words = name.split(" "), joined = [];
+    row[11].forEach(function (other) { words = words.concat(plain(other).split(" ")); });
     row[0].split(" ").concat([row[1]]).forEach(function (part) {
       var solid = plain(part).replace(/ /g, "");
       if (solid && words.indexOf(solid) < 0 && joined.indexOf(solid) < 0) joined.push(solid);
@@ -309,13 +353,24 @@ VIEW_JS = r"""
       : "from " + from + " to " + day(s[1]);
     return (s[3] === "senate" ? "Senate" : "House") + ", " + where + ", " + (PARTY[s[2]] || "party not listed") + ", " + when;
   }
-  function heldText(held, newest, elsewhere) {
-    if (elsewhere) return (held ? heldText(held, newest, 0) : "We credit no releases to this office.") + " We also hold " + elsewhere
-      + " from its site filed under another member's name, not counted here.";
+  function count(n, one, many) { return n.toLocaleString("en-US") + " " + (n === 1 ? one : many); }
+  function heldText(r, begins) {
+    var held = r[3], since = " dated " + day(begins) + " or later", text;
     if (held === null) return "Our roster lists no official site for this office yet, so we cannot credit any release to it.";
-    if (!held) return "We hold no releases from this office.";
-    return held === 1 ? "We hold 1 release, dated " + day(newest) + "."
-      : "We hold " + held.toLocaleString("en-US") + " releases. The newest is dated " + day(newest) + ".";
+    if (held) {
+      text = "We hold " + count(held, "release", "releases") + " with text from this office" + since + ". "
+        + (held === 1 ? "It is" : "The newest is") + " dated " + day(r[4]) + ".";
+      if (r[8]) text += " " + count(r[8], "is a joint release", "are joint releases") + ".";
+      if (r[9]) text += " " + count(r[9], "is a reprint", "are reprints") + ".";
+    } else {
+      text = (r[7] ? "We credit no releases" + (r[10] ? " with text" : "") + since + " to this office."
+        : "We hold no releases " + (r[10] ? "with text " : "") + "from this office" + since + ".")
+        + " This search does not cover older ones.";
+    }
+    if (r[10]) text += " We also hold the " + (r[10] === 1 ? "address of 1 release" : "addresses of " + count(r[10], "", "releases"))
+      + " with no text, not counted here.";
+    if (r[7]) text += " We also hold " + r[7] + " from its site filed under another member's name, not counted here.";
+    return text;
   }
 """
 
@@ -336,10 +391,11 @@ UI_JS = r"""
     hits.slice(from, to).forEach(function (m) {
       var r = m.row, li = document.createElement("li"), former = r[2][0][1] && r[2][0][1] !== "?";
       add(li, "div", "mname", r[0]);
+      if (r[11].length) add(li, "div", "muted", "Also listed as " + r[11].join(", "));
       r[2].forEach(function (s, i) {
         add(li, "div", i ? "muted" : "", (i ? "Earlier: " : former ? "Former member: " : "") + seatText(s, data.states, data.through, !i));
       });
-      add(li, "div", "", heldText(r[3], r[4], r[7]));
+      add(li, "div", "", heldText(r, data.begins));
       if (r[5] || r[6]) {
         var links = add(li, "div", "mlinks", "");
         [[r[6], "Member page", ""], [r[5], former ? "Official site while in office" : "Official site", "nofollow noopener"]].forEach(function (l) {
@@ -379,6 +435,7 @@ UI_JS = r"""
     status.textContent = "Showing all " + hits.length + " members that match.";
     out.children[from].focus();
   });
+  get("m-app").hidden = false;
   render();
 """
 
@@ -408,9 +465,10 @@ def section(index: dict, *, safe_url, written=()) -> str:
     return f"""{STYLE}
 <section aria-labelledby="members">
 <h2 id="members">Members</h2>
-<p>Everyone who has held a seat in Congress since {_long_date(config.STAGE1_EPOCH)}, including those who have left.
-Results that match the name best come first, then by family name.</p>
-<noscript><p class="banner">Member search needs scripts, and they are off. This list has {len(data['rows'])} members.{listing}</p></noscript>
+<p>Find anyone who has held a seat in Congress since {_long_date(config.STAGE1_EPOCH)}, including those who have left.</p>
+<noscript><p class="banner">Member search needs scripts, and they are off. Turn them on to find a member.{listing}</p></noscript>
+<div id="m-app" hidden>
+<p>Results that match the name best come first, then by family name.</p>
 <div class="sfields">
 <label class="wide" for="m-name">Name<input id="m-name" type="search" autocomplete="off" autocapitalize="off"
  spellcheck="false" aria-describedby="m-count"></label>
@@ -421,8 +479,11 @@ Results that match the name best come first, then by family name.</p>
 <p class="muted" id="m-count" role="status"></p>
 <ul class="mfound" id="m-results"></ul>
 <button type="button" class="smore" id="m-more" hidden>Show the others</button>
+</div>
 <p class="muted"><small>We count the releases we hold, dated {_long_date(index["releases_begin"] or index["as_of"])}
-through {_long_date(index["as_of"])}. That is not the number an office published. Holding none does not mean an
+through {_long_date(index["as_of"])}. The count is of releases with text. It includes joint releases, where the
+same or nearly the same text came from more than one office or the offices named each other in the headline, and
+reprints of something first published elsewhere. A release can be both. That is not the number an office published. Holding none does not mean an
 office published none.{extra} A state, chamber or party matches any seat held since
 {_long_date(config.STAGE1_EPOCH)}. Our roster starts in 2001, so a seat that ended before then is not
 shown.</small></p>

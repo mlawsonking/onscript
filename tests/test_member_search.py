@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from pipeline import config, denominators, deterministic, member_search as ms, site, util  # noqa: E402
+from pipeline import attribution, config, denominators, deterministic, member_search as ms, site, util  # noqa: E402
 
 AS_OF = "2026-12-29"
 ROSTER = denominators.load_roster()
@@ -34,8 +34,8 @@ def rel(bio, day, url=None, lane=1, n=0):
     return {"lane": lane, "url": url, "published_at": day, "member": {"bioguide": bio}}
 
 
-def index(statements=(), as_of=AS_OF, roster=None):
-    return ms.build(list(statements), as_of=as_of, roster_table=roster or ROSTER)
+def index(statements=(), as_of=AS_OF, roster=None, records=()):
+    return ms.build(list(statements), records, as_of=as_of, roster_table=roster or ROSTER)
 
 
 def by_id(built):
@@ -84,7 +84,7 @@ def says(bio, built):
     return node(ms.VIEW_JS + """
       function run(x) {
         return x.row[2].map(function (s, i) { return seatText(s, x.data.states, x.data.through, !i); })
-          .concat([heldText(x.row[3], x.row[4], x.row[7])]);
+          .concat([heldText(x.row, x.data.begins)]);
       }""", {"row": row, "data": data})
 
 
@@ -159,7 +159,8 @@ def test_off_the_daily_run_never_calls_the_builder_and_a_crash_costs_only_the_in
 
 # --- the facts -------------------------------------------------------------------------------------
 def test_every_row_has_the_same_fields_and_no_figure_but_the_count():
-    fields = {"id", "name", "family", "given", "seats", "site", "held", "newest"}
+    fields = {"id", "name", "family", "given", "seats", "site", "held", "newest", "joint",
+              "reprints", "without_text", "also"}
     for m in INDEX["members"]:
         assert set(m) == fields and m["name"] and m["family"] and m["seats"], m["id"]
     got = {m["id"] for m in INDEX["members"]}
@@ -183,17 +184,91 @@ def test_a_site_that_passed_to_a_later_member_is_neither_linked_nor_counted_as_n
     built = index([rel(ADELITA, "2025-02-01", "https://grijalva.house.gov/news/a"), rel(ADELITA, "2026-02-01")])
     got = by_id(built)
     assert got[RAUL]["site"] == "" and got[ADELITA]["site"] and got[ADELITA]["held"] == 1
-    assert says(RAUL, built)[-1] == ("We credit no releases to this office. We also hold 1 from its site filed "
-                                     "under another member's name, not counted here.")
+    assert says(RAUL, built)[-1] == ("We credit no releases dated Feb 1, 2025 or later to this office. This search does "
+                                     "not cover older ones. We also hold 1 from its site filed under another member's name, "
+                                     "not counted here.")
 
 
 def test_what_a_result_says_about_the_count():
-    assert says(SUSAN_COLLINS, INDEX)[-1] == "We hold 2 releases. The newest is dated Dec 3, 2026."
-    assert says(MIKE_COLLINS, INDEX)[-1] == "We hold 1 release, dated May 5, 2026."
-    assert says(RUBIO, INDEX)[-1] == "We hold no releases from this office."
+    assert says(SUSAN_COLLINS, INDEX)[-1] == "We hold 2 releases with text from this office dated May 5, 2026 or later. The newest is dated Dec 3, 2026."
+    assert says(MIKE_COLLINS, INDEX)[-1] == "We hold 1 release with text from this office dated May 5, 2026 or later. It is dated May 5, 2026."
+    # The archive has older releases that this search does not read, so a zero always carries its dates.
+    assert says(RUBIO, INDEX)[-1] == ("We hold no releases from this office dated May 5, 2026 or later. "
+                                      "This search does not cover older ones.")
     unlisted = next(m for m in INDEX["members"] if m["name"] == TEDFORD)
     assert unlisted["held"] is None
     assert says(unlisted["id"], INDEX)[-1].startswith("Our roster lists no official site for this office yet")
+
+
+def test_joint_releases_and_reprints_are_named_and_counted_as_the_member_pages_count_them():
+    rows = [rel(SUSAN_COLLINS, "2026-12-01", n=i) for i in range(4)]
+    rows[0]["joint_group"], rows[1]["joint_group"], rows[1]["syndicated"] = "jg:1", "jg:2", True
+    built = index(rows)
+    row = by_id(built)[SUSAN_COLLINS]
+    assert (row["held"], row["joint"], row["reprints"]) == (4, 2, 1)
+    assert says(SUSAN_COLLINS, built)[-1].endswith("2 are joint releases. 1 is a reprint.")
+    assert "It includes joint releases" in ms.section(built, safe_url=site._safe_http_url)
+
+
+def test_an_address_held_without_text_is_said_and_not_counted():
+    day = "2026-12-02"
+    shown = rel(SUSAN_COLLINS, "2026-12-01")
+
+    def raw(url, text="", bio=SUSAN_COLLINS, date=day):
+        return {"url": url, "text": text, "date": date, "member": {"bioguide_id": bio}}
+    base = "https://www.collins.senate.gov/news/"
+    records = [raw(base + "a"), raw(base + "a"), raw(base + "b", None), raw(base + "c", "Words."), raw(shown["url"]),
+               raw(base + "later", date="2026-12-31"), raw("https://www.speaker.gov/x"),
+               raw(base + "d", bio=MIKE_COLLINS)]                    # upstream's wrong Collins is put right
+    built = index([shown], records=records)
+    got = by_id(built)
+    assert (got[SUSAN_COLLINS]["held"], got[SUSAN_COLLINS]["without_text"], got[MIKE_COLLINS]["without_text"]) == (1, 3, 0)
+    assert says(SUSAN_COLLINS, built)[-1].endswith("We also hold the addresses of 3 releases with no text, not counted here.")
+    none = index(records=[raw(base + "a")], as_of=AS_OF)
+    assert says(SUSAN_COLLINS, none)[-1].startswith("We hold no releases with text from this office dated ")
+
+
+def test_a_site_is_linked_only_when_it_is_the_members_own():
+    assert OFFICES["W000823"]["intervals"][-1]["official_url"] == "https://clerk.house.gov"
+    sites = {m["name"]: m["site"] for m in INDEX["members"]}
+    assert {n for n, s in sites.items() if not s} == {
+        "Michael Waltz", "Ra\u00fal M. Grijalva", TEDFORD}
+    assert not any(shared in s for s in sites.values() for shared in ("clerk.", "www.house.gov", "www.senate.gov"))
+    assert not ms._own_site("New Member", "https://example.com/member") and not ms._own_site("Al Green", "")
+
+
+def test_other_names_come_from_the_named_sources_under_one_rule():
+    table = json.loads(ms.NICKNAMES.read_text(encoding="utf-8"))
+    assert table["revision"] == ROSTER["provenance"]["revision"], \
+        "the roster moved: run scripts/build_member_nicknames.py again"
+    for bio, names in table["names"].items():
+        for n in names:
+            assert n["source"] == "roster source" or any(
+                attribution._host(n["source"]) == attribution._host(iv["official_url"]) for iv in OFFICES[bio]["intervals"])
+    got = find("Bernie Sanders", "Chuck Schumer", "Bernie", "AOC", "Jim Clyburn", "Hal Rogers", "Dave McCormick")
+    assert [g[0][0] for g in got] == ["Bernard Sanders", "Charles E. Schumer", "Bernie Moreno", "Alexandria Ocasio-Cortez",
+                                      "James E. Clyburn", "Harold Rogers", "David McCormick"]
+    assert got[2][0][:2] == ["Bernie Moreno", "Bernard Sanders"] and not any(part for _f, part in got)
+
+
+def test_a_damaged_index_repairs_itself():
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / ms.FILENAME
+        ms.refresh([], as_of=AS_OF, out_dir=Path(tmp), roster_table=ROSTER)
+        good = path.read_bytes()
+        for bad in (good[:5000], b"", b"\xff\xfe\x00", b"[]"):
+            path.write_bytes(bad)
+            assert ms.refresh([], as_of=AS_OF, out_dir=Path(tmp), roster_table=ROSTER)["written"]
+            assert path.read_bytes() == good
+
+
+def test_with_scripts_off_nothing_absent_is_mentioned():
+    page = ms.section(INDEX, safe_url=site._safe_http_url)
+    assert re.search(r"<noscript>.*?</noscript>", page).group(0) == (
+        '<noscript><p class="banner">Member search needs scripts, and they are off. Turn them on to find a member.</p></noscript>')
+    assert '<div id="m-app" hidden>' in page and 'get("m-app").hidden = false' in page
+    still = re.sub(r'(?s)<div id="m-app" hidden>.*?\n</div>\n(?=<p class="muted"><small>)|<script.*?</script>|<style.*?</style>', "", page)
+    assert "<input" not in still and "<select" not in still and " list " not in still
 
 
 def test_dates_in_office():
@@ -224,7 +299,8 @@ def test_a_new_congress_brings_its_members_with_no_releases():
         "official_url": "https://newmember.house.gov", "state": "OH", "voting_status": "voting"}]}
     built = index(as_of="2027-01-05", roster=table)
     assert says("Z000999", built) == ["House, Ohio district 1, Democrat, in office since Jan 3, 2027",
-                                      "We hold no releases from this office."]
+                                      "We hold no releases from this office dated Jan 5, 2027 or later. "
+                                      "This search does not cover older ones."]
     assert "Z000999" not in by_id(index(as_of="2027-01-02", roster=table))
 
 
@@ -271,7 +347,8 @@ def test_match_quality_then_family_name():
     assert rep_scott[0][:3] == ["Austin Scott", "David Scott", 'Robert C. "Bobby" Scott'] and "Rick Scott" not in rep_scott[0]
     assert virginia[0][0] == "Virginia Foxx" and "Tim Kaine" in virginia[0]
     assert virginia[0].index("Tim Kaine") < virginia[0].index("Shelley Moore Capito")       # then West Virginia
-    assert schumer == [["Charles E. Schumer"], True]    # said to be a part match
+    assert schumer == [["Charles E. Schumer"], False]
+    assert find("zebulon schumer") == [[["Charles E. Schumer"], True]]      # said to be a part match
     assert accents[0] == ["Ben Ray Luj\u00e1n"] and hyphen[0] == ["Alexandria Ocasio-Cortez"]
     assert solid[0] == ["Chris Van Hollen"] and initials[0] == ["J.D. Vance"] and nobody == [[], False]
 

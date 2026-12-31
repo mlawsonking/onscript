@@ -233,7 +233,7 @@ def run(records, *, run_id: str, focus_day: str | None = None,
     if config.feature_on("member_search"):
         try:
             from . import member_search
-            print(f"[member-search] {member_search.refresh(statements, as_of=product_day, out_dir=config.DERIVED)}")
+            print(f"[member-search] {member_search.refresh(statements, records, as_of=product_day, out_dir=config.DERIVED)}")
         except Exception as e:  # pragma: no cover - streak safety belt, exercised only on a real defect
             print(f"[member-search] skipped (skip-and-log): {type(e).__name__}")
 
