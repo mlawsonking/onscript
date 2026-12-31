@@ -55,6 +55,7 @@ ul.mrows .ml{font-size:13.5px; margin-top:2px; font-variant-numeric:tabular-nums
 .mseats .md{white-space:nowrap; font-variant-numeric:tabular-nums}
 @media (max-width:480px){.mseats th,.mseats td{padding-left:0; padding-right:10px; font-size:13.5px}}
 .mchart text{font-family:inherit; font-variant-numeric:tabular-nums}
+.mk{display:inline-block; margin-right:12px}
 .mkey{display:inline-block; width:12px; height:12px; margin:0 5px 0 0; vertical-align:-1px; border:1px solid var(--muted)}
 </style>"""
 
@@ -179,10 +180,10 @@ def _months_section(record: dict) -> str:
         f'{month_label(months[-1][0])} is counted through {esc(record["as_of"])}.</p>'
         '<div class="chartbox"><div class="scroll" tabindex="0" role="region" aria-label="Monthly chart, scrolls sideways">'
         f'{month_chart(months, record["name"])}</div><p class="legend">'
-        '<span class="mkey" style="background:var(--muted)"></span>This office alone &nbsp; '
-        '<span class="mkey" style="background:var(--panel)"></span>Joint with other offices &nbsp; '
-        '<span class="mkey" style="background:var(--neutral-bg);border-color:var(--line)"></span>'
-        'Not in office, or not confirmed</p></div>'
+        '<span class="mk"><span class="mkey" style="background:var(--muted)"></span>This office alone</span> '
+        '<span class="mk"><span class="mkey" style="background:var(--panel)"></span>Joint with other offices</span> '
+        '<span class="mk"><span class="mkey" style="background:var(--neutral-bg);border-color:var(--line)"></span>'
+        'Not in office, or not confirmed</span></p></div>'
         '<p class="muted"><small>The top of each chart is the first of 10, 20, 50, 100, 200, 500 or 1,000 that fits '
         'that member&rsquo;s largest month. Bar heights on two members&rsquo; pages are therefore not on one scale.'
         f'</small></p>{_details("The same numbers in a table", table)}')
@@ -236,6 +237,9 @@ def _seats(record: dict) -> str:
             'scheduled end of the term.</small></p>')
 
 
+_QUOTED = "A release can quote other people, so the words are not always the member&rsquo;s own."
+
+
 def _repeated(record: dict, index: dict, slugs: set, safe_url) -> str:
     days = index["repeat_min_days"]
     rows = []
@@ -249,13 +253,15 @@ def _repeated(record: dict, index: dict, slugs: set, safe_url) -> str:
     body = _folded(rows, "phrase") if rows else (
         f'<p>No phrase on our list is in this member&rsquo;s own releases on {days} or more different days.</p>')
     return (
-        '<h2>Phrases they repeat</h2>'
+        '<h2>Phrases their releases repeat</h2>'
         f'<p>Phrases found in this member&rsquo;s own releases on at least {days} different days'
-        f'{": " + format(len(rows), ",") + ", in alphabetical order (past an opening a, an or the)" if rows else ""}. Joint releases and reprints are '
-        'left out.</p><p class="muted"><small>We look only for phrases that already have a page here, which means at '
-        'least three sources in one party used the phrase on the same day. So this is not everything the member '
-        'repeats, and common wording can appear. Phrases that are mostly numbers, or part of a signature line, are left out. When a longer phrase on the list is in exactly the same releases as '
-        'a shorter one inside it, only the longer is shown. The links go to the first day, one between, and the last '
+        f'{": " + format(len(rows), ",") + ", in alphabetical order (past an opening a, an or the)" if rows else ""}. '
+        'Joint releases and reprints are '
+        f'left out. {_QUOTED}</p><p class="muted"><small>We look only for phrases that already have a page here, which means at '
+        'least three sources in one party used the phrase on the same day. So this is not everything the office '
+        'repeats, and common wording can appear. Phrases that are mostly numbers, or part of a '
+        'signature line, are left out. When a longer phrase on the list is in exactly the same releases as '
+        'a shorter one inside it, only the longer is shown. The links go to the first two days and the latest '
         f'day where we can link them.</small></p>{body}')
 
 
@@ -296,9 +302,9 @@ def _firsts(record: dict, slugs: set, safe_url) -> str:
             'archive has just begun. These rows say little about where a phrase came from.</p>'
             f'<ul class="mrows">{"".join(opening)}</ul>')
     return (
-        '<h2>Phrases they were first on record using</h2>'
+        '<h2>Phrases first on record in their releases</h2>'
         f'<p>First in our archive, which starts {start}. Someone may have said it earlier elsewhere, or in a release we '
-        'do not hold.</p><p class="muted"><small>Only phrases with a page here are checked. Each first date was checked '
+        f'do not hold. {_QUOTED}</p><p class="muted"><small>Only phrases with a page here are checked. Each first date was checked '
         'against the full text of every release we hold, and a phrase is left out when that check disagrees with its '
         'page or when a release from that first day has no confirmed member. Release dates carry no time of day, so '
         f'offices that share a first day each have the phrase on their page.</small></p>{body}')
@@ -343,11 +349,14 @@ def member_body(record: dict, index: dict, slugs: set, safe_url) -> str:
         '<h2>How to read this page</h2><ul class="tight">'
         '<li>Everything here is a count of press releases we hold. It is not a count of what the member said in '
         'speeches, interviews or posts.</li>'
+        '<li>A phrase or topic word counts wherever it is in the release, also inside a quote from a colleague, a '
+        'group or an opponent.</li>'
         '<li>Using a phrase does not show where it came from, or that anyone agreed to use it.</li>'
         '<li>Every member has this same page, with the same sections, order and cutoffs.</li>'
         '<li>We credit a release to a member only when it sits on a site our roster lists for that member.</li>'
         '<li>Phrases are shown the way our archive stores them: lower case, without punctuation.</li>'
-        '<li>We check this page about once a week and rewrite it when our record of this member changes. The date of '
+        f'<li>We check this page every {index["refresh_days"]} days, and sooner when someone takes, leaves or changes a '
+        'seat. We rewrite it when our record of this member changes. The date of '
         'the last check is on the <a href="index.html">members page</a>.</li></ul>'
         f'<p>Found an error? <a href="{esc(config.REPO_URL)}/issues/new">Open a correction report</a>{contact}. '
         'Corrections are logged in public on the <a href="../corrections/index.html">Corrections</a> page.</p>'
@@ -415,8 +424,8 @@ def index_body(index: dict) -> str:
         f'<h2 id="unnamed">What is on nobody&rsquo;s page</h2><p>{_n(unnamed["releases"], "release")} in the archive '
         f'{"has" if unnamed["releases"] == 1 else "have"} no member we could confirm, so no page counts '
         f'{"it" if unnamed["releases"] == 1 else "them"}. {"Their sites: " + sites + "." if sites else ""}</p>',
-        f'<h2>How current this is</h2><p>Last checked with releases dated through {esc(as_of)}. We check about once a '
-        'week and rewrite a member&rsquo;s page only when our record of that member changes, so its own date can be '
+        f'<h2>How current this is</h2><p>Last checked with releases dated through {esc(as_of)}. We check every '
+        f'{index["refresh_days"]} days, and sooner when someone takes, leaves or changes a seat. We rewrite a member&rsquo;s page only when our record of that member changes, so its own date can be '
         'earlier. The archive starts '
         f'{esc(index["archive_start"])}.</p>',
     ])

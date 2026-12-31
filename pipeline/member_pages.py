@@ -14,8 +14,9 @@ is not, on that date, the site of someone else. Anything else is counted as set 
 The second half matters: Adelita Grijalva took over grijalva.house.gov from Raul Grijalva, and one of
 the earlier member's releases is filed under the later one.
 
-CADENCE. A full pass reads every release, so it runs when the last one is REFRESH_DAYS old. A member's
-file is rewritten only when something in it other than its date changed; index.json records the check.
+CADENCE. A full pass reads every release and most files change in an ordinary week (3 to 4 MiB of packed
+history, measured 2026-12-30, in a repository of about 100), so it runs when the last one is REFRESH_DAYS
+old, or as soon as the roster shows that someone took, left or changed a seat. A member's file is rewritten only when something in it other than its date changed; index.json records the check.
 """
 from __future__ import annotations
 
@@ -29,7 +30,7 @@ from . import attribution, boilerplate, build, config, denominators, eligibility
 # Not named *METHOD_VERSION: it identifies a page's shape, not an instrument the fingerprint stamps.
 PAGE_REVISION = "member_pages@1"
 DIRNAME = "members"
-REFRESH_DAYS = 7
+REFRESH_DAYS = 28
 
 # A phrase counts as repeated when the member's own releases carry it on this many different days. Three
 # is the site's standing quorum (three members behind a claim, three offices behind a phrase). Days, not
@@ -279,13 +280,14 @@ class Links:
         return [statement["published_at"], "" if self.masked(statement) else statement["url"]]
 
     def spread(self, statements: list[dict], count: int = LINKS_PER_PHRASE) -> list[list]:
-        """`count` releases on different days: the first day, the last, and evenly between. A day with
-        nothing to link gives way to the nearest free day that has something, when there is one."""
+        """`count` releases on different days: the earliest ones and the latest. Only the latest moves as
+        releases arrive, so a rewrite adds few new addresses to the repository. A day with nothing
+        to link gives way to the nearest free day that has something, when there is one."""
         by_day: dict[str, list[dict]] = defaultdict(list)
         for s in sorted(statements, key=lambda s: (s["published_at"], s["url"])):
             by_day[s["published_at"]].append(s)
         days = sorted(by_day)
-        wanted = sorted({round(i * (len(days) - 1) / (count - 1)) for i in range(count)})
+        wanted = sorted({*range(min(count - 1, len(days))), len(days) - 1})
         taken, rows = set(wanted), []
         for at in wanted:
             pick = self.linkable(by_day[days[at]])
@@ -411,7 +413,7 @@ def build_records(statements: list[dict], ledger: dict, *, as_of: str, phrases_d
         }
     summary = {
         "schema_version": 1, "revision": PAGE_REVISION, "as_of": as_of, "archive_start": archive_start,
-        "roster_through": horizon, "repeat_min_days": REPEAT_MIN_DAYS, "opening_days": OPENING_DAYS,
+        "roster_through": horizon, "repeat_min_days": REPEAT_MIN_DAYS, "opening_days": OPENING_DAYS, "refresh_days": REFRESH_DAYS,
         "phrase_pool": pool_counts, "first_uses": checked,
         "unnamed": {"releases": sum(unnamed.values()), "sites": dict(sorted(unnamed.items()))},
         "topics": [{"id": t["id"], "label": t["label"], "seeds": [x.strip() for x in t["seeds"]]}
@@ -460,11 +462,20 @@ def _first_uses(pool: dict, first: dict, links: Links) -> tuple[dict[str, list],
 
 
 # --- cadence and writing ---------------------------------------------------------------------------
-def due(as_of: str, out_dir: Path) -> bool:
+def _latest_seats(rows, as_of: str) -> dict[str, tuple]:
+    return {bio: (seat["party"], seat["state"], seat["chamber"], (seat["end"] or "9999") <= as_of)
+            for bio, seat in rows}
+
+
+def due(as_of: str, out_dir: Path, roster_table: dict) -> bool:
     last = util.read_json(Path(out_dir) / DIRNAME / "index.json", None) or {}
     if last.get("revision") != PAGE_REVISION or not last.get("as_of"):
         return True
-    return (date.fromisoformat(as_of) - date.fromisoformat(last["as_of"])).days >= REFRESH_DAYS
+    if (date.fromisoformat(as_of) - date.fromisoformat(last["as_of"])).days >= REFRESH_DAYS:
+        return True
+    now = {bio: held[-1] for bio, held in members_since_epoch(roster_table, as_of).items()}
+    return as_of > last["as_of"] and _latest_seats(now.items(), as_of) != _latest_seats(
+        ((m["bioguide"], m) for m in last["members"]), last["as_of"])
 
 
 def refresh(statements: list[dict], ledger: dict, *, as_of: str, out_dir: Path, force: bool = False,
@@ -472,10 +483,13 @@ def refresh(statements: list[dict], ledger: dict, *, as_of: str, out_dir: Path, 
     """Rebuild every member record when a refresh is due. Everything is computed before the first write,
     and a file whose content did not change keeps its bytes and its earlier date."""
     out_dir = Path(out_dir)
-    if not force and not due(as_of, out_dir):
+    roster_table = roster_table if roster_table is not None else denominators.load_roster()
+    if not force and not due(as_of, out_dir, roster_table):
         return {"due": False}
     summary, records = build_records(statements, ledger, as_of=as_of, phrases_dir=out_dir / "phrases",
                                      roster_table=roster_table)
+    if not records:
+        return {"due": True, "members": 0, "written": 0}          # no roster: keep what is there
     written = 0
     for bio, record in records.items():
         path = out_dir / DIRNAME / f"{bio}.json"

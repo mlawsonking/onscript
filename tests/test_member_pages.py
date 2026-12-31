@@ -353,7 +353,7 @@ def test_first_uses_from_one_release_are_one_item_and_every_phrase_is_counted():
     phrases = {f"lower {word} prices now": entry() for word in ("beef", "drug", "egg", "fuel", "rent")}
     index, records = world([rel(D_HOUSE, "2025-01-05"), rel(D_HOUSE, "2025-06-02", ". ".join(phrases))], phrases)
     page = html_of(index, records[D_HOUSE])
-    section = page[page.index("first on record using"):page.index("<h2>Topics")]
+    section = page[page.index("first on record in their releases"):page.index("<h2>Topics")]
     assert "5 phrases, oldest first" in section and "2 more phrases from this release" in section
     assert section.count("<li>") == 1 and all(p in section for p in phrases)
 
@@ -497,6 +497,7 @@ def test_the_page_words_hold_no_verdict_and_no_long_dash():
         words = text_of(page)
         assert not re.search(r"(?i)\b(scor\w*|rank\w*|most|flip\w*|percent\w*|top|on-script|leader\w*)\b",
                              words.replace("The top of each chart", "")), words
+        assert ("Topics" not in words or words.count("A release can quote other people") == 2)
         assert "—" not in words and "&mdash;" not in page
         assert "%" not in words
 
@@ -517,21 +518,28 @@ def test_the_list_is_alphabetical_by_family_name_and_carries_no_counts():
     assert 'id="mtools" hidden' in ms.index_body(index)                 # without a script: the whole list
 
 
-def test_refresh_is_weekly_and_rewrites_only_what_changed():
+def test_refresh_waits_its_turn_answers_a_seat_change_and_rewrites_only_what_changed():
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
         util.write_json(out / "phrases" / "x.json", {"ngram": PHRASE, "slug": "x"})
         rows, ledger = _busy(D_HOUSE), {PHRASE: entry()}
-        run = lambda rows, day: mp.refresh(rows, ledger, as_of=day, out_dir=out, roster_table=ROSTER)  # noqa: E731
+
+        def run(rows, day, table=ROSTER):
+            return mp.refresh(rows, ledger, as_of=day, out_dir=out, roster_table=table)
         assert run(rows, "2026-12-10") == {"due": True, "members": len(MEMBERS) - 1, "written": len(MEMBERS) - 1}
-        assert run(rows, "2026-12-16") == {"due": False}
-        result = run([*rows, rel(R_HOUSE, "2026-12-15")], "2026-12-17")
-        changed = {b for b in MEMBERS if util.read_json(out / "members" / f"{b}.json")["as_of"] == "2026-12-17"}
-        # A new release, a member seated on 2026-12-15, and one whose seat ended that day.
+        assert run([*rows, rel(R_HOUSE, "2026-12-13")], "2026-12-14") == {"due": False}
+        # A seat changes hands on 2026-12-15 in the committed roster, before the 28 days are up.
+        result = run([*rows, rel(R_HOUSE, "2026-12-15")], "2026-12-15")
+        changed = {b for b in MEMBERS if util.read_json(out / "members" / f"{b}.json")["as_of"] == "2026-12-15"}
         ended = {b for b, held in MEMBERS.items() if held[-1]["end"] == "2026-12-15"}
         assert changed == {R_HOUSE, "B000944"} | ended and result["written"] == len(changed) == 3
-        still = util.read_json(out / "members" / f"{D_HOUSE}.json")
-        assert still["as_of"] == "2026-12-10" and util.read_json(out / "members" / "index.json")["as_of"] == "2026-12-17"
+        assert util.read_json(out / "members" / f"{D_HOUSE}.json")["as_of"] == "2026-12-10"
+        assert util.read_json(out / "members" / "index.json")["as_of"] == "2026-12-15"
+        assert run(rows, "2026-12-16") == {"due": False}
+        assert mp.due("2027-01-12", out, ROSTER)
+        # An empty roster file never empties the pages.
+        assert mp.refresh(rows, ledger, as_of="2027-02-10", out_dir=out, roster_table={"offices": {}})["members"] == 0
+        assert len(util.read_json(out / "members" / "index.json")["members"]) == len(MEMBERS)
 
 
 def test_the_committed_phrase_pages_yield_a_usable_pool():
