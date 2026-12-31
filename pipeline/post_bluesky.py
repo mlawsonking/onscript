@@ -285,8 +285,9 @@ def build_thread(day: str, party: str, day_json: dict, post_date: str | None = N
         receipts += (f'\nMost synchronized: {top.get("ngram")} — {top.get("offices", top.get("day_peak"))} of us')
         found = earlier_use.lookup(top["ngram"])
         if found["state"] == earlier_use.HELD:
-            said = earlier_use.held_sentence(found)[:-1]
-            since = f" ({said[0].lower()}{said[1:]})."
+            since = (f' (also used before 2025: at least {found["releases"]:,} '
+                     f'release{"" if found["releases"] == 1 else "s"} we hold, the earliest we found dated '
+                     f'{found["earliest"]}).')
         elif found["state"] == earlier_use.NONE:
             since = f' (first recorded in our corpus {fs.get("date")}).'
         else:

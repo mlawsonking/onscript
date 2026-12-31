@@ -1760,7 +1760,7 @@ def first_use_note(composite: str, stats: dict) -> str:
     """Under a stored line that names a first office: what the older releases we hold say about it. The
     stored record is never rewritten; a phrase checked and found in none of them needs no note."""
     phrase = (stats.get("top_phrase") or {}).get("text")
-    if not phrase or not earlier_use.claims_origin(composite):
+    if not phrase or not earlier_use.claims_origin(composite, {"text": phrase}):
         return ""
     found = earlier_use.lookup(phrase)
     if found["state"] == earlier_use.NONE:
@@ -2999,33 +2999,60 @@ def symmetry_table(sym):
     return table + refused + f'<p class="muted"><small>{esc(detail)} {esc(deprecated)}</small></p>'
 
 
+def _group(party: str) -> str:
+    return {"D": "Democratic", "R": "Republican", "I": "Independent"}[party]
+
+
+def text_gaps_html(gaps) -> str:
+    """Releases held as an address with no text, by party, from office_gaps.without_text."""
+    if not isinstance(gaps, dict) or not any((row or {}).get("addresses") for row in gaps.values()):
+        return f"<p>{esc(public_strings.TEXT_GAPS_GENERAL)}</p>"
+    share, parts = {}, []
+    for party in config.ALL_PARTIES:
+        row = gaps.get(party) or {}
+        n, total = int(row.get("without_text") or 0), int(row.get("addresses") or 0)
+        share[party] = n / total if total else 0.0
+        parts.append(f"{n:,} of {total:,} {_group(party)} releases ({share[party]:.1%})")
+    d, r = (round(share[p], 3) for p in config.COMPOSITE_PARTIES)
+    larger = ("The share is the same for both parties." if d == r else
+              f"The gap is larger for {_group('D' if d > r else 'R')} releases.")
+    return (f"<p><strong>Releases with no text.</strong> For some releases our source gave us the address and no "
+            f"text: {parts[0]}, {parts[1]} and {parts[2]}. {larger} {esc(public_strings.TEXT_GAPS_EFFECT)}</p>")
+
+
 def office_gaps_html(record) -> str:
-    """Offices with no release credited to them, and leadership sites, from office_gaps.build. Without the
-    record the page still says both gaps exist, with no number."""
+    """Offices with no release credited to them, releases with no text, and leadership sites, from
+    office_gaps.build. Without the record the page still says each gap exists, with no number."""
     parties = record.get("parties") if isinstance(record, dict) else None
     if not isinstance(parties, dict) or not record.get("through"):
-        return (f"<p>{esc(public_strings.OFFICE_GAPS_GENERAL)}</p>"
-                f"<p>{esc(public_strings.LEADERSHIP_GAPS_GENERAL)}</p>")
+        return "".join(f"<p>{esc(text)}</p>" for text in (
+            public_strings.OFFICE_GAPS_GENERAL, public_strings.TEXT_GAPS_GENERAL, public_strings.LEADERSHIP_GAPS_GENERAL))
     counts, lists = [], []
     for party in config.ALL_PARTIES:
         row = parties.get(party) or {}
         missing = row.get("none_held") or []
-        group = {"D": "Democratic", "R": "Republican", "I": "Independent"}[party]
-        counts.append(f"{len(missing)} of {row.get('offices', 0)} {group} offices")
+        counts.append(f"{len(missing)} of {row.get('offices', 0)} {_group(party)} offices")
         if missing:
             names = ", ".join(esc(m.get("name") or "name unavailable") for m in missing)
-            lists.append(f"<strong>{group}:</strong> {names}.")
+            lists.append(f"<strong>{_group(party)}:</strong> {names}.")
     out = (f"<p><strong>Offices with no release here.</strong> We hold no release credited to {counts[0]}, {counts[1]} "
            f"and {counts[2]} that had a member for at least one day from {esc(record.get('since'))} to "
            f"{esc(record['through'])}. {esc(public_strings.OFFICE_GAPS_EFFECT)} {' '.join(lists)}</p>")
+    out += text_gaps_html(record.get("text_gaps"))
     sites = record.get("leadership_sites") or []
     if not sites:
         return out + f"<p>{esc(public_strings.LEADERSHIP_GAPS_GENERAL)}</p>"
     n = sum(int(s.get("releases") or 0) for s in sites)
-    names = ", ".join(f"{esc(s.get('label'))} ({esc(s.get('releases'))})" for s in sites)
-    return out + (f"<p><strong>Leadership sites.</strong> We also hold {n} release{'' if n == 1 else 's'} from sites "
-                  f"run for a leadership post: {names}. The earliest is dated {esc(min(s.get('first') or '' for s in sites))}. "
-                  f"{esc(public_strings.LEADERSHIP_GAPS_EFFECT)}</p>")
+    bare = sum(int(s.get("without_text") or 0) for s in sites)
+    names = ", ".join(f"{esc(s.get('label'))} ({int(s.get('releases') or 0) + int(s.get('without_text') or 0)})" for s in sites)
+    text = [s["first"] for s in sites if s.get("first")]
+    addresses = [s["first_address"] for s in sites if s.get("without_text") and s.get("first_address")]
+    held = f"{n:,} with text" + (f", the earliest dated {esc(min(text))}" if text else "")
+    if bare:
+        held += f", and {bare:,} as an address with no text" + (
+            f", the earliest dated {esc(min(addresses))}" if addresses else "")
+    return out + (f"<p><strong>Leadership sites.</strong> We also hold releases from sites run for a leadership post: "
+                  f"{names}. That is {held}. {esc(public_strings.LEADERSHIP_GAPS_EFFECT)}</p>")
 
 
 def methodology_body():

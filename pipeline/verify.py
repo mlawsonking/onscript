@@ -472,10 +472,9 @@ def verify_daily_line(distillation: dict, stats_blob: str, fragments: list[str] 
             reasons.append(f"member count without support: {off_m}")
         # Code offers a first office only for a phrase checked against the older releases. A line that names
         # one anyway made it up.
-        sayer = (stats.get("top_phrase") or {}).get("first_sayer") or ""
-        if (earlier_use.claims_origin(composite) and not (sayer and _norm(sayer) in _norm(composite))
-                and _check_enabled("first_use")):
-            reasons.append("first use claimed without a checked first office")
+        # The one approved clause, with that office in it, is the only wording of origin that passes.
+        if earlier_use.claims_origin(composite, stats.get("top_phrase")) and _check_enabled("first_use"):
+            reasons.append("first use claimed outside the approved wording")
         ok_q, off_q = quotes_bound_to_talking_points(composite, stats)
         if not ok_q and _check_enabled("quote_binding"):
             reasons.append(f"unbound talking-point quotes: {off_q}")

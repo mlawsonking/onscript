@@ -19,6 +19,8 @@ that fails any condition keeps its upstream label.
 """
 from __future__ import annotations
 
+import re
+import unicodedata
 from functools import lru_cache
 from urllib.parse import urlparse
 
@@ -43,11 +45,35 @@ def _site_chamber(host: str) -> str | None:
     return "house" if host.endswith(".house.gov") else None
 
 
+def _surname(name: str | None) -> str:
+    """The last word of a name as a site would spell it: "Everton Blair Jr." gives "blair"."""
+    plain = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode().lower()
+    words = [w for w in re.findall(r"[a-z]+", plain.replace("'", "")) if w not in {"jr", "sr", "ii", "iii", "iv"}]
+    return words[-1] if words else ""
+
+
+def _unlisted_owner(index: dict, host: str, chamber: str, day: str) -> dict:
+    """{bioguide: interval} for a member whose site the term data does not list yet.
+
+    A new member's term can sit in the roster for weeks with no address, so releases that upstream left
+    unlabelled went to nobody (tedford.house.gov, from 2026-11-30). The site is that member's when it is named
+    for their surname, nobody else was ever listed there, and nobody else of that surname was in that chamber
+    on the date."""
+    label = host.split(".")[0]
+    serving = {bio for bio, spans in index["terms"].items() if _surname(index["names"].get(bio)) == label
+               and any(start <= day < end and seat == chamber for start, end, seat in spans)}
+    found = {bio: iv for start, end, bio, iv in index.get("unlisted", {}).get((label, chamber), ())
+             if start <= day < end}
+    listed_before = {owner for _s, _e, owner, _iv in index["sites"].get(host) or []}
+    return found if len(found) == 1 and serving == set(found) and listed_before <= set(found) else {}
+
+
 def build_index(roster_table: dict) -> dict:
     """{"sites": {host: [(start, end, bioguide, interval)]}, "terms": {bioguide: [(start, end, chamber)]}}"""
     sites: dict[str, list] = {}
     terms: dict[str, list] = {}
     names: dict[str, str | None] = {}
+    unlisted: dict[tuple[str, str], list] = {}
     for bio, row in (roster_table.get("offices") or {}).items():
         names[bio] = (row.get("name") or "").strip() or None
         for interval in row.get("intervals") or []:
@@ -56,7 +82,10 @@ def build_index(roster_table: dict) -> dict:
             host = _host(interval.get("official_url"))
             if host and host not in _SHARED_HOSTS:
                 sites.setdefault(host, []).append((start, end, bio, interval))
-    return {"sites": sites, "terms": terms, "names": names}
+            elif not host:
+                unlisted.setdefault((_surname(names[bio]), (interval.get("chamber") or "").lower()), []).append(
+                    (start, end, bio, interval))
+    return {"sites": sites, "terms": terms, "names": names, "unlisted": unlisted}
 
 
 @lru_cache(maxsize=1)
@@ -81,6 +110,8 @@ def correct(bioguide: str | None, url: str | None, day: str, *, index: dict | No
     if bioguide and any(start <= day < end and seat == chamber for start, end, seat in index["terms"].get(bioguide, ())):
         return None
     owners = {owner: interval for start, end, owner, interval in listed if start <= day < end}
+    if not bioguide and not owners:
+        owners = _unlisted_owner(index, host, chamber, day)
     if len(owners) != 1:
         return None
     (owner, interval), = owners.items()

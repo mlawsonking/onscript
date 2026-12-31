@@ -10,27 +10,45 @@ HOW NEW PHRASES GET CHECKED. A phrase that is not in the file is shown as not ch
 office. Running this again fills it in; until then the site says less, never something untrue. A plain run
 reuses the stored rows only when the older files and the method are the same as last time.
 
-MATCHING is the live counter's own: the same strip, sentence split and tokens (pipeline/boilerplate.py), the
-same exclusions (syndicated reprints, no party), one count per release. Straight and curly apostrophes are
-read as one, as claims and office counts do. Possible private names are not held here, as in
-phrases.attach_offices: only a number and a date leave this script, for phrases that are already public.
+MATCHING is wider than the live counter's, on purpose. A use that the search misses makes a page call an old
+phrase new. The live counter drops everything after "###", but many older releases put "###" at the top or
+between two statements, so most of the text was never read. It also drops whole "Contact:" and
+"For immediate release" lines, which in a release stored as one line is the whole release. Here:
+  - only web addresses, mail addresses and phone numbers are removed, and each leaves a sentence break;
+  - a phrase still has to sit inside one sentence, word for word;
+  - hyphens read as spaces, and every kind of apostrophe reads as one;
+  - reprints and releases with no party are read too: they are releases we hold.
+One site's identical text on one date counts once, so a count is a minimum. Only a number and a date leave this
+script, for phrases that are already public.
 
 The phrases checked are the ones already in committed files: phrase pages, day tables and Daily Lines."""
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pipeline import boilerplate, build, config, earlier_use, normalize, util  # noqa: E402
+from pipeline import attribution, boilerplate, build, config, earlier_use, util  # noqa: E402
+
+
+_REMOVED = [re.compile(r"\bhttps?://\S+", re.IGNORECASE), re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"),
+            re.compile(r"\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}")]
+_SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
+_TOKEN = re.compile(r"[a-z0-9]+(?:'[a-z0-9]+)*")
+_FOLD = str.maketrans({**dict.fromkeys("\u2018\u2019\u02bc\u00b4`", "'"), **dict.fromkeys("\u200b\u200c\u200d\u00ad\ufeff")})
+
+
+def tokens(text: str) -> list[str]:
+    return _TOKEN.findall(text.translate(_FOLD).lower())
 
 
 def fold(ngram: str) -> str:
-    return " ".join(boilerplate.fold_token(t) for t in ngram.split())
+    return " ".join(tokens(ngram))
 
 
 def tracked_phrases(derived: Path) -> set[str]:
@@ -54,14 +72,21 @@ def tracked_phrases(derived: Path) -> set[str]:
 
 def phrases_in(text: str, wanted: frozenset, sizes: tuple) -> set[str]:
     found = set()
-    for toks in boilerplate.sentences(text):
-        toks = [boilerplate.fold_token(t) for t in toks]
+    for pattern in _REMOVED:
+        text = pattern.sub(boilerplate.STRIPPED, text)
+    for sentence in _SENTENCE_SPLIT.split(text):
+        toks = tokens(sentence)
         for n in sizes:
             for i in range(len(toks) - n + 1):
                 gram = " ".join(toks[i:i + n])
                 if gram in wanted:
                     found.add(gram)
     return found
+
+
+def release_key(url: str, text: str, day: str) -> str:
+    """One site's identical text on one date is one release, whatever address it was filed under."""
+    return util.sha256_hex("\x00".join((attribution._host(url), day, " ".join(text.split()).lower())))
 
 
 _WANTED: frozenset = frozenset()
@@ -75,7 +100,7 @@ def _init(wanted):
 
 
 def scan_month(path: str):
-    """[(statement id, date, url, phrases)] for every release the live counter would have counted."""
+    """[(release key, date, url, phrases)] for every release we hold with an address, a text and a date."""
     rows = []
     with open(path, encoding="utf-8") as fh:
         for line in fh:
@@ -86,11 +111,7 @@ def scan_month(path: str):
             url, text, day = (rec.get("url") or "").strip(), rec.get("text") or "", (rec.get("date") or "")[:10]
             if not url or not text.strip() or len(day) != 10 or day >= earlier_use.BEFORE:
                 continue
-            if normalize._party((rec.get("member") or {}).get("party")) not in config.ALL_PARTIES:
-                continue
-            if normalize.is_syndicated(text):
-                continue
-            rows.append((util.statement_id(url, text), day, url, sorted(phrases_in(text, _WANTED, _SIZES))))
+            rows.append((release_key(url, text, day), day, url, sorted(phrases_in(text, _WANTED, _SIZES))))
     return rows
 
 
@@ -121,7 +142,7 @@ def main(argv=None) -> int:
     ap.add_argument("--detail", type=Path, help="also write each phrase with its earliest address, for checking by hand")
     a = ap.parse_args(argv)
     tracked = tracked_phrases(config.DERIVED)
-    kept = (util.read_json(a.out, {}) if a.out.exists() else {}) or {}
+    kept = earlier_use.table(a.out)
     rows = dict(kept.get("phrases") or {})
     todo = {p for p in tracked if a.all or build.phrase_slug(p) not in rows}
     if a.status or not a.old:
@@ -143,9 +164,9 @@ def main(argv=None) -> int:
         rows[build.phrase_slug(phrase)] = [hit[0], hit[1]] if hit else [0]
     head = {
         "schema_version": 1, "method_version": earlier_use.METHOD_VERSION, "before": earlier_use.BEFORE,
-        "note": ("Key: the phrase page id. Value: how many releases dated before 2025-01-01 carry the phrase, then "
-                 "the earliest date among them. [0] means checked and none found. A phrase that is not here has not been "
-                 "checked. The early years are thin, so a date is the earliest we hold, never the first use. "
+        "note": ("Key: the phrase page id. Value: at least how many releases dated before 2025-01-01 carry the phrase, then "
+                 "the earliest date we found. [0] means checked and none found. A phrase that is not here has not been "
+                 "checked. The early years are thin, so a date is the earliest we found, never the first use. "
                  "Rebuild: scripts/build_earlier_use.py."),
         "source": {**source, **corpus},
     }

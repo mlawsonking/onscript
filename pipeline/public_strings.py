@@ -204,7 +204,7 @@ POSTED_COUNT_UNIT_NOTE = (
 # no surface may read that first date as where a phrase began (pipeline/earlier_use.py owns the check).
 FIRST_DAY_LABEL = "First day since January 2025"
 EARLIER_USE_THIN_NOTE = "We hold few releases from the early years, so an earlier use can be missing here."
-EARLIER_USE_NONE = "No use found in the releases we hold from 2001 through 2024, by the same matching as our daily counts."
+EARLIER_USE_NONE = "No use found in the releases we hold from 2001 through 2024."
 EARLIER_USE_UNCHECKED = "Not checked against our older releases yet, so no first office is named."
 FIRST_USE_LINE_NOTE = (
     "Note: this line names an office as the first recorded user of a phrase. That search looked back only to "
@@ -216,10 +216,9 @@ POSTED_FIRST_USE_NOTE = (
 )
 FIRST_USE_METHOD_NOTE = (
     "A first day on this site is the first day since January 2025, not where a phrase began. We also hold "
-    "releases from 2001 through 2024. Each phrase page says how many of them use the same words and gives the "
-    "earliest date. The early years are thin, so that date is the earliest we hold and the number is not a "
-    "trend. The search uses the same matching as our daily counts, so it can miss a use in a part of a release "
-    "that those counts skip. We name a first office only when the older releases were checked and none has the phrase. New "
+    "releases from 2001 through 2024. Each phrase page says how many of them, at least, use the same words "
+    "and gives the earliest date we found. The early years are thin, so the number is not a trend. The search "
+    "reads hyphens as spaces and needs the words in one sentence, so it can miss a use. We name a first office only when the older releases were checked and none has the phrase. New "
     "phrases wait until we run that search again, and until then their pages say they are not checked."
 )
 
@@ -231,6 +230,12 @@ OFFICE_GAPS_GENERAL = "For some offices we hold no release credited to them. The
 OFFICE_GAPS_EFFECT = (
     "Their words are missing from every count, but party totals include these offices on the days they had "
     "a member, so a share can read low. We cannot tell whether an office published nothing or our source missed it."
+)
+TEXT_GAPS_GENERAL = (
+    "For some releases our source gave us the address and no text. They count toward no phrase and no release total."
+)
+TEXT_GAPS_EFFECT = (
+    "These releases count toward no phrase and no release total. If the source adds the text, a later run counts it."
 )
 LEADERSHIP_GAPS_GENERAL = (
     "Releases from sites run for a leadership post, such as the Speaker's, are not counted for any office or party."

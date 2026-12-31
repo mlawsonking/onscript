@@ -1,15 +1,18 @@
 """A phrase in our releases from before 2025 is never presented as new, and no office is named as first for
 it (docs/43 rows 1, 2, 5, 8, 11, 12). $0, no network."""
+import io
 import json
 import re
 import sys
+import tempfile
+from contextlib import redirect_stderr
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-from pipeline import build, config, distill, earlier_use, office_gaps, post_bluesky, public_strings, site, verify  # noqa: E402
+from pipeline import attribution, build, config, distill, earlier_use, normalize, office_gaps, post_bluesky, public_strings, site, status_exports, verify  # noqa: E402
 from scripts import build_earlier_use  # noqa: E402
 from _checked_none import checked_none  # noqa: E402
 
@@ -33,7 +36,7 @@ def _page(ngram):
 def test_the_three_answers_and_what_each_page_says():
     with _table():
         held, none, new = _page(HELD), _page(NONE), _page(NEW)
-    assert "Also used before 2025: 1,212 releases we hold, the earliest dated 2009-03-04." in held
+    assert "Also used before 2025: at least 1,212 releases we hold. The earliest we found is dated 2009-03-04." in held
     assert public_strings.EARLIER_USE_NONE in none
     assert public_strings.EARLIER_USE_UNCHECKED in new
     for page in (held, new):
@@ -43,7 +46,7 @@ def test_the_three_answers_and_what_each_page_says():
     for page in (held, none, new):
         assert "first ever" not in page.lower() and "later phase" not in page
     one = earlier_use.held_sentence({"state": "held", "releases": 1, "earliest": "2023-03-16"})
-    assert one == "Also used before 2025: 1 release we hold, dated 2023-03-16."
+    assert one == "Also used before 2025: at least 1 release we hold. The earliest we found is dated 2023-03-16."
 
 
 def test_the_dark_origination_row_obeys_the_same_rule():
@@ -60,9 +63,10 @@ def test_a_line_that_names_a_first_office_nobody_supplied_is_refused():
     ok, reasons = verify.verify_daily_line({"composite": line}, "{}", stats=stats)
     assert not ok and verify.daily_line_reason_categories(reasons) == ["first-use"]
     assert set(verify.daily_line_reason_categories(reasons)) <= set(site.REJECTION_CATEGORY_TEXT)
-    supplied = {**stats, "top_phrase": {**stats["top_phrase"], "first_sayer": "Tom Cole"}}
+    top = {"text": "x y z", "members": 5, "first_sayer": "Tom Cole", "first_sayer_party": "R", "first_sayer_state": "OK"}
+    supplied = {**stats, "top_phrase": top}
     assert verify.verify_daily_line({"composite": line}, "{}", stats=supplied)[0]
-    other = {**stats, "top_phrase": {**stats["top_phrase"], "first_sayer": "Ted Lieu"}}
+    other = {**stats, "top_phrase": {**top, "first_sayer": "Ted Lieu", "first_sayer_party": "D", "first_sayer_state": "CA"}}
     assert not verify.verify_daily_line({"composite": line}, "{}", stats=other)[0]
     # A member's own quoted words, and the plain template, are not claims of origin.
     assert not earlier_use.claims_origin('5 of us carried "first used in 1994".')
@@ -88,7 +92,7 @@ def _receipts(ngram):
 
 def test_the_receipts_post_says_what_the_check_found():
     with _table():
-        assert "(also used before 2025: 1,212 releases we hold, the earliest dated 2009-03-04)." in _receipts(HELD)
+        assert "(also used before 2025: at least 1,212 releases we hold, the earliest we found dated 2009-03-04)." in _receipts(HELD)
         assert "(first recorded in our corpus 2025-03-04)." in _receipts(NONE)
         assert "(first recorded since January 2025 on 2025-03-04)." in _receipts(NEW)
         assert all(len(_receipts(p)) <= 300 for p in (HELD, NONE, NEW))
@@ -134,26 +138,121 @@ def test_the_committed_table_is_well_formed():
         assert row == [0] or (row[0] > 0 and "2001-01-01" <= row[1] < earlier_use.BEFORE), slug
 
 
-def test_the_builder_counts_as_the_live_counter_does():
-    import tempfile
+def test_every_other_wording_of_origin_is_refused():
+    top = {"text": "x y z", "members": 5, "first_sayer": "Tom Cole", "first_sayer_party": "R", "first_sayer_state": "OK"}
+    right = "first recorded in our corpus from Tom Cole (R-OK)"
+    for bad in ("first introduced by Tom Cole (R-OK)", "originating with Tom Cole", "which began with Tom Cole",
+                "first voiced by Ted Lieu", "first noted from the Senate", "coined in Oklahoma", "a phrase started by one office",
+                "introduced by Ted Lieu", "traced to Ohio", "first recorded from Tom Cole (R-OK)", "used by Ted Lieu (D-CA)",
+                right + ", after Tom Cole said it", right + ", and first voiced by Ted Lieu",
+                "first recorded in our corpus from Ted Lieu (D-CA), not Tom Cole", "a phrase Ted Lieu (D-CA) brought"):
+        line = f"The most synchronized phrase is x y z, {bad}."
+        assert earlier_use.claims_origin(line, top), bad
+        ok, reasons = verify.verify_daily_line({"composite": line}, "{}", stats={
+            "schema_version": 0, "day": "2026-12-30", "statements": 40, "top_phrase": top})
+        assert not ok and "first-use" in verify.daily_line_reason_categories(reasons), bad
+    assert not earlier_use.claims_origin(f"The most synchronized phrase is x y z, {right}.", top)
+    # The code's own template, and a phrase that itself contains such a word, are not claims.
+    assert not earlier_use.claims_origin("Our most synchronized phrase, used by 5 of us: the next generation.")
+    assert not earlier_use.claims_origin("Most synchronized: the first ever tax cut, 5 of us.", {"text": "the first ever tax cut"})
+
+
+def test_no_published_line_without_a_first_office_is_flagged():
+    """The rule is wide, so it is measured on every stored line: it fires only where an office was named."""
+    for path in sorted((config.DERIVED / "days").glob("*.json")):
+        for party, line in (json.loads(path.read_text(encoding="utf-8")).get("daily_lines") or {}).items():
+            text, stats = (line or {}).get("composite") or "", (line or {}).get("stats") or {}
+            phrase = {"text": (stats.get("top_phrase") or {}).get("text")}
+            assert earlier_use.claims_origin(text, phrase) == ("first recorded" in text), (path.stem, party)
+
+
+def test_a_damaged_table_means_unchecked_and_says_so():
+    good = json.dumps({"method_version": earlier_use.METHOD_VERSION, "before": earlier_use.BEFORE, "phrases": {}})
+    damaged = [b"", b"{", good[:-9].encode(), b"\xff\xfe\x00bad", b"[]", b"null", b'{"phrases": []}', b'{"phrases": null}',
+               b'{"phrases": {}}', b"[" * 100000]
+    for body in damaged + [None]:
+        with tempfile.TemporaryDirectory() as folder, redirect_stderr(io.StringIO()) as err:
+            path = Path(folder) / "earlier-use.json"
+            if body is not None:
+                path.write_bytes(body)
+            data = earlier_use.table(path)
+            assert earlier_use.lookup(HELD, data)["state"] == "unchecked" and not earlier_use.may_name_first_office(HELD, data)
+            assert "::error::[earlier-use]" in err.getvalue(), body
+    slug = build.phrase_slug(HELD)
+    for row in ([False], [-1], [True, "2009-03-04"], [0, "2009-03-04"], [0.0], [], [3], [3, None], [3, "2025-02-01"], [3, "soon"],
+                ["0"], 0, None, {}, "0", [3, "2009-03-04", 1]):
+        assert earlier_use.lookup(HELD, {"phrases": {slug: row}}) == {
+            "state": "unchecked", "releases": None, "earliest": None}, row
+    assert earlier_use.lookup(HELD, {"phrases": {slug: [0]}})["state"] == "none"
+
+
+def test_no_phrase_page_retired_or_not_names_an_office_for_an_older_phrase():
+    """Real records. 86 of the pages that named one were retired pages, which the first count skipped."""
+    retired = 0
+    for slug, record in site.phrase_records():
+        if earlier_use.may_name_first_office(record["ngram"]):
+            continue
+        page = site.phrase_page_body(record)
+        assert "first observed office" not in page and "tied observations" not in page, slug
+        retired += bool(record.get("no_longer_tracked"))
+    assert retired > 50
+
+
+def test_public_files_give_no_office_unless_checked_and_none_was_found():
+    first = {"date": "2025-03-04", "bioguide": "B000001", "statement": "sha256:x", "tie": ["C000001"], "precision": "day"}
+    alone = {**first, "tie": []}
+    rows = [{"ngram": HELD, "party": "D", "first_seen": first}, {"ngram": NEW, "party": "R", "first_seen": first},
+            {"ngram": NONE, "party": "D", "first_seen": alone}, {"ngram": NONE, "party": "R", "first_seen": first}]
+    with _table():
+        files = {**status_exports.static_exports({}, [], {"by_peak": rows, "by_velocity": rows}),
+                 **status_exports.experimental_exports({}, [], {"by_peak": rows}, [])}
+    phrases = json.loads(files["api/v1/phrases.json"])["payload"]
+    lists = [phrases["by_peak"], phrases["by_velocity"], json.loads(files["api/v1/bulk.json"])["payload"]["phrases"]["by_peak"],
+             json.loads(files["api/v1/resources/phrases.json"])["payload"]["phrases"]]
+    for held, new, none, tied in lists:
+        for row in (held, new):
+            assert set(row["first_seen"]) == set(first) and row["first_seen"]["date"] == "2025-03-04"
+            assert row["first_seen"]["bioguide"] is None and row["first_seen"]["statement"] is None and row["first_seen"]["tie"] == []
+        assert none["first_seen"] == alone
+        assert tied["first_seen"]["bioguide"] is None and tied["first_seen"]["tie"] == ["C000001"]
+        assert [r["earlier_use_status"] for r in (held, new, none)] == [
+            "used before 2025", "not checked", "no use before 2025 found"]
+    assert not any(b"B000001" in body for name, body in files.items() if name.endswith(".csv"))
+    assert rows[0]["first_seen"]["bioguide"] == "B000001"            # the stored record is not changed
+
+
+def test_the_builder_reads_the_whole_release_and_counts_each_once():
+    member = {"party": "Republican"}
+    base = {"date": "2012-06-05", "member": member}
+    gas = "lower the gas tax"
+    cases = [                                                                    # (record, is the phrase in it)
+        ({**base, "url": "https://a.house.gov/1", "text": "We will lower the gas tax now."}, True),
+        ({**base, "url": "https://a.house.gov/1b", "text": "We will lower  the gas tax now."}, True),   # the same release
+        ({**base, "url": "https://b.house.gov/2", "text": "### We must lower the gas\ntax."}, True),     # text after the mark
+        ({**base, "url": "https://c.house.gov/3", "text": "We lower the gas. Tax cuts follow."}, False),
+        ({**base, "url": "https://d.house.gov/4", "text": "Originally published in X. Lower the gas tax."}, True),
+        ({**base, "url": "https://e.house.gov/5", "text": "Lower the gas-tax.", "member": {}}, True),
+        ({**base, "url": "https://f.house.gov/6", "text": "Contact: A. B. We lower the gas tax."}, True),  # one line
+        ({**base, "url": "https://g.house.gov/7", "text": "Lower the gas tax.", "date": "2025-01-01"}, None),
+    ]
     with tempfile.TemporaryDirectory() as folder:
         month = Path(folder) / "2012-06.jsonl"
-        base = {"date": "2012-06-05", "member": {"party": "Republican"}}
-        rows = [
-            {**base, "url": "https://a.house.gov/1", "text": "We will lower the gas tax now."},
-            {**base, "url": "https://a.house.gov/1", "text": "We will lower the gas tax now."},      # same release
-            {**base, "url": "https://b.house.gov/2", "text": "Lower the gas\ntax. Today’s plan works. Lower the gas tax."},
-            {**base, "url": "https://c.house.gov/3", "text": "We lower the gas. Tax cuts follow."},  # across sentences
-            {**base, "url": "https://d.house.gov/4", "text": "Originally published in X. Lower the gas tax."},
-            {**base, "url": "https://e.house.gov/5", "text": "Lower the gas tax.", "member": {}},
-            {**base, "url": "https://f.house.gov/6", "text": "Lower the gas tax.", "date": "2025-01-01"},
-        ]
-        month.write_text("\n".join(json.dumps(r) for r in rows), encoding="utf-8")
-        build_earlier_use._init(["lower the gas tax", "today's plan works"])
+        month.write_text("\n".join(json.dumps(r) for r, _ in cases), encoding="utf-8")
+        build_earlier_use._init([gas])
         found = build_earlier_use.scan_month(str(month))
-    assert [r[3] for r in found] == [["lower the gas tax"], ["lower the gas tax"],
-                                     ["lower the gas tax", "today's plan works"], []]
-    assert found[0][0] == found[1][0]                 # one id, so scan() counts it once
+    assert [bool(r[3]) for r in found] == [hit for _, hit in cases if hit is not None]
+    assert found[0][0] == found[1][0] and len({r[0] for r in found}) == len(found) - 1
+    # "[t]o provide" was the source of two published fragments; hyphens and apostrophes fold.
+    text = "### OIG\u2019s mission is [t]o provide independent oversight in real-time."
+    wanted = {build_earlier_use.fold(g) for g in ("mission is t o provide independent", "oversight in real time", "oig's mission is")}
+    assert build_earlier_use.phrases_in(text, frozenset(wanted), (3, 4, 6)) == wanted
+
+
+def test_the_reviewed_faults_are_fixed_in_the_committed_table():
+    assert earlier_use.lookup("protect public safety")["earliest"] <= "2013-01-30"
+    assert earlier_use.lookup("in real time")["releases"] >= 800
+    for fragment in ("o provide independent oversight and promote", "mission is t o provide independent"):
+        assert earlier_use.lookup(fragment)["state"] == "held"
 
 
 # --- what the counts leave out --------------------------------------------------------------------------
@@ -178,16 +277,64 @@ def test_office_gaps_use_one_rule_for_every_party_and_stop_at_the_roster_horizon
         _stmt("A1", "https://a.house.gov/1", "2025-02-01"), _stmt("B3", "https://b.house.gov/1", "2027-01-20"),
         _stmt(None, "https://www.speaker.gov/x", "2026-10-13"), _stmt(None, "https://majorityleader.gov/x", "2026-09-30"),
         _stmt(None, "https://a.house.gov/2", "2026-09-01"), _stmt("B1", "https://bsky.app/x", "2026-01-01", lane=2),
-    ], ROSTER)
+    ], roster_table=ROSTER)
     assert record["through"] == "2027-01-02"
     got = {p: (r["offices"], [m["name"] for m in r["none_held"]]) for p, r in record["parties"].items()}
     assert got == {"D": (2, ["Left Early"]), "R": (2, ["No Releases"]), "I": (0, [])}
     html = site.office_gaps_html(record)
     assert "1 of 2 Democratic offices, 1 of 2 Republican offices and 0 of 0 Independent offices" in html
-    assert "2 releases from sites" in html and "The earliest is dated 2026-09-30." in html
+    assert "That is 2 with text, the earliest dated 2026-09-30." in html
     assert "We cannot tell whether an office published nothing" in html and "silent" not in html
     general = site.office_gaps_html(None)
     assert public_strings.OFFICE_GAPS_GENERAL in general and "None" not in general and "0 of" not in general
+
+
+def test_a_new_members_site_is_theirs_before_the_term_data_lists_it():
+    """tedford.house.gov, 2026-11-30: three releases went to nobody because the roster had no address."""
+    table = {"offices": {
+        "N1": {"name": "Ann Newell Jr.", "intervals": [_seat("Democrat", "2026-11-30", "2027-01-03")]},
+        "S1": {"name": "Al Smith", "intervals": [_seat("Republican", "2026-11-30", "2027-01-03")]},
+        "S2": {"name": "Bo Smith", "intervals": [{**_seat("Republican", "2025-01-03", "2027-01-03"), "official_url": "https://bosmith.house.gov"}]},
+        "O1": {"name": "Old Reyes", "intervals": [{**_seat("Democrat", "2021-01-03", "2025-01-03"), "official_url": "https://reyes.house.gov"}]},
+        "O2": {"name": "New Reyes", "intervals": [_seat("Republican", "2025-01-03", "2027-01-03")]}}}
+    index = attribution.build_index(table)
+
+    def owner(host, day="2026-12-01", label=None):
+        return (attribution.correct(label, f"https://{host}/x", day, index=index) or {}).get("bioguide")
+    assert owner("newell.house.gov") == "N1"
+    assert owner("newell.house.gov", "2026-11-29") is None                     # before the term
+    assert owner("newell.senate.gov") is None and owner("smith.house.gov") is None      # wrong chamber; two of that name
+    assert owner("reyes.house.gov") is None                                    # it was another member's site
+    assert owner("newell.house.gov", label="S2") != "N1"                       # only an unlabelled release
+    got = attribution.correct(None, "https://tedford.house.gov/media/1", "2026-12-01")
+    assert got["bioguide"] == "T000493"
+    record = office_gaps.build([_stmt(None, "https://newell.house.gov/1", "2026-12-01")], roster_table={
+        **table, "provenance": ROSTER["provenance"]})
+    assert record["parties"]["D"]["none_held"] == []
+
+
+def test_releases_without_text_are_counted_by_party_by_one_rule():
+    def rec(url, party, text, day="2026-05-01"):
+        return {"url": url, "date": day, "text": text, "member": {"party": party} if party else None}
+    records = [rec("https://a.house.gov/1", "Democrat", "words"), rec("https://a.house.gov/2", "Democrat", " \n"),
+               rec("https://a.house.gov/3", "Democrat", "words"), rec("https://a.house.gov/4", "Democrat", None),
+               rec("https://a.house.gov/4", "Democrat", "it came later"),
+               rec("https://b.house.gov/1", "Republican", ""), rec("https://b.house.gov/2", "Republican", "words"),
+               rec("https://www.speaker.gov/1", None, "", "2025-01-01"), rec("https://www.speaker.gov/2", None, "words"), {}]
+    held = [_stmt("A1", "https://a.house.gov/1", "2026-05-01"), _stmt(None, "https://www.speaker.gov/2", "2026-10-13")]
+    record = office_gaps.build(held, records, ROSTER)
+    assert record["text_gaps"] == {"D": {"addresses": 4, "without_text": 1}, "R": {"addresses": 2, "without_text": 1},
+                                   "I": {"addresses": 0, "without_text": 0}}
+    html = site.office_gaps_html(record)
+    assert "1 of 4 Democratic releases (25.0%), 1 of 2 Republican releases (50.0%)" in html
+    assert "The gap is larger for Republican releases." in html
+    assert "1 with text, the earliest dated 2026-10-13, and 1 as an address with no text, the earliest dated 2025-01-01" in html
+    swapped = {"D": record["text_gaps"]["R"], "R": record["text_gaps"]["D"]}
+    assert "The gap is larger for Democratic releases." in site.text_gaps_html(swapped)
+    assert "same for both" in site.text_gaps_html({"D": swapped["D"], "R": swapped["D"]})
+    assert site.esc(public_strings.TEXT_GAPS_GENERAL) in site.office_gaps_html(None)
+    # normalize is where they are dropped, and a later pull that has the text brings the release in.
+    assert [s["url"] for s in normalize.normalize_records(records[3:5], run_id="t")] == ["https://a.house.gov/4"]
 
 
 def test_no_page_claims_a_score_and_the_link_does_not_promise_a_copy():

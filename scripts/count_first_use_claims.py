@@ -63,7 +63,7 @@ def main() -> int:
     for path in sorted((config.DERIVED / "phrases").glob("*.json")):
         page = util.read_json(path, {}) or {}
         first = page.get("first_seen") or {}
-        if (not page.get("ngram") or page.get("no_longer_tracked") or not first.get("bioguide") or first.get("tie")
+        if (not page.get("ngram") or not first.get("bioguide") or first.get("tie")
                 or not ("lane" in first or "corpus_start" in first) or (first.get("date") or "") < config.STAGE1_EPOCH):
             continue
         pages["named one first office"] += 1

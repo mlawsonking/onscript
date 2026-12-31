@@ -10,7 +10,7 @@ import re
 from datetime import date, timedelta
 from pathlib import Path
 
-from . import (alarm_page, claim_rejections, collect_notes, config, corrections, eligibility,
+from . import (alarm_page, claim_rejections, collect_notes, config, corrections, earlier_use, eligibility,
                instrument_fingerprint, readiness, util)
 
 
@@ -605,6 +605,16 @@ def _classified_phrase_row(row: dict, day: str | None) -> dict:
     return fields
 
 
+def _export_phrase_row(row: dict, day: str | None) -> dict:
+    """One ranked phrase as the public files carry it. `first_seen` keeps its keys, but gives an office only
+    when the phrase was checked against the older releases and none has it (pipeline/earlier_use.py)."""
+    out = {**dict(row), **_classified_phrase_row(row, day)}
+    if "first_seen" in out:
+        out["first_seen"] = earlier_use.export_first_seen(row.get("ngram"), out["first_seen"])
+    out["earlier_use_status"] = EARLIER_USE_STATUS[earlier_use.lookup(row.get("ngram"))["state"]]
+    return out
+
+
 def phrases_csv(days: list[tuple[str, dict]]) -> bytes:
     """One observed phrase per row with no nested cells, each self-describing its class."""
     stream = io.StringIO(newline="")
@@ -634,6 +644,10 @@ def corrections_csv(rows: list[dict]) -> bytes:
             writer.writerow([row.get("correction_id"), day, row.get("severity"),
                              row.get("status"), row.get("logged")])
     return stream.getvalue().encode("utf-8")
+
+
+EARLIER_USE_STATUS = {earlier_use.HELD: "used before 2025", earlier_use.NONE: "no use before 2025 found",
+                      earlier_use.UNCHECKED: "not checked"}
 
 
 RESOURCE_FIELDS = {
@@ -681,8 +695,7 @@ def experimental_exports(status: dict, days: list[tuple[str, dict]], phrases: di
             for party in config.COMPOSITE_PARTIES
         },
     } for day, payload in days]
-    phrase_rows = [{**dict(row), **_classified_phrase_row(row, phrases.get("day"))}
-                   for row in (phrases.get("by_peak") or [])]
+    phrase_rows = [_export_phrase_row(row, phrases.get("day")) for row in (phrases.get("by_peak") or [])]
     resources = {
         "status": {"status": status},
         "days": {"days": day_rows},
@@ -738,6 +751,10 @@ def api_documentation() -> str:
         "<p>Normalized CSV exports: <code>/api/v1/exports/days.csv</code>, "
         "<code>/api/v1/exports/phrases.csv</code>, and "
         "<code>/api/v1/exports/corrections.csv</code>.</p>"
+        "<p>In the phrase files, <code>first_seen.date</code> is the first day since January 2025, not where a "
+        "phrase began. <code>earlier_use_status</code> is one of "
+        + ", ".join(f"<code>{value}</code>" for value in EARLIER_USE_STATUS.values()) +
+        ". An office is given only for the second; otherwise the office fields are empty.</p>"
         "<p>In <code>days.csv</code>, <code>degraded</code> comes from the day's assembly manifest and is "
         "empty when no manifest recorded it. A row whose <code>daily_line_parties</code> is 0 is a day "
         "with no published Daily Line.</p>"
@@ -770,8 +787,7 @@ def static_exports(status: dict, days: list[tuple[str, dict]], phrases: dict,
     for key in ("by_peak", "by_velocity"):
         rows = phrases.get(key)
         if isinstance(rows, list):
-            enriched_phrases[key] = [{**dict(row), **_classified_phrase_row(row, day_hint)}
-                                     for row in rows]
+            enriched_phrases[key] = [_export_phrase_row(row, day_hint) for row in rows]
     payloads = {
         "api/v1/status.json": status,
         "api/v1/days.json": day_payload,
