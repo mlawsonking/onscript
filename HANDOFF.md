@@ -1,4 +1,4 @@
-# HANDOFF (2026-12-30)
+# HANDOFF (2026-12-31)
 
 Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md` to `HANDOFF-E`.
 
@@ -15,17 +15,25 @@ below is on until he says so. This section describes branches, so check GitHub f
     so the December 22 audit still reruns.
   - Code: correction notes match claims by id, not position; "nothing else was shared" sentences are cut more widely, and
     a line that would lose a finding falls back to the template; the home-page note no longer says "the next morning".
-- **Constitution v1.3**, branch `claude/one-member-records`. Article II needs three members for every claim, so any page
-  about one member needs this amendment first. Michael's merge is the yes. It switches nothing on.
-- **Built, flag off, one branch each from main:** `claude/member-pages` (`member_pages`), `claude/words-beside-votes`
-  (`words_beside_votes`), `claude/then-and-now` (`then_and_now`). Each needs a separate checker's pass before its pull
-  request. Each also needs: the amendment, then its flag, and a check against the real privacy list, which only
-  Actions holds.
-  - Votes: the official files are right, the matching of releases to bills is the weak part. Bill numbers get reused for
-    other laws. Do not reuse PR 13's matcher or its rates.
-  - Then and now: needs Michael's review of each published pair (docs/05 H7) and an Actions job for the real build. No
-    such job exists.
-- **Search by member and phrase:** not started. It must work with the member pages off.
+- **Constitution v1.3**, PR 33. Article II needs three members for every claim, so any page about one member needs this
+  amendment first. Michael's merge is the yes. It switches nothing on.
+- **First uses and what the counts leave out**, branch `claude/closing-gaps`, PR 34, draft on purpose. Lines, threads and
+  1,138 phrase pages named a first office although we hold older uses. After PR 32 is merged: merge main in, add
+  `docs/closing-gaps/ENTRY-DRAFT.json` to the log as entry 33 with its times filled in, run the tests, mark it ready.
+  New phrases stay "not checked" until `scripts/build_earlier_use.py` is run on Michael's machine (older releases on H:).
+- **Built, checked by a separate checker, flag off**, each from main: member pages, PR 35 (`member_pages`); words beside
+  votes, PR 36 (`words_beside_votes`); search, PR 37 (`member_search`; its phrase-search half is live on merge). Known text
+  conflicts: 35 with 36 in `site.py`; 36 with 37 in `.gitignore`; 34 with 37 in both. Whoever merges second gets main
+  merged in, never a rebase. Before a flag goes on: PR 33, and a run against the real privacy list, which only Actions holds.
+  - Votes: every graded sample, failed ones included, is in `evaluation/votes/`. A rule change that adds matches needs a new
+    sample. Do not reuse PR 13's matcher or its rates.
+  - Member pages have no first-use section: about 123 entries survived honest rules, 104 of them one news day's shared wording.
+- **Then and now**, branch `claude/then-and-now` (`then_and_now`), not pushed. Michael must review each published pair (docs/05
+  H7); samples were sent to him 2026-12-30. It needs an Actions job for the real build. No such job exists.
+- **One counting fix, recommended after January 3**, with one dated correction showing before and after by party: releases
+  counted twice (at least 190 D, 250 R), stored text that is a website box or another item (393 D, 36 R), text after "###"
+  (about 650 D and 96 R lose over 50 words, much of it footers), and the apostrophe fault in correction 25. PR 34 discloses
+  the first three. Do not match releases to members by surname in a web address: it can name the wrong person.
 - **Next layer study**, branch `claude/next-layer-study`: the life of a phrase, registered before measuring.
 
 ## State
