@@ -14,13 +14,23 @@ is not, on that date, the site of someone else. Anything else is counted as set 
 The second half matters: Adelita Grijalva took over grijalva.house.gov from Raul Grijalva, and one of
 the earlier member's releases is filed under the later one.
 
-CADENCE. A full pass reads every release and most files change in an ordinary week (3 to 4 MiB of packed
-history, measured 2026-12-30, in a repository of about 100), so it runs when the last one is REFRESH_DAYS
-old, or as soon as the roster shows that someone took, left or changed a seat. A member's file is rewritten only when something in it other than its date changed; index.json records the check.
+WHAT THE TEXT IS. Some sites gave our source a sidebar, an address block or another item's text in place of
+the release, and the House's site templates came with posts that no office wrote. `ReleaseTexts` finds both
+by comparing texts, never by member. A release with no text of its own is counted by its headline only, a
+template post is not counted, and the page gives both numbers.
+
+FIRST USES are not here. They were built and checked against 617,266 releases back to 2001. With one entry
+per release and co-signed letters left out, 123 entries remained for 557 members, and 104 of them were
+phrases that two to twenty offices used on one news day. That is not a finding about a person.
+
+CADENCE. A pass runs when the last one is REFRESH_DAYS old, and rewrites a member's file only when something in
+it other than its date changed; index.json records the check. When the roster shows that someone took, left or
+changed a seat, only the members concerned are written. The pass stops itself after TIME_BUDGET_S and then writes nothing.
 """
 from __future__ import annotations
 
 import re
+import time
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -28,10 +38,10 @@ from pathlib import Path
 from . import attribution, boilerplate, build, config, denominators, eligibility, privacy, util
 
 # Not named *METHOD_VERSION: it identifies a page's shape, not an instrument the fingerprint stamps.
-PAGE_REVISION = "member_pages@1"
+PAGE_REVISION = "member_pages@2"
 DIRNAME = "members"
 ROSTER_FROM = "2001-01-01"
-REFRESH_DAYS = 28
+REFRESH_DAYS = 56
 
 # A phrase counts as repeated when the member's own releases carry it on this many different days. Three
 # is the site's standing quorum (three members behind a claim, three offices behind a phrase). Days, not
@@ -39,12 +49,26 @@ REFRESH_DAYS = 28
 REPEAT_MIN_DAYS = 3
 LINKS_PER_PHRASE = 3
 
-# The daily store starts here, but 83 percent of the tracked phrases are in older releases we also hold (2001 on,
-# docs/43 row 2), so a first use counts only when none of those has the phrase either. They are too large for
-# the daily run: scripts/member_prior_use.py reads them and writes this file. A phrase not in it is never
-# shown as a first use.
-ARCHIVE_START = "2025-01-01"
-PRIOR_USE_FILE = config.REFERENCE / "phrase-use-before-2025.json"
+# Shared text, judged inside one member's site. The counts fall in two groups with almost nothing between
+# them (2026-12-30: once shared paragraphs were taken out, the Neal, Riley and Vindman sites had 124 releases
+# with no words left, 4 with 10 to 49 and 613 with 80 or more), so the exact cutoffs decide very few releases.
+SHARED_HEADLINES = 5          # a paragraph under this many different headlines is site furniture
+OWN_WORDS_MIN = 20            # fewer words than this left, and fewer than were taken out: no text of its own
+
+# Template posts: one headline on this many members' sites, in as many states, over texts that are alike and
+# that never name the other sites' members, as a real joint statement would.
+TEMPLATE_SITES = 4
+TEMPLATE_ALIKE = 0.7
+TEMPLATE_MAX_WORDS = 100
+
+# A phrase is shown only when it reads as a whole: in this share of its uses, anywhere in the archive, the next
+# word is a function word or punctuation ("access to clean" is always followed by water, air or energy), and
+# likewise the word before it.
+WHOLE_END = 0.8
+WHOLE_START = 0.5
+OVERLAP_SHARE = 0.5           # a piece goes when a longer listed phrase is in this share of its releases
+
+TIME_BUDGET_S = 600           # a full pass took about 180 seconds of processor time on 2026-12-31
 
 # Topics left out for everyone. On 2026-12-30, 20 random hits were read for each topic (seed 20261230), and
 # a topic is left out when more than a quarter used the listed word in an unrelated sense: labor 9 of 20,
@@ -159,13 +183,41 @@ def is_number_fragment(phrase: str) -> bool:
     return boilerplate.is_low_content(" ".join(t for t in phrase.split() if re.search("[a-z]", t)))
 
 
+# Wording about the release or a bill's progress, job titles, amounts and the calendar. Any office writes it, so it
+# says nothing here.
+_HOUSEKEEPING = re.compile(
+    r"\b(bill|full|legislative|letter) text\b|\btext (of|can)\b|\bcopy of the\b|\b(can|may) be found\b"
+    r"|\bis (also )?available\b|\bclick here\b|\bread the\b|\bcase you missed\b|\b(proud|pleased|honored|glad) to\b"
+    r"|\bi'm\b|\blook(ing)? forward\b|\b(wrote|concluded|continued)\b|\bintroduc(ed|ing)\b|\bremarks\b"
+    r"|\bfollowing\b|\bletter\b|\battention\b|\brequest answers\b|\bthank you\b"
+    r"|\bnow heads\b|\bpassed (the|into)\b|\bthis (bill|legislation|important legislation)\b|\bcompanion\b"
+    r"|\b(house|senate) floor\b|\binto law\b|\bpresident's desk\b|\bpresident signed\b|\bvoted in favor\b"
+    r"|\b(legislation|bill) (is|was|would|now|can)\b|\bsenate (amendment|for|this)\b|\burge the (house|senate|president)\b"
+    r"|\bapproval of congress\b|\bmembers? of (the )?(congress|house|senate)\b|\bsupport (for )?this\b"
+    r"|\bpresident and ceo\b|\bsenior member\b|\btop (democrat|republican)\b|\bserve as\b|\battorneys general\b"
+    r"|\b(dozens|tens|hundreds|thousands|millions|billions|trillions) of (thousands|millions|billions|dollars)\b"
+    r"|\bthe best way\b|\bmak(e|es|ing) it (easier|harder)\b|\bvast majority\b|\ban important part\b"
+    r"|\b(ago|later)\b|\b(last|next|past|this|earlier this) (\w+ )?(day|week|month|year|decade)s?\b"
+    r"|\bend of the (\w+ )?(day|month|year)\b|\byears (to come|ahead)\b|\bsoon as possible\b|\bfirst time\b")
+_OPENERS = frozenset("a an the our their his her its my your this these those".split())
+
+
+def is_whole_wording(phrase: str) -> bool:
+    """The part of the wholeness rule that the phrase alone shows: past an opening article or possessive it
+    starts on a content word and has the site's floor of content words."""
+    tokens = phrase.split()
+    while tokens and tokens[0] in _OPENERS:
+        tokens = tokens[1:]
+    return bool(tokens) and tokens[0] not in boilerplate.STOPWORDS and not boilerplate.is_low_content(" ".join(tokens))
+
+
 def alphabetical(phrase: str) -> tuple[str, str]:
     """Sort key that skips one opening article."""
     return re.sub(r"^(a|an|the) ", "", phrase), phrase
 
 
 def phrase_pool(ledger: dict, phrases_dir: Path, as_of: str) -> tuple[dict[str, dict], dict]:
-    """{folded phrase: {p, slug, first}} for every phrase that has a public page, is still in the ledger
+    """{folded phrase: {p, slug}} for every phrase that has a public page, is still in the ledger
     and may be shown as a message today, judged on its own largest day and on `as_of`."""
     pool: dict[str, dict] = {}
     counts = Counter()
@@ -185,6 +237,12 @@ def phrase_pool(ledger: dict, phrases_dir: Path, as_of: str) -> tuple[dict[str, 
         if is_number_fragment(ngram):
             counts["number_fragment"] += 1
             continue
+        if _HOUSEKEEPING.search(_fold(ngram)):
+            counts["about_the_release"] += 1
+            continue
+        if not is_whole_wording(_fold(ngram)):
+            counts["not_whole"] += 1
+            continue
         daily = entry["daily"]
         peak = min(daily, key=lambda d: (-max(daily[d].get(p, 0) for p in config.ALL_PARTIES), d))
         families = max([daily[peak].get(f"families_{p}", 0) for p in config.ALL_PARTIES])
@@ -192,13 +250,8 @@ def phrase_pool(ledger: dict, phrases_dir: Path, as_of: str) -> tuple[dict[str, 
                    for day in (peak, as_of)):
             counts["not_a_message"] += 1
             continue
-        first = entry.get("first_seen") or {}
-        row = {"p": ngram, "slug": slug, "first": first.get("date") or ""}
-        # Two pages can differ only by the apostrophe their first source typed. One row, the page with the
-        # earlier ledger date, then the smaller slug.
-        kept = pool.get(_fold(ngram))
-        if kept is None or (row["first"], row["slug"]) < (kept["first"], kept["slug"]):
-            pool[_fold(ngram)] = row
+        # Two pages can differ only by the apostrophe their first source typed. One row, the smaller slug.
+        pool.setdefault(_fold(ngram), {"p": ngram, "slug": slug})
     counts["used"] = len(pool)
     return pool, dict(counts)
 
@@ -211,72 +264,147 @@ def phrase_index(phrases) -> dict[tuple, list[tuple]]:
     return index
 
 
-def phrases_in(text: str, index: dict[tuple, list[tuple]]) -> set[str]:
+def phrases_in(text: str, index: dict[tuple, list[tuple]], whole: "Wholeness | None" = None) -> set[str]:
     """Which pool phrases this text carries, by the same tokens and sentence breaks as
-    boilerplate.contains_gram."""
+    boilerplate.contains_gram. With `whole`, also notes what stands on either side of each use."""
     found = set()
-    for tokens in boilerplate.sentences(text):
-        tokens = [boilerplate.fold_token(t) for t in tokens]
+    for sentence in boilerplate._SENTENCE_SPLIT.split(boilerplate.clean_text(text)):
+        # The one character boilerplate.fold_token can change inside a token, changed once for the sentence.
+        sentence = boilerplate._DATELINE.sub("", sentence).lower().replace("\u2019", "'")
+        tokens = boilerplate._TOKEN.findall(sentence)
+        spans = None
         for i, key in enumerate(zip(tokens, tokens[1:], tokens[2:])):
             for gram in index.get(key, ()):
-                if tuple(tokens[i:i + len(gram)]) == gram:
-                    found.add(" ".join(gram))
+                end = i + len(gram)
+                if tuple(tokens[i:end]) != gram:
+                    continue
+                phrase = " ".join(gram)
+                found.add(phrase)
+                if whole is not None:
+                    spans = spans or [m.span() for m in boilerplate._TOKEN.finditer(sentence)]
+                    whole.uses[phrase] += 1
+                    whole.ends[phrase] += (end == len(tokens) or tokens[end] in boilerplate.STOPWORDS
+                                           or bool(sentence[spans[end - 1][1]:spans[end][0]].strip()))
+                    whole.starts[phrase] += (i == 0 or tokens[i - 1] in boilerplate.STOPWORDS
+                                             or bool(sentence[spans[i - 1][1]:spans[i][0]].strip()))
     return found
 
 
-_CLOSING = re.compile(r"#\s*#\s*#")
+def fold_overlaps(uses: dict[str, dict[str, str]]) -> list[str]:
+    """Merge pieces of one wording. A phrase goes when a longer kept phrase contains it, or runs into it by two
+    words or more, and the longer one is in at least OVERLAP_SHARE of its releases. Longest first, then
+    alphabetical, so the result does not depend on the order of the input."""
+    kept: list[str] = []
+    for phrase in sorted(uses, key=lambda p: (-len(p.split()), p)):
+        if not any(_overlaps(phrase.split(), longer.split())
+                   and len(uses[phrase].keys() & uses[longer].keys()) >= OVERLAP_SHARE * len(uses[phrase])
+                   for longer in kept):
+            kept.append(phrase)
+    return sorted(kept, key=alphabetical)
 
 
-class HyphenBlind:
-    """Phrases a text carries when a hyphen counts as a space.
+def _overlaps(short: list[str], long: list[str]) -> bool:
+    if f" {' '.join(short)} " in f" {' '.join(long)} ":
+        return True
+    return any(short[:n] == long[-n:] or short[-n:] == long[:n] for n in range(2, len(short)))
 
-    The tokenizer keeps "cost-shift" as one word, so "benefit cost shift" looked new on 2026-11-24 although
-    a release of 2026-05-21 had "benefit cost-shift". Only the first-use check reads text this way: a claim
-    to be first has to survive the other spelling. Counts of repeats keep the site's one spelling."""
 
-    def __init__(self, phrases):
-        self.spelled = {" ".join(self._split(p.split())): p for p in phrases}
-        self.every = phrase_index(self.spelled)
-        self.hyphenated = phrase_index(k for k, p in self.spelled.items() if "-" in p)
+class Wholeness:
+    """How each phrase sits in running text, over every release read. Reads no party and no member."""
 
-    @staticmethod
-    def _split(tokens) -> list[str]:
-        return [part for token in tokens for part in token.split("-")]
+    def __init__(self):
+        self.uses, self.ends, self.starts = Counter(), Counter(), Counter()
 
-    def _in(self, text: str, always: bool) -> set[str]:
-        found = set()
-        for tokens in boilerplate.sentences(text):
-            index = self.every if always or any("-" in t for t in tokens) else self.hyphenated
-            if index:
-                tokens = self._split(boilerplate.fold_token(t) for t in tokens)
-                for i, key in enumerate(zip(tokens, tokens[1:], tokens[2:])):
-                    found.update(self.spelled[" ".join(gram)] for gram in index.get(key, ())
-                                 if tuple(tokens[i:i + len(gram)]) == gram)
+    def is_whole(self, phrase: str) -> bool:
+        n = self.uses[phrase]
+        return bool(n) and self.ends[phrase] >= WHOLE_END * n and self.starts[phrase] >= WHOLE_START * n
+
+
+# --- what the text is ------------------------------------------------------------------------------
+_PARAGRAPH = re.compile(r"\n\s*\n")
+_BREAK = "\n.\n"             # ends the sentence, so no phrase runs from one paragraph into the next
+
+
+def _headline(statement: dict) -> str:
+    """The headline as compared: lower case, no punctuation, no plural s ("Newest Member(s) of Congress")."""
+    return " ".join(w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
+                    for w in _WORD.findall((statement.get("title") or "").lower()))
+
+
+class ReleaseTexts:
+    """The part of each release's text that belongs to it, for the releases credited to each member."""
+
+    def __init__(self, held: dict[str, list[dict]], offices: dict, members: dict[str, list[dict]], tick=lambda: None):
+        self._own: dict[str, str | None] = {}
+        for bio, mine in held.items():
+            tick()
+            seen: dict[int, set[str]] = defaultdict(set)                    # a text on this site -> headlines
+            split = []
+            for s in mine:
+                raw = [p for p in _PARAGRAPH.split(s.get("text") or "") if p.strip()]
+                words = [p.lower().split() for p in raw]
+                keys = [hash(" ".join(w)) for w in words]
+                body = hash(("body", *keys))
+                split.append((s, raw, list(map(len, words)), keys, body))
+                headline = _headline(s)
+                for key in {body, *keys}:
+                    seen[key].add(headline)
+            for s, raw, sizes, keys, body in split:
+                shared = [len(seen[key]) >= SHARED_HEADLINES for key in keys]
+                taken = sum(n for n, out in zip(sizes, shared) if out)
+                left = sum(sizes) - taken
+                # One body under two headlines cannot belong to both.
+                none = len(seen[body]) > 1 or not left or (left < OWN_WORDS_MIN and left < taken)
+                self._own[s["id"]] = None if none else _BREAK.join(p for p, out in zip(raw, shared) if not out)
+        self.template = self._template_posts(held, offices, members)
+
+    def own(self, statement: dict) -> str | None:
+        """The release's own text, or None when it has none."""
+        return self._own[statement["id"]]
+
+    def _template_posts(self, held: dict, offices: dict, members: dict) -> set[str]:
+        groups: dict[str, list[tuple[str, dict]]] = defaultdict(list)
+        for bio, mine in held.items():
+            for s in mine:
+                groups[_headline(s)].append((bio, s))
+        templates: set[str] = set()
+        for headline, posts in groups.items():
+            if len({bio for bio, _s in posts}) < TEMPLATE_SITES or not headline:
+                continue
+            words = {s["id"]: self._words(s) for _bio, s in posts}
+            family = {bio: set(_WORD.findall(sort_key(offices[bio].get("name") or "", "").split(",")[0]))
+                      for bio, _s in posts}
+            state = {bio: members[bio][-1]["state"] for bio, _s in posts}
+            sites, states = set(), set()
+            for bio, s in posts:
+                mine = words[s["id"]]
+                alike = {state[other] for other, t in posts if other != bio and mine and words[t["id"]]
+                         and len(mine & words[t["id"]]) >= TEMPLATE_ALIKE * min(len(mine), len(words[t["id"]]))
+                         and not family[bio] & words[t["id"]]}
+                if self._short(s) and len(alike - {state[bio]}) >= 2:
+                    sites.add(bio)
+                    states.add(state[bio])
+            if len(sites) >= TEMPLATE_SITES and len(states) >= TEMPLATE_SITES:
+                templates.add(headline)
+        # Under a template's headline, or a shorter form of it, a post stays only if it is a full text about it.
+        found: set[str] = set()
+        for headline, posts in groups.items():
+            if headline in templates or (headline.count(" ") >= 3 and any(f" {headline} " in f" {t} " for t in templates)):
+                subject = {w for w in headline.split() if len(w) > 3}
+                for _bio, s in posts:
+                    mine = self._words(s)
+                    if self._short(s) or self._own[s["id"]] is None \
+                            or 2 * len(subject & mine) <= len(subject):
+                        found.add(s["id"])
         return found
 
-    def extra(self, release: dict) -> set[str]:
-        """What a plain reading of the release's text can miss: the other spelling, the headline, and what
-        follows a closing ###."""
-        body, *after = _CLOSING.split(release.get("text") or "")
-        return self._in(body, False).union(self._in(release.get("title") or "", True),
-                                           *(self._in(part, True) for part in after))
+    @staticmethod
+    def _short(statement: dict) -> bool:
+        return len((statement.get("text") or "").split()) < TEMPLATE_MAX_WORDS
 
-    def carried(self, release: dict) -> set[str]:
-        """Every phrase the release has anywhere, in either spelling."""
-        body, *_after = _CLOSING.split(release.get("text") or "")
-        return self._in(body, True) | self.extra(release)
-
-
-def fold_contained(uses: dict[str, dict[str, str]]) -> list[str]:
-    """Drop a phrase when a longer listed phrase contains it word for word and the member's releases
-    that carry the two are exactly the same ones. Alphabetical, past an opening article."""
-    by_releases: dict[frozenset, list[str]] = defaultdict(list)
-    for phrase, releases in uses.items():
-        by_releases[frozenset(releases)].append(phrase)
-    kept = []
-    for group in by_releases.values():
-        kept += [p for p in group if not any(q != p and f" {p} " in f" {q} " for q in group)]
-    return sorted(kept, key=alphabetical)
+    @staticmethod
+    def _words(statement: dict) -> set[str]:
+        return set(_WORD.findall((statement.get("text") or "").lower()))
 
 
 # --- topics ----------------------------------------------------------------------------------------
@@ -334,8 +462,7 @@ class Links:
         return [statement["published_at"], "" if self.masked(statement) else statement["url"]]
 
     def spread(self, statements: list[dict], count: int = LINKS_PER_PHRASE) -> list[list]:
-        """`count` releases on different days: the earliest ones and the latest. Only the latest moves as
-        releases arrive, so a rewrite adds few new addresses to the repository. A day with nothing
+        """`count` releases on different days: the earliest ones and the latest. A day with nothing
         to link gives way to the nearest free day that has something, when there is one."""
         by_day: dict[str, list[dict]] = defaultdict(list)
         for s in sorted(statements, key=lambda s: (s["published_at"], s["url"])):
@@ -385,70 +512,80 @@ def month_rows(held: list[dict], own_seats: list[dict], start: str, as_of: str,
 # --- the build -------------------------------------------------------------------------------------
 def build_records(statements: list[dict], ledger: dict, *, as_of: str, phrases_dir: Path,
                   roster_table: dict | None = None, taxonomy: dict | None = None,
-                  prior: dict | None = None) -> tuple[dict, dict]:
-    """(index record, {bioguide: member record}). Pure: reads its arguments and the phrase pages."""
+                  budget_s: float | None = None) -> tuple[dict, dict]:
+    """(index record, {bioguide: member record}). Pure: reads its arguments and the phrase pages. Raises
+    TimeoutError when `budget_s` seconds have passed."""
+    stop = time.monotonic() + budget_s if budget_s is not None else None
+
+    def tick():
+        if stop is not None and time.monotonic() > stop:
+            raise TimeoutError("member pages: time budget spent")
     roster_table = roster_table if roster_table is not None else denominators.load_roster()
     taxonomy = taxonomy if taxonomy is not None else util.read_json(config.TAXONOMY_FILE, {})
-    prior = prior if prior is not None else util.read_json(PRIOR_USE_FILE, None) or {}
     privacy.is_suppressed("establish the gate")          # raises unless the privacy gate is armed
     offices = roster_table.get("offices") or {}
     sites = attribution.build_index(roster_table)
     horizon = denominators.roster_horizon(roster_table)
     members = members_since_epoch(roster_table, as_of)
     pool, pool_counts = phrase_pool(ledger, phrases_dir, as_of)
-    index, topics, links = phrase_index(pool), TopicMatcher(taxonomy), Links()
-    either_spelling = HyphenBlind(pool)
+    index, topics, links, whole = phrase_index(pool), TopicMatcher(taxonomy), Links(), Wholeness()
 
     window = [s for s in statements if s.get("lane") == 1 and s["published_at"] <= as_of]
     archive_start = min((s["published_at"] for s in window), default=config.STAGE1_EPOCH)
     held: dict[str, list[dict]] = defaultdict(list)
     aside: dict[str, Counter] = defaultdict(Counter)
     unnamed: Counter = Counter()
-    uses: dict[str, dict[str, dict[str, dict]]] = defaultdict(lambda: defaultdict(dict))
-    topic_counts: dict[str, Counter] = defaultdict(Counter)
-    first: dict[str, tuple[str, list]] = {}
-
     for s in window:
         bio, day = (s.get("member") or {}).get("bioguide"), s["published_at"]
-        state = site_owner_state(bio, s["url"], day, sites) if bio in members else "unlisted"
-        owner = bio if state == "own" else None
-        if owner:
-            held[owner].append(s)
-        elif bio in members:
-            aside[bio][state] += 1
-        else:
+        if bio not in members:
             unnamed[attribution._host(s["url"])] += 1
-        carried = phrases_in(s.get("text") or "", index)
-        for phrase in carried | either_spelling.extra(s):
-            # Every release is evidence against a first use, whoever published it.
-            seen = first.get(phrase)
-            if seen is None or day < seen[0]:
-                first[phrase] = (day, [(owner, s)])
-            elif day == seen[0]:
-                seen[1].append((owner, s))
-        if owner and not s.get("syndicated"):
-            for topic in topics.hits(f"{s.get('title') or ''}\n{s.get('text') or ''}"):
-                topic_counts[owner][topic] += 1
+            continue
+        state = site_owner_state(bio, s["url"], day, sites)
+        if state == "own" and not any(seat["start"] <= day < (seat["end"] or "9999") for seat in members[bio]):
+            state = "outside_seat"
+        if state == "own":
+            held[bio].append(s)
+        else:
+            aside[bio][state] += 1
+    texts = ReleaseTexts(held, offices, members, tick)
+
+    uses: dict[str, dict[str, dict[str, dict]]] = defaultdict(lambda: defaultdict(dict))
+    topic_counts: dict[str, Counter] = defaultdict(Counter)
+    for bio in list(held):
+        tick()
+        aside[bio]["template"] = sum(s["id"] in texts.template for s in held[bio])
+        held[bio] = [s for s in held[bio] if s["id"] not in texts.template]
+        for s in held[bio]:
+            if s.get("syndicated"):
+                continue
+            own = texts.own(s) or ""
+            for topic in topics.hits(f"{s.get('title') or ''}\n{own}"):
+                topic_counts[bio][topic] += 1
+            carried = phrases_in(own, index, whole) if own else ()
             if not s.get("joint_group"):
                 for phrase in carried:
-                    uses[owner][phrase][s["id"]] = s
+                    uses[bio][phrase][s["id"]] = s
 
-    firsts, checked = _first_uses(pool, first, links, prior)
-    records = {}
+    records, unfinished = {}, set()
     for bio, own_seats in members.items():
-        mine, row = held[bio], offices[bio]
-        months = month_rows(mine, own_seats, archive_start, as_of, horizon)
-        repeated = {p: by_id for p, by_id in uses[bio].items()
-                    if len({s["published_at"] for s in by_id.values()}) >= REPEAT_MIN_DAYS}
+        tick()
+        mine, row = held.get(bio, []), offices[bio]
+        repeated = {}
+        for phrase, by_id in uses[bio].items():
+            if len({s["published_at"] for s in by_id.values()}) >= REPEAT_MIN_DAYS:
+                if whole.is_whole(phrase):
+                    repeated[phrase] = by_id
+                else:
+                    unfinished.add(phrase)
         rows = []
-        for phrase in fold_contained(repeated):
+        for phrase in fold_overlaps(repeated):
             found = list(repeated[phrase].values())
             days = sorted({s["published_at"] for s in found})
             rows.append({"p": pool[phrase]["p"], "slug": pool[phrase]["slug"], "releases": len(found),
                          "days": len(days), "first": days[0], "last": days[-1], "links": links.spread(found)})
         dates = [s["published_at"] for s in mine]
         records[bio] = {
-            "schema_version": 1, "revision": PAGE_REVISION, "as_of": as_of, "bioguide": bio,
+            "schema_version": 2, "revision": PAGE_REVISION, "as_of": as_of, "bioguide": bio,
             "name": row.get("name"), "sort": sort_key(row.get("name") or "", official_site(row, as_of)),
             "site": official_site(row, as_of), "seats": shown_seats(own_seats), "roster_through": horizon,
             "archive_start": archive_start,
@@ -456,20 +593,18 @@ def build_records(statements: list[dict], ledger: dict, *, as_of: str, phrases_d
                 "total": len(mine), "first": min(dates, default=None), "last": max(dates, default=None),
                 "joint": sum(bool(s.get("joint_group")) for s in mine),
                 "syndicated": sum(bool(s.get("syndicated")) for s in mine),
-                "own_words": sum(not s.get("joint_group") and not s.get("syndicated") for s in mine),
-                "outside_seat": sum(not any(seat["start"] <= d < (seat["end"] or "9999") for seat in own_seats)
-                                    for d in dates),
+                "headline_only": sum(texts.own(s) is None for s in mine),
+                **{k: aside[bio][k] for k in ("template", "outside_seat")},
                 "other_site": aside[bio]["other"], "unlisted_site": aside[bio]["unlisted"],
             },
-            "months": months,
+            "months": month_rows(mine, own_seats, archive_start, as_of, horizon),
             "repeated": rows,
-            "firsts": firsts.get(bio, []),
             "topics": [[t["id"], topic_counts[bio][t["id"]]] for t in topics.topics],
         }
     summary = {
-        "schema_version": 1, "revision": PAGE_REVISION, "as_of": as_of, "archive_start": archive_start,
-        "roster_through": horizon, "repeat_min_days": REPEAT_MIN_DAYS, "refresh_days": REFRESH_DAYS,
-        "phrase_pool": pool_counts, "first_uses": checked, "prior_use": {k: prior.get(k) for k in ("before", "releases", "by_year")},
+        "schema_version": 2, "revision": PAGE_REVISION, "as_of": as_of, "seats_as_of": as_of,
+        "archive_start": archive_start, "roster_through": horizon, "repeat_min_days": REPEAT_MIN_DAYS, "refresh_days": REFRESH_DAYS,
+        "phrase_pool": {**pool_counts, "repeated_but_not_whole": len(unfinished)},
         "unnamed": {"releases": sum(unnamed.values()), "sites": dict(sorted(unnamed.items()))},
         "topics": [{"id": t["id"], "label": t["label"], "seeds": [x.strip() for x in t["seeds"]]}
                    for t in topics.topics],
@@ -482,84 +617,55 @@ def build_records(statements: list[dict], ledger: dict, *, as_of: str, phrases_d
     return summary, records
 
 
-def _first_uses(pool: dict, first: dict, links: Links, prior: dict) -> tuple[dict[str, list], dict]:
-    """First-use rows per member, each checked against the full text of every release held.
-
-    A row is dropped when an earlier release carries the phrase than the date its own page prints, or when
-    a release on that first day has no confirmed member or is a reprint: then nobody can be named as
-    first. It is dropped too when an older release has it, whoever published that one, or when the phrase was
-    never checked against the older releases (PRIOR_USE_FILE). The offices come from the text, not from the ledger, which skips a use beside a possible name."""
-    rows: dict[str, list] = defaultdict(list)
-    counts = Counter(phrases=len(pool))
-    for phrase, meta in sorted(pool.items()):
-        older = (prior.get("phrases") or {}).get(phrase)
-        if older is None:
-            counts["not_checked_in_older_releases"] += 1
-            continue
-        if older:
-            counts["in_an_older_release"] += 1
-            continue
-        if phrase not in first:
-            counts["not_found"] += 1
-            continue
-        day, found = first[phrase]
-        if day != meta["first"]:
-            counts["date_disagrees"] += 1
-            continue
-        if any(owner is None or s.get("syndicated") for owner, s in found):
-            counts["source_unclear"] += 1
-            continue
-        by_owner: dict[str, list[dict]] = defaultdict(list)
-        for owner, s in found:
-            by_owner[owner].append(s)
-        counts["kept"] += 1
-        counts["shared_first_day"] += len(by_owner) > 1
-        for owner, own in by_owner.items():
-            own.sort(key=lambda s: s["url"])
-            pick = links.linkable(own) or own[0]
-            rows[owner].append({"p": meta["p"], "slug": meta["slug"], "offices": len(by_owner),
-                                "joint": bool(pick.get("joint_group")), "link": links.row(pick)})
-    for own in rows.values():
-        own.sort(key=lambda r: (r["link"][0], r["p"]))
-    return dict(rows), dict(sorted(counts.items()))
-
-
 # --- cadence and writing ---------------------------------------------------------------------------
 def _latest_seats(rows, as_of: str) -> dict[str, tuple]:
     return {bio: (seat["party"], seat["state"], seat["chamber"], (seat["end"] or "9999") <= as_of)
             for bio, seat in rows}
 
 
-def due(as_of: str, out_dir: Path, roster_table: dict) -> bool:
+def due(as_of: str, out_dir: Path, roster_table: dict) -> str:
+    """"full" when the pages are new or old enough, "seats" when only a seat changed hands, else ""."""
     last = util.read_json(Path(out_dir) / DIRNAME / "index.json", None) or {}
     if last.get("revision") != PAGE_REVISION or not last.get("as_of"):
-        return True
+        return "full"
     if (date.fromisoformat(as_of) - date.fromisoformat(last["as_of"])).days >= REFRESH_DAYS:
-        return True
-    now = {bio: held[-1] for bio, held in members_since_epoch(roster_table, as_of).items()}
-    return as_of > last["as_of"] and _latest_seats(now.items(), as_of) != _latest_seats(
-        ((m["bioguide"], m) for m in last["members"]), last["as_of"])
+        return "full"
+    return "seats" if as_of > last["seats_as_of"] and _seat_changes(last, roster_table, as_of) else ""
+
+
+def _seat_changes(last: dict, roster_table: dict, as_of: str) -> set[str]:
+    now = _latest_seats(((bio, held[-1]) for bio, held in members_since_epoch(roster_table, as_of).items()), as_of)
+    then = _latest_seats(((m["bioguide"], m) for m in last["members"]), last["seats_as_of"])
+    return {bio for bio in now if now[bio] != then.get(bio)}
 
 
 def refresh(statements: list[dict], ledger: dict, *, as_of: str, out_dir: Path, force: bool = False,
-            roster_table: dict | None = None) -> dict:
-    """Rebuild every member record when a refresh is due. Everything is computed before the first write,
-    and a file whose content did not change keeps its bytes and its earlier date."""
+            roster_table: dict | None = None, budget_s: float | None = TIME_BUDGET_S) -> dict:
+    """Rebuild the member records when a refresh is due. Everything is computed before the first write, and a
+    file whose content did not change keeps its bytes and its earlier date. When only a seat changed, only
+    the members concerned are written: rewriting everyone each time would cost the repository far more."""
     out_dir = Path(out_dir)
     roster_table = roster_table if roster_table is not None else denominators.load_roster()
-    if not force and not due(as_of, out_dir, roster_table):
-        return {"due": False}
+    kind = "full" if force else due(as_of, out_dir, roster_table)
+    if not kind:
+        return {"due": ""}
     summary, records = build_records(statements, ledger, as_of=as_of, phrases_dir=out_dir / "phrases",
-                                     roster_table=roster_table)
+                                     roster_table=roster_table, budget_s=budget_s)
     if not records:
-        return {"due": True, "members": 0, "written": 0}          # no roster: keep what is there
+        return {"due": kind, "members": 0, "written": 0}          # no roster: keep what is there
+    index_file = out_dir / DIRNAME / "index.json"
+    concerned = set(records)
+    if kind == "seats":
+        last = util.read_json(index_file, {})
+        concerned = _seat_changes(last, roster_table, as_of)
+        summary = {**last, "members": summary["members"], "seats_as_of": as_of, "roster_through": summary["roster_through"]}
     written = 0
-    for bio, record in records.items():
+    for bio in sorted(concerned):
         path = out_dir / DIRNAME / f"{bio}.json"
         prior = util.read_json(path, None)
-        if isinstance(prior, dict) and {**prior, "as_of": as_of} == record:
+        if isinstance(prior, dict) and {**prior, "as_of": as_of} == records[bio]:
             continue
-        util.write_json(path, record, indent=None)
+        util.write_json(path, records[bio], indent=None)
         written += 1
-    util.write_json(out_dir / DIRNAME / "index.json", summary, indent=None)
-    return {"due": True, "members": len(records), "written": written}
+    util.write_json(index_file, summary, indent=None)
+    return {"due": kind, "members": len(records), "written": written}

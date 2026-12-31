@@ -24,7 +24,7 @@ AS_OF = "2026-12-29"
 ROSTER = denominators.load_roster()
 OFFICES = ROSTER["offices"]
 MEMBERS = mp.members_since_epoch(ROSTER, AS_OF)
-PHRASE, LONGER = "lower grocery prices for families", "we need lower grocery prices for families"
+PHRASE, LONGER = "lower grocery prices for families", "lower grocery prices for families in every state"
 D_HOUSE, R_HOUSE, R_SENATE = "K000400", "C001129", "C001035"      # Kamlager-Dove, Mike Collins, Susan Collins
 
 
@@ -32,11 +32,15 @@ def site_on(bio: str, day: str) -> str:
     return denominators.active_interval(OFFICES[bio], day)["official_url"]
 
 
-def rel(bio, day, text="Nothing in particular today.", *, host=None, n=0, joint=None, syndicated=False,
-        title="Release", roster=None):
+OWN = ("Nothing in particular happened today, and this office has written more than twenty words of its own to say so, "
+       "which is why these words are here.")
+
+
+def rel(bio, day, text=OWN, *, host=None, n=0, joint=None, syndicated=False,
+        title=None, roster=None):
     seat = denominators.active_interval((roster or OFFICES).get(bio) or {}, day) or {}
     url = f"{(host or site_on(bio, day)).rstrip('/')}/news/{day}-{n}"
-    return {"id": util.statement_id(url, text), "lane": 1, "url": url, "title": title, "text": text,
+    return {"id": util.statement_id(url, text), "lane": 1, "url": url, "title": title or f"Release from {bio}", "text": text,
             "published_at": day, "joint_group": joint, "syndicated": syndicated,
             "member": {"bioguide": bio, "party": config.PARTY_NORMALIZE.get((seat.get("party") or "").lower())}}
 
@@ -46,22 +50,15 @@ def entry(first="2025-06-02", peak="2025-06-09", party="D"):
     return {"first_seen": {"date": first, "bioguide": None, "tie": []}, "daily": {first: row, peak: row}}
 
 
-def older(phrases, **used) -> dict:
-    """The older-release file, with every phrase checked and none found unless named in `used`."""
-    return {"before": "2025-01-01", "releases": 100, "by_year": {"2001": 5, "2024": 95},
-            "phrases": {**{mp._fold(p): [] for p in phrases}, **used}}
-
-
-def world(statements, phrases=None, *, as_of=AS_OF, roster=None, taxonomy=None, prior=None):
+def world(statements, phrases=None, *, as_of=AS_OF, roster=None, taxonomy=None):
     """(index, records) for these statements, with a phrase page on disk for each phrase."""
     phrases = {PHRASE: entry()} if phrases is None else phrases
-    prior = older(phrases) if prior is None else prior
     with tempfile.TemporaryDirectory() as tmp:
         for ngram in phrases:
             util.write_json(Path(tmp) / f"{build.phrase_slug(ngram)}.json",
                             {"ngram": ngram, "slug": build.phrase_slug(ngram)})
         return mp.build_records(statements, phrases, as_of=as_of, phrases_dir=Path(tmp),
-                                roster_table=roster or ROSTER, taxonomy=taxonomy, prior=prior)
+                                roster_table=roster or ROSTER, taxonomy=taxonomy)
 
 
 def html_of(index, record, slugs=None):
@@ -162,10 +159,51 @@ def test_off_the_daily_run_never_calls_the_builder_and_on_a_crash_costs_only_the
         mp.refresh = saved
 
 
+def test_the_builder_runs_after_the_days_manifest_is_written():
+    seen = []
+
+    def look(*_a, **_k):
+        seen.append(sorted(p.name for p in (config.DERIVED / "manifest").glob("*.json")))
+    saved, mp.refresh = mp.refresh, look
+    try:
+        with tempfile.TemporaryDirectory() as tmp, flag(True):
+            _deterministic_run(Path(tmp))
+    finally:
+        mp.refresh = saved
+    assert seen == [["latest.json", "t.json"]]
+
+
+def test_a_spent_time_budget_writes_nothing():
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            mp.refresh(_busy(D_HOUSE), {}, as_of=AS_OF, out_dir=Path(tmp), budget_s=-1)
+            raise AssertionError("the budget did not stop the build")
+        except TimeoutError:
+            assert list(Path(tmp).rglob("*.json")) == []
+    assert 0 < mp.TIME_BUDGET_S <= 600
+
+
+def test_a_failed_render_leaves_no_link_and_no_half_written_section():
+    saved = ms.member_body, ms.index_body
+
+    def boom(*_a, **_k):
+        raise RuntimeError("defect")
+    bare = _render()
+    try:
+        for name in ("member_body", "index_body"):
+            ms.member_body, ms.index_body = saved
+            setattr(ms, name, boom)
+            with flag(True):
+                tree = _render(_member_files())
+            assert not any(p.startswith("members/") for p in tree) and tree["index.html"] == bare["index.html"]
+    finally:
+        ms.member_body, ms.index_body = saved
+
+
 # --- one instrument --------------------------------------------------------------------------------
 def _busy(bio, roster=None):
     days = ["2025-06-02", "2025-06-10", "2025-07-01"]
-    return [rel(bio, d, f"I said {PHRASE} on the border.", n=i, roster=roster) for i, d in enumerate(days)]
+    return [rel(bio, d, f"This is about {PHRASE} on the border. Item {i}.", n=i, roster=roster, title=f"Release {i}") for i, d in enumerate(days)]
 
 
 def test_swapping_the_party_labels_changes_nothing_but_the_labels():
@@ -191,7 +229,7 @@ def test_every_member_gets_the_same_sections_in_the_same_order():
     index, records = world(_busy(D_HOUSE) + _busy(R_HOUSE))
     assert len(records) > 550
     shapes = {tuple(headings(html_of(index, r))) for r in records.values()}
-    assert len(shapes) == 1 and len(next(iter(shapes))) == 6
+    assert len(shapes) == 1 and len(next(iter(shapes))) == 5
     assert {r["seats"][-1]["party"] for r in records.values()} == {"D", "R", "I"}
 
 
@@ -257,7 +295,7 @@ def test_an_unlisted_site_is_counted_and_credited_to_nobody():
     held = records[D_HOUSE]["held"]
     assert (held["total"], held["unlisted_site"]) == (0, 1)
     assert index["unnamed"] == {"releases": 1, "sites": {"speaker.gov": 1}}
-    assert "1, not credited to this member" in text_of(html_of(index, records[D_HOUSE]))
+    assert "1, not counted here. 0 sat on another" in text_of(html_of(index, records[D_HOUSE]))
     assert "speaker.gov (1)" in ms.index_body(index)
 
 
@@ -330,8 +368,8 @@ def test_the_120th_congress_stale_roster_claims_nothing_and_a_refreshed_one_adds
 
 # --- phrases ---------------------------------------------------------------------------------------
 def test_repeats_need_three_days_of_the_offices_own_releases():
-    same_day = [rel(D_HOUSE, "2025-06-02", f"{PHRASE} {i}", n=i) for i in range(5)]
-    two_days = same_day + [rel(D_HOUSE, "2025-06-03", PHRASE)]
+    same_day = [rel(D_HOUSE, "2025-06-02", f"{PHRASE}, {i}", n=i) for i in range(5)]
+    two_days = same_day + [rel(D_HOUSE, "2025-06-03", f"Now for {PHRASE}.")]
     assert world(two_days)[1][D_HOUSE]["repeated"] == []
     for extra in (rel(D_HOUSE, "2025-06-04", PHRASE, joint="joint:x"), rel(D_HOUSE, "2025-06-04", PHRASE, syndicated=True)):
         assert world([*two_days, extra])[1][D_HOUSE]["repeated"] == []
@@ -343,18 +381,12 @@ def test_repeats_need_three_days_of_the_offices_own_releases():
     assert mp.REPEAT_MIN_DAYS == index["repeat_min_days"] == 3
 
 
-def test_a_shorter_phrase_folds_only_when_its_releases_are_the_same():
-    phrases = {PHRASE: entry(), LONGER: entry()}
-    rows = [rel(R_HOUSE, d, f"Now {LONGER} today.") for d in ("2025-06-02", "2025-06-10", "2025-07-01")]
-    assert [r["p"] for r in world(rows, phrases)[1][R_HOUSE]["repeated"]] == [LONGER]
-    rows.append(rel(R_HOUSE, "2025-08-01", f"Now {PHRASE} today."))
-    assert [r["p"] for r in world(rows, phrases)[1][R_HOUSE]["repeated"]] == sorted([PHRASE, LONGER])
-
-
 def test_only_eligible_phrases_that_have_a_page_and_are_still_tracked_are_used():
-    phrases = {PHRASE: entry(), "for the 120th congress": entry(), "house committee on ways and means": entry()}
+    phrases = {PHRASE: entry(), "for the 120th congress": entry(), "house committee on ways and means": entry(),
+               "the full bill text": entry(), "of nvidia chips": entry(), "earlier this month": entry()}
     index, _records = world([], phrases)
-    assert index["phrase_pool"] == {"pages": 3, "not_a_message": 2, "used": 1}
+    assert index["phrase_pool"] == {"pages": 6, "not_a_message": 1, "about_the_release": 2, "not_whole": 2,
+                                     "used": 1, "repeated_but_not_whole": 0}
     with tempfile.TemporaryDirectory() as tmp:
         util.write_json(Path(tmp) / "x.json", {"ngram": PHRASE, "slug": "x"})
         assert mp.phrase_pool({}, Path(tmp), AS_OF) == ({}, {"pages": 1, "left_ledger": 1, "used": 0})
@@ -364,113 +396,152 @@ def test_number_fragments_are_left_out_and_articles_do_not_set_the_order():
     assert mp.is_number_fragment("1 4 billion") and mp.is_number_fragment("of 9 11")
     assert not mp.is_number_fragment("4 million in federal funding") and not mp.is_number_fragment("cost of living")
     index, _records = world([], {"000 in federal": entry(), "morgan mcgarvey ky-03": entry(), PHRASE: entry()})
-    assert index["phrase_pool"] == {"pages": 3, "number_fragment": 1, "signature_line": 1, "used": 1}
+    assert index["phrase_pool"] == {"pages": 3, "number_fragment": 1, "signature_line": 1, "used": 1,
+                                     "repeated_but_not_whole": 0}
     assert sorted(["the zebra", "a yak", "border"], key=mp.alphabetical) == ["border", "a yak", "the zebra"]
 
 
-def test_first_uses_from_one_release_are_one_item_and_every_phrase_is_counted():
-    phrases = {f"lower {word} prices now": entry() for word in ("beef", "drug", "egg", "fuel", "rent")}
-    index, records = world([rel(D_HOUSE, "2025-01-05"), rel(D_HOUSE, "2025-06-02", ". ".join(phrases))], phrases)
-    page = html_of(index, records[D_HOUSE])
-    section = page[page.index("first on record in their releases"):page.index("<h2>Topics")]
-    assert "5 phrases, oldest first" in section and "2 more phrases from this release" in section
-    assert section.count("<li>") == 1 and all(p in section for p in phrases)
-
-
-def test_first_use_is_checked_against_every_release():
-    first = rel(D_HOUSE, "2025-06-02", PHRASE)
-    index, records = world([first, rel(R_HOUSE, "2025-06-05", PHRASE)])
-    assert [r["offices"] for r in records[D_HOUSE]["firsts"]] == [1] and records[R_HOUSE]["firsts"] == []
-    # An earlier release contradicts the page's date, whoever published it, reprints and unnamed ones too.
-    for earlier in (rel(R_HOUSE, "2025-05-01", PHRASE), rel(R_HOUSE, "2025-05-01", PHRASE, syndicated=True),
-                    rel(None, "2025-05-01", PHRASE, host="https://speaker.gov")):
-        index, records = world([first, earlier])
-        assert not any(r["firsts"] for r in records.values())
-        assert index["first_uses"] == {"phrases": 1, "date_disagrees": 1}
-    # An unnamed release on the first day leaves nobody who can be called first.
-    index, records = world([first, rel(None, "2025-06-02", PHRASE, host="https://speaker.gov")])
-    assert not any(r["firsts"] for r in records.values()) and index["first_uses"]["source_unclear"] == 1
-
-
-def test_a_first_use_has_to_survive_the_hyphenated_spelling():
-    """Real case: "benefit cost shift" (2026-11-24) had been in a release of 2026-05-21 as "benefit cost-shift"."""
-    plain, hyphen = "the benefit cost shift", "the benefit cost-shift"
-    for page_phrase, earlier in ((plain, hyphen), (hyphen, plain)):
-        rows = [rel(D_HOUSE, "2025-06-02", f"Stop {page_phrase} now."), rel(R_HOUSE, "2025-05-01", f"On {earlier} today.")]
-        index, records = world(rows, {page_phrase: entry()})
-        assert not any(r["firsts"] for r in records.values()) and index["first_uses"]["date_disagrees"] == 1
-        # On the same day the other spelling makes it a shared first day, and repeats keep one spelling.
-        rows[1] = rel(R_HOUSE, "2025-06-02", f"On {earlier} today.")
-        _index, records = world(rows, {page_phrase: entry()})
-        assert [r["offices"] for b in (D_HOUSE, R_HOUSE) for r in records[b]["firsts"]] == [2, 2]
-
-
-def test_a_shared_first_day_is_shared_and_a_joint_release_is_labelled():
-    rows = [rel(D_HOUSE, "2025-06-02", PHRASE, joint="joint:x"), rel(R_HOUSE, "2025-06-02", PHRASE, joint="joint:x"),
-            rel(R_SENATE, "2025-06-02", PHRASE)]
-    index, records = world(rows, {PHRASE: entry()})
-    index["archive_start"] = "2025-01-01"
-    for bio in (D_HOUSE, R_HOUSE, R_SENATE):
-        assert records[bio]["firsts"][0]["offices"] == 3
-        page = text_of(html_of(index, records[bio]))
-        assert "Shared first day: 2 other offices used it too" in page
-        assert ("In a joint release" in page) == (bio != R_SENATE)
-
-
-def test_a_phrase_in_any_older_release_is_nobodys_first_use():
-    rows = [rel(D_HOUSE, "2025-06-02", PHRASE)]
-    index, records = world(rows)
-    page = text_of(html_of(index, records[D_HOUSE]))
-    assert len(records[D_HOUSE]["firsts"]) == 1
-    assert "Earliest in the releases we hold, which go back to 2001" in page and "not proof that the phrase began" in page
-    assert "we hold nothing from some offices" in page and "5 are from before 2013" in page
-    index, records = world(rows, prior=older([PHRASE], **{PHRASE: ["2009-03-02", 4]}))
-    assert not records[D_HOUSE]["firsts"] and index["first_uses"] == {"phrases": 1, "in_an_older_release": 1}
-    assert "None. No phrase on our list has its earliest use" in text_of(html_of(index, records[D_HOUSE]))
-
-
-def test_a_phrase_never_checked_against_older_releases_claims_nothing():
-    rows = [rel(D_HOUSE, "2025-06-02", PHRASE)]
-    for prior in (older([]), {"phrases": {}}):
-        index, records = world(rows, prior=prior)
-        assert not records[D_HOUSE]["firsts"] and index["first_uses"]["not_checked_in_older_releases"] == 1
-    assert "We could not check older releases" in text_of(html_of(index, records[D_HOUSE]))
-
-
-def test_the_scan_of_older_releases_reads_every_spelling_the_headline_and_the_end():
-    scan, empty = mp.HyphenBlind([PHRASE, "hell-bent on cuts"]), {"title": "", "text": ""}
-    assert scan.carried({**empty, "text": f"We want {PHRASE}."}) == {PHRASE}
-    assert scan.carried({**empty, "text": "We want lower grocery-prices for families."}) == {PHRASE}
-    assert scan.carried({**empty, "text": "They are hell bent on cuts."}) == {"hell-bent on cuts"}
-    assert scan.carried({**empty, "title": PHRASE.upper()}) == {PHRASE}
-    assert scan.carried({"title": None, "text": f"Short.\n###\nAttached: {PHRASE}"}) == {PHRASE}
-    assert scan.carried({"title": None, "text": None}) == set()
-    # The same reading guards the current releases: a headline from another office shares the first day.
-    rows = [rel(D_HOUSE, "2025-06-02", PHRASE), rel(R_HOUSE, "2025-06-02", title=PHRASE)]
-    assert world(rows)[1][D_HOUSE]["firsts"][0]["offices"] == 2
-
-
-def test_the_committed_older_release_file_holds_keys_dates_and_counts_only():
-    prior = util.read_json(mp.PRIOR_USE_FILE)
-    assert set(prior) == {"schema_version", "before", "releases", "undated", "by_year", "phrases"}
-    assert prior["before"] == mp.ARCHIVE_START and prior["releases"] == sum(prior["by_year"].values()) > 600_000
-    pages = {mp._fold(p) for p in build.existing_phrase_pages(config.DERIVED / "phrases").values()}
-    assert len(pages & set(prior["phrases"])) > 2_000
-    for phrase, use in prior["phrases"].items():
-        assert use == [] or (len(use) == 2 and use[0] < mp.ARCHIVE_START and use[1] >= 1), phrase
-    raw = mp.PRIOR_USE_FILE.read_text(encoding="utf-8")
-    assert "http" not in raw and ":/" not in raw and "onscript-data" not in raw
-
-
 def test_joint_releases_and_reprints_are_counted_and_labelled():
-    rows = [rel(D_HOUSE, "2025-06-02", n=1), rel(D_HOUSE, "2025-06-02", "Two", joint="cosign:x", n=2),
-            rel(D_HOUSE, "2025-06-03", "Three", syndicated=True)]
+    rows = [rel(D_HOUSE, "2025-06-02", n=1), rel(D_HOUSE, "2025-06-02", f"Two. {OWN}", joint="cosign:x", n=2),
+            rel(D_HOUSE, "2025-06-03", f"Three. {OWN}", syndicated=True)]
     index, records = world(rows)
     held = records[D_HOUSE]["held"]
-    assert (held["total"], held["joint"], held["syndicated"], held["own_words"]) == (3, 1, 1, 1)
+    assert (held["total"], held["joint"], held["syndicated"], held["headline_only"]) == (3, 1, 1, 0)
     assert next(r for r in records[D_HOUSE]["months"] if r[0] == "2025-06")[1:3] == [3, 1]
-    assert "Joint releases 1 of the 3" in text_of(html_of(index, records[D_HOUSE]))
+    assert "Joint releases 1. The same or nearly" in text_of(html_of(index, records[D_HOUSE]))
     assert "How many of 2 releases" in text_of(html_of(index, records[D_HOUSE]))
+
+
+# --- what counts as the release's own text ---------------------------------------------------------
+BOX = "Know Your Immigration Rights\n\nYou do not have to open your door to immigration officers without a warrant signed by a judge."
+
+
+def _held(records, bio=D_HOUSE):
+    return records[bio]["held"]
+
+
+def test_one_body_under_two_headlines_is_counted_by_its_headline_only():
+    """Real case: 196 of 697 releases on one site came with the same rights notice as their text."""
+    for bio in (D_HOUSE, R_HOUSE):
+        rows = [rel(bio, f"2025-06-0{i}", f"{BOX}\n\nWe need {PHRASE} now.", n=i, title=title)
+                for i, title in enumerate(("On housing", "On China", "On the budget"), 1)]
+        index, records = world([*rows, rel(bio, "2025-06-09", title="On farms")])
+        counts = dict(records[bio]["topics"])
+        assert (_held(records, bio)["total"], _held(records, bio)["headline_only"]) == (4, 3)
+        assert counts["immigration"] == 0 and counts["housing"] == counts["china"] == 1
+        assert records[bio]["repeated"] == []
+        page = text_of(html_of(index, records[bio]))
+        assert "4 releases from this member, 1 of them with their own text" in page
+        assert "Counted by headline only 3. What our source gave as the text is empty" in page
+    # The same text twice under one headline is a repost, not a wrong text.
+    rows = [rel(D_HOUSE, "2025-06-02", f"{BOX}\n\nWe need {PHRASE} now.", n=i, title="Rights") for i in range(2)]
+    assert _held(world(rows)[1])["headline_only"] == 0
+
+
+def test_a_box_inside_real_releases_is_taken_out_and_the_rest_is_read():
+    def rows(count, own=OWN):
+        return [rel(D_HOUSE, f"2025-06-{i + 1:02d}", f"Item {i}. {own}\n\n{BOX}", n=i, title=f"Headline {i}")
+                for i in range(count)]
+    for count, immigration in ((mp.SHARED_HEADLINES - 1, mp.SHARED_HEADLINES - 1), (mp.SHARED_HEADLINES, 0)):
+        _index, records = world(rows(count))
+        assert dict(records[D_HOUSE]["topics"])["immigration"] == immigration
+        assert _held(records)["headline_only"] == 0
+    # A box plus a stray line is still not the release's own text. A short release with no box is.
+    assert _held(world(rows(6, "Short line."))[1])["headline_only"] == 6
+    assert _held(world([rel(D_HOUSE, "2025-06-02", "The senator endorses the tariffs."), rel(D_HOUSE, "2025-06-03", "")])[1])["headline_only"] == 1
+    # Judged inside one site: the same words on five members' sites are not one site's box.
+    spread = [rel(b, "2025-06-02", f"{b} {OWN}\n\n{BOX}", title=b) for b in (D_HOUSE, R_HOUSE, R_SENATE, "S000033", "W000817")]
+    assert all(dict(world(spread)[1][b]["topics"])["immigration"] == 1 for b in (D_HOUSE, "S000033"))
+
+
+def _oath(bio, text=None, n="oath"):
+    name = OFFICES[bio]["name"]
+    return rel(bio, "2025-01-03", text or f"U.S. Representative {name} to be sworn in as a member of the United States House "
+               f"of Representatives by the Speaker of the House. The Honorable {name} was elected in {bio[1:]}.",
+               n=n, title="Taking the Oath of Office")
+
+
+NEW = ("B001321", "B001322", "B001327", "F000482", "J000310", "M001232")       # MI, WA, PA, ND, TX, MD
+
+
+def test_website_template_posts_are_left_out_and_said_so():
+    own = _oath("B001323", f"On the day of the oath of office I introduced three Alaska bills. {OWN * 5}")
+    index, records = world([*map(_oath, NEW), own, rel(NEW[0], "2025-02-03")])
+    assert [_held(records, b)["template"] for b in NEW] == [1] * len(NEW)
+    assert _held(records, NEW[0])["total"] == 1 and records[NEW[0]]["months"][0][1] == 0
+    assert "Website template posts 1. Not counted here." in text_of(html_of(index, records[NEW[0]]))
+    assert _held(records, "B001323") == {**_held(records, "B001323"), "total": 1, "template": 0}
+    # The same headline over a text about something else is the site's sidebar, not a release.
+    sidebar = _oath("W000830", f"Hockey challenge raises money for charity. {OWN * 5}")
+    assert _held(world([*map(_oath, NEW), sidebar])[1], "W000830")["template"] == 1
+
+
+def test_a_joint_statement_and_a_small_group_are_not_template_posts():
+    names = ", ".join(OFFICES[b]["name"] for b in NEW)
+    joint = [rel(b, "2025-07-24", f"{names} released a joint statement on the farm bill today.", title="Joint statement") for b in NEW]
+    assert not any(_held(world(joint)[1], b)["template"] for b in NEW)
+    assert not any(_held(world([_oath(b) for b in NEW[:3]])[1], b)["template"] for b in NEW[:3])
+
+
+def test_a_release_dated_outside_the_seat_is_not_this_members():
+    """Real case: two releases of 2025-01 on a site whose member took the seat on 2025-04-02."""
+    start = MEMBERS["F000484"][0]["start"]
+    assert start == "2025-04-02"
+    host = site_on("F000484", start)
+    index, records = world([rel("F000484", "2025-01-15", host=host), rel("F000484", "2025-05-02", host=host)])
+    held = _held(records, "F000484")
+    assert (held["total"], held["outside_seat"], held["first"]) == (1, 1, "2025-05-02")
+    assert not any(total for _m, total, _j, seat in records["F000484"]["months"] if seat == "out")
+    assert "Dated outside the seat dates 1. Not counted here." in text_of(html_of(index, records["F000484"]))
+
+
+def test_a_phrase_never_runs_across_a_paragraph_break():
+    """Real case: "terrorist attacks:" and "Twenty-five years ago" on the next line read as one phrase."""
+    phrase = "terrorist attacks twenty-five years"
+    index = mp.phrase_index([phrase])
+    assert mp.phrases_in("The terrorist attacks twenty-five years on.", index) == {phrase}
+    rows = [rel(D_HOUSE, d, f"On the terrorist attacks:\n\nTwenty-five years ago, {i}. {OWN}", n=i)
+            for i, d in enumerate(("2025-06-02", "2025-06-03", "2025-06-04"))]
+    assert world(rows, {phrase: entry()})[1][D_HOUSE]["repeated"] == []
+
+
+# --- which repeats are listed ----------------------------------------------------------------------
+def _said(bio, sentences, start=1):
+    return [rel(bio, f"2025-07-{i:02d}", f"{line} {i}. {OWN}", n=i, title=f"Said {i}") for i, line in enumerate(sentences, start)]
+
+
+def test_a_phrase_that_always_runs_on_into_another_word_is_not_listed():
+    cut, whole = "expand access to clean", "expand access to clean water"
+    rows = _said(D_HOUSE, [f"We {whole} for all"] * 4)
+    index, records = world(rows, {cut: entry(), whole: entry()})
+    assert [r["p"] for r in records[D_HOUSE]["repeated"]] == [whole]
+    assert index["phrase_pool"]["repeated_but_not_whole"] == 1
+    # Read over every office's releases, so one office's habit does not decide it.
+    assert mp.WHOLE_END == 0.8 and not mp.is_whole_wording("of nvidia chips") and mp.is_whole_wording("the cuban people")
+
+
+def test_pieces_of_one_wording_are_merged():
+    rows = _said(R_HOUSE, [f"This is for {LONGER}, today"] * 3)
+    phrases = {PHRASE: entry(), LONGER: entry()}
+    assert [r["p"] for r in world(rows, phrases)[1][R_HOUSE]["repeated"]] == [LONGER]
+    rows += _said(R_HOUSE, [f"This is for {PHRASE}, today"] * 4, start=10)
+    assert [r["p"] for r in world(rows, phrases)[1][R_HOUSE]["repeated"]] == sorted([PHRASE, LONGER])
+    same = {"1": "", "2": "", "3": ""}
+    assert mp.fold_overlaps({"rising costs of farm fuel": same, "farm fuel and feed": same}) == ["rising costs of farm fuel"]
+    assert len(mp.fold_overlaps({"rising costs of farm": same, "farm fuel and feed": same})) == 2
+
+
+def test_the_list_opens_on_the_same_number_for_everyone_and_folds_the_rest():
+    phrases = {f"lower {word} prices": entry() for word in
+               "apple beef butter corn dairy drug egg energy fish fuel grain housing milk oat rent".split()}
+    for bio in (D_HOUSE, R_HOUSE):
+        index, records = world(_said(bio, [", ".join(phrases) + ", by"] * 3), phrases)
+        page = html_of(index, records[bio])
+        section = page[page.index("releases repeat</h2>"):page.index("<h2>Topics")]
+        assert section.split("<details")[0].count("<li>") == ms.SHOWN_FIRST == 12
+        assert "Show 3 more phrases" in section and section.count("<li>") == 15 and 'id="ptools" hidden' in section
+    index, records = world(_busy(D_HOUSE))
+    assert 'id="ptools"' not in html_of(index, records[D_HOUSE])
 
 
 # --- topics ----------------------------------------------------------------------------------------
@@ -494,19 +565,18 @@ def test_topics_need_whole_words_and_keep_the_published_order():
 # --- privacy and escaping --------------------------------------------------------------------------
 def test_a_release_with_a_masked_name_is_never_linked_and_its_name_never_written():
     days = ["2025-06-02", "2025-06-10", "2025-07-01"]
-    masked = [rel(D_HOUSE, d, f"{PHRASE} said <private-individual-0123abcd>.", n=i) for i, d in enumerate(days)]
+    masked = [rel(D_HOUSE, d, f"{PHRASE}, said <private-individual-0123abcd> {i}.", n=i) for i, d in enumerate(days)]
     index, records = world(masked)
     assert [link[1] for link in records[D_HOUSE]["repeated"][0]["links"]] == ["", "", ""]
-    assert records[D_HOUSE]["firsts"][0]["link"] == ["2025-06-02", ""]
     page = html_of(index, records[D_HOUSE])
-    assert page.count("link withheld for privacy") == 4 and "private-individual" not in page
+    assert page.count("link withheld for privacy") == 3 and "private-individual" not in page
     assert "private-individual" not in json.dumps(records)
     # A day that can be linked is used before one that cannot.
-    _index, records = world([*masked, rel(D_HOUSE, "2025-06-11", PHRASE)])
+    _index, records = world([*masked, rel(D_HOUSE, "2025-06-11", f"Again {PHRASE}.")])
     assert sum(bool(link[1]) for link in records[D_HOUSE]["repeated"][0]["links"]) == 1
-    withheld = rel(D_HOUSE, "2025-06-02", PHRASE)
-    withheld["url"] = f"{site_on(D_HOUSE, '2025-06-02')}/withheld-0123456789abcdef"
-    assert world([withheld])[1][D_HOUSE]["firsts"][0]["link"] == ["2025-06-02", ""]
+    rows = _busy(D_HOUSE)
+    rows[0]["url"] = f"{site_on(D_HOUSE, '2025-06-02')}/withheld-0123456789abcdef"
+    assert world(rows)[1][D_HOUSE]["repeated"][0]["links"][0] == ["2025-06-02", ""]
 
 
 def test_a_suppressed_phrase_reaches_neither_the_data_nor_the_page():
@@ -520,8 +590,7 @@ def test_a_suppressed_phrase_reaches_neither_the_data_nor_the_page():
         index, records = world(rows, {named: entry()})
         assert index["phrase_pool"]["used"] == 0 and SUITE_FORMS[0] not in json.dumps([index, records])
         row = {"p": named, "slug": "x", "releases": 3, "days": 3, "first": "a", "last": "b", "links": []}
-        records[D_HOUSE].update(repeated=[row], firsts=[{"p": named, "slug": "x", "offices": 1, "joint": False,
-                                                         "link": ["2025-06-02", ""]}])
+        records[D_HOUSE].update(repeated=[row])
         assert SUITE_FORMS[0] not in html_of(index, records[D_HOUSE])
     finally:
         privacy.is_suppressed = saved
@@ -552,9 +621,9 @@ def test_hostile_text_is_escaped_and_a_bad_scheme_is_never_a_link():
     record["repeated"][0].update(p=bad, slug=bad, links=[["2025-06-02", "javascript:alert(1)"],
                                                          ["2025-06-03", 'https://x.gov/"onclick="y']])
     page = html_of(index, record, {bad})
-    assert "<script" not in page and "javascript:" not in page and '"onclick="' not in page
+    assert page.count("<script") == 1 and "alert(1)<" not in page and "javascript:" not in page and '"onclick="' not in page
     index["members"][0].update(name=bad, state=bad)
-    assert ms.index_body(index).count("<script") == 1
+    assert "alert(1)<" not in ms.index_body(index) and ms.index_body(index).count("<script") == 1
 
 
 # --- words, list and cadence -----------------------------------------------------------------------
@@ -565,7 +634,7 @@ def test_the_page_words_hold_no_verdict_and_no_long_dash():
         words = text_of(page)
         assert not re.search(r"(?i)\b(scor\w*|rank\w*|most|flip\w*|percent\w*|top|on-script|leader\w*)\b",
                              words.replace("The top of each chart", "")), words
-        assert ("Topics" not in words or words.count("A release can quote other people") == 2)
+        assert ("Topics" not in words or words.count("A release can quote other people") == 1)
         assert "—" not in words and "&mdash;" not in page
         assert "%" not in words
 
@@ -594,19 +663,24 @@ def test_refresh_waits_its_turn_answers_a_seat_change_and_rewrites_only_what_cha
 
         def run(rows, day, table=ROSTER):
             return mp.refresh(rows, ledger, as_of=day, out_dir=out, roster_table=table)
-        assert run(rows, "2026-12-10") == {"due": True, "members": len(MEMBERS) - 1, "written": len(MEMBERS) - 1}
-        assert run([*rows, rel(R_HOUSE, "2026-12-13")], "2026-12-14") == {"due": False}
-        # A seat changes hands on 2026-12-15 in the committed roster, before the 28 days are up.
+        assert run(rows, "2026-12-10") == {"due": "full", "members": len(MEMBERS) - 1, "written": len(MEMBERS) - 1}
+        assert run([*rows, rel(R_HOUSE, "2026-12-13")], "2026-12-14") == {"due": ""}
+        # A seat changes hands on 2026-12-15 in the committed roster, before the 56 days are up. Only the
+        # members concerned are written: the other office's new release waits for the next full pass.
         result = run([*rows, rel(R_HOUSE, "2026-12-15")], "2026-12-15")
         changed = {b for b in MEMBERS if util.read_json(out / "members" / f"{b}.json")["as_of"] == "2026-12-15"}
         ended = {b for b, held in MEMBERS.items() if held[-1]["end"] == "2026-12-15"}
-        assert changed == {R_HOUSE, "B000944"} | ended and result["written"] == len(changed) == 3
+        assert changed == {"B000944"} | ended and result == {"due": "seats", "members": len(MEMBERS), "written": len(changed)}
         assert util.read_json(out / "members" / f"{D_HOUSE}.json")["as_of"] == "2026-12-10"
-        assert util.read_json(out / "members" / "index.json")["as_of"] == "2026-12-15"
-        assert run(rows, "2026-12-16") == {"due": False}
-        assert mp.due("2027-01-12", out, ROSTER)
+        index = util.read_json(out / "members" / "index.json")
+        assert (index["as_of"], index["seats_as_of"], len(index["members"])) == ("2026-12-10", "2026-12-15", len(MEMBERS))
+        assert "dated through 2026-12-10" in ms.index_body(index) and "left 2026-12-15" in ms.index_body(index)
+        assert run(rows, "2026-12-16") == {"due": ""}
+        assert mp.due("2027-02-03", out, ROSTER) != "full" and mp.due("2027-02-04", out, ROSTER) == "full"
+        assert run([*rows, rel(R_HOUSE, "2026-12-15")], "2027-02-04")["due"] == "full"
+        assert util.read_json(out / "members" / f"{R_HOUSE}.json")["held"]["total"] == 1
         # An empty roster file never empties the pages.
-        assert mp.refresh(rows, ledger, as_of="2027-02-10", out_dir=out, roster_table={"offices": {}})["members"] == 0
+        assert mp.refresh(rows, ledger, as_of="2027-04-10", out_dir=out, roster_table={"offices": {}})["members"] == 0
         assert len(util.read_json(out / "members" / "index.json")["members"]) == len(MEMBERS)
 
 
