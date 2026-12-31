@@ -3566,9 +3566,9 @@
       "index": 0.6813
     },
     "2026-12-23": {
-      "statements": 79,
-      "on_message_units": 55,
-      "index": 0.6962
+      "statements": 80,
+      "on_message_units": 56,
+      "index": 0.7
     },
     "2026-12-24": {
       "statements": 8,
@@ -3586,9 +3586,14 @@
       "index": 1.0
     },
     "2026-12-28": {
-      "statements": 76,
-      "on_message_units": 70,
-      "index": 0.9211
+      "statements": 81,
+      "on_message_units": 74,
+      "index": 0.9136
+    },
+    "2026-12-29": {
+      "statements": 30,
+      "on_message_units": 24,
+      "index": 0.8
     }
   },
   "I": {
@@ -5200,6 +5205,11 @@
     "2026-12-28": {
       "statements": 2,
       "on_message_units": 2,
+      "index": 1.0
+    },
+    "2026-12-29": {
+      "statements": 1,
+      "on_message_units": 1,
       "index": 1.0
     }
   },
@@ -8700,14 +8710,14 @@
       "index": 0.7
     },
     "2026-12-17": {
-      "statements": 110,
+      "statements": 111,
       "on_message_units": 78,
-      "index": 0.7091
+      "index": 0.7027
     },
     "2026-12-18": {
-      "statements": 104,
-      "on_message_units": 62,
-      "index": 0.5962
+      "statements": 105,
+      "on_message_units": 63,
+      "index": 0.6
     },
     "2026-12-19": {
       "statements": 19,
@@ -8720,9 +8730,9 @@
       "index": 0.6207
     },
     "2026-12-21": {
-      "statements": 47,
-      "on_message_units": 34,
-      "index": 0.7234
+      "statements": 48,
+      "on_message_units": 35,
+      "index": 0.7292
     },
     "2026-12-22": {
       "statements": 36,
@@ -8750,9 +8760,14 @@
       "index": 1.0
     },
     "2026-12-28": {
-      "statements": 28,
-      "on_message_units": 23,
-      "index": 0.8214
+      "statements": 30,
+      "on_message_units": 25,
+      "index": 0.8333
+    },
+    "2026-12-29": {
+      "statements": 17,
+      "on_message_units": 16,
+      "index": 0.9412
     }
   },
   "schema_version": 1,
@@ -8762,12 +8777,12 @@
   "min_statements_note": "A party-day with fewer statements than this cannot carry an interpretable share: the ratio saturates at 1.0 on thin days, and most of the 1.0 readings below come from days in single digits. The floor is stamped, not applied: the values below are the raw per-day measurements and are not rewritten. The authority is config.CONCORDANCE_MIN_STATEMENTS.",
   "days_below_min_statements": {
     "D": 160,
-    "I": 322,
+    "I": 323,
     "R": 192
   },
   "window": {
     "start": "2025-01-03",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "epoch_authority": "config.STAGE1_EPOCH"
   }
 }
