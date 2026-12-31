@@ -92,9 +92,13 @@ def test_the_line_never_says_nothing_else_was_shared():
                   "9 of us used the phrase need to keep, though it does not rise to a coordinated message on its own.",
                   # a sentence split at an initial must never publish half a name
                   f"{kept} It was first recorded in our corpus from Jodey C. Arrington (R-TX), with no other phrase "
-                  "close to it."):
+                  "close to it.",
+                  f"{kept} It was first recorded in our corpus from Gen. Smith (R-NJ), with no other phrase close.",
+                  "The nearest thing to a shared message is the phrase need to keep, recorded among 4 of us.",
+                  "The closest we come to a shared message is the phrase need to keep, recorded among 4 of us."):
         assert distill.drop_absence_sentences(loses) == ""
-    for quoted in ('9 of us carried "no one is above the law".', '9 of us carried “no other country”.'):
+    for quoted in ('9 of us carried "no one is above the law".', "9 of us said the plan does not rise to the moment.",
+                   '9 of us carried “no other country”.'):
         assert distill.drop_absence_sentences(quoted) == quoted
     stats = distill.build_stats("R", DAY, 26, [], None, phrases_listed=8)
     assert "No phrase was shared" not in distill._compose_dry(stats)

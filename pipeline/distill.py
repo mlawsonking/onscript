@@ -95,7 +95,8 @@ _ABSENCE = re.compile(
     r"|\b(?:do|does|did) not (?:\w+ ){0,2}(?:converge|additional|broader|further|other|any|common|shared|dominant|unified)\b"
     r"|\bnothing further\b|\bnot presenting a unified\b|\bno (?:claims|talking points)\b"
     r"|\bwithout a unifying\b|\bthe only measured coordination\b"
-    r"|\bthe closest (?:to|approach|alignment|match)\b|\bdoes not rise to\b)", re.IGNORECASE)
+    r"|\bthe (?:closest|nearest) (?:thing )?(?:to|approach|alignment|match)\b|\b(?:closest|nearest) we (?:come|came|get|got)\b"
+    r"|\b(?:do|does|did) not rise to (?:a|an|the level of)\b)", re.IGNORECASE)
 
 
 # What a cut sentence must not take with it: a count of members or uses, or a phrase named with its first user.
@@ -105,7 +106,7 @@ _FINDING = re.compile(
 
 
 # A split after an initial or a title is inside a name ("Jodey C. | Arrington (R-TX)"), not between sentences.
-_SPLIT_NAME = re.compile(r"\b(?:[A-Z]|Sen|Rep|Sens|Reps|Dr|Mr|Mrs|Ms|Jr|Sr|St)\.$")
+_SPLIT_NAME = re.compile(r"\b(?:[A-Z]|[A-Z][a-z]{1,4}|Sens|Reps)\.$")
 
 
 def drop_absence_sentences(text: str) -> str:
