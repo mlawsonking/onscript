@@ -403,6 +403,8 @@ def page(title: str, body: str, depth: int = 0, description: str = "", path: str
         dark_nav += f'<a href="{root}awards.html">Awards</a>'
     if config.feature_on("event_alarm"):
         dark_nav += f'<a href="{root}{alarm_page.PATH}">Alarm</a>'
+    if config.feature_on("member_pages") and (DERIVED / "members" / "index.json").exists():
+        dark_nav += f'<a href="{root}members/index.html">Members</a>'
     if config.feature_on("phrase_search"):
         dark_nav += f'<a href="{root}phrases/search.html">Search</a>'
     # The signed post log links into the nav only once the accounts have actually posted (§Session-8);
@@ -4438,6 +4440,16 @@ def build_site():
             encoding="utf-8",
         )
         written.append("awards.html")
+
+    # ---- members/ : dark until FEATURES["member_pages"], and absent from the output while dark ----
+    if config.feature_on("member_pages"):
+        from pipeline import member_site
+        try:
+            written += member_site.write_pages(OUT, DERIVED, page=page, safe_url=_safe_http_url, slugs=slugs_with_pages)
+        except privacy.PrivacyGateError:
+            raise
+        except Exception as e:  # optional pages cannot cost the render
+            print(f"[members] skipped (skip-and-log): {type(e).__name__}")
 
     # ---- alarm.html (docs/40): dark until FEATURES["event_alarm"], and absent from the output while dark ----
     if config.feature_on("event_alarm"):
