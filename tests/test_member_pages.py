@@ -431,11 +431,79 @@ def test_one_body_under_two_headlines_is_counted_by_its_headline_only():
         assert counts["immigration"] == 0 and counts["housing"] == counts["china"] == 1
         assert records[bio]["repeated"] == []
         page = text_of(html_of(index, records[bio]))
-        assert "4 releases from this member, 1 of them with their own text" in page
+        assert "We read the headline and text of 1 of them." in page
         assert "Counted by headline only 3. What our source gave as the text is empty" in page
-    # The same text twice under one headline is a repost, not a wrong text.
-    rows = [rel(D_HOUSE, "2025-06-02", f"{BOX}\n\nWe need {PHRASE} now.", n=i, title="Rights") for i in range(2)]
-    assert _held(world(rows)[1])["headline_only"] == 0
+
+
+def test_one_release_posted_twice_is_counted_once_with_its_text():
+    """Real case: 2026-09-01, one tribute posted as "Congressman Harris Honors ..." and "Rep. Mark Harris Honors ..."."""
+    first, again = ("Congressman Harris Honors Retiring ATF Agent Darren Solomon",
+                    "Rep. Mark Harris Honors Retiring ATF Agent Darren Solomon")
+    text = f"The member honors retiring ATF agent Solomon and speaks about housing. {OWN}"
+    for bio in (D_HOUSE, R_HOUSE):
+        index, records = world([rel(bio, "2026-09-01", text, n=1, title=first), rel(bio, "2026-09-01", text, n=2, title=again)],
+                               as_of="2026-12-01")
+        held = _held(records, bio)
+        assert (held["total"], held["reposted"], held["headline_only"]) == (1, 1, 0)
+        assert dict(records[bio]["topics"])["housing"] == 1
+        assert "Posted twice 1. Counted once above." in text_of(html_of(index, records[bio]))
+
+    def held(titles, days=("2025-06-02", "2025-06-02"), body=text):
+        h = _held(world([rel(D_HOUSE, d, body, n=i, title=t) for i, (t, d) in enumerate(zip(titles, days))])[1])
+        return h["total"], h["reposted"], h["headline_only"]
+    assert held((first, first)) == (1, 1, 0)
+    # Separate releases stay separate: far apart, another subject, or a headline that differs in a date or a number.
+    assert held((first, again), ("2025-06-02", "2025-06-20")) == (2, 0, 2)
+    assert held(("Harris Statement on Farms", "Harris Statement on Housing")) == (2, 0, 2)
+    assert held(("Accepting Nominations for August Veteran Servant Leader Awards",
+                 "Accepting Nominations for Spring Veteran Servant Leader Awards")) == (2, 0, 2)
+    assert held(("Harris Votes Against the Long Budget Bill H.R. 101", "Harris Votes Against the Long Budget Bill H.R. 102")) == (2, 0, 2)
+    # A sidebar that has nothing to do with either headline is not their text.
+    assert held((first, again), body=BOX) == (2, 0, 2)
+
+
+def _listed(tail, title="Harris Opens New Office", head=()):
+    """One release whose stored text carries `tail`, beside two others whose headlines the tail can hold."""
+    others = [rel(D_HOUSE, "2025-06-03", f"An affordable housing bill. {OWN} One.", n=1, title=ITEM_A),
+              rel(D_HOUSE, "2025-06-04", f"{ITEM_B_TEXT} {OWN} Two.", n=2, title=ITEM_B)]
+    mine = rel(D_HOUSE, "2025-06-05", "\n\n".join([*head, *tail]), n=3, title=title)
+    return mp.ReleaseTexts({D_HOUSE: [*others, mine]}, {}, {}).own(mine)
+
+
+ITEM_A, ITEM_B = "Harris Introduces Affordable Housing Bill in the House", "Harris Leads Letter on China and Farm Imports"
+ITEM_B_TEXT = "Today the member led a letter on China with nine other members."
+BODY = f"The new office opens on Monday. {OWN}"
+
+
+def test_other_releases_listed_on_the_page_are_taken_out():
+    """Real cases: a carousel in place of the text, a "MORE:" list, "Related News" with dates, headlines with teasers."""
+    assert _listed(["Related News", ITEM_A, "June 3, 2025 | Posted in Press Releases"], head=[BODY]) == BODY
+    assert _listed(["MORE:", ITEM_A.upper(), "An older headline we don\u2019t hold, from \u201cbefore\u201d", "###"], head=[BODY]) == BODY
+    assert _listed([ITEM_A, "WASHINGTON, D.C. \u2014 Today, the member...", ITEM_B, ITEM_B_TEXT], head=[BODY]) == BODY
+    # Nothing but a list: no text at all, so the headline is all we read.
+    assert _listed([ITEM_A, "WASHINGTON \u2014 Today, the...", "An Older Headline We Never Held", "WASHINGTON \u2014 Last week..."]) is None
+    # Real text after the headline stays. Only the headline and its teaser go.
+    after = "Residents asked for longer hours. The office will also open on Saturdays from now on, and staff will help with claims."
+    assert _listed([ITEM_B, ITEM_B_TEXT, after], head=[BODY]) == mp._BREAK.join([BODY, after])
+
+
+def test_a_release_that_names_a_headline_itself_keeps_its_text():
+    own = "Harris Opens New Office"
+    assert _listed([own, BODY]) == mp._BREAK.join([own, BODY])                       # its own headline
+    assert _listed([ITEM_A, BODY]) == mp._BREAK.join([ITEM_A, BODY])                 # a second headline over its text
+    linked = ["In June the member said in", ITEM_A, ", which passed the committee last week."]
+    assert _listed(linked, head=[BODY]) == mp._BREAK.join([BODY, *linked])           # a link inside a sentence
+    inline = f"In June the office posted {ITEM_A}, and more followed."
+    assert _listed([inline], head=[BODY]) == mp._BREAK.join([BODY, inline])
+    others = {mp._plain("On Housing"): [{"title": "On Housing", "text": ""}]}
+    assert not mp.listed_items([BODY, "Our Plan", BODY], [False] * 3, own, others)
+
+
+def test_every_hyphen_inside_a_word_reads_as_one():
+    rows = [rel(D_HOUSE, f"2025-06-0{i}", f"Day {i}: the high{dash}speed rail plan. {OWN}", n=i)
+            for i, dash in enumerate("-\u2010\u2011\u2012\u2013", 1)]
+    _index, records = world(rows, {"high-speed rail plan": entry()})
+    assert [(r["p"], r["releases"]) for r in records[D_HOUSE]["repeated"]] == [("high-speed rail plan", 5)]
 
 
 def test_a_box_inside_real_releases_is_taken_out_and_the_rest_is_read():

@@ -14,10 +14,11 @@ is not, on that date, the site of someone else. Anything else is counted as set 
 The second half matters: Adelita Grijalva took over grijalva.house.gov from Raul Grijalva, and one of
 the earlier member's releases is filed under the later one.
 
-WHAT THE TEXT IS. Some sites gave our source a sidebar, an address block or another item's text in place of
-the release, and the House's site templates came with posts that no office wrote. `ReleaseTexts` finds both
-by comparing texts, never by member. A release with no text of its own is counted by its headline only, a
-template post is not counted, and the page gives both numbers.
+WHAT THE TEXT IS. Some sites gave our source a sidebar, an address block or a list of other releases in place
+of the release or after it, and the House's site templates came with posts that no office wrote.
+`ReleaseTexts` finds them by comparing texts, never by member, and takes the added parts out where it can
+detect them. A release with no text left is counted by its headline only, a template post is not counted, and
+one release posted twice is counted once. The page gives each number.
 
 FIRST USES are not here. They were built and checked against 617,266 releases back to 2001. With one entry
 per release and co-signed letters left out, 123 entries remained for 557 members, and 104 of them were
@@ -38,7 +39,7 @@ from pathlib import Path
 from . import attribution, boilerplate, build, config, denominators, eligibility, privacy, util
 
 # Not named *METHOD_VERSION: it identifies a page's shape, not an instrument the fingerprint stamps.
-PAGE_REVISION = "member_pages@2"
+PAGE_REVISION = "member_pages@3"
 DIRNAME = "members"
 ROSTER_FROM = "2001-01-01"
 REFRESH_DAYS = 56
@@ -54,6 +55,16 @@ LINKS_PER_PHRASE = 3
 # with no words left, 4 with 10 to 49 and 613 with 80 or more), so the exact cutoffs decide very few releases.
 SHARED_HEADLINES = 5          # a paragraph under this many different headlines is site furniture
 OWN_WORDS_MIN = 20            # fewer words than this left, and fewer than were taken out: no text of its own
+
+# A listed item: a whole paragraph that is the headline of another release on the site. Shorter ones could be a
+# subheading of the release itself.
+ITEM_MIN_WORDS = 5
+
+# One release posted twice: the same text word for word, posted at most this many days apart, under headlines that
+# share this part of the longer one's words. Headlines that differ in a number or a month never match, and the
+# text has to be about the headline, so a site's sidebar under two similar headlines stays two releases.
+REPOST_DAYS = 7
+REPOST_ALIKE = 0.75
 
 # Template posts: one headline on this many members' sites, in as many states, over texts that are alike and
 # that never name the other sites' members, as a real joint statement would.
@@ -264,13 +275,17 @@ def phrase_index(phrases) -> dict[tuple, list[tuple]]:
     return index
 
 
+_HYPHEN = re.compile("(?<=[A-Za-z0-9])[\u2010-\u2013\u2212](?=[A-Za-z0-9])")
+
+
 def phrases_in(text: str, index: dict[tuple, list[tuple]], whole: "Wholeness | None" = None) -> set[str]:
     """Which pool phrases this text carries, by the same tokens and sentence breaks as
     boilerplate.contains_gram. With `whole`, also notes what stands on either side of each use."""
     found = set()
     for sentence in boilerplate._SENTENCE_SPLIT.split(boilerplate.clean_text(text)):
         # The one character boilerplate.fold_token can change inside a token, changed once for the sentence.
-        sentence = boilerplate._DATELINE.sub("", sentence).lower().replace("\u2019", "'")
+        # Other hyphens typed inside a word ("cost\u2011of\u2011living") read as the plain one.
+        sentence = _HYPHEN.sub("-", boilerplate._DATELINE.sub("", sentence)).lower().replace("\u2019", "'")
         tokens = boilerplate._TOKEN.findall(sentence)
         spans = None
         for i, key in enumerate(zip(tokens, tokens[1:], tokens[2:])):
@@ -331,15 +346,126 @@ def _headline(statement: dict) -> str:
                     for w in _WORD.findall((statement.get("title") or "").lower()))
 
 
+def _plain(text: str) -> str:
+    """Words only: no case, punctuation or spacing."""
+    return " ".join(_WORD.findall(text.lower().replace("\u2019", "").replace("'", "")))
+
+
+_MONTH = {"january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+          "november", "december"}
+
+
+def same_headline(a: str, b: str) -> bool:
+    """Near-identical: at least REPOST_ALIKE of the longer headline's words are in both, and the words that
+    differ hold no digit, no ordinal and no month."""
+    one, two = set(_plain(a).split()), set(_plain(b).split())
+    differ = one ^ two
+    return bool(one & two) and len(one & two) >= REPOST_ALIKE * max(len(one), len(two)) \
+        and not any(w in _MONTH or any(c.isdigit() for c in w) for w in differ)
+
+
+# Line over a list of other releases, and a line of date or section under one of them. Both on plain words.
+_LIST_LABEL = re.compile(r"(related|more|read more|see more|see also|recent|latest)"
+                         r"( (news|posts?|articles?|releases?|press releases?|content|stories|files))?")
+_ITEM_LABEL = re.compile(_LIST_LABEL.pattern + r"|(next article|previous article|next article previous article)"
+                         r"|press releases?|press|posted in .*")
+_ITEM_DATE = re.compile(r"(posted (on )?)?((mon|tues|wednes|thurs|fri|satur|sun)day )?"
+                        r"(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]* \d{1,2} \d{4}( posted in .*)?"
+                        r"|\d{1,2} \d{1,2} \d{2,4}")
+_CUT_SHORT = ("...", "\u2026", "[...]", "[\u2026]")            # how a teaser ends
+
+
+def _title_shaped(paragraph: str) -> bool:
+    """A headline we do not hold (from before the archive, or an op-ed): capitalized, one line, no full stop."""
+    words = [w for w in re.findall(r"[^\W\d_]+", paragraph) if len(w) > 3]
+    return 4 <= len(paragraph.split()) <= 35 and paragraph.rstrip()[-1:] not in ".!?:;,\u201d\"" \
+        and "\n" not in paragraph.strip() and sum(w[0].isupper() for w in words) >= 0.7 * max(1, len(words))
+
+
+def listed_items(paragraphs: list[str], shared: list[bool], title: str, others: dict[str, list[dict]]) -> set[int]:
+    """Which paragraphs are other releases listed on the page, by position.
+
+    `others` maps a plain headline to the site's releases under it. When everything after such a headline is
+    more of the same (headlines, teasers, dates, labels, site boxes), the list runs to the end and all of it
+    goes. Otherwise only the headline and its teaser go."""
+    plain = [_plain(p) for p in paragraphs]
+
+    last = len(plain)
+    headline = _plain(title)
+
+    def text_of(i: int) -> str:
+        return " ".join(_plain(o.get("text") or "") for o in others[plain[i]][:3])
+
+    def cut_short(i: int) -> bool:
+        return i < last and paragraphs[i].rstrip().endswith(_CUT_SHORT) and len(plain[i].split()) <= 45
+
+    def dated(i: int) -> bool:
+        return i < last and bool(_ITEM_DATE.fullmatch(plain[i]))
+
+    def is_item(i: int) -> bool:
+        if plain[i] not in others or plain[i] in headline or headline in plain[i] \
+                or all(same_headline(title, o.get("title") or "") for o in others[plain[i]]):
+            return False                                        # its own headline, or a part of it
+        line = paragraphs[i].strip()
+        if line[-1:] in ".:" and not line.endswith(_CUT_SHORT) and not cut_short(i + 1) and not dated(i + 1):
+            return False                                        # a sentence, or the opening of what follows
+        before, after = (paragraphs[i - 1].rstrip() if i else "."), (paragraphs[i + 1].lstrip() if i + 1 < last else "")
+        if (before[-1:].islower() or before[-1:] == ",") and after[:1] and (after[0].islower() or after[0] in ",.;"):
+            return False                                        # a link inside the release's own sentence
+        body = text_of(i)
+        if not i and after and not cut_short(1) and not dated(1) and plain[1] not in others and plain[1] not in body:
+            return False                                        # a second headline over the release's own text
+        carried = sum(len(plain[j].split()) >= OWN_WORDS_MIN and not shared[j] and not cut_short(j)
+                      and plain[j] in body for j in range(i + 1, last))
+        return carried < 2                                      # two or more: this release reprints that one
+
+    items = {i for i in range(last) if is_item(i)}
+
+    def teaser(i: int) -> bool:
+        return i - 1 in items and (cut_short(i) or (len(plain[i].split()) >= 8 and plain[i] in text_of(i - 1)))
+
+    def light(i: int) -> bool:
+        return (i in items or shared[i] or not plain[i] or teaser(i) or cut_short(i) or dated(i)
+                or bool(_ITEM_LABEL.fullmatch(plain[i])) or _title_shaped(paragraphs[i])
+                or (len(plain[i].split()) <= 35 and (cut_short(i + 1) or dated(i + 1))))
+
+    out: set[int] = set()
+    start = last                                                # the closing run of paragraphs that are all light
+    while start and light(start - 1):
+        start -= 1
+    if items and (not start or (0 in items and len(items) >= SHARED_HEADLINES
+                                and all(len(words.split()) <= 45 for words in plain))):
+        return set(range(last))                                 # the stored text is the site's list and nothing else
+    for i in range(start, last):
+        if i in items or (_LIST_LABEL.fullmatch(plain[i]) and i + 1 < last and _title_shaped(paragraphs[i + 1])):
+            out = set(range(i, last))
+            break
+    for i in range(last):                                       # under a list's own label, any short line is an item
+        if _LIST_LABEL.fullmatch(plain[i]) and any(k > i for k in items) \
+                and all(shared[k] or light(k) or len(plain[k].split()) <= 35 for k in range(i + 1, last)):
+            out |= set(range(i, last))
+            break
+    for i in items - out:
+        out.add(i)
+        if i + 1 < last and (teaser(i + 1) or dated(i + 1)):
+            out.add(i + 1)
+    return out
+
+
 class ReleaseTexts:
     """The part of each release's text that belongs to it, for the releases credited to each member."""
 
     def __init__(self, held: dict[str, list[dict]], offices: dict, members: dict[str, list[dict]], tick=lambda: None):
         self._own: dict[str, str | None] = {}
+        self.repost: set[str] = set()                                       # later copies of one release
+        self.cut = 0                                                        # releases with listed items taken out
         for bio, mine in held.items():
             tick()
             seen: dict[int, set[str]] = defaultdict(set)                    # a text on this site -> headlines
-            split = []
+            split, titles = [], defaultdict(list)
+            for s in mine:
+                if len(_plain(s.get("title") or "").split()) >= ITEM_MIN_WORDS:
+                    titles[_plain(s["title"])].append(s)
             for s in mine:
                 raw = [p for p in _PARAGRAPH.split(s.get("text") or "") if p.strip()]
                 words = [p.lower().split() for p in raw]
@@ -349,14 +475,35 @@ class ReleaseTexts:
                 headline = _headline(s)
                 for key in {body, *keys}:
                     seen[key].add(headline)
+            bodies: dict[int, list[dict]] = defaultdict(list)
+            for s, *_rest, body in split:
+                bodies[body].append(s)
             for s, raw, sizes, keys, body in split:
                 shared = [len(seen[key]) >= SHARED_HEADLINES for key in keys]
-                taken = sum(n for n, out in zip(sizes, shared) if out)
+                listed = listed_items(raw, shared, s.get("title") or "", titles)
+                gone = [a or i in listed for i, a in enumerate(shared)]
+                taken = sum(n for n, out in zip(sizes, gone) if out)
                 left = sum(sizes) - taken
-                # One body under two headlines cannot belong to both.
-                none = len(seen[body]) > 1 or not left or (left < OWN_WORDS_MIN and left < taken)
-                self._own[s["id"]] = None if none else _BREAK.join(p for p, out in zip(raw, shared) if not out)
+                # One body under two different headlines cannot belong to both.
+                clash = len(seen[body]) > 1 and not self._one_release(bodies[body])
+                none = clash or not left or (left < OWN_WORDS_MIN and left < taken)
+                self._own[s["id"]] = None if none else _BREAK.join(p for p, out in zip(raw, gone) if not out)
+                self.cut += bool(listed)
+            for posts in bodies.values():
+                if len(posts) > 1 and self._own[posts[0]["id"]] is not None and self._one_release(posts):
+                    first, *again = sorted(posts, key=lambda s: (s["published_at"], s["url"]))
+                    self.repost.update(s["id"] for s in again)
         self.template = self._template_posts(held, offices, members)
+
+    @staticmethod
+    def _one_release(posts: list[dict]) -> bool:
+        """These posts hold one text word for word. Are they one release, posted again?"""
+        days = [date.fromisoformat(s["published_at"]) for s in posts]
+        if (max(days) - min(days)).days > REPOST_DAYS:
+            return False
+        first, text = posts[0].get("title") or "", set(_plain(posts[0].get("text") or "").split())
+        subject = {w for w in _plain(first).split() if len(w) > 3}
+        return all(same_headline(first, s.get("title") or "") for s in posts[1:]) and 3 * len(subject & text) >= len(subject)
 
     def own(self, statement: dict) -> str | None:
         """The release's own text, or None when it has none."""
@@ -555,6 +702,8 @@ def build_records(statements: list[dict], ledger: dict, *, as_of: str, phrases_d
         tick()
         aside[bio]["template"] = sum(s["id"] in texts.template for s in held[bio])
         held[bio] = [s for s in held[bio] if s["id"] not in texts.template]
+        aside[bio]["reposted"] = sum(s["id"] in texts.repost for s in held[bio])
+        held[bio] = [s for s in held[bio] if s["id"] not in texts.repost]
         for s in held[bio]:
             if s.get("syndicated"):
                 continue
@@ -594,7 +743,7 @@ def build_records(statements: list[dict], ledger: dict, *, as_of: str, phrases_d
                 "joint": sum(bool(s.get("joint_group")) for s in mine),
                 "syndicated": sum(bool(s.get("syndicated")) for s in mine),
                 "headline_only": sum(texts.own(s) is None for s in mine),
-                **{k: aside[bio][k] for k in ("template", "outside_seat")},
+                **{k: aside[bio][k] for k in ("reposted", "template", "outside_seat")},
                 "other_site": aside[bio]["other"], "unlisted_site": aside[bio]["unlisted"],
             },
             "months": month_rows(mine, own_seats, archive_start, as_of, horizon),

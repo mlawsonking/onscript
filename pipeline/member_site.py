@@ -14,7 +14,7 @@ import json
 from pathlib import Path
 
 from . import config, privacy
-from .member_pages import DIRNAME
+from .member_pages import DIRNAME, REPOST_DAYS
 
 PARTY = {"D": "Democrat", "R": "Republican", "I": "Independent"}
 CHAMBER = {"house": "House", "senate": "Senate"}
@@ -204,9 +204,9 @@ def _coverage(record: dict) -> str:
     total, with_text = held["total"], held["total"] - held["headline_only"]
     if total:
         span = f'dated {esc(held["first"])}' + (f' to {esc(held["last"])}' if total > 1 else "")
-        texts = ("with its own text" if with_text else "without its own text") if total == 1 else \
-            f'{with_text:,} of them with their own text'
-        lead = f'We hold <strong>{_n(total, "release")}</strong> from this member, {texts}, {span}.'
+        texts = ("We read its headline and text." if with_text else "We read only its headline.") if total == 1 else \
+            f'We read the headline and text of {"all" if with_text == total else f"{with_text:,}"} of them.'
+        lead = f'We hold <strong>{_n(total, "release")}</strong> from this member, {span}. {texts}'
     else:
         lead = '<strong>We hold no releases from this member.</strong> The rest of this page is empty for that reason.'
     aside = held["other_site"] + held["unlisted_site"]
@@ -219,8 +219,11 @@ def _coverage(record: dict) -> str:
         return f"{count:,}. {why}." if count else "None"
     rows = [
         ("Counted by headline only", left_out(
-            held["headline_only"], "What our source gave as the text is empty, or is a sidebar, an address block or another "
-            "item that the site shows under other headlines too. We read the headline and nothing else")),
+            held["headline_only"], "What our source gave as the text is empty, or is a sidebar, an address block or a list of "
+            "other releases. We read the headline and nothing else")),
+        ("Posted twice", left_out(
+            held["reposted"], "Counted once above. The site posted the same text again within "
+            f"{REPOST_DAYS} days under the same or nearly the same headline")),
         ("Joint releases", left_out(
             held["joint"], "The same or nearly the same text came from more than one office, or the offices named each "
             "other in the headline")),
@@ -286,7 +289,9 @@ def _repeated(record: dict, index: dict, slugs: set, safe_url) -> str:
         'out pieces of sentences: a phrase is listed only if, across the whole archive, it usually stands on its '
         'own and does not run on into another word. We also leave out wording about the release or a '
         'bill&rsquo;s progress, job titles, dates and amounts. When two listed phrases overlap in the same releases, only the longer is '
-        'shown. Text that a site repeats under several headlines is not read. The links go to the first two days '
+        'shown. We remove site boxes and lists of other releases '
+        'where we can detect them. Some may be missed, so a count can include a few words that are not part of the '
+        'release. The links go to the first two days '
         'and the latest day where we can link them.</small></p>')
 
 
@@ -309,7 +314,8 @@ def _topics(record: dict, index: dict) -> str:
         '<div class="scroll"><table><thead><tr><th scope="col">Topic</th><th scope="col" class="num">Releases</th>'
         f'<th scope="col">Words looked for</th></tr></thead><tbody>{rows}</tbody></table></div>'
         '<p class="muted"><small>Listed in the order of our published topic list. Whole words only, with or without a '
-        f'closing s or es, in the headline or the release&rsquo;s own text.{left_out}</small></p>')
+        f'closing s or es, in the headline or in the text we have after removing the site boxes and lists of other '
+        f'releases we can detect.{left_out}</small></p>')
 
 
 def member_body(record: dict, index: dict, slugs: set, safe_url) -> str:
