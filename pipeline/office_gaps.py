@@ -14,7 +14,7 @@ from urllib.parse import unquote, urlsplit
 
 from . import attribution, config, denominators, normalize, util
 
-METHOD_VERSION = "office-gaps-v3"
+METHOD_VERSION = "office-gaps-v4"
 REDATED_DAYS = 14
 SHARED_HEADLINES = 3
 
@@ -112,26 +112,49 @@ def without_text(records, index: dict) -> tuple[dict, dict]:
     return parties, sites
 
 
-def shared_text(statements) -> dict:
-    """{party: {"releases", "same_text"}}: releases whose text is one that the same office has under
-    SHARED_HEADLINES or more different headlines. Such a text is a website box, an office address or another item.
-    It can be the true text of at most one of them, and that one is counted too. A box seen under fewer headlines,
-    or one that differs by a word, is not found."""
-    groups: dict[tuple, list] = {}
-    parties = {p: {"releases": 0, "same_text": 0} for p in config.ALL_PARTIES}
+def _releases(statements):
+    """(party, statement) for each press release that release totals count."""
     for s in statements:
         member = s.get("member") or {}
-        if s.get("lane") != 1 or not member.get("bioguide") or member.get("party") not in parties:
-            continue
-        parties[member["party"]]["releases"] += 1
+        if s.get("lane") == 1 and member.get("bioguide") and member.get("party") in config.ALL_PARTIES:
+            yield member["party"], s
+
+
+def shared_text_ids(statements) -> set:
+    """Ids of releases whose text the same office has under SHARED_HEADLINES or more different headlines. Such a
+    text is a website box, an office address or another item. It can be the true text of at most one of them, and
+    that one is included too. A box seen under fewer headlines, or one that differs by a word, is not found.
+    phrase_evidence and build_concordance show none of these as a receipt: the text is not known to be theirs."""
+    groups: dict[tuple, list] = {}
+    for _party, s in _releases(statements):
         body = " ".join((s.get("text") or "").split()).lower()
-        groups.setdefault((member["bioguide"], util.sha256_hex(body)), []).append(
-            (member["party"], headline(s.get("title"))))
-    for rows in groups.values():
-        if len({title for _party, title in rows}) >= SHARED_HEADLINES:
-            for party, _title in rows:
-                parties[party]["same_text"] += 1
+        groups.setdefault((s["member"]["bioguide"], util.sha256_hex(body)), []).append(s)
+    return {s.get("id") for rows in groups.values()
+            if len({headline(s.get("title")) for s in rows}) >= SHARED_HEADLINES for s in rows}
+
+
+def shared_text(statements) -> dict:
+    """{party: {"releases", "same_text"}} from shared_text_ids."""
+    shared = shared_text_ids(statements)
+    parties = {p: {"releases": 0, "same_text": 0} for p in config.ALL_PARTIES}
+    for party, s in _releases(statements):
+        parties[party]["releases"] += 1
+        parties[party]["same_text"] += s.get("id") in shared
     return parties
+
+
+def second_copies(statements) -> dict:
+    """{party: N}: releases beyond the first with one site, one date and one headline. Each is in the release
+    totals again. A copy whose headline or date was changed is not found, so this is a minimum."""
+    seen: set[tuple] = set()
+    extra = {p: 0 for p in config.ALL_PARTIES}
+    for party, s in _releases(statements):
+        key = (address_key(s.get("url") or "")[0], s.get("published_at"), headline(s.get("title")))
+        if not key[2]:
+            continue
+        extra[party] += key in seen
+        seen.add(key)
+    return extra
 
 
 def build(statements, records=(), roster_table: dict | None = None) -> dict:
@@ -178,4 +201,5 @@ def build(statements, records=(), roster_table: dict | None = None) -> dict:
             parties[party]["none_held"].append({"bioguide": bio, "name": row.get("name") or ""})
     return {"schema_version": 1, "method_version": METHOD_VERSION, "since": config.STAGE1_EPOCH, "through": through,
             "parties": parties, "text_gaps": text_gaps, "shared_text": shared_text(statements),
+            "second_copies": second_copies(statements),
             "leadership_sites": sorted(sites.values(), key=lambda r: r["site"])}

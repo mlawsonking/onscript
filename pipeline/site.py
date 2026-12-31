@@ -3041,6 +3041,16 @@ def shared_text_html(shared) -> str:
             f"{esc(public_strings.SHARED_TEXT_EFFECT)}</p>")
 
 
+def second_copies_html(copies) -> str:
+    """Releases counted twice, by party, from office_gaps.second_copies. A minimum, so it is rounded down."""
+    if not isinstance(copies, dict) or not any(copies.values()):
+        return f"<p>{esc(public_strings.SECOND_COPIES_GENERAL)}</p>"
+    low = {p: n if n < 100 else n - n % 10 ** (len(str(n)) - 2) for p, n in copies.items()}
+    parts = [f"{low.get(p) or 0:,} {_group(p)} releases" for p in config.ALL_PARTIES]
+    return (f"<p><strong>Releases counted twice.</strong> {esc(public_strings.SECOND_COPIES_GENERAL)} We find at least "
+            f"{parts[0]}, {parts[1]} and {parts[2]} that repeat another with the same site, date and headline.</p>")
+
+
 def office_gaps_html(record) -> str:
     """Offices with no release credited to them, releases with no text, and leadership sites, from
     office_gaps.build. Without the record the page still says each gap exists, with no number."""
@@ -3048,7 +3058,8 @@ def office_gaps_html(record) -> str:
     if not isinstance(parties, dict) or not record.get("through"):
         return "".join(f"<p>{esc(text)}</p>" for text in (
             public_strings.OFFICE_GAPS_GENERAL, public_strings.TEXT_GAPS_GENERAL,
-            f"{public_strings.SHARED_TEXT_GENERAL} {public_strings.SHARED_TEXT_EFFECT}", public_strings.LEADERSHIP_GAPS_GENERAL))
+            f"{public_strings.SHARED_TEXT_GENERAL} {public_strings.SHARED_TEXT_EFFECT}", public_strings.SECOND_COPIES_GENERAL,
+            public_strings.LEADERSHIP_GAPS_GENERAL))
     counts, lists = [], []
     for party in config.ALL_PARTIES:
         row = parties.get(party) or {}
@@ -3061,6 +3072,7 @@ def office_gaps_html(record) -> str:
            f"and {counts[2]} that had a member for at least one day from {esc(record.get('since'))} to "
            f"{esc(record['through'])}. {esc(public_strings.OFFICE_GAPS_EFFECT)} {' '.join(lists)}</p>")
     out += text_gaps_html(record.get("text_gaps")) + shared_text_html(record.get("shared_text"))
+    out += second_copies_html(record.get("second_copies"))
     sites = record.get("leadership_sites") or []
     if not sites:
         return out + f"<p>{esc(public_strings.LEADERSHIP_GAPS_GENERAL)}</p>"

@@ -244,6 +244,9 @@ SHARED_TEXT_EFFECT = (
     "We find only exact repeats, so there may be more. They count in release totals, and their words can count "
     "toward phrases."
 )
+SECOND_COPIES_GENERAL = (
+    "Release totals count some releases twice, because our source lists the same release at two addresses."
+)
 LEADERSHIP_GAPS_GENERAL = (
     "Releases from sites run for a leadership post, such as the Speaker's, are not counted for any office or party."
 )

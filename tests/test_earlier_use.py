@@ -166,6 +166,15 @@ def test_every_other_wording_of_origin_is_refused():
                  'Today 5 of us carried "Senator Tom Cole of Ohio said so." Beyond that, Congress and the Senate are quiet.',
                  f"The most synchronized phrase is x y z, {right}."):
         assert not earlier_use.names_an_office(fine, top), fine
+    for tail in (". AOC had it in hand before we did", ". Bernie said it before the rest of us", ", from President Trump",
+                 ", which President Trump gave us", ". We stand with Leader Jeffries", ". Today Cole joins us"):
+        assert earlier_use.names_an_office(f"The most synchronized phrase is x y z{tail}.", bare), tail
+    # A name that is no member's, with no wording of origin beside the phrase, is ordinary news.
+    for fine in ("5 of us call on President Trump to act. Our most synchronized phrase is x y z.",
+                 "We demand the Epstein files, with 6 of us raising x y z.", "We press President Trump on x y z, raised by 6 of us.",
+                 "Ahead of Veterans Day, 9 of us honor those who served. The phrase is x y z.",
+                 "We mark the Green New Deal on Capitol Hill, 4 of us, with x y z."):
+        assert not earlier_use.names_an_office(fine, bare) and not earlier_use.claims_origin(fine, bare), fine
     # The code's own template, and a phrase that itself contains such a word, are not claims.
     assert not earlier_use.claims_origin("Our most synchronized phrase, used by 5 of us: the next generation.")
     assert not earlier_use.claims_origin("Most synchronized: the first ever tax cut, 5 of us.", {"text": "the first ever tax cut"})
@@ -387,7 +396,7 @@ def test_one_text_under_three_headlines_is_disclosed_for_every_party():
     def held(office, n, title, text):
         made = _stmt(office, f"https://{office[0].lower()}.house.gov/{n}", "2026-05-01")
         made["member"]["party"] = "D" if office == "A1" else "R"
-        return {**made, "title": title, "text": text}
+        return {**made, "id": f"{office}-{n}", "title": title, "text": text}
     box = "Know your rights.  Sign up here."
     rows = [held("A1", 1, "One", box), held("A1", 2, "Two", box.upper()), held("A1", 3, "Three", box), held("A1", 4, "Four", "its own"),
             held("B1", 1, "One", box), held("B1", 2, "Two", box), held("B1", 3, "TWO!", box)]      # two headlines only
@@ -395,8 +404,22 @@ def test_one_text_under_three_headlines_is_disclosed_for_every_party():
     assert record["shared_text"] == {"D": {"releases": 4, "same_text": 3}, "R": {"releases": 3, "same_text": 0},
                                      "I": {"releases": 0, "same_text": 0}}
     assert "3 of 4 Democratic releases, 0 of 3 Republican releases" in site.office_gaps_html(record)
+    assert {r["url"] for r in rows if r["id"] in office_gaps.shared_text_ids(rows)} == {f"https://a.house.gov/{n}" for n in (1, 2, 3)}
     general = site.office_gaps_html(None)
     assert site.esc(public_strings.SHARED_TEXT_GENERAL) in general and general.count("their words can count") == 1
+
+
+def test_a_release_held_twice_is_disclosed_by_one_definition():
+    def held(office, n, title, day="2026-05-01"):
+        made = _stmt(office, f"https://{office[0].lower()}.house.gov/{n}", day)
+        made["member"]["party"] = "D" if office == "A1" else "R"
+        return {**made, "title": title, "text": str(n)}
+    rows = [held("A1", 1, "One"), held("A1", 2, "ONE!"), held("A1", 3, "One", "2026-05-02"), held("A1", 4, ""), held("A1", 5, ""),
+            held("B1", 1, "One"), held("B1", 2, "One"), held("B1", 3, "one")]
+    assert office_gaps.second_copies(rows) == {"D": 1, "R": 2, "I": 0}
+    html = site.second_copies_html({"D": 195, "R": 256, "I": 0})
+    assert "at least 190 Democratic releases, 250 Republican releases and 0 Independent releases" in html
+    assert site.esc(public_strings.SECOND_COPIES_GENERAL) in site.office_gaps_html(None)
 
 
 def test_no_page_claims_a_score_and_the_link_does_not_promise_a_copy():

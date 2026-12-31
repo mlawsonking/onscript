@@ -15,11 +15,13 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-from . import build, denominators
+from . import build, config, denominators, util
 
 METHOD_VERSION = "earlier-use-v2"      # v2 reads the text after "###" and reads hyphens as spaces
 BEFORE = "2025-01-01"                 # the first day the live counter reads
 PATH = Path(__file__).resolve().parents[1] / "data" / "reference" / "earlier-use.json"
+
+NICKNAMES = config.REFERENCE / "member-nicknames.json"
 
 HELD, NONE, UNCHECKED = "held", "none", "unchecked"
 _CACHE: dict = {}
@@ -37,7 +39,7 @@ ORIGIN_CLAIM = re.compile(
     r"|\b(?:introduced|launched|voiced|noted|raised|used|recorded|observed|seen|said|spoken|written|heard|carried|led|"
     r"opened|kicked off|initiated) (?:in our corpus )?(?:by|from)\b(?!\s+(?:at least\s+)?\d)"
     r"|\([DRI]-[A-Z]{2}\)", re.IGNORECASE)
-# Capitalized words a line may use inside a sentence. Any other one may be a person or a place, so it is refused.
+# Capitalized words that are never read as a name. Any other one may be a person or a place.
 _PLAIN_CAPITALS = frozenset("""
     a across alongside among beyond even no on one our separately that the these this today we i
     ai american americans america congress congressional house senate capitol u.s u.s.a united states white
@@ -47,6 +49,14 @@ _PLAIN_CAPITALS = frozenset("""
     january february march april may june july august september october november december
     monday tuesday wednesday thursday friday saturday sunday
 """.split())
+_TITLES = frozenset("""president vice speaker leader senator sen rep representative congressman congresswoman congressmember
+    chairman chairwoman chair whip secretary governor gov member former democrat republican mr mrs ms dr""".split())
+# Surnames that also open ordinary sentences ("Young people..."). Alone at the start of a sentence they count
+# as a name only beside wording of origin.
+_WORD_SURNAMES = frozenset("""banks bass bell black bond bright brown buck camp case castle clay cloud cook crane crow deal
+    fields flood good graves gray green harder hill holding horn hunt justice kind king lamb long love mast mills pence
+    porter price rice rivers rose rush self sessions small space stark strange strong towns waters west wild wise
+    young""".split())
 _STATES = (
     "alabama alaska arizona arkansas california colorado connecticut delaware florida georgia hawaii idaho illinois indiana "
     "iowa kansas kentucky louisiana maine maryland massachusetts michigan minnesota mississippi missouri montana nebraska "
@@ -57,8 +67,20 @@ _PLACE = re.compile(rf"\b(?:{'|'.join(_STATES)})\b", re.IGNORECASE)
 # One office named by its role: "a senator", "the gentleman from", "one of our own".
 _ONE_OFFICE = re.compile(
     r"\b(?:a|an|one|the|that|single|lone)\s+(?:[\w-]+\s+){0,2}?(?:senator|representative|congress(?:man|woman|member)|lawmaker"
-    r"|gentle(?:man|woman|lady)|colleague|delegation|member|office|speaker|leader|whip|chair(?:man|woman)?)\b(?!\s*s\b)"
+    r"|gentle(?:man|woman|lady)|colleague|delegation|member|office|speaker|leader|whip|chair(?:man|woman)?)\b"
     r"|\b(?:sen|rep|senator|representative|congress(?:man|woman))\.?\s+[a-z]+|\bone of (?:us|our|them|their)\b", re.IGNORECASE)
+# Wording that hands the phrase to somebody, read only in a sentence about the phrase. "\u00a7" stands for the
+# phrase or a quotation.
+_CREDIT = re.compile(
+    r"\u00a7[\s,]*(?:(?:which|that|as|is|was|comes?|came)\s+)*(?:from|via|by|of|after)\b"
+    r"|\bow(?:e|es|ed|ing)\b|\bgift\b|\bthank(?:s|ed)?\b|\bwork of\b|\bby way of\b|\bcourtesy\b|\bcredit\w*|\bborrow\w*"
+    r"|\b(?:has|had|have|said|says|say|used|put|wrote|brought|gave|gives|handed|took|made) (?:it|this|that|us|them)\b"
+    r"|\bbrought\b|\bgiven (?:to )?us\b|\binvent\w*|\bauthor\w*|\bcreat(?:ed|or|ion)\b|\bidea\b|\bbrainchild\b|\bpopulari\w*"
+    r"|\binspir\w*|\blearn(?:ed|t)\b|\btaught\b|\bheard\b|\bbelongs? to\b|\bhails?\b|\b(?:comes?|came)\b|\bahead of\b"
+    r"|\bbefore (?:us|we|any\w*|the rest|others|every\w*|the)\b", re.IGNORECASE)
+_ABOUT_PHRASE = re.compile(r"\u00a7|\b(?:it|phrase|wording|words?|line|language|term|slogan|expression)\b|^\s*(?:that|this)\b",
+                           re.IGNORECASE)
+_SENTENCE = re.compile(r"(?<!\bRep)(?<!\bSen)(?<!\bMr)(?<!\bMs)(?<!\bDr)(?<!\b[A-Z])[.!?]+(?:\s+|$)")
 _WORD = re.compile(r"[^\W\d_][\w'\u2019.-]*")
 _QUOTED = re.compile(r"[\"\u201c][^\"\u201d]*[\"\u201d]")
 
@@ -152,42 +174,62 @@ def approved_clause(top_phrase: dict | None) -> str:
 
 
 @lru_cache(maxsize=1)
-def _member_names() -> tuple[frozenset, frozenset]:
-    """(full names, surnames) of everyone with a term the live counter covers, lower case."""
-    full, last = set(), set()
-    for row in (denominators.load_roster().get("offices") or {}).values():
-        if any((iv.get("end_exclusive") or "9999") > BEFORE for iv in row.get("intervals") or []):
-            words = [w for w in (row.get("name") or "").lower().split() if w.strip(".") not in {"jr", "sr", "ii", "iii", "iv"}]
-            if len(words) > 1:
-                full.add(" ".join(words))
-                last.add(words[-1])
-    return frozenset(full), frozenset(last)
+def _member_names() -> tuple[frozenset, frozenset, frozenset]:
+    """(full names, surnames, given names) of every sitting or former member in the roster, lower case, with the
+    other given names that data/reference/member-nicknames.json sources ("Bernie")."""
+    other = (util.read_json(NICKNAMES, None) or {}).get("names") or {}
+    full, last, given = set(), set(), set()
+    for bio, row in (denominators.load_roster().get("offices") or {}).items():
+        words = [w.strip(".,") for w in (row.get("name") or "").lower().split()]
+        words = [w for w in words if w not in {"jr", "sr", "ii", "iii", "iv"}]
+        if len(words) < 2:
+            continue
+        firsts = {words[0], *(name.lower() for name in other.get(bio) or [])} - {""}
+        full |= {" ".join(words)} | {f"{first} {words[-1]}" for first in firsts if len(first) > 1}
+        last.add(words[-1])
+        given |= {first for first in firsts if len(first) > 1}
+    return frozenset(full), frozenset(last), frozenset(given)
+
+
+def _bare(word: str) -> str:
+    return re.sub(r"['\u2019]s?$", "", word.rstrip("."))
 
 
 def names_an_office(text: str, top_phrase: dict | None = None) -> bool:
-    """True when prose outside quotation marks, the phrase and the approved clause may name an office: a member,
-    a state, one office by its role, or any capitalized word that is not on the plain list. It does not ask what
-    the line says about the office, so no wording of origin has to be foreseen. A line refused by mistake falls
-    back to the template. It cannot see a surname or a nickname written in lower case."""
+    """True when prose outside quotation marks, the phrase and the approved clause names a sitting or former member,
+    or, in a sentence about the phrase, pairs any name with wording that hands the phrase to somebody. A name there
+    is a capitalized word off the plain list, a state, or one office by its role. "President Trump" and "Veterans
+    Day" alone are neither. A line refused by mistake falls back to the template. It cannot see a surname or a
+    nickname written in lower case, or a lone first word that the roster does not hold."""
     top = top_phrase or {}
-    prose = " ".join(_QUOTED.sub(lambda m: " . " if m.group()[-2:-1] in ".!?" else " , ", text or "").split())
+    prose = " ".join(_QUOTED.sub(lambda m: " \u00a7" + (". " if m.group()[-2:-1] in ".!?" else " "), text or "").split())
     clause = approved_clause(top)
     if clause:
         prose = prose.replace(clause, " , ", 1)
     if top.get("text"):
-        prose = re.sub(rf"(?<!\w){re.escape(top['text'])}(?!\w)", " , ", prose, flags=re.IGNORECASE)
-    if _PLACE.search(prose) or _ONE_OFFICE.search(prose):
-        return True
-    full, last = _member_names()
-    folded = f" {' '.join(w.group().rstrip('.').lower() for w in _WORD.finditer(prose))} "
-    if any(f" {name} " in folded for name in full):
-        return True
-    for found in _WORD.finditer(prose):
-        word = re.sub(r"['\u2019]s$", "", found.group().rstrip("."))
-        if not word[0].isupper() or word.lower() in _PLAIN_CAPITALS:
-            continue
-        before = prose[:found.start()].rstrip()
-        if word.lower() in last or (before and before[-1] not in ".!?:"):
+        prose = re.sub(rf"(?<!\w){re.escape(top['text'])}(?!\w)", " \u00a7 ", prose, flags=re.IGNORECASE)
+    full, last, given = _member_names()
+    for sentence in _SENTENCE.split(prose):
+        words = [(_bare(m.group()), m.start(), m.end()) for m in _WORD.finditer(sentence)]
+        folded = f" {' '.join(w.lower() for w, _s, _e in words)} "
+        if any(f" {name} " in folded for name in full):
+            return True
+        named = bool(_PLACE.search(sentence) or _ONE_OFFICE.search(sentence))
+        for i, (word, start, end) in enumerate(words):
+            low = word.lower()
+            if not word[:1].isupper() or low in _PLAIN_CAPITALS:
+                continue
+            opens = not sentence[:start].strip(" ,:") or sentence[:start].rstrip().endswith(":")
+            before = words[i - 1] if i and not sentence[words[i - 1][2]:start].strip() else None
+            after = words[i + 1][0] if i + 1 < len(words) and not sentence[end:words[i + 1][1]].strip() else ""
+            # "Green New Deal" and "Capitol Hill" are names of things; "Leader Cole" and "Today Cole" are not.
+            part = after[:1].isupper() or bool(
+                before and before[0][:1].isupper() and before[0].lower() not in _TITLES
+                and (i > 1 or before[0].lower() == "capitol"))
+            if low in last and not part and not (opens and low in _WORD_SURNAMES):
+                return True
+            named = named or not opens or low in last or low in given or (len(word) > 1 and word.isupper())
+        if named and _ABOUT_PHRASE.search(sentence) and _CREDIT.search(sentence):
             return True
     return False
 
