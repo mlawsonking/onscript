@@ -439,6 +439,98 @@ def test_every_position_shown_carries_its_question_and_stage():
     assert any(votes_page.is_stage_vote(record["votes"][at]) for at, _p in group["positions"])
 
 
+def beside(bill, who, day, rolls=None, roster=None):
+    """The page record for one release of one member on real roll calls (or `rolls`), through the real rules for votes."""
+    rolls = rolls or [r for r in roll_calls.load_store(roll_calls.SEED) if r["bill"] == bill]
+    ordered, roster = words_votes.in_order(rolls), roster or ROSTER
+    statement = {"id": "x", "published_at": day, "title": "T", "text": bill_mentions.label(bill), "url": "https://a.house.gov/1", "member": {}}
+    near, why = words_votes.votes_near(statement, bill, ordered, words_votes._seat(roster, who, day)["chamber"])
+    assert not why, why
+    record = words_votes.bill_record(bill, rolls, {who: [(statement, 1, tuple(near))]}, roster_table=roster, surnames={})
+    return record, record["members"][0]["groups"][0]
+
+
+OTHERS = "Other recorded votes by this member on this bill"
+
+
+def test_other_votes_on_the_bill_are_listed_whatever_their_date():
+    """H.R. 7148: Beatty and McCollum voted Yea on January 22, 2026, and Nay on February 3 on the Senate's version."""
+    for who, day in (("B001281", "2026-02-06"), ("M001143", "2026-01-31")):
+        record, group = beside("hr7148", who, day)
+        votes = record["votes"]
+        assert [(votes[at]["date"], position) for at, position in group["positions"]] == [("2026-02-03", "Nay")]
+        assert [(votes[at]["date"], votes[at]["number"], position, text) for at, position, text in group["others"]] == [
+            ("2026-01-22", 43, "No", "earlier"), ("2026-01-22", 44, "No", "earlier"), ("2026-01-22", 45, "Yea", "earlier")]
+        html = votes_page.bill_body(record)
+        listed = html[html.index(OTHERS):html.index("</table>")]
+        assert ">Yea</span> on passing the bill, on an earlier text<" in listed and "January 22, 2026" in listed
+        assert 'href="https://clerk.house.gov/' in listed and "<details" not in listed
+
+
+def house_roll(number, day, position, question="On Passage", result="Passed", chamber="house", who="A000001"):
+    row = roll_calls.read_one(house_xml([(who, "D", "NY", position)], number=number, question=question), "house", 2, number,
+                              f"https://clerk.house.gov/evs/2026/roll{number:03}.xml", {})
+    return {**row, "date": day, "result": result, "chamber": chamber}
+
+
+def test_one_vote_prints_nothing_more():
+    record, group = beside("hr1234", "A000001", "2026-01-09", [house_roll(10, "2026-01-08", "Aye")], PEOPLE)
+    assert "others" not in group and OTHERS not in votes_page.bill_body(record)
+    # A roll call that does not list the member adds nothing either.
+    record, group = beside("hr1234", "A000001", "2026-01-09",
+                           [house_roll(10, "2026-01-08", "Aye"), house_roll(40, "2026-03-08", "Aye", who="A000002")], PEOPLE)
+    assert "others" not in group and OTHERS not in votes_page.bill_body(record)
+
+
+def test_a_member_who_changed_chamber_keeps_the_votes_of_both():
+    moved = small_roster(A000001=("Ann Zed", "Democrat", "NY", "House", "2025-01-03", "2026-02-01", "voting"))
+    office = moved["offices"]["A000001"]
+    office["intervals"].append({**office["intervals"][0], "chamber": "Senate", "start": "2026-02-01", "end_exclusive": "2031-01-03"})
+    rolls = [house_roll(10, "2026-01-08", "Aye"), house_roll(11, "2026-03-08", "Nay", question="On Passage of the Bill H.R. 1234", chamber="senate")]
+    record, group = beside("hr1234", "A000001", "2026-03-09", rolls, moved)
+    assert group["positions"] == [[1, "Nay"]] and group["others"] == [[0, "Aye", None]]
+    html = votes_page.bill_body(record)
+    assert "House 10</a>" in html[html.index(OTHERS):] and "text<div" not in html          # no roll call shows a change
+
+
+def test_other_votes_look_the_same_for_every_party_and_position():
+    """Swap the party, or the positions, and nothing but those words changes. Long lists fold by kind of vote alone."""
+    def page(party, first, second):
+        rolls = [house_roll(n, f"2026-02-{n:02}", second, "On Agreeing to the Amendment", "Failed") for n in range(1, 6)]
+        rolls += [house_roll(9, "2026-02-09", second), house_roll(30, "2026-03-08", first, "On Motion to Concur in the Senate Amendment")]
+        for row in rolls:
+            row["members"] = [[m[0], party, *m[2:]] for m in row["members"]]
+        record, _group = beside("hr1234", "A000001", "2026-03-09", rolls, PEOPLE)
+        html = votes_page.bill_body(record)
+        return html[html.index("<tbody>"):html.index("</tbody>")]
+    one = page("D", "Nay", "Yea")
+    assert one.replace("D-NY", "R-NY") == page("R", "Nay", "Yea")
+    assert re.sub(r">(?:Yea|Nay)<", "><", one) == re.sub(r">(?:Yea|Nay)<", "><", page("D", "Yea", "Yea"))
+    assert "5 more on amendments or procedure" in one and one.index("on passing the bill, on an earlier text") < one.index("<details")
+    assert not BANNED.search(re.sub(r"<[^>]+>", " ", one))
+
+
+def test_the_order_of_a_text_is_said_when_the_data_shows_it_and_not_otherwise():
+    def relations(bill, rolls=None):
+        rolls = words_votes.in_order(rolls or [r for r in roll_calls.load_store(roll_calls.SEED) if r["bill"] == bill])
+        sides = bill_versions.text_sides(bill, rolls)
+        return {(r["chamber"], r["number"]): bill_versions.text_relation(sides, at, len(rolls) - 1) for at, r in enumerate(rolls)}
+    s5 = relations("s5")                                               # roll 6 adopted the amendment, roll 7 passed the bill
+    assert s5["senate", 6] == "earlier" and s5["senate", 7] is None and s5["house", 23] is None
+    assert relations("hr1")["house", 145] == "earlier"
+    # The other chamber's change with no roll call of its own: a House vote of an earlier day was on the older text.
+    concur = house_roll(30, "2026-03-08", "Nay", "On Motion to Concur in the Senate Amendment")
+    assert relations("hr1234", [house_roll(9, "2026-02-09", "Yea"), concur])["house", 9] == "earlier"
+    assert relations("hr1234", [house_roll(29, "2026-03-08", "Yea"), concur])["house", 29] is None
+    assert relations("hr1234", [house_roll(9, "2026-02-09", "Yea"), house_roll(30, "2026-03-08", "Nay")])["house", 9] is None
+
+
+def test_every_question_in_the_store_has_plain_words():
+    for row in roll_calls.load_store(roll_calls.SEED):
+        vote = {"question": row["question"], "described": row.get("vote_title")}
+        assert votes_page.plain_words(vote).startswith("on ") and not BANNED.search(votes_page.plain_words(vote)), row["question"]
+
+
 # --- is it the same law? ---------------------------------------------------------------------------------------------
 
 def reviewed(bill, *texts, day="2026-12-28"):
@@ -594,7 +686,7 @@ def test_captured_text_is_never_quoted_even_when_it_is_teasers():
 
 def test_the_page_says_which_changes_of_text_it_can_see():
     words = " ".join(votes_page.limits().split())
-    assert "an amendment adopted by roll call in either chamber" in words and "adopted by voice vote, or made in committee, leaves no roll call" in words
+    assert "an amendment adopted by roll call in either chamber" in words and "by voice vote, in committee, through a House rule, or as part of a motion to suspend the rules" in words
 
 
 def test_a_release_stands_only_beside_votes_near_it_in_the_same_chamber():

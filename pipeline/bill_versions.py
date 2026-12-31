@@ -127,13 +127,57 @@ def new_text_dates(bill: str, rolls: list[dict]) -> list[str]:
 def amended_dates(rolls: list[dict]) -> list[str]:
     """Days on which either chamber adopted an amendment to the bill by roll call. An amendment to an amendment is
     not counted: the bill changes when the first one is adopted. A voice vote leaves no roll call and is not seen."""
-    out = set()
-    for row in rolls:
-        asked = row["question"]
-        if (re.match(r"On (?:Agreeing to )?the Amendment\b", asked) and re.search(r"\bagreed to$", row["result"], re.I)
-                and not re.search(r"S\.Amdt\.\s*\d+\s+to\s+S\.Amdt\.", asked)):
-            out.add(row["date"])
-    return sorted(out)
+    return sorted({row["date"] for row in rolls if _adopts_amendment(row)})
+
+
+def _adopts_amendment(row: dict) -> bool:
+    return bool(re.match(r"On (?:Agreeing to )?the Amendment\b", row["question"]) and re.search(r"\bagreed to$", row["result"], re.I)
+                and not re.search(r"S\.Amdt\.\s*\d+\s+to\s+S\.Amdt\.", row["question"]))
+
+
+def _asked(row: dict) -> str:
+    return f"{row['question']} {row.get('vote_title') or ''}"
+
+
+def text_sides(bill: str, rolls: list[dict]) -> list[list[bool | None]]:
+    """For each roll call, whether it came after each change of text: True, False, or None when the data cannot say.
+
+    Two votes in one chamber are put in order by their numbers. Across chambers there is only the day, so a vote on
+    the day of the other chamber's change is None. An adopted amendment changes the text after its own roll call. A
+    passage as amended, or an answer with a further amendment, is itself a vote on the new text. When a chamber votes
+    on the other's amendment and no roll call shows that change, its own votes of earlier days were on the older text."""
+    home = "senate" if bill.startswith("s") else "house"
+    events: list[tuple[int, bool, bool]] = []            # (place, is that vote on the new text, own chamber's votes only)
+    for at, row in enumerate(rolls):
+        asked, passed = _asked(row).lower(), re.search(r"\b(?:passed|agreed to)$", row["result"], re.I)
+        if _adopts_amendment(row):
+            events.append((at, False, False))
+        elif passed and "cloture" not in asked and ((row["chamber"] != home and "as amended" in asked and "concur" not in asked)
+                                                    or ("concur" in asked and re.search(r"with (?:an )?amendment", asked))):
+            events.append((at, True, False))
+
+    def after(at: int, event: tuple[int, bool, bool]) -> bool | None:
+        place, itself, own_only = event
+        vote, change = rolls[at], rolls[place]
+        if at == place:
+            return itself
+        if vote["chamber"] != change["chamber"]:
+            return None if own_only or vote["date"] == change["date"] else vote["date"] > change["date"]
+        if own_only and vote["date"] == change["date"]:
+            return None
+        return (vote["session"], vote["number"]) > (change["session"], change["number"])
+
+    for chamber in ("house", "senate"):
+        first = next((at for at, row in enumerate(rolls) if row["chamber"] == chamber and _BETWEEN.search(_asked(row))), None)
+        if first is not None and not any(rolls[e[0]]["chamber"] != chamber and after(first, e) for e in events):
+            events.append((first, True, True))
+    return [[after(at, event) for event in events] for at in range(len(rolls))]
+
+
+def text_relation(sides: list[list[bool | None]], one: int, other: int) -> str | None:
+    """"earlier" or "later" when roll call `one` was on an earlier or later text than `other`, else None."""
+    pairs = {(a, b) for a, b in zip(sides[one], sides[other]) if a is not None and b is not None and a != b}
+    return None if len(pairs) != 1 else "later" if (True, False) in pairs else "earlier"
 
 
 class Bill:

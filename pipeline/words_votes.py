@@ -15,7 +15,7 @@ from pathlib import Path
 
 from . import attribution, bill_mentions, bill_versions, config, denominators, document_families, privacy, roll_calls, util
 
-METHOD_NOTE = "words-beside-votes-v5"
+METHOD_NOTE = "words-beside-votes-v6"
 FOLDER = "votes"
 WINDOW_DAYS = 7                                          # chosen once, before counting: evaluation/votes/window.json
 RULES = f"{bill_mentions.RULE_VERSION}+{bill_versions.RULE_VERSION}"
@@ -297,8 +297,11 @@ def bill_record(bill: str, rolls: list[dict], releases: dict[str, list], *, rost
                 surnames: dict[str, str]) -> dict:
     """Everything one bill page shows. `rolls` are this bill's roll calls, `releases` this bill's matches.
 
-    A member's releases are grouped by the votes near them, so a release is only ever next to those votes."""
+    A member's releases are grouped by the votes near them, so a release is only ever next to those votes. Each group
+    also carries every other position the member is recorded with on this bill, in date order, whatever its date, and
+    whether that vote was on an earlier or later text than the last vote beside the release."""
     rolls = in_order(rolls)
+    sides = bill_versions.text_sides(bill, rolls)
     cast = [{m[0]: m for m in row["members"]} for row in rolls]
     votes = []
     for row in rolls:
@@ -332,7 +335,10 @@ def bill_record(bill: str, rolls: list[dict], releases: dict[str, list], *, rost
                         seats.append([mine[1], state, row["date"]])
                 else:
                     absent[_why_absent(roster_table, who, row)].append(at)
-            groups.append({"positions": positions, **({"absent": dict(sorted(absent.items()))} if absent else {}),
+            beside = max([at for at, _position in positions] or near)
+            others = [[at, row[who][3], bill_versions.text_relation(sides, at, beside)]
+                      for at, row in enumerate(cast) if who in row and at not in near]
+            groups.append({"positions": positions, **({"others": others} if others else {}), **({"absent": dict(sorted(absent.items()))} if absent else {}),
                            "releases": [release_row(*item[:2]) for item in found if item[2] == near]})
         if not seats:
             seat = _seat(roster_table, who, found[0][0]["published_at"])
@@ -411,6 +417,8 @@ def member_rows(bioguide: str, folder: Path | None = None) -> list[dict]:
                 out.append({"bill": record["bill"], "label": record["label"], "title": page_title(record),
                             "votes": [{**record["votes"][at], "position": position}
                                       for at, position in group["positions"]],
+                            "others": [{**record["votes"][at], "position": position, "text": text}
+                                       for at, position, text in group.get("others") or ()],
                             "absent": group.get("absent") or {}, "releases": group["releases"]})
     return out
 

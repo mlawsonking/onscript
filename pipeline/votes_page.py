@@ -58,6 +58,8 @@ table.wv .c1{width:23%}table.wv .c2{width:31%}
 .wv-name{font-weight:700;overflow-wrap:anywhere}.wv-seat{font-size:13px;color:var(--muted)}
 ul.wv-l{list-style:none;margin:0;padding:0}ul.wv-l>li+li{margin-top:9px}
 .wv-cast{font-weight:700}
+.wv-other{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.wv-oh{font-size:12.5px;color:var(--muted);margin-bottom:6px}.wv-other ul.wv-l>li+li{margin-top:7px}
 .wv-title{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
 details.wv-more{margin-top:9px;font-size:14px}details.wv-more summary{cursor:pointer;color:var(--blue)}
 details.wv-more ul{margin-top:8px}
@@ -137,6 +139,22 @@ def stage_words(vote: dict, noun: str = "bill") -> str:
     return f"on a step in procedure ({_NOT_IT})".replace("{noun}", noun)
 
 
+def plain_words(vote: dict, noun: str = "bill") -> str:
+    """What was voted on, in plain words. A question none of these fit keeps the official wording."""
+    stage = stage_words(vote, noun)
+    if stage:
+        return stage
+    asked = _asked(vote)
+    if "concur" in asked:
+        further = " with further changes" if re.search(r"with (?:an )?amendment", asked) else ""
+        return f"on accepting the other chamber's changes to the {noun}{further}"
+    if "veto" in asked or "objections of the president" in asked:
+        return f"on passing the {noun} over the President's veto"
+    if re.search(r"\bpassage\b|\bpass\b|on the joint resolution", asked):
+        return f"on passing the {noun}"
+    return vote["question"]
+
+
 def is_stage_vote(vote: dict) -> bool:
     """True when the official wording is plainly about an amendment or procedure. Anything else gets no label."""
     asked = _asked(vote)
@@ -196,7 +214,29 @@ def _positions(group: dict, votes: list[dict], noun: str = "bill") -> str:
             days = sorted({votes[at]["date"] for at in absent[why]})
             listed = " or ".join(day_words(d) for d in days) if len(days) < 3 else f"the days of {_plural(len(absent[why]), 'vote')}"
             parts.append(f'<div class="wv-sub">{wording.format(days=listed)}</div>')
+    parts.append(_others(group, votes, noun))
     return "".join(parts)
+
+
+def _other(vote: dict, position: str, text: str | None, noun: str) -> str:
+    on = f", on {'an earlier' if text == 'earlier' else 'a later'} text" if text else ""
+    return (f'<li><span class="wv-cast">{esc(position)}</span> {esc(plain_words(vote, noun))}{on}'
+            f'<div class="wv-sub">{day_words(vote["date"])}, {_link(vote["url"], esc(vote_name(vote)))}</div></li>')
+
+
+def _others(group: dict, votes: list[dict], noun: str) -> str:
+    """Every other position on the record for this member and bill, in date order, with no comment. A long list keeps
+    votes on the measure itself in view and folds the ones on amendments and procedure, whatever the positions were."""
+    rows = [(votes[at], position, text) for at, position, text in group.get("others") or ()]
+    if not rows:
+        return ""
+    folded = [row for row in rows if is_stage_vote(row[0])] if len(rows) > SHOWN_POSITIONS else []
+    shown = [row for row in rows if row not in folded]
+    listed = lambda some: '<ul class="wv-l">' + "".join(_other(*row, noun) for row in some) + "</ul>"  # noqa: E731
+    more = f'{len(folded)} {"more " if shown else ""}on amendments or procedure'
+    return (f'<div class="wv-other"><div class="wv-oh">Other recorded votes by this member on this {noun}</div>'
+            + (listed(shown) if shown else "")
+            + (f'<details class="wv-more"><summary>{more}</summary>{listed(folded)}</details>' if folded else "") + "</div>")
 
 
 def _release(row: dict) -> str:
@@ -251,7 +291,8 @@ the final bill.{many}</p>
 <h2 id="members">Members with a release near a vote on {esc(record["label"])}</h2>
 <p class="subhead">In order of surname. A member with releases near votes at different times has a row for each time. Party and state are as printed on the roll call, or as the roster lists them on the release
 date when there is no vote. Releases are in date order. The dates are only dates: this page does not say that a release was about a
-vote, or that one led to the other.</p>
+vote, or that one led to the other. Under the votes near a release are the member's other recorded votes on this {noun}, whatever their
+date. An earlier or later text means earlier or later than the text of the last vote near the release, when roll calls show a change.</p>
 <table class="wv"><thead><tr><th scope="col" class="c1">Member</th><th scope="col" class="c2">Recorded votes</th>
 <th scope="col">Own releases that print the number</th></tr></thead><tbody>{rows}</tbody></table>
 <p>{_plural(without, "other member")} voted on at least one of these questions and {"is" if without == 1 else "are"} not listed.</p>
@@ -284,9 +325,10 @@ bill are missing here.</li>
 or in a list of bills does not count.</li>
 <li>The release must be dated within 7 days of a roll call on the bill in the member's own chamber.</li>
 <li>When a roll call shows that the bill's text changed between a release and a vote, the two are not shown together, whichever came
-first. That covers an amendment adopted by roll call in either chamber, and passage by the second chamber with changes. An amendment
-adopted by voice vote, or made in committee, leaves no roll call, so a release and a vote on either side of one can still be shown
-together.</li>
+first. That covers an amendment adopted by roll call in either chamber, and passage by the second chamber with changes. We cannot
+see a change made by voice vote, in committee, through a House rule, or as part of a motion to suspend the rules, because it has no
+roll call of its own. A release and a vote on either side of such a change can still be shown together, and the page does not say
+that the text differed.</li>
 <li>When a release says the bill is inside another numbered bill, or passed as part of one, it is left out for this bill. It can
 still be listed for the other one.</li>
 <li>When an office posted the same release twice, it is listed once, by its first date.</li>
