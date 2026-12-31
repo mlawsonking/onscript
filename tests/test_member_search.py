@@ -267,7 +267,7 @@ def test_match_quality_then_family_name():
         "scott", "tim sc", "rep. scott", "virginia", "chuck schumer", "lujan", "ocasio cortez", "vanhollen", "jd vance", "zebra")
     assert scott[0][:5] == ["Austin Scott", "David Scott", "Rick Scott", 'Robert C. "Bobby" Scott', "Tim Scott"]
     assert "Scott Perry" in scott[0][5:]
-    assert tim[0] == ["Tim Scott"]
+    assert tim[0][0] == "Tim Scott"                     # then William Timmons, also of South Carolina
     assert rep_scott[0][:3] == ["Austin Scott", "David Scott", 'Robert C. "Bobby" Scott'] and "Rick Scott" not in rep_scott[0]
     assert virginia[0][0] == "Virginia Foxx" and "Tim Kaine" in virginia[0]
     assert virginia[0].index("Tim Kaine") < virginia[0].index("Shelley Moore Capito")       # then West Virginia
