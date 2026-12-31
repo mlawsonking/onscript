@@ -373,6 +373,19 @@ def test_first_use_is_checked_against_every_release():
     assert not any(r["firsts"] for r in records.values()) and index["first_uses"]["source_unclear"] == 1
 
 
+def test_a_first_use_has_to_survive_the_hyphenated_spelling():
+    """Real case: "benefit cost shift" (2026-11-24) had been in a release of 2026-05-21 as "benefit cost-shift"."""
+    plain, hyphen = "the benefit cost shift", "the benefit cost-shift"
+    for page_phrase, earlier in ((plain, hyphen), (hyphen, plain)):
+        rows = [rel(D_HOUSE, "2025-06-02", f"Stop {page_phrase} now."), rel(R_HOUSE, "2025-05-01", f"On {earlier} today.")]
+        index, records = world(rows, {page_phrase: entry()})
+        assert not any(r["firsts"] for r in records.values()) and index["first_uses"]["date_disagrees"] == 1
+        # On the same day the other spelling makes it a shared first day, and repeats keep one spelling.
+        rows[1] = rel(R_HOUSE, "2025-06-02", f"On {earlier} today.")
+        _index, records = world(rows, {page_phrase: entry()})
+        assert [r["offices"] for b in (D_HOUSE, R_HOUSE) for r in records[b]["firsts"]] == [2, 2]
+
+
 def test_a_shared_first_day_is_shared_and_a_joint_release_is_labelled():
     rows = [rel(D_HOUSE, "2025-06-02", PHRASE, joint="joint:x"), rel(R_HOUSE, "2025-06-02", PHRASE, joint="joint:x"),
             rel(R_SENATE, "2025-06-02", PHRASE)]

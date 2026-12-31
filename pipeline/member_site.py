@@ -305,7 +305,7 @@ def _firsts(record: dict, slugs: set, safe_url) -> str:
         '<h2>Phrases first on record in their releases</h2>'
         f'<p>First in our archive, which starts {start}. Someone may have said it earlier elsewhere, or in a release we '
         f'do not hold. {_QUOTED}</p><p class="muted"><small>Only phrases with a page here are checked. Each first date was checked '
-        'against the full text of every release we hold, and a phrase is left out when that check disagrees with its '
+        'against the full text of every release we hold, with or without hyphens, and a phrase is left out when that check disagrees with its '
         'page or when a release from that first day has no confirmed member. Release dates carry no time of day, so '
         f'offices that share a first day each have the phrase on their page.</small></p>{body}')
 
@@ -354,7 +354,9 @@ def member_body(record: dict, index: dict, slugs: set, safe_url) -> str:
         '<li>Using a phrase does not show where it came from, or that anyone agreed to use it.</li>'
         '<li>Every member has this same page, with the same sections, order and cutoffs.</li>'
         '<li>We credit a release to a member only when it sits on a site our roster lists for that member.</li>'
-        '<li>Phrases are shown the way our archive stores them: lower case, without punctuation.</li>'
+        '<li>Phrases are shown the way our archive stores them: lower case, without punctuation. In the list of repeated '
+        'phrases a hyphen makes a different phrase, so &ldquo;cost-of-living&rdquo; is not counted under &ldquo;cost '
+        'of living&rdquo;. Text after a closing ### is not read for phrases.</li>'
         f'<li>We check this page every {index["refresh_days"]} days, and sooner when someone takes, leaves or changes a '
         'seat. We rewrite it when our record of this member changes. The date of '
         'the last check is on the <a href="index.html">members page</a>.</li></ul>'

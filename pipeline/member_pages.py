@@ -213,6 +213,35 @@ def phrases_in(text: str, index: dict[tuple, list[tuple]]) -> set[str]:
     return found
 
 
+class HyphenBlind:
+    """Phrases a text carries when a hyphen counts as a space.
+
+    The tokenizer keeps "cost-shift" as one word, so "benefit cost shift" looked new on 2026-11-24 although
+    a release of 2026-05-21 had "benefit cost-shift". Only the first-use check reads text this way: a claim
+    to be first has to survive the other spelling. Counts of repeats keep the site's one spelling."""
+
+    def __init__(self, phrases):
+        self.spelled = {" ".join(self._split(p.split())): p for p in phrases}
+        self.every = phrase_index(self.spelled)
+        self.hyphenated = phrase_index(k for k, p in self.spelled.items() if "-" in p)
+
+    @staticmethod
+    def _split(tokens) -> list[str]:
+        return [part for token in tokens for part in token.split("-")]
+
+    def extra(self, text: str) -> set[str]:
+        """What a plain reading of the same text can miss."""
+        found = set()
+        for tokens in boilerplate.sentences(text):
+            index = self.every if any("-" in t for t in tokens) else self.hyphenated
+            if index:
+                tokens = self._split(boilerplate.fold_token(t) for t in tokens)
+                for i, key in enumerate(zip(tokens, tokens[1:], tokens[2:])):
+                    found.update(self.spelled[" ".join(gram)] for gram in index.get(key, ())
+                                 if tuple(tokens[i:i + len(gram)]) == gram)
+        return found
+
+
 def fold_contained(uses: dict[str, dict[str, str]]) -> list[str]:
     """Drop a phrase when a longer listed phrase contains it word for word and the member's releases
     that carry the two are exactly the same ones. Alphabetical, past an opening article."""
@@ -341,6 +370,7 @@ def build_records(statements: list[dict], ledger: dict, *, as_of: str, phrases_d
     members = members_since_epoch(roster_table, as_of)
     pool, pool_counts = phrase_pool(ledger, phrases_dir, as_of)
     index, topics, links = phrase_index(pool), TopicMatcher(taxonomy), Links()
+    either_spelling = HyphenBlind(pool)
 
     window = [s for s in statements if s.get("lane") == 1 and s["published_at"] <= as_of]
     archive_start = min((s["published_at"] for s in window), default=config.STAGE1_EPOCH)
@@ -362,7 +392,7 @@ def build_records(statements: list[dict], ledger: dict, *, as_of: str, phrases_d
         else:
             unnamed[attribution._host(s["url"])] += 1
         carried = phrases_in(s.get("text") or "", index)
-        for phrase in carried:
+        for phrase in carried | either_spelling.extra(s.get("text") or ""):
             # Every release is evidence against a first use, whoever published it.
             seen = first.get(phrase)
             if seen is None or day < seen[0]:
