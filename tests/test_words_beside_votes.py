@@ -78,12 +78,14 @@ def test_a_number_from_an_earlier_congress_is_refused_for_the_whole_release():
         assert not named(text), text
 
 
-def test_a_date_or_an_old_law_nearby_does_not_refuse_a_current_number():
+def test_a_date_of_this_congress_does_not_refuse_a_number_and_an_earlier_year_does():
     for text in (
-            "In the 119th Congress, H.R. 22 passed.", "H.R. 22 amends the National Voter Registration Act of 1993.",
+            "In the 119th Congress, H.R. 22 passed.", "H.R. 22 amends the National Voter Registration Act.",
             "On March 9, 2026, the House passed H.R. 22.", "H.R. 1, the One Big Beautiful Bill Act",
             "New York\u2019s 14th Congressional District would lose under H.R. 1."):
         assert named(text), text
+    # Any earlier year near the number drops the match, an old law's year too: a missing match costs less than a wrong one.
+    assert not named("H.R. 22 amends the National Voter Registration Act of 1993.")
 
 
 def test_a_state_bill_is_refused():
@@ -175,7 +177,7 @@ def test_a_delegate_is_never_shown_with_the_state_code_xx():
     xml = house_xml([("A000008", "D", "XX", "Aye"), *FOUR[1:3]])
     roll = roll_calls.read_one(xml, "house", 2, 10, "https://clerk.house.gov/evs/2026/roll010.xml", {})
     member = built([release("A000008")], [roll])[1]["hr1234"]["members"][0]
-    assert member["seats"] == [["D", "GU", "2026-01-08"]] and member["positions"] == [[0, "Aye"]]
+    assert member["seats"] == [["D", "GU", "2026-01-08"]] and member["groups"][0]["positions"] == [[0, "Aye"]]
 
 
 # --- whose release it is -------------------------------------------------------------------------------------
@@ -231,7 +233,7 @@ PEOPLE = small_roster(
     A000008=("Gus Isle", "Democrat", "GU", "House", "2025-01-03", "2027-01-03", "nonvoting"))
 
 
-def release(who, day="2026-03-01", text="I spoke about H.R. 1234 today.", **more):
+def release(who, day="2026-01-09", text="I spoke about H.R. 1234 today.", **more):
     chamber = PEOPLE["offices"][who]["intervals"][0]["chamber"].lower()
     return {"id": f"{who}-{day}", "lane": 1, "syndicated": False, "joint_group": None, "title": f"Release {day}", "text": text,
             "published_at": day, "url": f"https://{who.lower()}.{chamber}.gov/news/{day}", "member": {"bioguide": who}, **more}
@@ -247,19 +249,20 @@ def built(statements, rolls=None):
 
 
 def test_two_records_side_by_side_and_the_gaps_said_plainly():
-    everyone = [release(who, "2025-06-01" if who == "A000006" else "2026-03-01") for who in PEOPLE["offices"] if who != "A000003"]
+    everyone = [release(who) for who in PEOPLE["offices"] if who != "A000003"]
     index, records, rows = built(everyone)
     members = {m["bioguide"]: m for m in records["hr1234"]["members"]}
-    assert members["A000001"]["positions"] == [[0, "Aye"]] and members["A000002"]["positions"] == [[0, "No"]]
-    assert {w: list(m.get("absent") or {}) for w, m in members.items()} == {
-        "A000001": [], "A000002": [], "A000005": ["not_yet_seated"], "A000006": ["no_longer_seated"],
-        "A000007": ["other_chamber"], "A000008": ["nonvoting"]}
+    group = {who: m["groups"][0] for who, m in members.items()}
+    assert group["A000001"]["positions"] == [[0, "Aye"]] and group["A000002"]["positions"] == [[0, "No"]]
+    # The senator, the member who had left and the one not yet in office had no vote of their own chamber near.
+    assert {who: list(g.get("absent") or {}) for who, g in group.items()} == {"A000001": [], "A000002": [], "A000008": ["nonvoting"]}
     assert "A000003" not in members and records["hr1234"]["voted_without_release"] == 1
-    assert index["bills"][0]["members"] == 6 and rows[0]["votes"][0]["position"] == "Aye"
+    assert index["bills"][0]["members"] == 3 and rows[0]["votes"][0]["position"] == "Aye"
     html = votes_page.bill_body(records["hr1234"])
-    for words in ("Not yet in office on January 8, 2026.", "No longer in office on January 8, 2026.", "Serves in the Senate.",
-                  "Holds a nonvoting seat.", "1 other member voted", "On Passage", "January 8, 2026", "March 1, 2026"):
+    for words in ("Holds a nonvoting seat.", "1 other member voted", "On Passage", "January 8, 2026", "January 9, 2026",
+                  "Only roll call votes are shown.", "voice vote or unanimous consent", "Only releases dated within 7 days"):
         assert words in html, words
+    assert "Only roll call votes are shown, not votes taken without one" in votes_page.index_body(index)
 
 
 def test_what_is_left_out():
@@ -268,7 +271,7 @@ def test_what_is_left_out():
     assert not built([release("A000001", lane=2)])[1]
     _index, records, _rows = built([release("A000001", url="https://a000002.house.gov/news/1")])
     assert not records, "a release on another member's site is credited to nobody"
-    row = built([release("A000001", joint_group="g1", text=text + " And S. 5.")])[1]["hr1234"]["members"][0]["releases"][0]
+    row = built([release("A000001", joint_group="g1", text=text + " And S. 5.")])[1]["hr1234"]["members"][0]["groups"][0]["releases"][0]
     assert row["joint"] is True and row["bills_named"] == 2 and "text" not in row and "quote" not in row
 
 
@@ -306,7 +309,7 @@ def test_a_title_field_that_swallowed_the_release_keeps_its_first_part():
 def test_a_release_that_names_a_masked_person_shows_its_date_only():
     masked = _suite.SUITE_FORMS[0]
     _index, records, _rows = built([release("A000001", text=f"H.R. 1234 and {masked}")])
-    row, = records["hr1234"]["members"][0]["releases"]
+    row, = records["hr1234"]["members"][0]["groups"][0]["releases"]
     assert set(row) == {"date", "id", "withheld"}
     html = votes_page.bill_body(records["hr1234"])
     assert "Title and link not shown, for privacy." in html and "a000001.house.gov" not in html
@@ -315,7 +318,7 @@ def test_a_release_that_names_a_masked_person_shows_its_date_only():
 def test_the_parties_are_interchangeable():
     swap = {"D": "R", "R": "D", "I": "I"}
     words = {"Democrat": "Republican", "Republican": "Democrat", "Independent": "Independent"}
-    everyone = [release(who, "2025-06-01" if who == "A000006" else "2026-03-01") for who in PEOPLE["offices"]]
+    everyone = [release(who) for who in PEOPLE["offices"]]
     one = built(everyone)[1]["hr1234"]
     saved = json.loads(json.dumps(PEOPLE))
     try:
@@ -379,18 +382,19 @@ def test_every_position_shown_carries_its_question_and_stage():
     who = next(m[0] for r in rolls if r["chamber"] == "senate" for m in r["members"])
     roster = denominators.load_roster()
     statement = {"id": "x", "published_at": DAY, "title": "T", "text": "H.R. 1", "url": "https://a.senate.gov/1", "member": {}}
-    record = words_votes.bill_record("hr1", rolls, {who: [(statement, 1)]}, roster_table=roster, surnames={})
+    record = words_votes.bill_record("hr1", rolls, {who: [(statement, 1, tuple(i for i, r in enumerate(words_votes.in_order(rolls)) if r["chamber"] == "senate"))]}, roster_table=roster, surnames={})
     member, = record["members"]
-    for count in (len(member["positions"]), 1, 2, 3):
-        shown = votes_page._positions({**member, "positions": member["positions"][:count]}, record["votes"])
+    group, = member["groups"]
+    for count in (len(group["positions"]), 1, 2, 3):
+        shown = votes_page._positions({**group, "positions": group["positions"][:count]}, record["votes"])
         rows = re.findall(r"<li>.*?</li>", shown)
         assert len(rows) == count
-        for (at, position), row in zip(member["positions"], rows):
+        for (at, position), row in zip(group["positions"], rows):
             vote = record["votes"][at]
             assert votes_page.esc(vote["question"]) in row and f">{position}<" in row
             assert (votes_page.STAGE_VOTE in row) == votes_page.is_stage_vote(vote)
-    assert len(member["positions"]) > votes_page.SHOWN_POSITIONS
-    assert any(votes_page.is_stage_vote(record["votes"][at]) for at, _p in member["positions"])
+    assert len(group["positions"]) > votes_page.SHOWN_POSITIONS
+    assert any(votes_page.is_stage_vote(record["votes"][at]) for at, _p in group["positions"])
 
 
 # --- is it the same law? ---------------------------------------------------------------------------------------------
@@ -410,6 +414,88 @@ def test_a_release_that_gives_the_number_another_acts_name_is_left_out():
     assert reviewed("hr1", nickname, nickname, "H.R. 1, the Working Families Tax Cuts Act.") == (None, [])
     assert reviewed("hr4", "H.R. 4, the Recissions Act of 2025", "The Rescissions Act (H.R. 4)", "H.R. 4, the Rescissions Act") == (None, [])
     assert reviewed("hr4638", "The Federal Working Animal Protection Act (H.R. 4638)") == (None, [])      # its other official name
+
+
+GRIFFITH = ("This week, the U.S. House of Representatives plans to vote on a series of bills to honor and help law enforcement agencies:"
+            "\n\n- H.R. 5625 \u2013 Cashless Bail Reporting Act\n\n- H.R. 6260 \u2013 Keeping Violent Offenders Off Our Streets Act of 2025")
+
+
+def test_a_list_is_read_in_both_orders():
+    """The Griffith release: the name before H.R. 6260 belongs to the bill above it."""
+    assert reviewed("hr6260", GRIFFITH) == (None, [])
+    assert reviewed("hr6260", "Cashless Bail Reporting Act (H.R. 5625)\n\nKeeping Violent Offenders Off Our Streets Act (H.R. 6260)") == (None, [])
+    assert reviewed("hr6260", "The Cashless Bail Reporting Act (H.R. 6260) passed.") == (None, ["r0"])
+
+
+# --- is the release about the bill, at that time? -------------------------------------------------------------------
+
+def test_a_sign_of_an_earlier_year_in_a_neighboring_sentence_drops_the_match():
+    sullivan = ("In June 2024, Sen. Sullivan joined Sen. Joe Manchin in introducing Congressional Review Act resolutions to overturn the "
+                "rule. Sullivan was an original cosponsor of the Senate resolution, S.J. Res. 99.\n\nIn July 2025, he secured a provision.")
+    bills = {"sjres99": "A joint resolution", "hr2024": "", "hr1234": ""}
+    assert bill_mentions.named_bills("", sullivan, "2026-12-03", bills) == (set(), {"sjres99": "earlier_year"})
+    assert named("H.R. 1234 passed today. It passed the last Congress too.") == set()
+    assert named("The bill goes back to 2019. It is good. H.R. 1234 passed today.") == {"hr1234"}      # two sentences away
+    assert named("H.R. 1234 passed today, in 2026, for $2,019 or 202-225-2020.") == {"hr1234"}
+    assert bill_mentions.named_bills("", "H.R. 2024 passed today.", "2026-12-03", bills)[0] == {"hr2024"}
+    assert bill_mentions.named_bills("", "Passed last year. H.R. 1234 is back.", "2025-12-03", bills)[0] == set()
+
+
+def test_a_bill_named_in_a_list_or_in_background_is_not_what_the_release_is_about():
+    far = "Other things were said here. " * 25
+    def central(text, title=""):
+        return bill_mentions.is_central(title, text, "hr1234")
+    assert central("", "House passes H.R. 1234") and central("Today I introduced H.R. 1234, the X Act.")
+    assert central(far + "I voted for H.R. 1234.") and central(far + "The House passage of H.R. 1234 is good.")
+    assert not central(far + "Funding for this came from H.R. 1234.")
+    assert not central(far + "I voted today. Funding for this came from H.R. 1234.")
+    assert not central("I voted for H.R. 7, S. 5, and H.R. 1234.") and not central("", "Votes on H.R. 7, S. 5 and H.R. 1234")
+    assert not bill_mentions.is_central("", GRIFFITH, "hr6260")
+    assert not central("I voted for:\n\nX Act (H.R. 7)\n\nY Act (H.R. 1234)")
+
+
+def test_a_release_stands_only_beside_votes_near_it_in_the_same_chamber():
+    assert words_votes.WINDOW_DAYS == json.loads((config.REPO_ROOT / "evaluation" / "votes" / "window.json").read_text(encoding="utf-8"))["days_after"]
+    def kept(*days, who="A000001"):
+        return [r["date"] for rec in built([release(who, day) for day in days])[1].values()
+                for m in rec["members"] for g in m["groups"] for r in g["releases"]]
+    assert kept("2025-12-31", "2026-01-01", "2026-01-08", "2026-01-15", "2026-01-16") == ["2026-01-01", "2026-01-08", "2026-01-15"]
+    assert kept("2026-01-09", who="A000007") == []                      # a senator, and a House vote
+
+
+def test_a_release_after_a_change_of_text_never_stands_beside_the_older_vote():
+    """H.R. 7147: one House roll call on January 22; the new text passed on April 30 with no recorded vote."""
+    rolls = words_votes.in_order([r for r in roll_calls.load_store(roll_calls.SEED) if r["bill"] == "hr7147"])
+    def near(day, text="The House passed H.R. 7147.", bill="hr7147", votes=rolls, chamber="house"):
+        places, why = words_votes.votes_near({"published_at": day, "title": "", "text": text}, bill, votes, chamber)
+        return [votes[at]["date"] for at in places] or why
+    assert near("2026-01-23") == ["2026-01-22"]
+    assert near("2026-04-30") == near("2026-05-05") == "not_near_a_vote"
+    assert near("2026-01-24", "The House passed the Senate Amendment to H.R. 7147, by voice vote.") == "older_text"
+    assert near("2026-01-24", "The Senate amendment to H.R. 4 and H.R. 7147 passed.") == ["2026-01-22"]
+    vote = {"session": 2, "bill": "hr9", "title": ""}
+    moved = [{**vote, "chamber": "house", "number": 1, "date": "2026-03-02", "question": "On Passage"},
+             {**vote, "chamber": "senate", "number": 2, "date": "2026-03-04", "question": "On Passage of the Bill", "vote_title": "H.R. 9, as amended"}]
+    text = "I voted on H.R. 9."
+    assert near("2026-03-03", text, "hr9", moved) == ["2026-03-02"] and near("2026-03-05", text, "hr9", moved) == "older_text"
+    assert near("2026-03-05", text, "hr9", moved, "senate") == ["2026-03-04"]
+
+
+def test_releases_at_different_times_get_separate_rows():
+    """H.R. 1: the House voted in May and again in July. Each release stands beside its own votes only."""
+    rolls = words_votes.in_order([r for r in roll_calls.load_store(roll_calls.SEED) if r["bill"] == "hr1"])
+    house = [r for r in rolls if r["chamber"] == "house"]
+    who = next(m[0] for m in house[0]["members"] if m[0] in {x[0] for x in house[-1]["members"]})
+    found = []
+    for day in (house[0]["date"], house[-1]["date"]):
+        s = {"id": day, "published_at": day, "title": "H.R. 1", "text": "", "url": "https://a.house.gov/1", "member": {}}
+        found.append((s, 1, tuple(words_votes.votes_near(s, "hr1", rolls, "house")[0])))
+    record = words_votes.bill_record("hr1", rolls, {who: found}, roster_table=denominators.load_roster(), surnames={})
+    groups = record["members"][0]["groups"]
+    assert len(groups) == 2 and len(record["votes"]) == len(rolls)
+    for group in groups:
+        for at, _position in group["positions"]:
+            assert abs(int(record["votes"][at]["date"][5:7]) - int(group["releases"][0]["date"][5:7])) == 0
 
 
 def test_only_a_name_tied_to_the_number_is_read():

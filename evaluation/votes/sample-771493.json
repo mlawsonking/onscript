@@ -1,16 +1,20 @@
 {
  "seed": 771493,
- "rule": "bill-mentions-v1 with the first news-article rule, before pipeline/bill_versions.py",
+ "rule": "checker sample of the first build (a240e5b29)",
  "question": "Does this release really name this bill of the 119th Congress, and is it this member's own release?",
- "how_read": "Drawn and read by an independent checker, not by the builder. The checker passed on the Republican count and its one miss. No count for the Democratic draw was passed on, so those verdicts are null.",
+ "how_read": "Independent checker. Title, opening, text around the printed number and ending; full text where in doubt.",
  "by_party": {
+  "D": {
+   "drawn": 60,
+   "right": 60
+  },
   "R": {
    "drawn": 60,
    "right": 59
   },
-  "D": {
-   "drawn": 60,
-   "right": null
+  "I": {
+   "drawn": 10,
+   "right": 10
   }
  },
  "items": [
@@ -20,7 +24,7 @@
    "bioguide": "M001241",
    "release_date": "2026-08-10",
    "release_id": "sha256:835191e9b17a8ce15b6b68369be4cc0b39a1c9fdcfabd85ff181dd3d3f51d943",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -28,7 +32,7 @@
    "bioguide": "B001288",
    "release_date": "2025-11-18",
    "release_id": "sha256:cf15fdcc124b33eadce7958eb6276616127dd71279624d09a74e733f9db480b3",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -36,7 +40,7 @@
    "bioguide": "G000606",
    "release_date": "2026-06-05",
    "release_id": "sha256:f6ccfe77ab144440b6844d29c2174a1270e6b9849207f423356d5f9f83cba4fe",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -44,7 +48,7 @@
    "bioguide": "B001292",
    "release_date": "2026-12-16",
    "release_id": "sha256:a81edda5e22e6739e467c77d54185bf4acfa6af19d125b78431de16ac404ce9e",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -52,7 +56,7 @@
    "bioguide": "B000490",
    "release_date": "2025-12-17",
    "release_id": "sha256:e197cb141ce07ccc17c82d6c376e2e5d79f0cf1dbcf9363f11ec751246e63d2d",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -60,7 +64,7 @@
    "bioguide": "V000136",
    "release_date": "2025-09-12",
    "release_id": "sha256:14158b38d7eea09a9b3b76a69b97c1434dff826923beeaada7645ee54a52b47c",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -68,7 +72,7 @@
    "bioguide": "H000874",
    "release_date": "2026-03-05",
    "release_id": "sha256:79854bb91612aac843bf8f7e60997a931b7d8541dbfa4d47990f4622375b7874",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -76,7 +80,7 @@
    "bioguide": "B000490",
    "release_date": "2025-07-18",
    "release_id": "sha256:eb83fb6995d5721a2668b43dca93859398c6dcf6e85a5ce9fbee48c6cac33f38",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -84,7 +88,7 @@
    "bioguide": "B001267",
    "release_date": "2026-03-04",
    "release_id": "sha256:a097adb22d792f56860150b8e1e7d57ef0cc1d1e46439ce2929482a55256bb4a",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -92,7 +96,7 @@
    "bioguide": "M001160",
    "release_date": "2026-03-25",
    "release_id": "sha256:835e91c21a1bc6280485dc1aff062e746df3ea3eede87b8154c2d0ed601416e2",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -100,7 +104,7 @@
    "bioguide": "E000301",
    "release_date": "2026-03-17",
    "release_id": "sha256:7f470a46069b19958067d0b24ecbbe548c0f52f207d81576de1dec868a425c60",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -108,7 +112,7 @@
    "bioguide": "A000380",
    "release_date": "2026-02-03",
    "release_id": "sha256:f699b709d057bc7b27fe55cefecca6027c90a47829644990b5be7c90c2be47dd",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -116,7 +120,7 @@
    "bioguide": "M001143",
    "release_date": "2026-01-21",
    "release_id": "sha256:609fb943949401303af40a86a1b24b746569a3c0a221fb0179c84f5f33386ec0",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -124,7 +128,7 @@
    "bioguide": "G000586",
    "release_date": "2025-02-12",
    "release_id": "sha256:ea51a3af64725d83cf032b3409e5779ef0ee7d6dff2701449621df1579ce9d12",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -132,7 +136,7 @@
    "bioguide": "C001069",
    "release_date": "2026-07-15",
    "release_id": "sha256:261a0c74b051f92ee2425f9a68637e9c405fc2dafa494069dba21a14851ccadc",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -140,7 +144,7 @@
    "bioguide": "H001068",
    "release_date": "2026-12-16",
    "release_id": "sha256:45ca4d2904cd41c04d13c4cfe2ee4def15ac46333307a29e59c4fb47431b0848",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -148,7 +152,7 @@
    "bioguide": "E000301",
    "release_date": "2025-06-12",
    "release_id": "sha256:23b971f43a2979b2bb5f19e7ffcd162fe863d79a8e78bd6de190f202ff800fae",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -156,7 +160,7 @@
    "bioguide": "L000557",
    "release_date": "2026-09-16",
    "release_id": "sha256:5b6116b8a8c858d5651f138a8be90fe0ed4782d4c0d45e912b9269279da0c927",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -164,7 +168,7 @@
    "bioguide": "C001110",
    "release_date": "2025-01-07",
    "release_id": "sha256:4b98a1c2d3960ea778b7bd348dd028ae7bfe31c5fbb45f5d38e3df7dac26e1d7",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -172,7 +176,7 @@
    "bioguide": "B001292",
    "release_date": "2026-01-14",
    "release_id": "sha256:96ad7fe43b3e8d206a54b2f50c2b40d4a5eed7403d4101ed0a2f428bbbe41795",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -180,7 +184,7 @@
    "bioguide": "B001277",
    "release_date": "2026-07-31",
    "release_id": "sha256:fe42c2b6c8e87b0cb7917dec2104bfc0c8d5b222aba1175a39092878e29a7c8e",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -188,7 +192,7 @@
    "bioguide": "S000148",
    "release_date": "2026-10-29",
    "release_id": "sha256:c6e739d62592097e1e7ab2d8f87fb9133ac3e3863334bf9857d31f1e6d712cbb",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -196,7 +200,7 @@
    "bioguide": "B001313",
    "release_date": "2026-12-05",
    "release_id": "sha256:688305523a0c34bb7e6df03301b73ef733c8c365331374627b7d0f76901b0412",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -204,7 +208,7 @@
    "bioguide": "S000148",
    "release_date": "2026-12-23",
    "release_id": "sha256:a067d730d99f1a88353a6d7998fea17e00e627f0f5127d9bf126ff075bd00b08",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -212,7 +216,7 @@
    "bioguide": "M001231",
    "release_date": "2026-07-23",
    "release_id": "sha256:5d705d406da3a7396399b0b81f1c1ff72904489fd0f1363a090d8b40523a51ad",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -220,7 +224,7 @@
    "bioguide": "K000009",
    "release_date": "2025-11-12",
    "release_id": "sha256:10148576738cab7e13737624e473e45c6bc15e701fd8ddecdce3382559edd115",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -228,7 +232,7 @@
    "bioguide": "H001066",
    "release_date": "2025-09-10",
    "release_id": "sha256:062826ce27a2c903dc3080535406b5095fac6520e01c9a9fe1f2f8b496b812f1",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -236,7 +240,7 @@
    "bioguide": "B001285",
    "release_date": "2025-09-19",
    "release_id": "sha256:1c24f2d2ee611785e9a32a025877102f3fc94dcf02d7f86d3d9d1b285624d15e",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -244,7 +248,7 @@
    "bioguide": "C001110",
    "release_date": "2026-10-27",
    "release_id": "sha256:ff2ca63a1cf61438f4cd74ee060bdb28e07ad76bc4e7997f01257139675da007",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -252,7 +256,7 @@
    "bioguide": "R000622",
    "release_date": "2026-12-03",
    "release_id": "sha256:7bda14c65d6acbc5d0f146071d110d644a2551ceba73de0caa1310f5f4d7a705",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -260,7 +264,7 @@
    "bioguide": "N000015",
    "release_date": "2025-09-19",
    "release_id": "sha256:62139b47df9fda4802bebe822480183f5d420382d3ccdf9f94d26ee3ecbcb264",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -268,7 +272,7 @@
    "bioguide": "T000491",
    "release_date": "2025-06-26",
    "release_id": "sha256:9ad9ace98fca94fffa0572d1c6f45212b2af513178fb6680189e4d0ae2a0a10b",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -276,7 +280,7 @@
    "bioguide": "M001163",
    "release_date": "2025-11-26",
    "release_id": "sha256:44ad8b0f597dd7541d28dde27fd67228dd7c23f6ad6024d11c4468766534262d",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -284,7 +288,7 @@
    "bioguide": "V000128",
    "release_date": "2026-05-21",
    "release_id": "sha256:367348d29fb5a2b98f9b8ee5fb3bff07a75bf7e3455963f35feef7f56e00b278",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -292,7 +296,7 @@
    "bioguide": "S001223",
    "release_date": "2026-06-04",
    "release_id": "sha256:854713996a878a251fc9b09fc65595fe2d805d704e4852b8ef75cc82a2fae66f",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -300,7 +304,7 @@
    "bioguide": "M001111",
    "release_date": "2026-05-06",
    "release_id": "sha256:30f89ff5183bc10f03f6dfc034abfeb748d5fde2acd3e3052867c9acd384a9ec",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -308,7 +312,7 @@
    "bioguide": "T000491",
    "release_date": "2026-12-02",
    "release_id": "sha256:7a0bbc40fac4fca8083d70b494b0a2b83dc45527f20f56159f10720a1bf67807",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -316,7 +320,7 @@
    "bioguide": "H001081",
    "release_date": "2026-05-11",
    "release_id": "sha256:656b347bebf39c7b2c7785a34287f3f9818bdc1279623e0a8278f1df890bbb50",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -324,7 +328,7 @@
    "bioguide": "B001281",
    "release_date": "2026-02-09",
    "release_id": "sha256:683153ba2987910b01d819d9005e8c7effc696f68b3ff5f2dd87e496ac654ff8",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -332,7 +336,7 @@
    "bioguide": "G000581",
    "release_date": "2026-12-21",
    "release_id": "sha256:44f243f0f031e8ee1d92ffb7aacb92e067d3a2271bdd08d7a784ace0110c4099",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -340,7 +344,7 @@
    "bioguide": "M000687",
    "release_date": "2026-07-30",
    "release_id": "sha256:ab29d0fe7fe8b5bd6b8cfa6a88582af51b225e3aebf4d5f88553693eb35d8ae1",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -348,7 +352,7 @@
    "bioguide": "S001185",
    "release_date": "2026-12-17",
    "release_id": "sha256:d5201f55d225ca019a80a3740b559294d249f1666567457d55f15b7d5b2a3e6d",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -356,7 +360,7 @@
    "bioguide": "K000391",
    "release_date": "2026-12-23",
    "release_id": "sha256:a5de842ab9cf8654503d54f2bc1cf07b3a2e83bf182de812cb3d60381d1305dd",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -364,7 +368,7 @@
    "bioguide": "A000370",
    "release_date": "2026-07-01",
    "release_id": "sha256:7aabd1496777ceed444eb35288e91b3ac1d3a4f5d8c2d17d880c61709b07d87c",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -372,7 +376,7 @@
    "bioguide": "P000608",
    "release_date": "2026-01-08",
    "release_id": "sha256:cd922cef0eef09f217e0c923106400dfacd45f255c9b9558e3ce802334123e2b",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -380,7 +384,7 @@
    "bioguide": "M001143",
    "release_date": "2026-01-31",
    "release_id": "sha256:99461a6346e4f935466c97bf5fe2c7a4e53faf59531e90b09a40667c07e224dd",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -388,7 +392,7 @@
    "bioguide": "B001313",
    "release_date": "2025-07-17",
    "release_id": "sha256:0d20ed3601ca12766117ebe00097e343f78993fc3892f4a547f917965a84adf0",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -396,7 +400,7 @@
    "bioguide": "H001068",
    "release_date": "2025-04-09",
    "release_id": "sha256:88e1a18d1a074f4a0b32e2e34218ce5b4502e1056edcec7c6d7aa4b7f2d503e1",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -404,7 +408,7 @@
    "bioguide": "T000491",
    "release_date": "2025-10-24",
    "release_id": "sha256:949773e662f9727393a4ebdedc30ed9eb5b4983cfc0d49670ae7b2589ee867cd",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -412,7 +416,7 @@
    "bioguide": "M001160",
    "release_date": "2026-11-13",
    "release_id": "sha256:cf14d44c647f1b972692c7f8f45927bed1dc9b0d22d9fa62dd064697d1bd2226",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -420,7 +424,7 @@
    "bioguide": "H001068",
    "release_date": "2026-02-11",
    "release_id": "sha256:409a041f3ec703d1e1d1b855f273dae7f9eb30829976d959e486880d9d123183",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -428,7 +432,7 @@
    "bioguide": "K000384",
    "release_date": "2025-11-18",
    "release_id": "sha256:ed28fac427f13c28221cc7d8a19ecfab81caca4f05356808b2c9ca0e29a19cdd",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -436,7 +440,7 @@
    "bioguide": "K000377",
    "release_date": "2026-04-15",
    "release_id": "sha256:cca4087174b975b355e5da8e6d6dba3b876cf31a43254161b17f1ee26eaa53a6",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -444,7 +448,7 @@
    "bioguide": "B001292",
    "release_date": "2025-12-18",
    "release_id": "sha256:6909c9e76730c02a053ea6501e5ef89f34d2950ec5a794f62d7beff596e59790",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -452,7 +456,7 @@
    "bioguide": "H000874",
    "release_date": "2025-09-16",
    "release_id": "sha256:007b632e332689d85edd3e244ae0b6c911892c627a55ab516b69a114ce1f63cb",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -460,7 +464,7 @@
    "bioguide": "R000579",
    "release_date": "2026-07-15",
    "release_id": "sha256:6814b2c54bd99a416fb1d52652ef216db02bd544850747cccb5b35dc67756348",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -468,7 +472,7 @@
    "bioguide": "S001223",
    "release_date": "2026-07-22",
    "release_id": "sha256:a9b621b6f41fa3134501aa656901c779e7c3c7b4e17e028b411ad6e8425c5ff0",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -476,7 +480,7 @@
    "bioguide": "S001230",
    "release_date": "2026-01-14",
    "release_id": "sha256:f8742312428ae1a09d1cf1b2ce8d7eb9e5023303fe5c2c0d299b8578f197a3fb",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -484,7 +488,7 @@
    "bioguide": "V000136",
    "release_date": "2026-07-22",
    "release_id": "sha256:6fee1695c14ed33dafe6c88d2622518ccbfbf39e3ac95ae7ee4c831a604e3a14",
-   "right": null
+   "right": true
   },
   {
    "party": "D",
@@ -492,7 +496,7 @@
    "bioguide": "R000622",
    "release_date": "2026-09-16",
    "release_id": "sha256:4a203e126fd7acd10f8f5a944cfa7c1bc03b83dfdc7922c525f21fb2c4042e41",
-   "right": null
+   "right": true
   },
   {
    "party": "R",
@@ -701,7 +705,7 @@
    "release_date": "2026-06-26",
    "release_id": "sha256:26f38a8798064ae9f6f8b311f97d98289af296520eed0b2cca42e7fc59216f90",
    "right": false,
-   "why": "the release gives H.R. 1 the name of a different act (the farm bill); the office printed a wrong number"
+   "why": "The release prints H.R. 1 for the Farm, Food, and National Security Act; H.R. 1 on the page is another law."
   },
   {
    "party": "R",
@@ -973,6 +977,86 @@
    "bioguide": "M001204",
    "release_date": "2025-02-08",
    "release_id": "sha256:7eafb343250355e53a8d9eaa0f47e878d579e820076c24a2c169922155b961b2",
+   "right": true
+  },
+  {
+   "party": "I",
+   "bill": "hr1",
+   "bioguide": "K000383",
+   "release_date": "2026-03-12",
+   "release_id": "sha256:039110639ddb5b3caf9abe8a3491da88d575279612f8edf616738a200c02aee4",
+   "right": true
+  },
+  {
+   "party": "I",
+   "bill": "hr1",
+   "bioguide": "K000383",
+   "release_date": "2026-12-18",
+   "release_id": "sha256:b532a0367f75c35f9aa4cac8e79e203fde1284db09543de8a3c2216b606a103a",
+   "right": true
+  },
+  {
+   "party": "I",
+   "bill": "hr11270",
+   "bioguide": "K000383",
+   "release_date": "2026-12-18",
+   "release_id": "sha256:ae37d66b68e05257abec534ea81ba96406cf669af7ccaaf01f04db434f72e20d",
+   "right": true
+  },
+  {
+   "party": "I",
+   "bill": "hr185",
+   "bioguide": "K000383",
+   "release_date": "2025-11-18",
+   "release_id": "sha256:09d77ef8814007c80b06dc75adbed84e34d292072941b57a16f85df227057ef2",
+   "right": true
+  },
+  {
+   "party": "I",
+   "bill": "hr9436",
+   "bioguide": "K000383",
+   "release_date": "2026-09-15",
+   "release_id": "sha256:aee36d48363cafe0ae81da164cabdd49c939677f87dee43248274164b130be69",
+   "right": true
+  },
+  {
+   "party": "I",
+   "bill": "sjres104",
+   "bioguide": "K000383",
+   "release_date": "2026-03-03",
+   "release_id": "sha256:17e64b9e044dfc178094d276c2df8d64bfc84525830a8bb4e1d2c4bd35980dce",
+   "right": true
+  },
+  {
+   "party": "I",
+   "bill": "sjres104",
+   "bioguide": "K000383",
+   "release_date": "2026-03-18",
+   "release_id": "sha256:266cf8298076e449d41777cc322383877d53c2d2df683639c435647d5c9286c3",
+   "right": true
+  },
+  {
+   "party": "I",
+   "bill": "sjres104",
+   "bioguide": "K000383",
+   "release_date": "2026-03-12",
+   "release_id": "sha256:c8853c085217165750232eccab6edba0a7a132be57a4f9394a45a39a21416a40",
+   "right": true
+  },
+  {
+   "party": "I",
+   "bill": "sjres138",
+   "bioguide": "S000033",
+   "release_date": "2026-04-14",
+   "release_id": "sha256:9c5ad15ee259c0bc6505d69d794a8f8f895b6462e3f2ec32b167367c41246310",
+   "right": true
+  },
+  {
+   "party": "I",
+   "bill": "sjres32",
+   "bioguide": "S000033",
+   "release_date": "2026-04-14",
+   "release_id": "sha256:9c5ad15ee259c0bc6505d69d794a8f8f895b6462e3f2ec32b167367c41246310",
    "right": true
   }
  ]
