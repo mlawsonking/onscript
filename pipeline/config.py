@@ -274,6 +274,9 @@ FEATURES = {
     # The event alarm (docs/40): the log, the feed entries and the page of its measured record. The private
     # notice has its own switch, alarm_notice_enabled(), so Michael can run it for himself first.
     "event_alarm": False,
+    # Member search on the search page (pipeline/member_search.py). Off until Michael approves the amendment
+    # that single-member statements need: Article II asks for three members behind every claim.
+    "member_search": False,
 }
 
 
