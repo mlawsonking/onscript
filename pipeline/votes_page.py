@@ -265,8 +265,8 @@ def missing() -> str:
 <p>A release that is missing here means nothing about the member. It can be missing because:</p>
 <ul class="tight">
 <li>one of our own rules left it out: the number is not printed, or neither the number nor the bill's exact official name is in the
-headline or first paragraph; it is dated more than 7 days from a roll call in the member's own chamber; the bill's text changed between
-the release and the vote; it reads as a news article or a column; it ties the number to another act or an earlier Congress; or it is not
+headline or first paragraph; it is dated more than 7 days from a roll call in the member's own chamber; a roll call shows that the bill's text
+changed between the release and the vote; it says the bill is inside another bill; it is a second copy of a release; it reads as a news article or a column; it ties the number to another act or an earlier Congress; or it is not
 on the member's own official site;</li>
 <li>our rules made a mistake, which they sometimes do;</li>
 <li>our archive did not capture it, or captured only part of the page;</li>
@@ -282,8 +282,14 @@ def limits() -> str:
 bill are missing here.</li>
 <li>The number, or the bill's exact official name, must be in the release's headline or first paragraph. A bill named only further down
 or in a list of bills does not count.</li>
-<li>The release must be dated within 7 days of a roll call on the bill in the member's own chamber. When the bill's text
-changed between a release and a vote, the two are not shown together, whichever came first.</li>
+<li>The release must be dated within 7 days of a roll call on the bill in the member's own chamber.</li>
+<li>When a roll call shows that the bill's text changed between a release and a vote, the two are not shown together, whichever came
+first. That covers an amendment adopted by roll call in either chamber, and passage by the second chamber with changes. An amendment
+adopted by voice vote, or made in committee, leaves no roll call, so a release and a vote on either side of one can still be shown
+together.</li>
+<li>When a release says the bill is inside another numbered bill, or passed as part of one, it is left out for this bill. It can
+still be listed for the other one.</li>
+<li>When an office posted the same release twice, it is listed once, by its first date.</li>
 <li>Voice votes and unanimous consent leave no record of each member's position, so they are not shown.</li>
 <li>A House bill and its Senate companion have different numbers. They are never treated as one bill.</li>
 <li>Bill numbers start over with each Congress. When the words around a number say the bill is from an earlier Congress or from a
@@ -292,7 +298,8 @@ state legislature, that number is left out for that release.</li>
 <li>Congress can replace the text of a bill with a different law and keep the number. When we see signs of that, or cannot rule it
 out, the whole bill is left out and listed on the <a href="index.html">index</a>. Our signs can miss a case.</li>
 <li>A release is listed under a member only when it is on that member's own official site. Releases from party leadership sites are left
-out. So are news articles, op-eds and columns copied onto an office's site, when the headline or text shows it.</li>
+out. So are news articles, op-eds and columns copied onto an office's site, when the headline or text shows
+it.</li>
 <li>Votes come from the House Clerk and the Senate. Each one was added up again and matched its official totals.</li>
 <li>The archive starts on January 1, 2025. These pages cover the 119th Congress only.</li>
 </ul>"""

@@ -25,7 +25,7 @@ from difflib import SequenceMatcher
 
 from . import bill_mentions
 
-RULE_VERSION = "bill-versions-v2"
+RULE_VERSION = "bill-versions-v3"
 MIN_OFFICES = 2                                         # one office can misprint a number; two is a sign about the bill
 
 _WORD = r"(?:[A-Z0-9][\w'\u2019&./\-]*|\([A-Z][A-Za-z\-]+\)|of|and|the|for|to|in|on|a|an|by|or|with|from|its|our|&)"
@@ -120,6 +120,18 @@ def new_text_dates(bill: str, rolls: list[dict]) -> list[str]:
     for row in rolls:
         asked = f"{row['question']} {row.get('vote_title') or ''}".lower()
         if (row["chamber"] != home and "as amended" in asked) or ("concur" in asked and re.search(r"with (?:an )?amendment", asked)):
+            out.add(row["date"])
+    return sorted(out)
+
+
+def amended_dates(rolls: list[dict]) -> list[str]:
+    """Days on which either chamber adopted an amendment to the bill by roll call. An amendment to an amendment is
+    not counted: the bill changes when the first one is adopted. A voice vote leaves no roll call and is not seen."""
+    out = set()
+    for row in rolls:
+        asked = row["question"]
+        if (re.match(r"On (?:Agreeing to )?the Amendment\b", asked) and re.search(r"\bagreed to$", row["result"], re.I)
+                and not re.search(r"S\.Amdt\.\s*\d+\s+to\s+S\.Amdt\.", asked)):
             out.add(row["date"])
     return sorted(out)
 

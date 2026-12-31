@@ -15,7 +15,7 @@ from pathlib import Path
 
 from . import attribution, bill_mentions, bill_versions, config, denominators, document_families, privacy, roll_calls, util
 
-METHOD_NOTE = "words-beside-votes-v4"
+METHOD_NOTE = "words-beside-votes-v5"
 FOLDER = "votes"
 WINDOW_DAYS = 7                                          # chosen once, before counting: evaluation/votes/window.json
 RULES = f"{bill_mentions.RULE_VERSION}+{bill_versions.RULE_VERSION}"
@@ -55,7 +55,10 @@ _SAYS_ARTICLE = re.compile(r"\b(?:news\s+)?article\b(?!\s+(?:[IVX]+|\d+|one|two|
                            r"|\bnews\s+story\b|\bstory\s+(?:by|from|in\s+the|on\s+[A-Z])|\b(?:full|entire)\s+story\b", re.I)
 _PUBLISHED_IN = re.compile(r"\b(?:(?:first|originally)\s+(?:appeared|published)|(?:appeared|published)\s+(?:in|by)\s+(?:the\s+)?"
                            r"(?!(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Federal Register|Congressional Record))[A-Z])")
-_PHOTO_CREDIT = re.compile(r"\((?:Photo|Image|Picture)s?\b[^)\n]*\)|\bPhotos?\s*(?:by|credit|courtesy)\b|\bPhoto:|\bGetty Images\b|\bAP Photo\b", re.I)
+# An opening that says the text is the piece itself: "Doe penned an op-ed in ...", "the following op-ed". A release that
+# only mentions an article is the office's own words about it.
+_PIECE = r"(?:[\w'\u2019\-]+\s+){0,3}(?:op[- ]?ed|opinion\s+(?:piece|column)|guest\s+column|column)\b"
+_IS_THE_PIECE = re.compile(rf"\b(?:penned|wrote|authored|published)\s+(?:an?|the\s+following|this)\s+{_PIECE}|\bthe\s+following\s+{_PIECE}", re.I)
 _QUOTED = re.compile(r"[\u201c\"][^\u201d\"]*[\u201d\"]")
 
 
@@ -63,14 +66,14 @@ def press_article(statement: dict, name: str) -> bool:
     """Is this a news outlet's article copied onto the member's site? It is then not the member's own release.
 
     Only the text decides, never the address, because offices file their own releases under "in the news" too.
-    Any one sign is enough: a headline or opening that says article, op-ed, column, editorial or story, or where it was
-    published; a byline, whoever wrote it, since a member's own column in a paper is still a reposted piece; a photo
-    credit in the opening; a wire or station tag after the place; a text cut short with a last line of dots; "according to a news
-    release"; a local dateline with the newspaper form "Doe, R-Hometown" and a weekday where a release says today; or no
+    Any one sign is enough: a headline that says article, op-ed, column, editorial or story; an opening that says the
+    text itself is a piece from a paper; a byline, whoever wrote it, since a member's own column in a paper is still a
+    reposted piece; a wire or station tag after the place; a text cut short with a last line of dots; "according to a
+    news release"; a local dateline with the newspaper form "Doe, R-Hometown" and a weekday where a release says today; or no
     dateline and the member quoted the way reporters do, "Doe said Friday"."""
     text = (statement.get("text") or "").strip()
     head, opening = bill_mentions.headline(statement.get("title")), text[:_OPENING]
-    if _SAYS_ARTICLE.search(head) or _SAYS_ARTICLE.search(opening) or _PUBLISHED_IN.search(opening) or _PHOTO_CREDIT.search(opening):
+    if _SAYS_ARTICLE.search(head) or _IS_THE_PIECE.search(opening) or _PUBLISHED_IN.search(opening):
         return True
     if _STATION.match(text) or _CUT_SHORT.search(text) or _FROM_A_RELEASE.search(text):
         return True
@@ -86,6 +89,31 @@ def press_article(statement: dict, name: str) -> bool:
             return True
     byline = _BYLINE.match(text)
     return bool(byline) and not (byline[1].rstrip().endswith((".", ":", ",", ";")) and len(byline[1]) > 60)
+
+
+COPY_DAYS, COPY_OF_SHORTER, COPY_OF_BOTH = 7, 0.9, 0.7
+
+
+def _runs(text: str) -> set[tuple]:
+    words = re.findall(r"[a-z0-9]+", (text or "").lower())
+    return {tuple(words[i:i + 5]) for i in range(len(words) - 4)}
+
+
+def copies(statements: list[dict]) -> set[str]:
+    """Ids of releases that repeat another one in the list nearly word for word, within a week of it. Offices file one
+    release twice, or a paper's reprint of it. The earlier is kept, then the longer, then the shorter address."""
+    kept, out = [], set()
+    for one in sorted(statements, key=lambda s: (s["published_at"], -len(s.get("text") or ""), len(s.get("url") or ""), s["id"])):
+        day, runs = date.fromisoformat(one["published_at"]), _runs(one.get("text"))
+        for other_day, other in kept:
+            both = len(runs & other)
+            if runs and other and (day - other_day).days <= COPY_DAYS and both >= COPY_OF_SHORTER * min(len(runs), len(other)) \
+                    and both >= COPY_OF_BOTH * len(runs | other):
+                out.add(one["id"])
+                break
+        else:
+            kept.append((day, runs))
+    return out
 
 
 # --- one release ------------------------------------------------------------------------------------
@@ -138,12 +166,12 @@ def votes_near(statement: dict, bill: str, rolls: list[dict], chamber: str) -> t
     near = [at for at in own if abs((day - date.fromisoformat(rolls[at]["date"])).days) <= WINDOW_DAYS]
     if not near:
         return [], "not_near_a_vote"
-    changes = bill_versions.new_text_dates(bill, rolls)
+    changes, amended = bill_versions.new_text_dates(bill, rolls), bill_versions.amended_dates(rolls)
     said = statement["published_at"]
 
     def same_text(row: dict) -> bool:
         voted = row["date"]
-        if any(voted < changed <= said or said < changed <= voted for changed in changes):
+        if any(voted < changed <= said or said < changed <= voted for changed in [*changes, *amended]):
             return False
         answers = bill_versions._BETWEEN.search(f"{row['question']} {row.get('vote_title') or ''}")
         return not (answers and said < voted and not any(changed <= voted for changed in changes))
@@ -207,6 +235,7 @@ def match(statements, rolls: list[dict], *, roster_table: dict, removed: list | 
         mine = in_order(by_bill[bill])
         names = bill_versions.Bill(bill, mine, table).exact_names()
         for who, items in offices.items():
+            again = copies([statement for statement, _n in items]) if len(items) > 1 else ()
             for statement, numbers in items:
                 seat = _seat(roster_table, who, statement["published_at"]) or {}
                 near: list[int] = []
@@ -216,6 +245,10 @@ def match(statements, rolls: list[dict], *, roster_table: dict, removed: list | 
                     why = "names_another_act"
                 elif not bill_mentions.is_central(statement.get("title"), statement.get("text"), bill, names):
                     why = "not_central"
+                elif statement["id"] in again:
+                    why = "copy"
+                elif bill_mentions.inside_another(statement.get("title"), statement.get("text"), bill, names):
+                    why = "inside_another_bill"
                 else:
                     near, why = votes_near(statement, bill, mine, seat.get("chamber") or "")
                 if why:

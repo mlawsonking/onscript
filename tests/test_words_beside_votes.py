@@ -305,7 +305,19 @@ def test_a_news_article_copied_onto_a_members_site_is_not_their_release():
     # The Chris Smith page of September 5, 2025, and other headlines that say what they are.
     assert headed("Brick | Shorebeat article on Smith-secured dredging funding'Bill to Purchase Dredge Boat, With Manasquan Inlet in Mind'")
     assert headed("ICYMI: Doe Op-Ed in the Washington Times") and headed("Column: Why I voted yes") and headed("A news story on H.R. 1234")
-    assert headed("A vote", "Today I voted. (Photo: Daniel Nee)") and headed("A vote", "This first appeared in the Example Times.")
+    assert headed("A vote", "This first appeared in the Example Times.")
+    assert headed("Doe in the Example Times", "WASHINGTON \u2014 Rep. Doe-Smith penned an op-ed in the Example Times on H.R. 1234.")
+    # Offices write releases about articles, with photos. Openings of real ones, both parties:
+    for title, text in (
+            ("Deluzio Statement on the Senate Amendment to H.R. 9237", "He has published several op-eds, held a press conference, and voted no."),
+            ("KFF Health News Exclusive: Budzinski, Bennet, Sewell Demand Answers", "KFF Health News published an exclusive article on the letter."),
+            ("Heinrich Uplifts Call from Descendants", "WASHINGTON \u2014 Senator Heinrich uplifted a New York Times article on H.J.Res. 140."),
+            ("Kelly, Hirono Lead Bill", "Read Kelly\u2019s Arizona Republic op-ed: \u201cEnd vouchers\u201d\n\nToday, the senators introduced a bill."),
+            ("Blumenthal, Senators Demand Answers", "\u201cWe write following the December 13 Washington Post article.\u201d"),
+            ("ICYMI in the Day: Courtney Urges Passage", "He spoke for H.R. 2102. To read the full story, click here."),
+            ("HYDE-SMITH WATCHES TRUMP SIGN RULES", "WHITE HOUSE PHOTO: President Trump signs.\n\nWASHINGTON, D.C. \u2013 She witnessed the signing."),
+            ("A vote", "Today I voted for H.R. 1234. (Photo: Daniel Nee)")):
+        assert not headed(title, text), title
     for title in ("House Votes on Articles of Impeachment", "Doe Backs Article V Convention", "Doe Statement on H.R. 1234", "The Story of a Bill"):
         assert not headed(title), title
     assert not headed("A vote", "Today I voted to end the rule published in November 2024.")
@@ -516,10 +528,79 @@ def test_a_release_before_a_change_of_text_never_stands_beside_the_later_vote():
     assert alone("2025-03-04") == ([], "older_text") and alone("2025-03-05") == ([0], None)
 
 
+def test_an_amendment_adopted_by_roll_call_is_a_change_of_text():
+    """S. 5: the Senate adopted an amendment on January 20, 2025, and passed the amended bill the same day."""
+    rolls = words_votes.in_order([r for r in roll_calls.load_store(roll_calls.SEED) if r["bill"] == "s5"])
+    assert bill_versions.amended_dates(rolls) == ["2025-01-20"]         # not the 15th: that one amended the amendment
+    def near(day, chamber="senate"):
+        places, _why = words_votes.votes_near({"published_at": day, "title": "", "text": "S. 5"}, "s5", rolls, chamber)
+        return {rolls[at]["date"] for at in places}
+    assert max(near("2025-01-15")) == "2025-01-17" and near("2025-01-20") == {"2025-01-20"}
+    assert near("2025-01-17", "house") == set() and near("2025-01-20", "house") == {"2025-01-22"}
+    def one(question, result):
+        return bill_versions.amended_dates([{"question": question, "result": result, "date": DAY}])
+    assert one("On Agreeing to the Amendment", "Agreed to") == [DAY]
+    assert one("On Agreeing to the Amendment", "Failed") == one("On Passage", "Passed") == one("On the Amendment S.Amdt. 9 to S. 5", "Amendment Rejected") == []
+
+
+HIGGINS = ("WASHINGTON, D.C. \u2013 Congressman Clay Higgins (R-LA) released the following statement after this week\u2019s House passage of "
+           "H.R. 9237, the Take Care of America\u2019s Veterans Act. The bill includes the Major Richard Star Act, which he cosponsored.\n\n"
+           "House Republicans then passed H.R. 9237, the Take Care of America\u2019s Veterans Act, which delivers the Major Richard Star Act "
+           "as part of a larger package.\n\nThis morning, he voted against H.R. 2102, a standalone version of the Major Richard Star Act.")
+
+
+def test_a_release_that_puts_the_bill_inside_another_one_is_left_out():
+    star, care = ["Major Richard Star Act"], ["Take Care of America\u2019s Veterans Act"]
+    def inside(text, bill="hr2102", names=star):
+        return bill_mentions.inside_another("Doe on the Major Richard Star Act", text, bill, names)
+    assert inside(HIGGINS) and not inside(HIGGINS, "hr9237", care)      # it still counts for the bill that holds the other
+    # The words of support or opposition, and the vote, change nothing.
+    for ours in ("voted against", "voted for"):
+        assert inside(HIGGINS.replace("voted against", ours))
+    assert inside("The Major Richard Star Act (H.R. 2102) passed as part of H.R. 9237.")
+    assert inside("H.R. 2102 was incorporated into H.R. 9237 last night.")
+    # Another number alone is not enough, and neither is a list or a bill that holds something else.
+    for text in ("I voted for H.R. 2102 and H.R. 9237.", "I voted for a series of bills, including H.R. 2102 and H.R. 9237.",
+                 "My language from H.R. 9237 was included in H.R. 2102.", "H.R. 2102 includes H.R. 9237.",
+                 "The bill includes the Major Richard Star Act."):
+        assert not inside(text), text
+
+
+def test_a_release_posted_twice_is_listed_once():
+    """The Bresnahan pages on H.R. 1286: the office's release of May 19, 2025, and a paper's reprint of May 23."""
+    body = ("On Monday, the House of Representatives passed the legislation of Representative Doe, H.R. 1234, the Example Act. The bill, which "
+            "passed by a vote of 386 to 1, would simplify the forms that the department requires of veterans and of their survivors.")
+    first = release("A000001", day="2026-01-08", text="WASHINGTON, D.C. \u2013 " + body)
+    copy = release("A000001", day="2026-01-10", text="WASHINGTON, DC \u2014 " + body)
+    other = release("A000001", day="2026-01-11", text="Today I spoke again about H.R. 1234 and why the Senate should take it up without delay.")
+    for order in ([first, copy, other], [other, copy, first]):
+        assert words_votes.copies(order) == {copy["id"]}
+    _index, records, _rows = built([copy, other, first])
+    shown = [r["id"] for g in records["hr1234"]["members"][0]["groups"] for r in g["releases"]]
+    assert sorted(shown) == sorted([first["id"], other["id"]])
+    assert words_votes.copies([first, {**copy, "published_at": "2026-01-20"}]) == set()       # not within a week
+    # Two members with one joint text each keep their own.
+    _index, records, _rows = built([first, release("A000002", day="2026-01-08", text=first["text"])])
+    assert len(records["hr1234"]["members"]) == 2
+
+
+def test_captured_text_is_never_quoted_even_when_it_is_teasers():
+    """The Neal page on H.R. 33: the headline is right, and the captured text is the start of other stories."""
+    teasers = "SPRINGFIELD, MA\u2014Ranking Member Doe released the following statement...\n\nby: Nick Antonakas, 22 News HOLYOKE, Mass. (WWLP) \u2013 President Trump announced Tuesday that U.S. military operations..."
+    index, records, rows = built([release("A000001", title="Doe Statement on House Passage of H.R. 1234", text=teasers)])
+    shown = votes_page.bill_body(records["hr1234"]) + votes_page.index_body(index) + json.dumps([records, rows])
+    assert "Doe Statement on House Passage of H.R. 1234" in shown and "Antonakas" not in shown and "military operations" not in shown
+
+
+def test_the_page_says_which_changes_of_text_it_can_see():
+    words = " ".join(votes_page.limits().split())
+    assert "an amendment adopted by roll call in either chamber" in words and "adopted by voice vote, or made in committee, leaves no roll call" in words
+
+
 def test_a_release_stands_only_beside_votes_near_it_in_the_same_chamber():
     assert words_votes.WINDOW_DAYS == json.loads((config.REPO_ROOT / "evaluation" / "votes" / "window.json").read_text(encoding="utf-8"))["days_after"]
     def kept(*days, who="A000001"):
-        return [r["date"] for rec in built([release(who, day) for day in days])[1].values()
+        return [r["date"] for rec in built([release(who, day, f"On {day} I spoke about H.R. 1234 today.") for day in days])[1].values()
                 for m in rec["members"] for g in m["groups"] for r in g["releases"]]
     assert kept("2025-12-31", "2026-01-01", "2026-01-08", "2026-01-15", "2026-01-16") == ["2026-01-01", "2026-01-08", "2026-01-15"]
     assert kept("2026-01-09", who="A000007") == []                      # a senator, and a House vote

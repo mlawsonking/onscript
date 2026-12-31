@@ -15,7 +15,7 @@ from functools import lru_cache
 
 from . import config, util
 
-RULE_VERSION = "bill-mentions-v4"
+RULE_VERSION = "bill-mentions-v5"
 FIRST_DAY, LAST_DAY = "2025-01-03", "2027-01-02"       # the 119th Congress, both days included
 EARLIER = range(113, 119)                               # Congresses with a committed table of official bill names
 
@@ -186,6 +186,36 @@ def first_paragraph(text: str) -> str:
     return ""
 
 
+def _name_spots(name: str, place: str) -> list[re.Match]:
+    """Where an exact official name is printed, whatever its spacing and punctuation, with or without its year."""
+    words = r"\W+".join(map(re.escape, re.findall(r"\w+", re.sub(r",?\s*(?:of\s+)?20\d\d$", "", name))))
+    return list(re.finditer(rf"\b{words}\b", place, re.I)) if words else []
+
+
+_HOLDS = re.compile(r"\b(?:includ(?:es|ed)|contain(?:s|ed)|incorporat(?:es|ed)|carr(?:ies|ied)|deliver(?:s|ed))\s+"
+                    r"(?:(?:the|a|an|my|our|his|her|their|full|entire|text|language|of|bipartisan)\s+)*[\"\u201c\u2018'(]*$", re.I)
+# Not "the Y Act, which delivers the X Act as part of": there the Y Act is the one that holds.
+_HELD = re.compile(r"^(?:(?!\b(?:includ|contain|incorporates|carr(?:y|ies)|deliver|combin))[^.;\n]){0,60}?\b(?:as\s+part\s+of|(?:included|contained)\s+(?:in|within)|incorporated\s+in(?:to)?|folded\s+into"
+                   r"|attached\s+to|added\s+to)\b", re.I)
+
+
+def inside_another(title: str, text: str, bill: str, names=()) -> bool:
+    """Does the release say that this bill, by number or exact official name, is inside another numbered bill?
+
+    "H.R. 9237 delivers the X Act", "the X Act passed as part of the Y Act". The release is then about the same
+    subject in the other bill. It reads where the text sits, never what anyone thinks of it."""
+    whole = f"{headline(title)}\n{text or ''}"
+    numbers = [m for m in _BILL.finditer(whole)]
+    if all(_bill_of(m) == bill for m in numbers):
+        return False
+    spots = [m for m in numbers if _bill_of(m) == bill] + [m for name in names for m in _name_spots(name, whole)]
+    for match in spots:
+        left, right = sentence_span(whole, match.start(), match.end())
+        if _HOLDS.search(whole[left:match.start()]) or _HELD.search(whole[match.end():right]):
+            return True
+    return False
+
+
 def is_central(title: str, text: str, bill: str, names=()) -> bool:
     """Is the number, or an exact official short name in `names`, in the headline or the first paragraph? A sentence
     that lists several bills does not count, and nothing further down does."""
@@ -196,8 +226,7 @@ def is_central(title: str, text: str, bill: str, names=()) -> bool:
                 if len(set(_ANY_NUMBER.findall(place[left:right]))) < LIST_SIZE:
                     return True
         for name in names:
-            words = r"\W+".join(map(re.escape, re.findall(r"\w+", re.sub(r",?\s*(?:of\s+)?20\d\d$", "", name))))
-            for match in re.finditer(rf"\b{words}\b", place, re.I) if words else ():
+            for match in _name_spots(name, place):
                 left, right = sentence_span(place, match.start(), match.end())
                 if len(set(_ANY_NUMBER.findall(place[left:right]))) < LIST_SIZE:
                     return True
