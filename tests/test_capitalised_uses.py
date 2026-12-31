@@ -84,7 +84,15 @@ def test_the_line_never_says_nothing_else_was_shared():
                   "phrase generations to come registered among 5 of us, first recorded in our corpus from Jodey C. "
                   "Arrington (R-TX).",
                   "The only measured coordination we can report is the phrase fought so hard, appearing 3 times.",
-                  f"{kept} This is the one message 9 of us carried."):
+                  f"{kept} This is the one message 9 of us carried.",
+                  # 2026-10-13, 09-14, 10-21, 10-29 and 10-06: "the closest to" says nothing else was shared
+                  "The closest approach to a shared message is the phrase need to keep, recorded among 4 of us.",
+                  "The closest to a common thread is the phrase of artificial intelligence, appearing 4 times.",
+                  "The closest alignment is the phrase hundreds of thousands, recorded 4 times.",
+                  "9 of us used the phrase need to keep, though it does not rise to a coordinated message on its own.",
+                  # a sentence split at an initial must never publish half a name
+                  f"{kept} It was first recorded in our corpus from Jodey C. Arrington (R-TX), with no other phrase "
+                  "close to it."):
         assert distill.drop_absence_sentences(loses) == ""
     for quoted in ('9 of us carried "no one is above the law".', '9 of us carried “no other country”.'):
         assert distill.drop_absence_sentences(quoted) == quoted

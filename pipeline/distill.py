@@ -94,13 +94,18 @@ _ABSENCE = re.compile(
     r"|\b(?:this|it) (?:is|was|remains) the (?:only|one|sole|extent)\b|\bonly (?:one|a single)\b"
     r"|\b(?:do|does|did) not (?:\w+ ){0,2}(?:converge|additional|broader|further|other|any|common|shared|dominant|unified)\b"
     r"|\bnothing further\b|\bnot presenting a unified\b|\bno (?:claims|talking points)\b"
-    r"|\bwithout a unifying\b|\bthe only measured coordination\b)", re.IGNORECASE)
+    r"|\bwithout a unifying\b|\bthe only measured coordination\b"
+    r"|\bthe closest (?:to|approach|alignment|match)\b|\bdoes not rise to\b)", re.IGNORECASE)
 
 
 # What a cut sentence must not take with it: a count of members or uses, or a phrase named with its first user.
 _FINDING = re.compile(
     r"\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten) (?:of us|of our|times|members|offices|statements? carried)\b"
     r"|\bmost synchronized\b|\bfirst recorded\b", re.IGNORECASE)
+
+
+# A split after an initial or a title is inside a name ("Jodey C. | Arrington (R-TX)"), not between sentences.
+_SPLIT_NAME = re.compile(r"\b(?:[A-Z]|Sen|Rep|Sens|Reps|Dr|Mr|Mrs|Ms|Jr|Sr|St)\.$")
 
 
 def drop_absence_sentences(text: str) -> str:
@@ -111,8 +116,12 @@ def drop_absence_sentences(text: str) -> str:
     template, which states every finding. On 2026-10-28 the sentence held both ("no phrase was shared ... with
     one exception: ... 5 of us"), and the cut left "Arrington (R-TX)." as the whole line."""
     kept, cut = [], []
+    before = None
     for sentence in contracts.sentence_parts(text):
-        absent = _ABSENCE.search(re.sub(r"[\"“][^\"”]*[\"”]", " ", sentence))
+        absent = bool(_ABSENCE.search(re.sub(r"[\"“][^\"”]*[\"”]", " ", sentence)))
+        if before and before[1] != absent and _SPLIT_NAME.search(before[0].strip()):
+            return ""
+        before = (sentence, absent)
         (cut if absent else kept).append(sentence)
     left = " ".join(kept).strip()
     if cut and (any(_FINDING.search(s) for s in cut) or len(left.split()) < 5):
