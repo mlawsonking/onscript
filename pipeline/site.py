@@ -32,7 +32,7 @@ from pathlib import Path
 
 # Make ``from pipeline import config`` work when run as a script.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from pipeline import (alarm_page, boilerplate, build, config, contracts, corrections, denominators, distill,
+from pipeline import (alarm_page, boilerplate, build, config, contracts, corrections, denominators, distill, earlier_use,
                       eligibility, extract, nomenclature, privacy,
                       public_strings, roster, status_exports, surges, util, verify)  # noqa: E402
 from pipeline.phrase_window import public_phrase_window  # noqa: E402
@@ -1227,6 +1227,7 @@ REJECTION_CATEGORY_TEXT = {
     "banned-style": "a banned style word",
     "uncounted-number": "a number the code did not compute",
     "member-count": "a count of members the code did not compute",
+    "first-use": "a first office that the code did not supply",
     "unbound-quote": "a quote not bound to its claim's receipt",
     "claim-ids": "inconsistent claim identifiers",
     "sentence-mapping": "a quoted sentence that did not map to exactly one claim",
@@ -1553,7 +1554,7 @@ def receipts_strip(party: str, talking_points: list, caucus: int | None = None, 
                 # receipt; the quoted words themselves stay in the committed day record. §Session-8.
                 urls_present += 1
                 src = (f'<a href="{esc(url)}" rel="nofollow noopener">source</a> · '
-                       f'<a href="{esc(_wayback_url(url, c.get("date")))}" rel="nofollow noopener">archived</a>')
+                       f'<a href="{esc(_wayback_url(url, c.get("date")))}" rel="nofollow noopener">{public_strings.WAYBACK_LINK_LABEL}</a>')
             else:
                 src = '<span class="faint">source</span>'
             q = c.get("quote")
@@ -1703,6 +1704,8 @@ def daily_line_panel(party: str, day_data, caucus: int | None = None) -> str:
     if unit_restated:
         cnote = f'<p class="cnote">{esc(public_strings.COUNT_UNIT_CORRECTION_NOTE)}</p>' + cnote
 
+    cnote = first_use_note(composite, stats) + cnote
+
     # Zero-cluster honesty (A2): a party with statements but no published talking points has nothing
     # to cite — say so, so the "every talking point is citation-backed" promise is never contradicted
     # by a receipt-free card.
@@ -1751,6 +1754,19 @@ def daily_line_panel(party: str, day_data, caucus: int | None = None) -> str:
         f'{body_tail}'
         f'</div>'
     )
+
+
+def first_use_note(composite: str, stats: dict) -> str:
+    """Under a stored line that names a first office: what the older releases we hold say about it. The
+    stored record is never rewritten; a phrase checked and found in none of them needs no note."""
+    phrase = (stats.get("top_phrase") or {}).get("text")
+    if not phrase or not earlier_use.claims_origin(composite):
+        return ""
+    found = earlier_use.lookup(phrase)
+    if found["state"] == earlier_use.NONE:
+        return ""
+    held = earlier_use.held_sentence(found) or public_strings.EARLIER_USE_UNCHECKED
+    return f'<p class="cnote">{esc(public_strings.FIRST_USE_LINE_NOTE)} {esc(held)}</p>'
 
 
 # ---------------------------------------------------------------------------
@@ -1809,7 +1825,7 @@ def sync_table(day_data, slugs_with_pages, depth: int) -> str:
     head = (
         "<tr><th>Phrase</th><th>Party</th><th class='num'>Peak</th>"
         "<th class='num'>D</th><th class='num'>R</th><th class='num'>Velocity</th>"
-        "<th>First seen</th><th>14-day trend</th></tr>"
+        f"<th>{public_strings.FIRST_DAY_LABEL}</th><th>14-day trend</th></tr>"
     )
     body = []
     for r in ts[:20]:
@@ -1892,6 +1908,8 @@ def phrase_search_index() -> list[dict]:
                "f": window["first_day"]}
         if over:
             row["e"] = 1            # p is the receipts' count: a floor, not the record's peak
+        if earlier_use.lookup(ngram)["state"] == earlier_use.HELD:
+            row["b"] = 1            # an older release we hold carries it, so f is not a first use
         rows.append(row)
     rows.sort(key=lambda r: (-r["p"], r["q"]))
     return rows
@@ -1911,7 +1929,7 @@ def phrase_search_body(rows: list[dict]) -> str:
     payload = json.dumps(rows, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
     return f"""<h1>Phrase search</h1>
 <p class="subhead">Search every phrase with a tracked page &mdash; {len(rows)} of them. Each result opens
-that phrase&rsquo;s public-window adoption curve and first record; where at least three distinct offices
+that phrase&rsquo;s adoption curve since January 2025 and says whether older releases we hold used it; where at least three distinct offices
 can be grounded, the page also carries peak-day source receipts.</p>
 <p class="muted"><small>This searches phrases we have built pages for, not the full n-gram ledger:
 a page starts when a phrase ranks in a day&rsquo;s table, and at least three members of one party
@@ -1944,7 +1962,7 @@ mean that nobody said it, or that few did.</small></p>
       var meta = document.createElement("div");
       meta.className = "rhead";
       meta.textContent = (r.e ? "at least " + r.p + " source units in one day" : "peak " + r.p + " independent sources")
-        + (r.f ? " \\u00B7 earliest day in its record " + r.f : "");
+        + (r.f ? " \\u00B7 first day since January 2025: " + r.f : "") + (r.b ? " \\u00B7 also used before 2025" : "");
       d.appendChild(a); d.appendChild(meta); out.appendChild(d);
     }});
   }}
@@ -2142,7 +2160,7 @@ def duet_panel(day_data, depth: int = 0) -> str:
                 suffix = f" ({esc(pp)}-{esc(st)})" if pp and st else ""
                 url = _safe_http_url(c.get("url"))
                 src = (f' &middot; <a href="{esc(url)}" rel="nofollow noopener">source</a>'
-                       f' &middot; <a href="{esc(_wayback_url(url, c.get("date")))}" rel="nofollow noopener">archived</a>'
+                       f' &middot; <a href="{esc(_wayback_url(url, c.get("date")))}" rel="nofollow noopener">{public_strings.WAYBACK_LINK_LABEL}</a>'
                        if url else "")
                 col.append(f'<div class="receipt"><div class="rhead">{nm}{suffix}{src}</div>'
                            f'<div class="quote">{esc(c.get("quote"))}</div></div>')
@@ -2637,6 +2655,8 @@ def _origination_line(pdata) -> str:
     if cong and ngram and nomenclature.is_nomenclature(ngram, int(cong)):
         return (f'{esc(fs_date)} <span class="faint">(first recorded — an official name, '
                 f'not an authored phrase)</span>')
+    if not earlier_use.may_name_first_office(ngram):
+        return f'{esc(fs_date)} <span class="faint">(first day since January 2025; no first office is named)</span>'
     if not isinstance(peak, int) or peak < ORIGINATION_PEAK_FLOOR:
         return (f'{esc(fs_date)} <span class="faint">(first recorded — below the '
                 f'{ORIGINATION_PEAK_FLOOR}-member coordination floor, so first use is not origination)</span>')
@@ -2703,7 +2723,7 @@ def phrase_evidence_body(pdata: dict, evidence: dict | None = None) -> str:
         if receipt["url"]:
             archived = _wayback_url(receipt["url"], receipt.get("date"))
             links = (f'<a href="{esc(receipt["url"])}" rel="nofollow noopener">source</a> '
-                     f'&middot; <a href="{esc(archived)}" rel="nofollow noopener">archived</a>')
+                     f'&middot; <a href="{esc(archived)}" rel="nofollow noopener">{public_strings.WAYBACK_LINK_LABEL}</a>')
         else:
             links = '<span class="faint">link withheld for privacy</span>'
         rows.append(
@@ -2726,6 +2746,18 @@ def phrase_evidence_body(pdata: dict, evidence: dict | None = None) -> str:
         f'{esc(len(visible))} of {esc(total)} source receipts.{withheld_line}{denominator_line}</p>'
         + "".join(rows)
     )
+
+
+def earlier_use_text(ngram: str) -> str:
+    """The phrase page's answer to "was this said before 2025?", in one of three wordings."""
+    found = earlier_use.lookup(ngram)
+    if found["state"] == earlier_use.HELD:
+        return (f'{esc(earlier_use.held_sentence(found))} '
+                f'<span class="faint">{esc(public_strings.EARLIER_USE_THIN_NOTE)}</span>')
+    if found["state"] == earlier_use.NONE:
+        return (f'{esc(public_strings.EARLIER_USE_NONE)} '
+                f'<span class="faint">{esc(public_strings.EARLIER_USE_THIN_NOTE)}</span>')
+    return esc(public_strings.EARLIER_USE_UNCHECKED)
 
 
 def phrase_page_body(pdata, depth=1, evidence=None):
@@ -2799,8 +2831,11 @@ def phrase_page_body(pdata, depth=1, evidence=None):
             'record does not state where its search of the corpus began, so an earlier use is not ruled '
             'out and no first office is named)</span></dd>'
         )
-    elif config.feature_on("authors_vessels"):
+    elif config.feature_on("authors_vessels"):      # _origination_line asks earlier_use before naming anyone
         parts.append(f"<dt>First recorded in our corpus</dt><dd>{_origination_line(pdata)}</dd>")
+    elif not earlier_use.may_name_first_office(ngram):
+        # An older release carries it, or nobody has looked: the date is a date, and no office is named.
+        parts.append(f'<dt>{public_strings.FIRST_DAY_LABEL}</dt><dd>{esc(fs_date)}</dd>')
     else:
         observed = surges.first_observed(pdata, default_corpus_start=config.STAGE1_EPOCH)
         observed_ties = observed.get("ties") or []
@@ -2815,6 +2850,7 @@ def phrase_page_body(pdata, depth=1, evidence=None):
             f'corpus begins {esc(observed["corpus_start"])}; precision: {esc(observed["precision"])}'
             f'{who}</dd>'
         )
+    parts.append(f"<dt>Before 2025</dt><dd>{earlier_use_text(ngram)}</dd>")
     if over:
         parts.append(
             f'<dt>Peak</dt><dd>At least {esc(over["count"])} {esc(distill._PARTY_FULL[over["party"]])} source units on '
@@ -2841,8 +2877,8 @@ def phrase_page_body(pdata, depth=1, evidence=None):
     parts.append(
         f'<p class="muted"><small>Public Stage-1 phrase statistics begin {esc(config.STAGE1_EPOCH)}; the '
         'corpus holds a few statements dated before that. Statement counts by year are on the '
-        f'<a href="../methodology.html">Methodology</a> page. (The full-history &ldquo;Alexandria&rdquo; '
-        "backfill to 2001 is staged for a later phase.)</small></p>"
+        f'<a href="../methodology.html">Methodology</a> page. Our older releases, back to 2001, are used '
+        "on this page only to say whether the phrase was in use before 2025.</small></p>"
     )
     parts.append('<p style="margin-top:22px"><a href="../phrases/index.html">&larr; All phrases</a></p>')
     return "".join(parts)
@@ -2851,7 +2887,8 @@ def phrase_page_body(pdata, depth=1, evidence=None):
 def phrases_index_body(top):
     parts = ["<h1>Tracked phrases</h1>"]
     parts.append(
-        '<p class="subhead">First-appearance tracking and adoption curves across members. '
+        '<p class="subhead">Adoption curves across members, counted since January 2025. Many of these phrases '
+        'are older than that, and each phrase page says whether we hold an earlier use. '
         "When a phrase jumps from a handful of members to dozens in a day, the convergence is the measurement — "
         "we record who said what, and when, and let you draw your own conclusions about why.</p>"
     )
@@ -2864,7 +2901,7 @@ def phrases_index_body(top):
         out.append(f'<p class="subhead">{esc(sort_label)}</p>')
         head = (
             "<tr><th>Phrase</th><th>Party</th><th class='num'>Peak</th>"
-            "<th class='num'>Velocity</th><th>First seen</th></tr>"
+            f"<th class='num'>Velocity</th><th>{public_strings.FIRST_DAY_LABEL}</th></tr>"
         )
         body = []
         for r in rows[:40]:
@@ -2962,6 +2999,35 @@ def symmetry_table(sym):
     return table + refused + f'<p class="muted"><small>{esc(detail)} {esc(deprecated)}</small></p>'
 
 
+def office_gaps_html(record) -> str:
+    """Offices with no release credited to them, and leadership sites, from office_gaps.build. Without the
+    record the page still says both gaps exist, with no number."""
+    parties = record.get("parties") if isinstance(record, dict) else None
+    if not isinstance(parties, dict) or not record.get("through"):
+        return (f"<p>{esc(public_strings.OFFICE_GAPS_GENERAL)}</p>"
+                f"<p>{esc(public_strings.LEADERSHIP_GAPS_GENERAL)}</p>")
+    counts, lists = [], []
+    for party in config.ALL_PARTIES:
+        row = parties.get(party) or {}
+        missing = row.get("none_held") or []
+        group = {"D": "Democratic", "R": "Republican", "I": "Independent"}[party]
+        counts.append(f"{len(missing)} of {row.get('offices', 0)} {group} offices")
+        if missing:
+            names = ", ".join(esc(m.get("name") or "name unavailable") for m in missing)
+            lists.append(f"<strong>{group}:</strong> {names}.")
+    out = (f"<p><strong>Offices with no release here.</strong> We hold no release credited to {counts[0]}, {counts[1]} "
+           f"and {counts[2]} that had a member for at least one day from {esc(record.get('since'))} to "
+           f"{esc(record['through'])}. {esc(public_strings.OFFICE_GAPS_EFFECT)} {' '.join(lists)}</p>")
+    sites = record.get("leadership_sites") or []
+    if not sites:
+        return out + f"<p>{esc(public_strings.LEADERSHIP_GAPS_GENERAL)}</p>"
+    n = sum(int(s.get("releases") or 0) for s in sites)
+    names = ", ".join(f"{esc(s.get('label'))} ({esc(s.get('releases'))})" for s in sites)
+    return out + (f"<p><strong>Leadership sites.</strong> We also hold {n} release{'' if n == 1 else 's'} from sites "
+                  f"run for a leadership post: {names}. The earliest is dated {esc(min(s.get('first') or '' for s in sites))}. "
+                  f"{esc(public_strings.LEADERSHIP_GAPS_EFFECT)}</p>")
+
+
 def methodology_body():
     sym = _load_json(DERIVED / "symmetry" / "latest.json")
     coverage = _load_json(DERIVED / "coverage.json") or {}
@@ -2988,8 +3054,9 @@ def methodology_body():
     parts.append(
         f"<p><strong>Public phrase window.</strong> Stage-1 phrase statistics begin "
         f"<strong>{esc(config.STAGE1_EPOCH)}</strong>. Earlier retained observations remain out of the public "
-        "phrase views until the Archive and its lane disclosures are released.</p>"
+        "phrase views until the Archive and its lane disclosures are released, with one exception, next.</p>"
     )
+    parts.append(f"<p><strong>First use.</strong> {esc(public_strings.FIRST_USE_METHOD_NOTE)}</p>")
 
     # (a2) what we measure — three standing positions, inscribed before the findings arrive
     parts.append("<h2>What OnScript measures</h2>")
@@ -3015,6 +3082,7 @@ def methodology_body():
                                                        words=config.SHARED_LETTER_SHINGLE_K))
         + "</p>"
     )
+    parts.append(f"<p><strong>Stock phrases.</strong> {esc(public_strings.STOCK_PHRASE_NOTE)}</p>")
     parts.append(
         "<p><strong>No number on this site is produced by a language model.</strong> Every count, first-appearance "
         "date, adoption curve, and coverage figure is computed by deterministic code directly from the raw text. The "
@@ -3099,6 +3167,9 @@ def methodology_body():
                 f'<td class="num">{esc(c.get("I", 0))}</td></tr>'
             )
         parts.append('<div class="scroll"><table>' + f"<thead>{head}</thead><tbody>{''.join(body)}</tbody></table></div>")
+
+    parts.append("<h2>What the counts leave out</h2>")
+    parts.append(office_gaps_html(_load_json(DERIVED / "office-gaps.json")))
 
     parts.append("<h2>Capitalized phrases</h2>")
     parts.append(f"<p>{esc(public_strings.CAPITALISED_USES_NOTE)}</p>")
@@ -3323,8 +3394,8 @@ def about_body():
     parts.append(
         "<p><strong>The data is the story.</strong> When offices converge on the same phrase within a day, "
         "that convergence is the measurement. We record it; we "
-        "do not assert its cause. We track first appearances, plot adoption curves, and score how on-script each "
-        "party's language runs, day over day.</p>"
+        "do not assert its cause. We record the days each phrase appears in the releases we hold and plot its "
+        "adoption curve.</p>"
     )
     parts.append(
         f"<p><strong>Citation-backed.</strong> {esc(public_strings.CITATION_PROMISE)}</p>"
@@ -3393,7 +3464,7 @@ def about_body():
     parts.append("<h2>How it's built</h2>")
     parts.append(
         "<p>Three layers, in order: (1) a <strong>deterministic phrase engine</strong> that measures which exact "
-        "phrases spread across members and when each first appeared; (2) an <strong>LLM voice</strong> that renders "
+        "phrases spread across members and on which days; (2) an <strong>LLM voice</strong> that renders "
         "the day's measured clusters into one composite paragraph, permitted to use only the code-computed clusters "
         "and code-computed numbers; and (3) a <strong>deterministic verifier</strong> that blocks any line whose "
         "quotes or counts don't check out against the source.</p>"
@@ -3461,6 +3532,9 @@ def _bsky_web_url(uri):
 
 # As posted, on the day ("Today 96 of us released statements") or later ("On <date> 96 of us ...").
 _POSTED_COUNT_UNIT = re.compile(r"\b\d+ of us released statements\b")
+# Threads before earlier_use existed gave a first date or office that looked back only to January 2025.
+# "(first recorded since January 2025 ..." is the wording that says so, and needs no note.
+_POSTED_FIRST_USE = re.compile(r"\bfirst recorded (?!since January 2025)", re.IGNORECASE)
 
 
 def posts_log_body(threads) -> str:
@@ -3486,6 +3560,8 @@ def posts_log_body(threads) -> str:
             body = "".join(f'<div class="quote">{esc(p)}</div>' for p in (t.get("thread") or []))
             if _POSTED_COUNT_UNIT.search(" ".join(str(p) for p in (t.get("thread") or []))):
                 body += f'<p class="muted"><small>{esc(public_strings.POSTED_COUNT_UNIT_NOTE)}</small></p>'
+            if _POSTED_FIRST_USE.search(" ".join(str(p) for p in (t.get("thread") or []))):
+                body += f'<p class="muted"><small>{esc(public_strings.POSTED_FIRST_USE_NOTE)}</small></p>'
         elif status == "partial":
             badge = ' &middot; <strong>partial</strong>'
             body = ('<p class="muted"><small>The root is live, but this manifest does not prove that the '
@@ -3602,7 +3678,7 @@ def _essay_receipts(receipts) -> str:
         # (§Session-8): essays cite releases from 2013 on, and a retired member's site is often gone.
         # Record receipts (commits, our own manifests) are not archived pages, so they get none.
         host = (urllib.parse.urlsplit(url).hostname or "").lower()
-        archived = (f' &middot; <a href="{esc(_wayback_url(url, when))}" rel="nofollow noopener">archived</a>'
+        archived = (f' &middot; <a href="{esc(_wayback_url(url, when))}" rel="nofollow noopener">{public_strings.WAYBACK_LINK_LABEL}</a>'
                     if host.endswith(".gov") else "")
         rows.append(
             '<div class="receipt"><div class="rhead">'
@@ -3777,7 +3853,7 @@ def _load_chapters() -> list[dict]:
 def _fingerprint(top_phrases, k=5) -> str:
     items = "".join(
         f'<li>{esc(p.get("phrase"))} <span class="faint">&middot; {esc(p.get("peak_members"))} members, '
-        f'first {esc(p.get("first_date"))}</span></li>' for p in (top_phrases or [])[:k])
+        f'first in this period {esc(p.get("first_date"))}</span></li>' for p in (top_phrases or [])[:k])
     return f"<ul>{items}</ul>" if items else '<p class="muted">—</p>'
 
 
@@ -3823,11 +3899,10 @@ def chapter_page_body(ch) -> str:
     if tps:
         rows = "".join(
             f"<tr><td>{esc(p.get('phrase'))}</td><td class='num'>{esc(p.get('peak_members'))}</td>"
-            f"<td>{esc(p.get('peak_day'))}</td><td>{esc(p.get('first_date'))}</td>"
-            f"<td>{esc(p.get('first_sayer'))}</td></tr>" for p in tps)
+            f"<td>{esc(p.get('peak_day'))}</td><td>{esc(p.get('first_date'))}</td></tr>" for p in tps)
         parts.append("<h2>Most synchronized phrases</h2><div class='scroll'><table><thead><tr><th>Phrase</th>"
-                     "<th class='num'>Peak members</th><th>Peak day</th><th>First recorded</th>"
-                     f"<th>First sayer</th></tr></thead><tbody>{rows}</tbody></table></div>")
+                     "<th class='num'>Peak members</th><th>Peak day</th><th>First in this period</th></tr>"
+                     f"</thead><tbody>{rows}</tbody></table></div>")
     parts.append(f'<p class="muted"><small>{esc(stats.get("statements"))} statements this era. Phrase figures '
                  f'deterministic; prose generator {esc(ch.get("generator"))} ({esc(ch.get("prompt_version"))}); '
                  "verifier: passed (zero uncited fragments).</small></p>")
@@ -4380,7 +4455,7 @@ def build_site():
                 break
     (OUT / "phrases" / "index.html").write_text(
         page("OnScript · Tracked phrases", phrases_index_body(top), depth=1,
-             description="First-appearance tracking and adoption curves for coordinated political phrases.",
+             description="Adoption curves for shared political phrases, counted since January 2025.",
              path="phrases/index.html"),
         encoding="utf-8",
     )

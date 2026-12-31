@@ -901,6 +901,11 @@ def build_derived(statements, ledger, discipline, out_dir, *, focus_day: str, k_
             phrase_evidence.build_phrase_evidence(statements, out_dir, ledger=ledger)
         except Exception as e:  # pragma: no cover - streak safety belt, exercised only on a real defect
             print(f"[phrase-evidence] skipped (skip-and-log): {e}")
+        try:
+            from . import office_gaps
+            _u.write_json(out_dir / "office-gaps.json", office_gaps.build(statements))
+        except Exception as e:  # pragma: no cover - the methodology page then keeps the last record
+            print(f"[office-gaps] skipped (skip-and-log): {e}")
 
     return {
         "ledger_entries": len(ledger),

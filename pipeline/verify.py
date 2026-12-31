@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 from contextlib import contextmanager
 
-from . import boilerplate, contracts
+from . import boilerplate, contracts, earlier_use
 
 _WS = re.compile(r"\s+")
 _NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -44,6 +44,7 @@ VERIFIER_CHECKS = (
     "claim_render_binding",
     "number_whitelist",
     "member_count_unit",
+    "first_use",
     "quote_binding",
     "quote_grounding",
     "typed_claim_ids",
@@ -469,6 +470,12 @@ def verify_daily_line(distillation: dict, stats_blob: str, fragments: list[str] 
         ok_m, off_m = member_counts_supported(composite, stats)
         if not ok_m and _check_enabled("member_count_unit"):
             reasons.append(f"member count without support: {off_m}")
+        # Code offers a first office only for a phrase checked against the older releases. A line that names
+        # one anyway made it up.
+        sayer = (stats.get("top_phrase") or {}).get("first_sayer") or ""
+        if (earlier_use.claims_origin(composite) and not (sayer and _norm(sayer) in _norm(composite))
+                and _check_enabled("first_use")):
+            reasons.append("first use claimed without a checked first office")
         ok_q, off_q = quotes_bound_to_talking_points(composite, stats)
         if not ok_q and _check_enabled("quote_binding"):
             reasons.append(f"unbound talking-point quotes: {off_q}")
@@ -529,6 +536,7 @@ DAILY_LINE_REASON_CATEGORIES = (
     ("banned style leakage", "banned-style"),
     ("un-whitelisted numbers", "uncounted-number"),
     ("member count without support", "member-count"),
+    ("first use claimed", "first-use"),
     ("unbound talking-point quotes", "unbound-quote"),
     ("typed claim ids", "claim-ids"),
     ("each quoted sentence must map", "sentence-mapping"),

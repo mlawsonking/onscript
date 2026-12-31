@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import os
 
+from . import config
+
 
 PRODUCT_PROMISE = (
     "OnScript measures repeated language in the congressional press releases it observes. "
@@ -196,6 +198,56 @@ COUNT_UNIT_CORRECTION_NOTE = (
 POSTED_COUNT_UNIT_NOTE = (
     "Shown as posted. The number in this thread's sentence about members releasing statements "
     "counts press releases, not members."
+)
+
+# docs/43 row 2. Phrase counts start in January 2025 and 5 in 6 tracked phrases are in older releases we hold, so
+# no surface may read that first date as where a phrase began (pipeline/earlier_use.py owns the check).
+FIRST_DAY_LABEL = "First day since January 2025"
+EARLIER_USE_THIN_NOTE = "We hold few releases from the early years, so an earlier use can be missing here."
+EARLIER_USE_NONE = "Our count's matching found no use in the releases we hold from 2001 through 2024."
+EARLIER_USE_UNCHECKED = "Not checked against our older releases yet, so no first office is named."
+FIRST_USE_LINE_NOTE = (
+    "Note: this line names an office as the first recorded user of a phrase. That search looked back only to "
+    "January 2025. The stored day record keeps the original wording."
+)
+POSTED_FIRST_USE_NOTE = (
+    "Shown as posted. \"First recorded\" can mean first since January 2025 only. The phrase page says whether "
+    "we hold an earlier use."
+)
+FIRST_USE_METHOD_NOTE = (
+    "A first day on this site is the first day since January 2025, not where a phrase began. We also hold "
+    "releases from 2001 through 2024. Each phrase page says how many of them use the same words and gives the "
+    "earliest date. The early years are thin, so that date is the earliest we hold and the number is not a "
+    "trend. The search uses the same matching as our daily counts, so it can miss a use in a part of a release "
+    "that those counts skip. We name a first office only when the older releases were checked and none has the phrase. New "
+    "phrases wait until we run that search again, and until then their pages say they are not checked."
+)
+
+# docs/43 row 5. In a random 60 receipt links, 12 had no good capture, so the link may not say one exists.
+WAYBACK_LINK_LABEL = "look up on the Wayback Machine"
+
+# docs/43 rows 1 and 8 (pipeline/office_gaps.py computes the numbers).
+OFFICE_GAPS_GENERAL = "For some offices we hold no releases at all. Their words are missing from every count."
+OFFICE_GAPS_EFFECT = (
+    "Their words are missing from every count, but party totals include these offices on the days they had "
+    "a member, so a share can read low. We cannot tell whether an office published nothing or our source missed it."
+)
+LEADERSHIP_GAPS_GENERAL = (
+    "Releases from sites run for a leadership post, such as the Speaker's, are not counted for any office or party."
+)
+LEADERSHIP_GAPS_EFFECT = (
+    "They are not counted for any office or party, so a phrase that began on one of these sites can show a "
+    "later first day here."
+)
+
+# docs/43 row 12: the document-share rule in phrases._df_share.
+STOCK_PHRASE_NOTE = (
+    f"A phrase that appears in more than {config.BOILERPLATE_DF_SHARE_MAX:.0%} of one party's releases in one Congress is "
+    "treated as stock wording, such as \"the American people\", and left out for every party and every date. It has no "
+    "count and gets no page, so a missing phrase is not an unused one. A new Congress applies this test only after "
+    f"{config.BOILERPLATE_DF_MIN_CONGRESS_DOCS:,} releases in all and {config.BOILERPLATE_DF_MIN_DOCS} from the party being "
+    "tested, because early in a Congress one real shared message could pass the limit by itself. The same limits "
+    "apply to every party."
 )
 
 # What the public data is and what a reader can do with it. Every surface that describes the release
