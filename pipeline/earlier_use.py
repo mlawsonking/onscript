@@ -15,7 +15,7 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-from . import build, config, denominators, util
+from . import config, denominators, util
 
 METHOD_VERSION = "earlier-use-v2"      # v2 reads the text after "###" and reads hyphens as spaces
 BEFORE = "2025-01-01"                 # the first day the live counter reads
@@ -35,7 +35,7 @@ ORIGIN_CLAIM = re.compile(
     r"\bfirst(?:ly)?\b(?!\s+(?:responders?|amendment|lady|family|nations?|step|day|half|quarter|aid|class|grade)\b)"
     r"|\borigin\w*|\bcoin(?:ed|s|age|ing)\b|\bbeg[aiu]n(?:s|ning)?\b|\bstart(?:ed|s|ing)\b|\bdebut\w*|\bpioneer\w*"
     r"|\bearliest\b|\binitial(?:ly)?\b|\btrac(?:ed|es|ing)\b|\bstem(?:s|med|ming)\b|\boriginator\b|\binaugurat\w*"
-    r"|\b(?:came|comes|arose|arising|sprang) (?:from|with)\b|\b(?:credited|attributed|owed) to\b|\bsource of\b|\bauthored\b"
+    r"|\b(?:came|comes|arose|arising|sprang) (?:from|with)\b|\b(?:credited|attributed) to\b|\bsource of\b|\bauthored\b"
     r"|\b(?:introduced|launched|voiced|noted|raised|used|recorded|observed|seen|said|spoken|written|heard|carried|led|"
     r"opened|kicked off|initiated) (?:in our corpus )?(?:by|from)\b(?!\s+(?:at least\s+)?\d)"
     r"|\([DRI]-[A-Z]{2}\)", re.IGNORECASE)
@@ -78,6 +78,8 @@ _CREDIT = re.compile(
     r"|\bbrought\b|\bgiven (?:to )?us\b|\binvent\w*|\bauthor\w*|\bcreat(?:ed|or|ion)\b|\bidea\b|\bbrainchild\b|\bpopulari\w*"
     r"|\binspir\w*|\blearn(?:ed|t)\b|\btaught\b|\bheard\b|\bbelongs? to\b|\bhails?\b|\b(?:comes?|came)\b|\bahead of\b"
     r"|\bbefore (?:us|we|any\w*|the rest|others|every\w*|the)\b", re.IGNORECASE)
+# "Owed to" is wording of origin only beside a name: "the conduct owed to them" is not (2026-10-19 D).
+_OWED = re.compile(r"\bow(?:e|es|ed|ing)\b[^.!?]*\bto\b", re.IGNORECASE)
 _ABOUT_PHRASE = re.compile(r"\u00a7|\b(?:it|phrase|wording|words?|line|language|term|slogan|expression)\b|^\s*(?:that|this)\b",
                            re.IGNORECASE)
 _SENTENCE = re.compile(r"(?<!\bRep)(?<!\bSen)(?<!\bMr)(?<!\bMs)(?<!\bDr)(?<!\b[A-Z])[.!?]+(?:\s+|$)")
@@ -131,7 +133,7 @@ def _state(row) -> str:
 def lookup(ngram: str | None, data: dict | None = None) -> dict:
     """{"state": held|none|unchecked, "releases": at least N, "earliest": date found} for one phrase."""
     rows = (table() if data is None else data).get("phrases")
-    row = rows.get(build.phrase_slug(ngram)) if ngram and isinstance(rows, dict) else None
+    row = rows.get(util.phrase_slug(ngram)) if ngram and isinstance(rows, dict) else None
     state = _state(row)
     return {"state": state, "releases": {HELD: row[0] if state == HELD else None, NONE: 0}.get(state),
             "earliest": row[1] if state == HELD else None}
@@ -229,7 +231,7 @@ def names_an_office(text: str, top_phrase: dict | None = None) -> bool:
             if low in last and not part and not (opens and low in _WORD_SURNAMES):
                 return True
             named = named or not opens or low in last or low in given or (len(word) > 1 and word.isupper())
-        if named and _ABOUT_PHRASE.search(sentence) and _CREDIT.search(sentence):
+        if named and (_OWED.search(sentence) or _ABOUT_PHRASE.search(sentence) and _CREDIT.search(sentence)):
             return True
     return False
 

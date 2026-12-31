@@ -33,7 +33,7 @@ from pathlib import Path
 # Make ``from pipeline import config`` work when run as a script.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline import (alarm_page, boilerplate, build, config, contracts, corrections, denominators, distill, earlier_use,
-                      eligibility, extract, nomenclature, privacy,
+                      eligibility, extract, nomenclature, office_gaps, privacy,
                       public_strings, roster, status_exports, surges, util, verify)  # noqa: E402
 from pipeline.phrase_window import public_phrase_window  # noqa: E402
 
@@ -731,6 +731,32 @@ def _window_rows(pdata: dict, anchor_day: str, window_days: int) -> list[dict]:
             if isinstance(r.get("day"), str) and start <= r["day"] <= end_s]
 
 
+_SHARED_LINKS: dict = {}
+
+
+def own_text_evidence(record):
+    """An evidence record without the receipts whose stored text is a website box or another item
+    (office_gaps.shared_text_links), its counts lowered to match. phrase_evidence applies the same rule when it
+    builds the record; this keeps a record built before the rule off the page."""
+    path = DERIVED / "office-gaps.json"
+    stamp = (str(path), path.stat().st_mtime_ns if path.is_file() else 0)
+    if stamp not in _SHARED_LINKS:
+        _SHARED_LINKS.clear()
+        _SHARED_LINKS[stamp] = frozenset((_load_json(path) or {}).get("shared_text_links") or [])
+    links = _SHARED_LINKS[stamp]
+    if not links or not isinstance(record, dict):
+        return record
+    receipts = [r for r in record.get("receipts") or [] if isinstance(r, dict)]
+    dropped = [r for r in receipts if r.get("url") and office_gaps.link_key(r["url"]) in links]
+    if not dropped:
+        return record
+    counts = dict(record.get("counts") or {})
+    for receipt in dropped:
+        counts[receipt.get("party")] = max(0, int(counts.get(receipt.get("party")) or 0) - 1)
+    return {**record, "receipts": [r for r in receipts if r not in dropped], "counts": counts,
+            "grounded_units": max(0, int(record.get("grounded_units") or 0) - len(dropped))}
+
+
 def evidence_over_peak(slug: str, peak, evidence: dict | None = None, *,
                        parties=config.COMPOSITE_PARTIES, since: str = "") -> dict | None:
     """{"party", "count", "day"} when the phrase's own source receipts ground more units for one party
@@ -739,7 +765,7 @@ def evidence_over_peak(slug: str, peak, evidence: dict | None = None, *,
     The two are built separately. Where they disagree the receipts are the checked half (each unit was
     found in the source text), so the record undercounts and a page may not print its peak as one."""
     source = PHRASE_EVIDENCE if evidence is None else evidence
-    record = ((source or {}).get("phrases") or {}).get(slug)
+    record = own_text_evidence(((source or {}).get("phrases") or {}).get(slug))
     if not isinstance(record, dict) or str(record.get("peak_day") or "") < since:
         return None
     counts = record.get("counts") or {}
@@ -2675,7 +2701,7 @@ def phrase_evidence_body(pdata: dict, evidence: dict | None = None) -> str:
         return ""
     source = PHRASE_EVIDENCE if evidence is None else evidence
     records = source.get("phrases", {}) if isinstance(source, dict) else {}
-    record = records.get(slug) if isinstance(records, dict) else None
+    record = own_text_evidence(records.get(slug)) if isinstance(records, dict) else None
     if not isinstance(record, dict) or int(record.get("grounded_units") or 0) < 3:
         return ""
 
@@ -4794,6 +4820,7 @@ def build_site():
 
 
 def main():
+    office_gaps.refresh()
     written = build_site()
     print(f"OnScript site built -> {OUT}")
     print(f"Pages written: {len(written)}")

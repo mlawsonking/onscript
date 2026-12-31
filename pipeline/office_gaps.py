@@ -12,9 +12,9 @@ import unicodedata
 from datetime import date
 from urllib.parse import unquote, urlsplit
 
-from . import attribution, config, denominators, normalize, util
+from . import attribution, config, denominators, fetch, normalize, util
 
-METHOD_VERSION = "office-gaps-v4"
+METHOD_VERSION = "office-gaps-v5"
 REDATED_DAYS = 14
 SHARED_HEADLINES = 3
 
@@ -133,6 +133,18 @@ def shared_text_ids(statements) -> set:
             if len({headline(s.get("title")) for s in rows}) >= SHARED_HEADLINES for s in rows}
 
 
+def link_key(url: str | None) -> str:
+    """A release's address as the public file carries it: hashed, because an address can hold a person's name."""
+    return util.sha256_hex((url or "").strip())[:16]
+
+
+def shared_text_links(statements) -> list[str]:
+    """link_key of every release in shared_text_ids. The page reads it, so a receipt built before the rule
+    existed is not shown either."""
+    shared = shared_text_ids(statements)
+    return sorted({link_key(s.get("url")) for _party, s in _releases(statements) if s.get("id") in shared})
+
+
 def shared_text(statements) -> dict:
     """{party: {"releases", "same_text"}} from shared_text_ids."""
     shared = shared_text_ids(statements)
@@ -201,5 +213,22 @@ def build(statements, records=(), roster_table: dict | None = None) -> dict:
             parties[party]["none_held"].append({"bioguide": bio, "name": row.get("name") or ""})
     return {"schema_version": 1, "method_version": METHOD_VERSION, "since": config.STAGE1_EPOCH, "through": through,
             "parties": parties, "text_gaps": text_gaps, "shared_text": shared_text(statements),
-            "second_copies": second_copies(statements),
+            "second_copies": second_copies(statements), "shared_text_links": shared_text_links(statements),
             "leadership_sites": sorted(sites.values(), key=lambda r: r["site"])}
+
+
+def refresh() -> bool:
+    """Write office-gaps.json when it is missing or was made by another method, from the restored state. RUN A
+    writes it on every run; this covers a page built between a change of method and the next RUN A."""
+    path, held = config.DERIVED / "office-gaps.json", config.STATE / "statements.jsonl.gz"
+    try:
+        if (util.read_json(path, None) or {}).get("method_version") == METHOD_VERSION or not held.is_file():
+            return False
+        records = fetch.load_mirror()
+        if not records:
+            return False
+        util.write_json(path, build(util.iter_jsonl(held), records))
+        return True
+    except Exception as error:  # the page then says it without figures
+        print(f"[office-gaps] not refreshed (skip-and-log): {error}")
+        return False

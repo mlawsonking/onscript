@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-from pipeline import attribution, boilerplate, build, config, denominators, distill, earlier_use, normalize, office_gaps, post_bluesky, public_strings, site, status_exports, verify  # noqa: E402
+from pipeline import attribution, boilerplate, build, config, denominators, distill, earlier_use, fetch, normalize, office_gaps, post_bluesky, public_strings, site, status_exports, util, verify  # noqa: E402
 from scripts import build_earlier_use  # noqa: E402
 from _checked_none import checked_none  # noqa: E402
 
@@ -167,10 +167,11 @@ def test_every_other_wording_of_origin_is_refused():
                  f"The most synchronized phrase is x y z, {right}."):
         assert not earlier_use.names_an_office(fine, top), fine
     for tail in (". AOC had it in hand before we did", ". Bernie said it before the rest of us", ", from President Trump",
-                 ", which President Trump gave us", ". We stand with Leader Jeffries", ". Today Cole joins us"):
+                 ", which President Trump gave us", ". Owed to Zebulon Quux", ", owed to a senator", ". The words are owed to Ohio", ". We stand with Leader Jeffries", ". Today Cole joins us"):
         assert earlier_use.names_an_office(f"The most synchronized phrase is x y z{tail}.", bare), tail
     # A name that is no member's, with no wording of origin beside the phrase, is ordinary news.
     for fine in ("5 of us call on President Trump to act. Our most synchronized phrase is x y z.",
+                 "x y z. Our statements touch the conduct owed to them.",      # 2026-10-19 D
                  "We demand the Epstein files, with 6 of us raising x y z.", "We press President Trump on x y z, raised by 6 of us.",
                  "Ahead of Veterans Day, 9 of us honor those who served. The phrase is x y z.",
                  "We mark the Green New Deal on Capitol Hill, 4 of us, with x y z."):
@@ -420,6 +421,44 @@ def test_a_release_held_twice_is_disclosed_by_one_definition():
     html = site.second_copies_html({"D": 195, "R": 256, "I": 0})
     assert "at least 190 Democratic releases, 250 Republican releases and 0 Independent releases" in html
     assert site.esc(public_strings.SECOND_COPIES_GENERAL) in site.office_gaps_html(None)
+
+
+def test_a_receipt_with_another_items_text_is_off_the_page_from_the_first_build():
+    """The evidence file is rebuilt by RUN A. A page built before that run must not show the receipt either."""
+    office = {"party": "D", "state": "CA", "date": "2026-02-12"}
+    receipts = [{**office, "member": f"Member {n}", "url": f"https://m{n}.house.gov/1"} for n in range(4)]
+    record = {"grounded_units": 4, "counts": {"D": 4, "R": 0}, "receipts": receipts, "peak_day": "2026-02-12"}
+    before = site.DERIVED
+    with tempfile.TemporaryDirectory() as root:
+        site.DERIVED = Path(root)
+        try:
+            assert site.own_text_evidence(record) == record                     # no file, nothing known
+            page = Path(root) / "office-gaps.json"
+            page.write_text(json.dumps({"shared_text_links": [office_gaps.link_key(receipts[1]["url"])]}), encoding="utf-8")
+            got = site.own_text_evidence(record)
+            assert [r["member"] for r in got["receipts"]] == ["Member 0", "Member 2", "Member 3"]
+            assert got["grounded_units"] == 3 and got["counts"] == {"D": 3, "R": 0} and record["grounded_units"] == 4
+        finally:
+            site.DERIVED = before
+    source = (ROOT / "pipeline" / "site.py").read_text(encoding="utf-8")
+    assert source.count("own_text_evidence(") == 3 and source.index("office_gaps.refresh()") < source.index("written = build_site()")
+
+
+def test_the_figures_are_written_before_the_first_page_and_only_when_stale():
+    kept = config.DERIVED, config.STATE, fetch.MIRROR
+    with tempfile.TemporaryDirectory() as root:
+        config.DERIVED, config.STATE, fetch.MIRROR = (Path(root) / n for n in ("derived", "state", "raw"))
+        try:
+            assert office_gaps.refresh() is False                               # no restored state: no figures, no crash
+            rec = {"url": "https://a.house.gov/1", "date": "2026-05-01", "title": "T", "text": "", "member": {"party": "Democrat"}}
+            util.write_jsonl(fetch.MIRROR / "2026-05.jsonl", [rec], gzipped=False)
+            util.write_jsonl(config.STATE / "statements.jsonl.gz", [_stmt("A1", "https://a.house.gov/2", "2026-05-01")])
+            assert office_gaps.refresh() is True
+            made = json.loads((config.DERIVED / "office-gaps.json").read_text(encoding="utf-8"))
+            assert made["method_version"] == office_gaps.METHOD_VERSION and made["text_gaps"]["D"]["without_text"] == 1
+            assert office_gaps.refresh() is False                               # current: left alone
+        finally:
+            config.DERIVED, config.STATE, fetch.MIRROR = kept
 
 
 def test_no_page_claims_a_score_and_the_link_does_not_promise_a_copy():

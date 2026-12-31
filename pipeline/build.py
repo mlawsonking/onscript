@@ -11,8 +11,7 @@ from collections import defaultdict
 from . import boilerplate, config, eligibility, nomenclature, phrases, privacy, util
 
 
-def phrase_slug(ngram: str) -> str:
-    return util.sha256_hex(ngram)[:16]
+phrase_slug = util.phrase_slug
 
 
 def _velocity(daily: dict, day: str) -> float:
