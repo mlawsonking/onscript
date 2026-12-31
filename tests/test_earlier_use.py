@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-from pipeline import attribution, build, config, distill, earlier_use, normalize, office_gaps, post_bluesky, public_strings, site, status_exports, verify  # noqa: E402
+from pipeline import attribution, boilerplate, build, config, denominators, distill, earlier_use, normalize, office_gaps, post_bluesky, public_strings, site, status_exports, verify  # noqa: E402
 from scripts import build_earlier_use  # noqa: E402
 from _checked_none import checked_none  # noqa: E402
 
@@ -152,6 +152,20 @@ def test_every_other_wording_of_origin_is_refused():
             "schema_version": 0, "day": "2026-12-30", "statements": 40, "top_phrase": top})
         assert not ok and "first-use" in verify.daily_line_reason_categories(reasons), bad
     assert not earlier_use.claims_origin(f"The most synchronized phrase is x y z, {right}.", top)
+    # No wording of origin has to be foreseen: the line may not name an office at all, supplied or not.
+    bare = {"text": "x y z", "members": 5}
+    for tail in (", which we owe to Tom Cole", ", from Tom Cole of Oklahoma", ", a gift of tom cole", ", heard in Ohio before anywhere",
+                 ", the work of Rep. Smith", ", thanks to one of our own", ", by way of the gentleman from the plains",
+                 ". Cole gave it to us", ", as Zebulon Quux has it"):
+        line = f"The most synchronized phrase is x y z{tail}."
+        for given in (bare, top):
+            stats = {"schema_version": 0, "day": "2026-12-30", "statements": 40, "top_phrase": given}
+            ok, reasons = verify.verify_daily_line({"composite": line}, "{}", stats=stats)
+            assert not ok and "first-use" in verify.daily_line_reason_categories(reasons), tail
+    for fine in ("We released 40 statements today. Our most synchronized phrase, used by 5 of us: x y z.",
+                 'Today 5 of us carried "Senator Tom Cole of Ohio said so." Beyond that, Congress and the Senate are quiet.',
+                 f"The most synchronized phrase is x y z, {right}."):
+        assert not earlier_use.names_an_office(fine, top), fine
     # The code's own template, and a phrase that itself contains such a word, are not claims.
     assert not earlier_use.claims_origin("Our most synchronized phrase, used by 5 of us: the next generation.")
     assert not earlier_use.claims_origin("Most synchronized: the first ever tax cut, 5 of us.", {"text": "the first ever tax cut"})
@@ -164,6 +178,8 @@ def test_no_published_line_without_a_first_office_is_flagged():
             text, stats = (line or {}).get("composite") or "", (line or {}).get("stats") or {}
             phrase = {"text": (stats.get("top_phrase") or {}).get("text")}
             assert earlier_use.claims_origin(text, phrase) == ("first recorded" in text), (path.stem, party)
+            rest = re.sub(r"(?:, )?first recorded (?:in our corpus )?from .{2,60}?\([DRI]-[A-Z]{2}\)", "", text)
+            assert not earlier_use.names_an_office(rest, phrase), (path.stem, party)
 
 
 def test_a_damaged_table_means_unchecked_and_says_so():
@@ -289,28 +305,36 @@ def test_office_gaps_use_one_rule_for_every_party_and_stop_at_the_roster_horizon
     assert public_strings.OFFICE_GAPS_GENERAL in general and "None" not in general and "0 of" not in general
 
 
-def test_a_new_members_site_is_theirs_before_the_term_data_lists_it():
+def test_only_a_sourced_address_credits_a_member_the_term_data_gives_no_site():
     """tedford.house.gov, 2026-11-30: three releases went to nobody because the roster had no address."""
-    table = {"offices": {
-        "N1": {"name": "Ann Newell Jr.", "intervals": [_seat("Democrat", "2026-11-30", "2027-01-03")]},
-        "S1": {"name": "Al Smith", "intervals": [_seat("Republican", "2026-11-30", "2027-01-03")]},
-        "S2": {"name": "Bo Smith", "intervals": [{**_seat("Republican", "2025-01-03", "2027-01-03"), "official_url": "https://bosmith.house.gov"}]},
-        "O1": {"name": "Old Reyes", "intervals": [{**_seat("Democrat", "2021-01-03", "2025-01-03"), "official_url": "https://reyes.house.gov"}]},
-        "O2": {"name": "New Reyes", "intervals": [_seat("Republican", "2025-01-03", "2027-01-03")]}}}
-    index = attribution.build_index(table)
-
-    def owner(host, day="2026-12-01", label=None):
-        return (attribution.correct(label, f"https://{host}/x", day, index=index) or {}).get("bioguide")
-    assert owner("newell.house.gov") == "N1"
-    assert owner("newell.house.gov", "2026-11-29") is None                     # before the term
-    assert owner("newell.senate.gov") is None and owner("smith.house.gov") is None      # wrong chamber; two of that name
-    assert owner("reyes.house.gov") is None                                    # it was another member's site
-    assert owner("newell.house.gov", label="S2") != "N1"                       # only an unlabelled release
     got = attribution.correct(None, "https://tedford.house.gov/media/1", "2026-12-01")
-    assert got["bioguide"] == "T000493"
-    record = office_gaps.build([_stmt(None, "https://newell.house.gov/1", "2026-12-01")], roster_table={
-        **table, "provenance": ROSTER["provenance"]})
-    assert record["parties"]["D"]["none_held"] == []
+    assert got["bioguide"] == "T000493" and got["party"] == "R"
+    for url, day in (("https://tedford.house.gov/media/1", "2026-11-29"), ("https://tedford.house.gov/media/1", "2027-01-03"),
+                     ("https://tedford.senate.gov/1", "2026-12-01"), ("https://marktedford.com/1", "2026-12-01")):
+        assert attribution.correct(None, url, day) is None, (url, day)
+    for row in attribution.ADDED_SITES.values():
+        assert row["official_url"].endswith((".house.gov", ".senate.gov")) and row["checked"]
+        assert row["source"].startswith(("https://www.house.gov/", "https://www.senate.gov/"))
+
+
+def test_a_surname_in_an_address_credits_nobody():
+    def owner(offices, host):
+        table = {"offices": {f"X{n}": {"name": name, "intervals": [
+            {**_seat("Democrat", start, end), "official_url": url}]} for n, (name, start, end, url) in enumerate(offices)}}
+        return attribution.correct(None, f"https://{host}/x", "2026-12-01", index=attribution.build_index(table))
+    now = ("2026-11-30", "2027-01-03", None)
+    assert owner([("New Reyes", *now)], "reyes.house.gov") is None                    # a predecessor's site
+    assert owner([("Old Reyes", "2021-01-03", "2025-01-03", "https://reyes.house.gov"), ("New Reyes", *now)], "reyes.house.gov") is None
+    assert owner([("Pat McMorris", *now), ("Cathy McMorris Rodgers", *now)], "mcmorris.house.gov") is None
+    assert owner([("Ann Rules", *now)], "rules.house.gov") is None                    # a committee's site
+    # Real roster, every address hidden: two members named Grijalva used one site.
+    real = json.loads(json.dumps(denominators.load_roster()))
+    for row in real["offices"].values():
+        for interval in row["intervals"]:
+            interval["official_url"] = None
+    index = attribution.build_index(real)
+    for day in ("2025-02-01", "2025-06-01", "2026-12-01"):
+        assert attribution.correct(None, "https://grijalva.house.gov/x", day, index=index) is None
 
 
 def test_releases_without_text_are_counted_by_party_by_one_rule():
@@ -323,18 +347,56 @@ def test_releases_without_text_are_counted_by_party_by_one_rule():
                rec("https://www.speaker.gov/1", None, "", "2025-01-01"), rec("https://www.speaker.gov/2", None, "words"), {}]
     held = [_stmt("A1", "https://a.house.gov/1", "2026-05-01"), _stmt(None, "https://www.speaker.gov/2", "2026-10-13")]
     record = office_gaps.build(held, records, ROSTER)
-    assert record["text_gaps"] == {"D": {"addresses": 4, "without_text": 1}, "R": {"addresses": 2, "without_text": 1},
-                                   "I": {"addresses": 0, "without_text": 0}}
+    assert record["text_gaps"] == {"D": {"releases": 4, "without_text": 1}, "R": {"releases": 2, "without_text": 1},
+                                   "I": {"releases": 0, "without_text": 0}}
     html = site.office_gaps_html(record)
     assert "1 of 4 Democratic releases (25.0%), 1 of 2 Republican releases (50.0%)" in html
     assert "The gap is larger for Republican releases." in html
     assert "1 with text, the earliest dated 2026-10-13, and 1 as an address with no text, the earliest dated 2025-01-01" in html
+    big = site.text_gaps_html({"D": {"releases": 57157, "without_text": 258}, "R": {"releases": 38805, "without_text": 288}})
+    assert "about 260 of about 57,000 Democratic releases (0.5%), about 290 of about 39,000 Republican releases (0.7%)" in big
     swapped = {"D": record["text_gaps"]["R"], "R": record["text_gaps"]["D"]}
     assert "The gap is larger for Democratic releases." in site.text_gaps_html(swapped)
     assert "same for both" in site.text_gaps_html({"D": swapped["D"], "R": swapped["D"]})
     assert site.esc(public_strings.TEXT_GAPS_GENERAL) in site.office_gaps_html(None)
     # normalize is where they are dropped, and a later pull that has the text brings the release in.
     assert [s["url"] for s in normalize.normalize_records(records[3:5], run_id="t")] == ["https://a.house.gov/4"]
+
+
+def test_a_second_address_of_a_held_release_is_not_a_gap():
+    long = "Doe Announces New Bridge Money"
+
+    def rec(url, title, text, day="2026-05-01", party="Republican"):
+        return {"url": url, "date": day, "title": title, "text": text, "member": {"party": party}}
+    held = [rec("https://b.house.gov/news/1", "Doe\u2019s Bill Passes", "words"), rec("https://b.house.gov/x?b=2&a=1", "Other", "words"),
+            rec("https://b.house.gov/news/3", long, "words"), rec("https://b.house.gov/news/4", "Doe in Town", "words")]
+    same = [rec("http://www.b.house.gov/News/1/", "Anything", ""), rec("https://b.house.gov/x?a=1&B=2&utm_source=z", "Other", None),
+            rec("https://b.house.gov/media/1", "Doe's bill passes", ""), rec("https://b.house.gov/media/3", long, "", "2026-05-12")]
+    gaps = office_gaps.without_text(held + same, attribution.build_index(ROSTER))[0]
+    assert gaps["R"] == {"releases": 4, "without_text": 0}
+    assert office_gaps.without_text(same + held, attribution.build_index(ROSTER))[0] == gaps       # order does not matter
+    real = [rec("https://b.house.gov/media/5", long, "", "2027-05-01"),              # the same headline a year later
+            rec("https://b.house.gov/media/6", "Doe in Town", "", "2026-05-03"),     # too short to match across dates
+            rec("https://c.house.gov/media/3", long, ""),                            # another site
+            rec("https://b.house.gov/media/7", "", ""), rec("https://b.house.gov/media/8", "", ""),   # no headline, no match
+            rec("https://b.house.gov/media/9", "A New One", ""), rec("https://b.house.gov/post/9", "A New One", "")]  # one release, twice
+    assert office_gaps.without_text(held + same + real, attribution.build_index(ROSTER))[0]["R"] == {"releases": 10, "without_text": 6}
+
+
+def test_one_text_under_three_headlines_is_disclosed_for_every_party():
+    def held(office, n, title, text):
+        made = _stmt(office, f"https://{office[0].lower()}.house.gov/{n}", "2026-05-01")
+        made["member"]["party"] = "D" if office == "A1" else "R"
+        return {**made, "title": title, "text": text}
+    box = "Know your rights.  Sign up here."
+    rows = [held("A1", 1, "One", box), held("A1", 2, "Two", box.upper()), held("A1", 3, "Three", box), held("A1", 4, "Four", "its own"),
+            held("B1", 1, "One", box), held("B1", 2, "Two", box), held("B1", 3, "TWO!", box)]      # two headlines only
+    record = office_gaps.build(rows, (), ROSTER)
+    assert record["shared_text"] == {"D": {"releases": 4, "same_text": 3}, "R": {"releases": 3, "same_text": 0},
+                                     "I": {"releases": 0, "same_text": 0}}
+    assert "3 of 4 Democratic releases, 0 of 3 Republican releases" in site.office_gaps_html(record)
+    general = site.office_gaps_html(None)
+    assert site.esc(public_strings.SHARED_TEXT_GENERAL) in general and general.count("their words can count") == 1
 
 
 def test_no_page_claims_a_score_and_the_link_does_not_promise_a_copy():
@@ -346,6 +408,8 @@ def test_no_page_claims_a_score_and_the_link_does_not_promise_a_copy():
 
 
 def test_the_stock_phrase_paragraph_states_the_live_thresholds():
+    assert "more" not in boilerplate.clean_text("We passed a bill today. ### More real words.").lower()
+    assert "public_strings.END_MARK_NOTE" in (ROOT / "pipeline" / "site.py").read_text(encoding="utf-8")
     note = public_strings.STOCK_PHRASE_NOTE
     assert f"{round(config.BOILERPLATE_DF_SHARE_MAX * 100)}%" in note
     assert f"{config.BOILERPLATE_DF_MIN_CONGRESS_DOCS:,} releases" in note

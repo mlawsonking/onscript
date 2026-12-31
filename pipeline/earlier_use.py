@@ -12,9 +12,10 @@ from __future__ import annotations
 import json
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 
-from . import build
+from . import build, denominators
 
 METHOD_VERSION = "earlier-use-v2"      # v2 reads the text after "###" and reads hyphens as spaces
 BEFORE = "2025-01-01"                 # the first day the live counter reads
@@ -36,6 +37,29 @@ ORIGIN_CLAIM = re.compile(
     r"|\b(?:introduced|launched|voiced|noted|raised|used|recorded|observed|seen|said|spoken|written|heard|carried|led|"
     r"opened|kicked off|initiated) (?:in our corpus )?(?:by|from)\b(?!\s+(?:at least\s+)?\d)"
     r"|\([DRI]-[A-Z]{2}\)", re.IGNORECASE)
+# Capitalized words a line may use inside a sentence. Any other one may be a person or a place, so it is refused.
+_PLAIN_CAPITALS = frozenset("""
+    a across alongside among beyond even no on one our separately that the these this today we i
+    ai american americans america congress congressional house senate capitol u.s u.s.a united states white
+    democrat democrats democratic republican republicans independent independents
+    medicare medicaid social security russia russian ukraine ukrainian ukraine-russia cuba cuban china chinese iran
+    iranian israel israeli gaza venezuela venezuelan mexico canada europe european nato
+    january february march april may june july august september october november december
+    monday tuesday wednesday thursday friday saturday sunday
+""".split())
+_STATES = (
+    "alabama alaska arizona arkansas california colorado connecticut delaware florida georgia hawaii idaho illinois indiana "
+    "iowa kansas kentucky louisiana maine maryland massachusetts michigan minnesota mississippi missouri montana nebraska "
+    "nevada new_hampshire new_jersey new_mexico new_york north_carolina north_dakota ohio oklahoma oregon pennsylvania "
+    "rhode_island south_carolina south_dakota tennessee texas utah vermont virginia washington west_virginia wisconsin "
+    "wyoming puerto_rico guam american_samoa virgin_islands northern_mariana").replace("_", r"\s+").split(" ")
+_PLACE = re.compile(rf"\b(?:{'|'.join(_STATES)})\b", re.IGNORECASE)
+# One office named by its role: "a senator", "the gentleman from", "one of our own".
+_ONE_OFFICE = re.compile(
+    r"\b(?:a|an|one|the|that|single|lone)\s+(?:[\w-]+\s+){0,2}?(?:senator|representative|congress(?:man|woman|member)|lawmaker"
+    r"|gentle(?:man|woman|lady)|colleague|delegation|member|office|speaker|leader|whip|chair(?:man|woman)?)\b(?!\s*s\b)"
+    r"|\b(?:sen|rep|senator|representative|congress(?:man|woman))\.?\s+[a-z]+|\bone of (?:us|our|them|their)\b", re.IGNORECASE)
+_WORD = re.compile(r"[^\W\d_][\w'\u2019.-]*")
 _QUOTED = re.compile(r"[\"\u201c][^\"\u201d]*[\"\u201d]")
 
 
@@ -125,6 +149,47 @@ def approved_clause(top_phrase: dict | None) -> str:
     top = top_phrase or {}
     name, party, state = (top.get(k) for k in ("first_sayer", "first_sayer_party", "first_sayer_state"))
     return f"first recorded in our corpus from {name} ({party}-{state})" if name and party and state else ""
+
+
+@lru_cache(maxsize=1)
+def _member_names() -> tuple[frozenset, frozenset]:
+    """(full names, surnames) of everyone with a term the live counter covers, lower case."""
+    full, last = set(), set()
+    for row in (denominators.load_roster().get("offices") or {}).values():
+        if any((iv.get("end_exclusive") or "9999") > BEFORE for iv in row.get("intervals") or []):
+            words = [w for w in (row.get("name") or "").lower().split() if w.strip(".") not in {"jr", "sr", "ii", "iii", "iv"}]
+            if len(words) > 1:
+                full.add(" ".join(words))
+                last.add(words[-1])
+    return frozenset(full), frozenset(last)
+
+
+def names_an_office(text: str, top_phrase: dict | None = None) -> bool:
+    """True when prose outside quotation marks, the phrase and the approved clause may name an office: a member,
+    a state, one office by its role, or any capitalized word that is not on the plain list. It does not ask what
+    the line says about the office, so no wording of origin has to be foreseen. A line refused by mistake falls
+    back to the template. It cannot see a surname or a nickname written in lower case."""
+    top = top_phrase or {}
+    prose = " ".join(_QUOTED.sub(lambda m: " . " if m.group()[-2:-1] in ".!?" else " , ", text or "").split())
+    clause = approved_clause(top)
+    if clause:
+        prose = prose.replace(clause, " , ", 1)
+    if top.get("text"):
+        prose = re.sub(rf"(?<!\w){re.escape(top['text'])}(?!\w)", " , ", prose, flags=re.IGNORECASE)
+    if _PLACE.search(prose) or _ONE_OFFICE.search(prose):
+        return True
+    full, last = _member_names()
+    folded = f" {' '.join(w.group().rstrip('.').lower() for w in _WORD.finditer(prose))} "
+    if any(f" {name} " in folded for name in full):
+        return True
+    for found in _WORD.finditer(prose):
+        word = re.sub(r"['\u2019]s$", "", found.group().rstrip("."))
+        if not word[0].isupper() or word.lower() in _PLAIN_CAPITALS:
+            continue
+        before = prose[:found.start()].rstrip()
+        if word.lower() in last or (before and before[-1] not in ".!?:"):
+            return True
+    return False
 
 
 def claims_origin(text: str, top_phrase: dict | None = None) -> bool:

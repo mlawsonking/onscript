@@ -3003,21 +3003,42 @@ def _group(party: str) -> str:
     return {"D": "Democratic", "R": "Republican", "I": "Independent"}[party]
 
 
+def _about(n: int) -> str:
+    """A count made by matching addresses and headlines, so its last digits are not exact: two figures of it."""
+    if n < 100:
+        return str(n)
+    unit = 10 ** (len(str(n)) - 2)
+    return f"about {int(n / unit + 0.5) * unit:,}"
+
+
 def text_gaps_html(gaps) -> str:
     """Releases held as an address with no text, by party, from office_gaps.without_text."""
-    if not isinstance(gaps, dict) or not any((row or {}).get("addresses") for row in gaps.values()):
+    if not isinstance(gaps, dict) or not any((row or {}).get("releases") for row in gaps.values()):
         return f"<p>{esc(public_strings.TEXT_GAPS_GENERAL)}</p>"
     share, parts = {}, []
     for party in config.ALL_PARTIES:
         row = gaps.get(party) or {}
-        n, total = int(row.get("without_text") or 0), int(row.get("addresses") or 0)
+        n, total = int(row.get("without_text") or 0), int(row.get("releases") or 0)
         share[party] = n / total if total else 0.0
-        parts.append(f"{n:,} of {total:,} {_group(party)} releases ({share[party]:.1%})")
+        parts.append(f"{_about(n)} of {_about(total)} {_group(party)} releases ({share[party]:.1%})")
     d, r = (round(share[p], 3) for p in config.COMPOSITE_PARTIES)
     larger = ("The share is the same for both parties." if d == r else
               f"The gap is larger for {_group('D' if d > r else 'R')} releases.")
-    return (f"<p><strong>Releases with no text.</strong> For some releases our source gave us the address and no "
-            f"text: {parts[0]}, {parts[1]} and {parts[2]}. {larger} {esc(public_strings.TEXT_GAPS_EFFECT)}</p>")
+    return (f"<p><strong>Releases with no text.</strong> For some releases our source gave us an address and no "
+            f"text, and we found no other copy: {parts[0]}, {parts[1]} and {parts[2]}. {larger} "
+            f"{esc(public_strings.TEXT_GAPS_EFFECT)}</p>")
+
+
+def shared_text_html(shared) -> str:
+    """Releases that share one stored text under several headlines, by party, from office_gaps.shared_text."""
+    if not isinstance(shared, dict) or not any((row or {}).get("releases") for row in shared.values()):
+        return f"<p>{esc(public_strings.SHARED_TEXT_GENERAL)} {esc(public_strings.SHARED_TEXT_EFFECT)}</p>"
+    parts = [f"{int((shared.get(p) or {}).get('same_text') or 0):,} of {int((shared.get(p) or {}).get('releases') or 0):,} "
+             f"{_group(p)} releases" for p in config.ALL_PARTIES]
+    return (f"<p><strong>Releases with another text.</strong> {parts[0]}, {parts[1]} and {parts[2]} have the same text as "
+            f"releases from the same office under at least two other headlines, so nearly all hold a website box, an office "
+            f"address or another item&rsquo;s text in place of their own. "
+            f"{esc(public_strings.SHARED_TEXT_EFFECT)}</p>")
 
 
 def office_gaps_html(record) -> str:
@@ -3026,7 +3047,8 @@ def office_gaps_html(record) -> str:
     parties = record.get("parties") if isinstance(record, dict) else None
     if not isinstance(parties, dict) or not record.get("through"):
         return "".join(f"<p>{esc(text)}</p>" for text in (
-            public_strings.OFFICE_GAPS_GENERAL, public_strings.TEXT_GAPS_GENERAL, public_strings.LEADERSHIP_GAPS_GENERAL))
+            public_strings.OFFICE_GAPS_GENERAL, public_strings.TEXT_GAPS_GENERAL,
+            f"{public_strings.SHARED_TEXT_GENERAL} {public_strings.SHARED_TEXT_EFFECT}", public_strings.LEADERSHIP_GAPS_GENERAL))
     counts, lists = [], []
     for party in config.ALL_PARTIES:
         row = parties.get(party) or {}
@@ -3038,18 +3060,18 @@ def office_gaps_html(record) -> str:
     out = (f"<p><strong>Offices with no release here.</strong> We hold no release credited to {counts[0]}, {counts[1]} "
            f"and {counts[2]} that had a member for at least one day from {esc(record.get('since'))} to "
            f"{esc(record['through'])}. {esc(public_strings.OFFICE_GAPS_EFFECT)} {' '.join(lists)}</p>")
-    out += text_gaps_html(record.get("text_gaps"))
+    out += text_gaps_html(record.get("text_gaps")) + shared_text_html(record.get("shared_text"))
     sites = record.get("leadership_sites") or []
     if not sites:
         return out + f"<p>{esc(public_strings.LEADERSHIP_GAPS_GENERAL)}</p>"
     n = sum(int(s.get("releases") or 0) for s in sites)
     bare = sum(int(s.get("without_text") or 0) for s in sites)
-    names = ", ".join(f"{esc(s.get('label'))} ({int(s.get('releases') or 0) + int(s.get('without_text') or 0)})" for s in sites)
+    names = ", ".join(f"{esc(s.get('label'))} ({_about(int(s.get('releases') or 0) + int(s.get('without_text') or 0))})" for s in sites)
     text = [s["first"] for s in sites if s.get("first")]
     addresses = [s["first_address"] for s in sites if s.get("without_text") and s.get("first_address")]
     held = f"{n:,} with text" + (f", the earliest dated {esc(min(text))}" if text else "")
     if bare:
-        held += f", and {bare:,} as an address with no text" + (
+        held += f", and {_about(bare)} as an address with no text" + (
             f", the earliest dated {esc(min(addresses))}" if addresses else "")
     return out + (f"<p><strong>Leadership sites.</strong> We also hold releases from sites run for a leadership post: "
                   f"{names}. That is {held}. {esc(public_strings.LEADERSHIP_GAPS_EFFECT)}</p>")
@@ -3197,6 +3219,7 @@ def methodology_body():
 
     parts.append("<h2>What the counts leave out</h2>")
     parts.append(office_gaps_html(_load_json(DERIVED / "office-gaps.json")))
+    parts.append(f"<p><strong>Text after the end mark.</strong> {esc(public_strings.END_MARK_NOTE)}</p>")
 
     parts.append("<h2>Capitalized phrases</h2>")
     parts.append(f"<p>{esc(public_strings.CAPITALISED_USES_NOTE)}</p>")

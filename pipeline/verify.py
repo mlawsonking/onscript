@@ -472,8 +472,10 @@ def verify_daily_line(distillation: dict, stats_blob: str, fragments: list[str] 
             reasons.append(f"member count without support: {off_m}")
         # Code offers a first office only for a phrase checked against the older releases. A line that names
         # one anyway made it up.
-        # The one approved clause, with that office in it, is the only wording of origin that passes.
-        if earlier_use.claims_origin(composite, stats.get("top_phrase")) and _check_enabled("first_use"):
+        # The one approved clause, with that office in it, is the only place a line may name an office.
+        top = stats.get("top_phrase")
+        if (earlier_use.claims_origin(composite, top) or earlier_use.names_an_office(composite, top)) \
+                and _check_enabled("first_use"):
             reasons.append("first use claimed outside the approved wording")
         ok_q, off_q = quotes_bound_to_talking_points(composite, stats)
         if not ok_q and _check_enabled("quote_binding"):

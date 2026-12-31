@@ -1,14 +1,22 @@
 """What the counts leave out: seated offices with no release credited to them, leadership sites, and releases
-that reached us as an address with no text.
+that reached us with
+no text or with a text that is not theirs.
 
 All are computed from the date-effective roster and the records the daily run holds, by one rule for every
 party. RUN A writes data/derived/office-gaps.json; the methodology page reads it. An absent release is reported as
 "we hold none", never as silence: the source cannot say whether an office posted nothing or was missed."""
 from __future__ import annotations
 
-from . import attribution, config, denominators, normalize
+import re
+import unicodedata
+from datetime import date
+from urllib.parse import unquote, urlsplit
 
-METHOD_VERSION = "office-gaps-v2"
+from . import attribution, config, denominators, normalize, util
+
+METHOD_VERSION = "office-gaps-v3"
+REDATED_DAYS = 14
+SHARED_HEADLINES = 3
 
 # Sites run for a leadership post, not by one member's office. Upstream gives their releases no member. Both
 # parties' and both chambers' sites are listed whether or not we hold a release from them.
@@ -27,20 +35,66 @@ LEADERSHIP_SITES = {
 }
 
 
-def without_text(records, index: dict) -> tuple[dict, dict]:
-    """({party: {"addresses", "without_text"}}, {leadership site: the same, with the earliest date among those without}).
+def address_key(url: str) -> tuple[str, str, str]:
+    """One release's address however it was spelled: http or https, www or not, a trailing slash, capitals, the
+    order of a query. The source often holds both spellings, one of them with no text."""
+    parts = urlsplit((url or "").strip())
+    path = re.sub("/+", "/", unquote(parts.path)).rstrip("/").lower()
+    query = sorted(q.lower() for q in parts.query.split("&") if q and not q.lower().startswith("utm_"))
+    return parts.netloc.lower().removeprefix("www."), path, "&".join(query)
 
-    normalize drops a record with no text, so it is in no release total and no phrase count. The unit is one
-    address: an address that came back twice counts as held when either record has text."""
-    best: dict[str, dict] = {}
+
+def headline(title: str | None) -> str:
+    plain = unicodedata.normalize("NFKD", title or "")
+    plain = "".join(c for c in plain if not unicodedata.combining(c)).lower()
+    return " ".join(re.findall(r"\w+", re.sub(r"['\u2018\u2019]", "", plain)))
+
+
+def _same_release(day: str, days, title: str) -> bool:
+    """One site, one headline: the same date, or, when the headline is long enough to be particular, within
+    REDATED_DAYS. A site that changed its address scheme gave many releases a second date a few days off."""
+    if not title:
+        return False
+    if day in days:
+        return True
+    if len(title.split()) < 5 or not day:
+        return False
+    return any(other and abs((date.fromisoformat(day) - date.fromisoformat(other)).days) <= REDATED_DAYS for other in days)
+
+
+def without_text(records, index: dict) -> tuple[dict, dict]:
+    """({party: {"releases", "without_text"}}, {leadership site: the same, with the earliest date among those without}).
+
+    normalize drops a record with no text, so it is in no release total and no phrase count. That is a gap only
+    when no other record holds the release, so a bare address is matched first by its spelling, then by site,
+    headline and date. The unit is one release."""
+    best: dict[tuple, dict] = {}
     for rec in records:
-        url = (rec.get("url") or "").strip()
-        if url and (url not in best or not (best[url].get("text") or "").strip()):
-            best[url] = rec
-    parties = {p: {"addresses": 0, "without_text": 0} for p in config.ALL_PARTIES}
+        if (rec.get("url") or "").strip():
+            key = address_key(rec["url"])
+            if key not in best or not (best[key].get("text") or "").strip():
+                best[key] = rec
+    known: dict[tuple, set] = {}
+    bare = []
+    for key, rec in best.items():
+        if (rec.get("text") or "").strip():
+            known.setdefault((key[0], headline(rec.get("title"))), set()).add((rec.get("date") or "")[:10])
+        else:
+            bare.append((key, rec))
+    missing = set()
+    for key, rec in sorted(bare, key=lambda pair: pair[0]):
+        title, day = headline(rec.get("title")), (rec.get("date") or "")[:10]
+        days = known.setdefault((key[0], title), set())
+        if not _same_release(day, days, title):
+            missing.add(key)
+            days.add(day)                       # a second bare address of the same release is not a second gap
+    bare_keys = {key for key, _ in bare}
+    parties = {p: {"releases": 0, "without_text": 0} for p in config.ALL_PARTIES}
     sites: dict[str, dict] = {}
-    for url, rec in best.items():
-        empty, day = not (rec.get("text") or "").strip(), (rec.get("date") or "")[:10]
+    for key, rec in best.items():
+        empty, day, url = key in missing, (rec.get("date") or "")[:10], rec["url"].strip()
+        if key in bare_keys and not empty:
+            continue                            # another record holds this release
         member = rec.get("member") or {}
         owner = attribution.correct(member.get("bioguide_id") or member.get("bioguide"), url, day, index=index)
         party = owner["party"] if owner else normalize._party(member.get("party"))
@@ -48,20 +102,43 @@ def without_text(records, index: dict) -> tuple[dict, dict]:
         if party in parties:
             row = parties[party]
         elif host in LEADERSHIP_SITES:
-            row = sites.setdefault(host, {"addresses": 0, "without_text": 0, "first": ""})
+            row = sites.setdefault(host, {"releases": 0, "without_text": 0, "first": ""})
             if empty and day:
                 row["first"] = min(row["first"] or day, day)
         else:
             continue
-        row["addresses"] += 1
+        row["releases"] += 1
         row["without_text"] += empty
     return parties, sites
+
+
+def shared_text(statements) -> dict:
+    """{party: {"releases", "same_text"}}: releases whose text is one that the same office has under
+    SHARED_HEADLINES or more different headlines. Such a text is a website box, an office address or another item.
+    It can be the true text of at most one of them, and that one is counted too. A box seen under fewer headlines,
+    or one that differs by a word, is not found."""
+    groups: dict[tuple, list] = {}
+    parties = {p: {"releases": 0, "same_text": 0} for p in config.ALL_PARTIES}
+    for s in statements:
+        member = s.get("member") or {}
+        if s.get("lane") != 1 or not member.get("bioguide") or member.get("party") not in parties:
+            continue
+        parties[member["party"]]["releases"] += 1
+        body = " ".join((s.get("text") or "").split()).lower()
+        groups.setdefault((member["bioguide"], util.sha256_hex(body)), []).append(
+            (member["party"], headline(s.get("title"))))
+    for rows in groups.values():
+        if len({title for _party, title in rows}) >= SHARED_HEADLINES:
+            for party, _title in rows:
+                parties[party]["same_text"] += 1
+    return parties
 
 
 def build(statements, records=(), roster_table: dict | None = None) -> dict:
     """The record the methodology page prints. The window is the public one, cut at the roster's horizon."""
     table = denominators.load_roster() if roster_table is None else roster_table
     index = attribution.build_index(table)
+    statements = list(statements)
     credited: set[str] = set()
     sites: dict[str, dict] = {}
     last = ""
@@ -100,4 +177,5 @@ def build(statements, records=(), roster_table: dict | None = None) -> dict:
         if bio not in credited:
             parties[party]["none_held"].append({"bioguide": bio, "name": row.get("name") or ""})
     return {"schema_version": 1, "method_version": METHOD_VERSION, "since": config.STAGE1_EPOCH, "through": through,
-            "parties": parties, "text_gaps": text_gaps, "leadership_sites": sorted(sites.values(), key=lambda r: r["site"])}
+            "parties": parties, "text_gaps": text_gaps, "shared_text": shared_text(statements),
+            "leadership_sites": sorted(sites.values(), key=lambda r: r["site"])}

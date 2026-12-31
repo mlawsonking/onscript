@@ -232,10 +232,17 @@ OFFICE_GAPS_EFFECT = (
     "a member, so a share can read low. We cannot tell whether an office published nothing or our source missed it."
 )
 TEXT_GAPS_GENERAL = (
-    "For some releases our source gave us the address and no text. They count toward no phrase and no release total."
+    "For some releases our source gave us an address and no text. They count toward no phrase and no release total."
 )
 TEXT_GAPS_EFFECT = (
     "These releases count toward no phrase and no release total. If the source adds the text, a later run counts it."
+)
+SHARED_TEXT_GENERAL = (
+    "Some releases reached us with a website box, an office address or another item's text in place of their own."
+)
+SHARED_TEXT_EFFECT = (
+    "We find only exact repeats, so there may be more. They count in release totals, and their words can count "
+    "toward phrases."
 )
 LEADERSHIP_GAPS_GENERAL = (
     "Releases from sites run for a leadership post, such as the Speaker's, are not counted for any office or party."
@@ -246,6 +253,10 @@ LEADERSHIP_GAPS_EFFECT = (
 )
 
 # docs/43 row 12: the document-share rule in phrases._df_share.
+END_MARK_NOTE = (
+    "Text after a \"###\" mark, the usual sign that a release has ended, is not counted, and this sometimes drops part "
+    "of a release."
+)
 STOCK_PHRASE_NOTE = (
     f"A phrase that appears in more than {config.BOILERPLATE_DF_SHARE_MAX:.0%} of one party's releases in one Congress is "
     "treated as stock wording, such as \"the American people\", and left out for every party and every date. It has no "
