@@ -129,7 +129,7 @@ def _official_vote(vote: dict, show_title: bool) -> str:
 
 
 def _seat(member: dict) -> str:
-    seats = [(f"{esc(p)}-{esc(s)}", since) for p, s, since in member["seats"]]
+    seats = [(f"{esc(p)}-{esc(s)}" if s else esc(p), since) for p, s, since in member["seats"]]
     if not seats:
         return ""
     first = seats[0][0]

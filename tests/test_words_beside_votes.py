@@ -160,10 +160,22 @@ def test_the_committed_roll_calls_all_add_up():
     assert {r["chamber"] for r in rows} == {"house", "senate"} and {r["congress"] for r in rows} == {119}
     assert all(r["url"].startswith(("https://clerk.house.gov/", "https://www.senate.gov/")) and len(r["sha256"]) == 64 for r in rows)
     known = ROSTER["offices"]
-    for row in rows:                                   # everyone who is listed held a seat in that chamber that day
+    for row in rows:
+        # Everyone listed held a seat in that chamber that day. A member may still vote on the day a seat ends, and the
+        # House prints XX as the state of a delegate, who votes only on amendments.
         for who, _party, state, _position in row["members"]:
-            seat = denominators.active_interval(known[who], row["date"])
-            assert seat and (seat["chamber"].lower(), seat["state"]) == (row["chamber"], state), (row["url"], who)
+            seats = [i for i in known[who]["intervals"] if i["start"] <= row["date"] <= (i.get("end_exclusive") or "9999")
+                     and i["chamber"].lower() == row["chamber"]]
+            assert seats, (row["url"], who)
+            assert state in {i["state"] for i in seats} or (
+                state == "XX" and all(i["voting_status"] == "nonvoting" for i in seats)), (row["url"], who, state)
+
+
+def test_a_delegate_is_never_shown_with_the_state_code_xx():
+    xml = house_xml([("A000008", "D", "XX", "Aye"), *FOUR[1:3]])
+    roll = roll_calls.read_one(xml, "house", 2, 10, "https://clerk.house.gov/evs/2026/roll010.xml", {})
+    member = built([release("A000008")], [roll])[1]["hr1234"]["members"][0]
+    assert member["seats"] == [["D", "GU", "2026-01-08"]] and member["positions"] == [[0, "Aye"]]
 
 
 # --- whose release it is -------------------------------------------------------------------------------------

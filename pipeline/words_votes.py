@@ -180,8 +180,10 @@ def bill_record(bill: str, rolls: list[dict], releases: dict[str, list], *, rost
             mine = cast[at].get(who)
             if mine:
                 positions.append([at, mine[3]])
-                if not seats or seats[-1][:2] != mine[1:3]:
-                    seats.append([mine[1], mine[2], row["date"]])
+                # The House file prints XX as the state of a delegate; the roster names the place.
+                state = (_seat(roster_table, who, row["date"]) or {}).get("state") if mine[2] == "XX" else mine[2]
+                if not seats or seats[-1][:2] != [mine[1], state]:
+                    seats.append([mine[1], state, row["date"]])
             else:
                 absent[_why_absent(roster_table, who, row)].append(at)
         found = sorted(found, key=lambda item: (item[0]["published_at"], item[0]["id"]))
