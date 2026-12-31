@@ -430,7 +430,8 @@ def test_every_position_shown_carries_its_question_and_stage():
         shown = votes_page._positions({**group, "positions": group["positions"][:count]}, record["votes"])
         rows = re.findall(r"<li>.*?</li>", shown)
         assert len(rows) == count
-        for (at, position), row in zip(group["positions"], rows):
+        cast = sorted(group["positions"][:count], key=lambda item: votes_page.is_stage_vote(record["votes"][item[0]]))
+        for (at, position), row in zip(cast, rows):
             vote = record["votes"][at]
             assert votes_page.esc(vote["question"]) in row and f">{position}<" in row
             stage = votes_page.stage_words(vote)
@@ -473,6 +474,34 @@ def house_roll(number, day, position, question="On Passage", result="Passed", ch
     return {**row, "date": day, "result": result, "chamber": chamber}
 
 
+def test_votes_on_the_bill_come_first_and_are_never_folded():
+    """H.R. 1: Fetterman and Murkowski had 18 votes on amendments and procedure on the day of the vote on passage."""
+    def shown(bill, who, day):
+        record, group = beside(bill, who, day)
+        html = votes_page._positions({"positions": group["positions"]}, record["votes"])
+        return html, [position for at, position in group["positions"] if not votes_page.is_stage_vote(record["votes"][at])]
+    for who, day in (("F000479", "2025-07-01"), ("M001153", "2025-07-02")):
+        html, final = shown("hr1", who, day)
+        assert len(final) == 1 and html.startswith(f'<ul class="wv-l"><li><span class="wv-cast">{final[0]}</span><div class="wv-sub">On Passage')
+        assert "<summary>18 on amendments or procedure</summary>" in html and html.index("On Passage") < html.index("<details")
+        rolls = [int(n) for n in re.findall(r">Senate (\d+)<", html[html.index("<details"):])]
+        assert len(rolls) == 18 and rolls == sorted(rolls)
+    # A House member with three votes near the release: nothing folds, and the vote on the bill leads.
+    html, _final = shown("hr7148", "M001143", "2026-01-22")
+    assert "<details" not in html and re.findall(r">House (\d+)<", html) == ["45", "43", "44"]
+
+
+def test_a_row_with_only_procedural_votes_shows_them_and_says_nothing_else():
+    def row(count):
+        rolls = [house_roll(n, f"2026-02-{n:02}", "No", "On Motion to Recommit", "Failed") for n in range(1, count + 1)]
+        record, group = beside("hr1234", "A000001", "2026-02-05", rolls, PEOPLE)
+        return votes_page._positions(group, record["votes"])
+    assert "<details" not in row(3) and row(3).count("<li>") == 3
+    assert row(5).startswith('<details class="wv-more"><summary>5 on amendments or procedure</summary>') and row(5).count("<li>") == 5
+    for text in (row(3), row(5)):
+        assert not re.search(r"no vote|did not vote|none", text, re.I)
+
+
 def test_one_vote_prints_nothing_more():
     record, group = beside("hr1234", "A000001", "2026-01-09", [house_roll(10, "2026-01-08", "Aye")], PEOPLE)
     assert "others" not in group and OTHERS not in votes_page.bill_body(record)
@@ -506,7 +535,7 @@ def test_other_votes_look_the_same_for_every_party_and_position():
     one = page("D", "Nay", "Yea")
     assert one.replace("D-NY", "R-NY") == page("R", "Nay", "Yea")
     assert re.sub(r">(?:Yea|Nay)<", "><", one) == re.sub(r">(?:Yea|Nay)<", "><", page("D", "Yea", "Yea"))
-    assert "5 more on amendments or procedure" in one and one.index("on passing the bill, on an earlier text") < one.index("<details")
+    assert "5 on amendments or procedure" in one and one.index("on passing the bill, on an earlier text") < one.index("<details")
     assert not BANNED.search(re.sub(r"<[^>]+>", " ", one))
 
 

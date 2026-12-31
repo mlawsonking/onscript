@@ -201,13 +201,24 @@ def _position(vote: dict, position: str, noun: str) -> str:
             f'<a href="#{esc(vote["id"])}">{esc(vote_name(vote))}</a>, {day_words(vote["date"])}</div></li>')
 
 
+def _vote_list(rows: list[tuple[dict, str]]) -> str:
+    """Votes on the measure itself first and always in view, then the ones on amendments and procedure, each part in
+    date order. More than SHOWN_POSITIONS of the second kind fold behind a count. Only the kind of vote decides,
+    never the position. `rows` are (vote, its list item)."""
+    listed = lambda items: '<ul class="wv-l">' + "".join(items) + "</ul>" if items else ""  # noqa: E731
+    itself = [item for vote, item in rows if not is_stage_vote(vote)]
+    steps = [item for vote, item in rows if is_stage_vote(vote)]
+    if len(steps) <= SHOWN_POSITIONS:
+        return listed(itself + steps)
+    return listed(itself) + (f'<details class="wv-more"><summary>{len(steps)} on amendments or procedure</summary>'
+                             f"{listed(steps)}</details>")
+
+
 def _positions(group: dict, votes: list[dict], noun: str = "bill") -> str:
     cast = [(votes[at], position) for at, position in group["positions"]]
     parts = []
     if cast:
-        rows = '<ul class="wv-l">' + "".join(_position(vote, position, noun) for vote, position in cast) + "</ul>"
-        parts.append(rows if len(cast) <= SHOWN_POSITIONS else
-                     f'<details class="wv-more"><summary>{_plural(len(cast), "recorded position")}</summary>{rows}</details>')
+        parts.append(_vote_list([(vote, _position(vote, position, noun)) for vote, position in cast]))
     absent = group.get("absent") or {}
     for why, wording in ABSENT.items():
         if absent.get(why):
@@ -225,18 +236,12 @@ def _other(vote: dict, position: str, text: str | None, noun: str) -> str:
 
 
 def _others(group: dict, votes: list[dict], noun: str) -> str:
-    """Every other position on the record for this member and bill, in date order, with no comment. A long list keeps
-    votes on the measure itself in view and folds the ones on amendments and procedure, whatever the positions were."""
+    """Every other position on the record for this member and bill, with no comment, laid out like the list above it."""
     rows = [(votes[at], position, text) for at, position, text in group.get("others") or ()]
     if not rows:
         return ""
-    folded = [row for row in rows if is_stage_vote(row[0])] if len(rows) > SHOWN_POSITIONS else []
-    shown = [row for row in rows if row not in folded]
-    listed = lambda some: '<ul class="wv-l">' + "".join(_other(*row, noun) for row in some) + "</ul>"  # noqa: E731
-    more = f'{len(folded)} {"more " if shown else ""}on amendments or procedure'
     return (f'<div class="wv-other"><div class="wv-oh">Other recorded votes by this member on this {noun}</div>'
-            + (listed(shown) if shown else "")
-            + (f'<details class="wv-more"><summary>{more}</summary>{listed(folded)}</details>' if folded else "") + "</div>")
+            + _vote_list([(row[0], _other(*row, noun)) for row in rows]) + "</div>")
 
 
 def _release(row: dict) -> str:
@@ -290,7 +295,8 @@ the final bill.{many}</p>
 <ul class="wv-votes">{"".join(_official_vote(v, len(titles) > 1) for v in votes)}</ul>
 <h2 id="members">Members with a release near a vote on {esc(record["label"])}</h2>
 <p class="subhead">In order of surname. A member with releases near votes at different times has a row for each time. Party and state are as printed on the roll call, or as the roster lists them on the release
-date when there is no vote. Releases are in date order. The dates are only dates: this page does not say that a release was about a
+date when there is no vote. Votes on the {noun} itself come first, then votes on amendments and
+procedure, each in date order. Releases are in date order. The dates are only dates: this page does not say that a release was about a
 vote, or that one led to the other. Under the votes near a release are the member's other recorded votes on this {noun}, whatever their
 date. An earlier or later text means earlier or later than the text of the last vote near the release, when roll calls show a change.</p>
 <table class="wv"><thead><tr><th scope="col" class="c1">Member</th><th scope="col" class="c2">Recorded votes</th>
