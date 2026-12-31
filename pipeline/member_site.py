@@ -290,7 +290,7 @@ def _repeated(record: dict, index: dict, slugs: set, safe_url) -> str:
         'own and does not run on into another word. We also leave out wording about the release or a '
         'bill&rsquo;s progress, job titles, dates and amounts. When two listed phrases overlap in the same releases, only the longer is '
         'shown. We remove site boxes and lists of other releases '
-        'where we can detect them. Some may be missed, so a count can include a few words that are not part of the '
+        'where we can detect them. Some may be missed, so a count can include words that are not part of the '
         'release. The links go to the first two days '
         'and the latest day where we can link them.</small></p>')
 
