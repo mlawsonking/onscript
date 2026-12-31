@@ -15,7 +15,7 @@ from pathlib import Path
 
 from . import attribution, bill_mentions, bill_versions, config, denominators, document_families, privacy, roll_calls, util
 
-METHOD_NOTE = "words-beside-votes-v3"
+METHOD_NOTE = "words-beside-votes-v4"
 FOLDER = "votes"
 WINDOW_DAYS = 7                                          # chosen once, before counting: evaluation/votes/window.json
 RULES = f"{bill_mentions.RULE_VERSION}+{bill_versions.RULE_VERSION}"
@@ -48,6 +48,14 @@ _CUT_SHORT = re.compile(r"\n\s*(?:\.\s?\.\s?\.|\u2026)\s*$")
 _FROM_A_RELEASE = re.compile(r"\baccording to (?:a|the) (?:news|press) release\b", re.I)
 _DATELINE = re.compile(r"\(?[A-Z][A-Za-z.,' \-]{2,45}\)?\s?(?:[-\u2013\u2014:]|\u2015)")
 _LOCAL_DATELINE = re.compile(r"(?!WASHINGTON)[A-Z][A-Z ,\-]+[A-Z.] ?[\u2013\u2014-]")
+_OPENING = 600
+# "The Lakewood Scoop article on ...", "Op-Ed: ...". Not "Article I", "articles of impeachment" or "the story of".
+_SAYS_ARTICLE = re.compile(r"\b(?:news\s+)?article\b(?!\s+(?:[IVX]+|\d+|one|two|three|five)\b)|\bop[- ]?eds?\b|\bopinion\s+(?:piece|column)\b"
+                           r"|\b(?:guest|weekly|newspaper)?\s*column\b(?=\s*[:|]|\s+(?:in|for|by|from|on|published)\b)|\beditorial\b(?!\s+board)"
+                           r"|\bnews\s+story\b|\bstory\s+(?:by|from|in\s+the|on\s+[A-Z])|\b(?:full|entire)\s+story\b", re.I)
+_PUBLISHED_IN = re.compile(r"\b(?:(?:first|originally)\s+(?:appeared|published)|(?:appeared|published)\s+(?:in|by)\s+(?:the\s+)?"
+                           r"(?!(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Federal Register|Congressional Record))[A-Z])")
+_PHOTO_CREDIT = re.compile(r"\((?:Photo|Image|Picture)s?\b[^)\n]*\)|\bPhotos?\s*(?:by|credit|courtesy)\b|\bPhoto:|\bGetty Images\b|\bAP Photo\b", re.I)
 _QUOTED = re.compile(r"[\u201c\"][^\u201d\"]*[\u201d\"]")
 
 
@@ -55,11 +63,15 @@ def press_article(statement: dict, name: str) -> bool:
     """Is this a news outlet's article copied onto the member's site? It is then not the member's own release.
 
     Only the text decides, never the address, because offices file their own releases under "in the news" too.
-    Any one sign is enough: a byline without the member's surname (a member's own opinion piece, "By Rep. Jane Doe",
-    stays); a wire or station tag after the place; a text cut short with a last line of dots; "according to a news
+    Any one sign is enough: a headline or opening that says article, op-ed, column, editorial or story, or where it was
+    published; a byline, whoever wrote it, since a member's own column in a paper is still a reposted piece; a photo
+    credit in the opening; a wire or station tag after the place; a text cut short with a last line of dots; "according to a news
     release"; a local dateline with the newspaper form "Doe, R-Hometown" and a weekday where a release says today; or no
     dateline and the member quoted the way reporters do, "Doe said Friday"."""
     text = (statement.get("text") or "").strip()
+    head, opening = bill_mentions.headline(statement.get("title")), text[:_OPENING]
+    if _SAYS_ARTICLE.search(head) or _SAYS_ARTICLE.search(opening) or _PUBLISHED_IN.search(opening) or _PHOTO_CREDIT.search(opening):
+        return True
     if _STATION.match(text) or _CUT_SHORT.search(text) or _FROM_A_RELEASE.search(text):
         return True
     words = document_families.surname_words(name)
@@ -73,10 +85,7 @@ def press_article(statement: dict, name: str) -> bool:
         if re.search(rf"\b{surname}\b,?\s+(?:[^.\n]{{0,60}}\s)?(?:said|told\s[^.\n]{{1,40}})\s+{_DAY}\b", plain, re.I):
             return True
     byline = _BYLINE.match(text)
-    if not byline or byline[1].rstrip().endswith((".", ":", ",", ";")) and len(byline[1]) > 60:
-        return False
-    wanted = " ".join(words)
-    return not wanted or f" {wanted} " not in f" {' '.join(document_families._name_words(byline[1]))} "
+    return bool(byline) and not (byline[1].rstrip().endswith((".", ":", ",", ";")) and len(byline[1]) > 60)
 
 
 # --- one release ------------------------------------------------------------------------------------
@@ -90,7 +99,7 @@ def release_row(statement: dict, numbers: int) -> dict:
     row = {"date": statement["published_at"], "id": statement["id"]}
     if privacy.source_is_masked(statement):
         return {**row, "withheld": True}
-    row.update(title=" ".join(re.split(r"\n\s*\n", (statement.get("title") or "").strip())[0].split()), url=statement.get("url") or "")
+    row.update(title=bill_mentions.headline(statement.get("title")), url=statement.get("url") or "")
     if statement.get("joint_group"):
         row["joint"] = True
     if numbers > 1:
@@ -119,7 +128,8 @@ def votes_near(statement: dict, bill: str, rolls: list[dict], chamber: str) -> t
     """(places in `rolls` of the votes this release may stand beside, or why there is none).
 
     A vote counts when it was taken in the member's own chamber within WINDOW_DAYS of the release and no roll call
-    put a new text in place between the vote and the release. A release about the other chamber's amendment stands
+    put a new text in place between the two, whichever came first. A vote on the other chamber's amendment is on a new
+    text; when no roll call shows the day of that change, the day of the vote itself is used. A release about the other chamber's amendment stands
     only beside a vote on concurring in one: the text may have changed with no roll call at all."""
     day = date.fromisoformat(statement["published_at"])
     own = [at for at, row in enumerate(rolls) if row["chamber"] == chamber]
@@ -129,7 +139,15 @@ def votes_near(statement: dict, bill: str, rolls: list[dict], chamber: str) -> t
     if not near:
         return [], "not_near_a_vote"
     changes = bill_versions.new_text_dates(bill, rolls)
-    near = [at for at in near if not any(rolls[at]["date"] < changed <= statement["published_at"] for changed in changes)]
+    said = statement["published_at"]
+
+    def same_text(row: dict) -> bool:
+        voted = row["date"]
+        if any(voted < changed <= said or said < changed <= voted for changed in changes):
+            return False
+        answers = bill_versions._BETWEEN.search(f"{row['question']} {row.get('vote_title') or ''}")
+        return not (answers and said < voted and not any(changed <= voted for changed in changes))
+    near = [at for at in near if same_text(rolls[at])]
     for value in (statement.get("title") or "", statement.get("text") or ""):
         for found in bill_mentions._BILL.finditer(value) if near else ():
             if bill_mentions._bill_of(found) == bill and (
@@ -183,9 +201,11 @@ def match(statements, rolls: list[dict], *, roster_table: dict, removed: list | 
     by_bill = defaultdict(list)
     for row in rolls:
         by_bill[row["bill"]].append(row)
+    table = bill_mentions._names_by_bill()[0]
     kept: dict[str, dict[str, list]] = {}
     for bill, offices in found.items():
         mine = in_order(by_bill[bill])
+        names = bill_versions.Bill(bill, mine, table).exact_names()
         for who, items in offices.items():
             for statement, numbers in items:
                 seat = _seat(roster_table, who, statement["published_at"]) or {}
@@ -194,7 +214,7 @@ def match(statements, rolls: list[dict], *, roster_table: dict, removed: list | 
                     why = "text_replaced"
                 elif statement["id"] in (other.get(bill) or {}).get(who, ()):
                     why = "names_another_act"
-                elif not bill_mentions.is_central(statement.get("title"), statement.get("text"), bill):
+                elif not bill_mentions.is_central(statement.get("title"), statement.get("text"), bill, names):
                     why = "not_central"
                 else:
                     near, why = votes_near(statement, bill, mine, seat.get("chamber") or "")

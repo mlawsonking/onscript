@@ -78,14 +78,17 @@ def test_a_number_from_an_earlier_congress_is_refused_for_the_whole_release():
         assert not named(text), text
 
 
-def test_a_date_of_this_congress_does_not_refuse_a_number_and_an_earlier_year_does():
+def test_a_date_of_this_congress_or_the_year_of_a_law_does_not_refuse_a_number():
     for text in (
             "In the 119th Congress, H.R. 22 passed.", "H.R. 22 amends the National Voter Registration Act.",
             "On March 9, 2026, the House passed H.R. 22.", "H.R. 1, the One Big Beautiful Bill Act",
             "New York\u2019s 14th Congressional District would lose under H.R. 1."):
         assert named(text), text
-    # Any earlier year near the number drops the match, an old law's year too: a missing match costs less than a wrong one.
-    assert not named("H.R. 22 amends the National Voter Registration Act of 1993.")
+    # The year of a law or rule the bill would change says nothing about the bill.
+    for text in ("H.R. 22 amends the National Voter Registration Act of 1993.", "H.R. 22 changes a law passed in 1993. It is overdue.",
+                 "The rule was finalized in November 2024. H.J.Res. 42 would end it.",
+                 "Today, the House passed H.R. 22.\n\nBACKGROUND: He introduced a similar bill in the 118th Congress, also H.R. 22."):
+        assert named(text), text
 
 
 def test_a_state_bill_is_refused():
@@ -260,7 +263,7 @@ def test_two_records_side_by_side_and_the_gaps_said_plainly():
     assert index["bills"][0]["members"] == 3 and rows[0]["votes"][0]["position"] == "Aye"
     html = votes_page.bill_body(records["hr1234"])
     for words in ("Holds a nonvoting seat.", "1 other member voted", "On Passage", "January 8, 2026", "January 9, 2026",
-                  "Only roll call votes are shown.", "voice vote or unanimous consent", "Only releases dated within 7 days"):
+                  "Only roll call votes are shown.", "means nothing about the member", "one of our own rules left it out", "voice vote or unanimous consent", "Only releases dated within 7 days"):
         assert words in html, words
     assert "Only roll call votes are shown, not votes taken without one" in votes_page.index_body(index)
 
@@ -295,7 +298,17 @@ def test_a_news_article_copied_onto_a_members_site_is_not_their_release():
     assert not article(site_url + "news/1", "WASHINGTON, D.C. \u2014 Today, Congresswoman Jane Doe-Smith, R-Hometown, voted Tuesday.")
     assert article(site_url + "news/1", "By Pat Reporter\n\nRep. Doe-Smith voted for H.R. 1234.")
     assert article(site_url + "news/1", "By Example County Leader\n\nToday, H.R. 1234 passed.")
-    assert not article(site_url + "news/1", "By Rep. Jane Doe-Smith (Published in the Day)\n\nH.R. 1234 is here.")
+    # A member's own column in a paper is still a reposted piece, and is treated like any other.
+    assert article(site_url + "news/1", "By Rep. Jane Doe-Smith (Published in the Day)\n\nH.R. 1234 is here.")
+    def headed(title, text="WASHINGTON \u2014 Today I voted for H.R. 1234."):
+        return words_votes.press_article({"url": site_url, "title": title, "text": text}, "Jane Q. Doe-Smith")
+    # The Chris Smith page of September 5, 2025, and other headlines that say what they are.
+    assert headed("Brick | Shorebeat article on Smith-secured dredging funding'Bill to Purchase Dredge Boat, With Manasquan Inlet in Mind'")
+    assert headed("ICYMI: Doe Op-Ed in the Washington Times") and headed("Column: Why I voted yes") and headed("A news story on H.R. 1234")
+    assert headed("A vote", "Today I voted. (Photo: Daniel Nee)") and headed("A vote", "This first appeared in the Example Times.")
+    for title in ("House Votes on Articles of Impeachment", "Doe Backs Article V Convention", "Doe Statement on H.R. 1234", "The Story of a Bill"):
+        assert not headed(title), title
+    assert not headed("A vote", "Today I voted to end the rule published in November 2024.")
     assert not article(site_url + "media/press-releases/1", "By passing H.R. 1234 today, the House acted.")
     assert not article(site_url + "news/in-the-news-again-doe-smith", "WASHINGTON \u2014 Today I voted.")
 
@@ -308,7 +321,7 @@ def test_a_title_field_that_swallowed_the_release_keeps_its_first_part():
 
 def test_a_release_that_names_a_masked_person_shows_its_date_only():
     masked = _suite.SUITE_FORMS[0]
-    _index, records, _rows = built([release("A000001", text=f"H.R. 1234 and {masked}")])
+    _index, records, _rows = built([release("A000001", text=f"I spoke about H.R. 1234 and {masked} today.")])
     row, = records["hr1234"]["members"][0]["groups"][0]["releases"]
     assert set(row) == {"date", "id", "withheld"}
     html = votes_page.bill_body(records["hr1234"])
@@ -376,6 +389,22 @@ def test_a_stage_vote_is_labelled_and_an_unclear_one_is_not():
     assert not stage("On the Motion S. 1353", "Motion to Concur in the House Amendment to S. 1353")
 
 
+def test_a_stage_vote_says_in_words_what_it_was_on():
+    def words(question, described="", noun="bill"):
+        return votes_page.stage_words({"question": question, "described": described}, noun)
+    before = " (a step before the vote on the bill)"
+    assert words("On the Cloture Motion H.R. 6938", "Motion to Invoke Cloture: H.R. 6938") == "on ending debate" + before
+    assert words("On Cloture on the Motion to Proceed S. 5") == "on ending debate about taking up the bill" + before
+    assert words("On the Motion to Proceed S.J.Res. 7", noun="joint resolution") == (
+        "on taking up the joint resolution (a step before the vote on the joint resolution)")
+    assert words("On Motion to Recommit") == "on sending the bill to committee (not a vote on the bill itself)"
+    assert words("On Agreeing to the Amendment") == "on an amendment (not a vote on the bill itself)"
+    assert words("On Passage") == words("On Motion to Concur in the Senate Amendment") == ""
+    for row in roll_calls.load_store(roll_calls.SEED):                  # every official question in the store
+        vote = {"question": row["question"], "described": row.get("vote_title")}
+        assert "a step in procedure" not in votes_page.stage_words(vote), row["question"]
+
+
 def test_every_position_shown_carries_its_question_and_stage():
     """H.R. 1: more than three votes, most of them on amendments. Each row must stand on its own."""
     rolls = [r for r in roll_calls.load_store(roll_calls.SEED) if r["bill"] == "hr1"]
@@ -392,7 +421,8 @@ def test_every_position_shown_carries_its_question_and_stage():
         for (at, position), row in zip(group["positions"], rows):
             vote = record["votes"][at]
             assert votes_page.esc(vote["question"]) in row and f">{position}<" in row
-            assert (votes_page.STAGE_VOTE in row) == votes_page.is_stage_vote(vote)
+            stage = votes_page.stage_words(vote)
+            assert bool(stage) == votes_page.is_stage_vote(vote) and f">{position}</span>{' ' + stage if stage else ''}<div" in row
     assert len(group["positions"]) > votes_page.SHOWN_POSITIONS
     assert any(votes_page.is_stage_vote(record["votes"][at]) for at, _p in group["positions"])
 
@@ -429,29 +459,61 @@ def test_a_list_is_read_in_both_orders():
 
 # --- is the release about the bill, at that time? -------------------------------------------------------------------
 
-def test_a_sign_of_an_earlier_year_in_a_neighboring_sentence_drops_the_match():
+def test_a_sign_that_the_bill_is_older_in_a_neighboring_sentence_drops_the_match():
     sullivan = ("In June 2024, Sen. Sullivan joined Sen. Joe Manchin in introducing Congressional Review Act resolutions to overturn the "
                 "rule. Sullivan was an original cosponsor of the Senate resolution, S.J. Res. 99.\n\nIn July 2025, he secured a provision.")
     bills = {"sjres99": "A joint resolution", "hr2024": "", "hr1234": ""}
-    assert bill_mentions.named_bills("", sullivan, "2026-12-03", bills) == (set(), {"sjres99": "earlier_year"})
-    assert named("H.R. 1234 passed today. It passed the last Congress too.") == set()
-    assert named("The bill goes back to 2019. It is good. H.R. 1234 passed today.") == {"hr1234"}      # two sentences away
+    assert bill_mentions.named_bills("", sullivan, "2026-12-03", bills) == (set(), {"sjres99": "earlier_congress"})
+    assert named("He backed it in the last Congress. H.R. 1234 is good.") == set()
+    assert named("H.R. 1234 passed today. It passed the last Congress too.") == {"hr1234"}
     assert named("H.R. 1234 passed today, in 2026, for $2,019 or 202-225-2020.") == {"hr1234"}
     assert bill_mentions.named_bills("", "H.R. 2024 passed today.", "2026-12-03", bills)[0] == {"hr2024"}
-    assert bill_mentions.named_bills("", "Passed last year. H.R. 1234 is back.", "2025-12-03", bills)[0] == set()
 
 
-def test_a_bill_named_in_a_list_or_in_background_is_not_what_the_release_is_about():
-    far = "Other things were said here. " * 25
-    def central(text, title=""):
-        return bill_mentions.is_central(title, text, "hr1234")
+def test_only_the_headline_and_the_first_paragraph_count():
+    def central(text, title="", names=()):
+        return bill_mentions.is_central(title, text, "hr1234", names)
     assert central("", "House passes H.R. 1234") and central("Today I introduced H.R. 1234, the X Act.")
-    assert central(far + "I voted for H.R. 1234.") and central(far + "The House passage of H.R. 1234 is good.")
-    assert not central(far + "Funding for this came from H.R. 1234.")
-    assert not central(far + "I voted today. Funding for this came from H.R. 1234.")
+    assert central("FOR IMMEDIATE RELEASE\nContact: Pat, 202-225-0000\nMarch 3, 2026\nA subheading with no full stop at all\n\n"
+                   "WASHINGTON, D.C. \u2014 Today, the House passed H.R. 1234.")
+    assert not central("I spoke today in the House of Representatives.\n\nI voted for H.R. 1234, and it passed.")
+    assert not central("I spoke today in the House.", "A headline\n\nThe rest of the page, with H.R. 1234")
+    assert central("The House passed the Example Relief Act.", names=["Example Relief Act of 2025"])
+    assert not central("The House passed the Example Act for relief.", names=["Example Relief Act of 2025"])
     assert not central("I voted for H.R. 7, S. 5, and H.R. 1234.") and not central("", "Votes on H.R. 7, S. 5 and H.R. 1234")
     assert not bill_mentions.is_central("", GRIFFITH, "hr6260")
-    assert not central("I voted for:\n\nX Act (H.R. 7)\n\nY Act (H.R. 1234)")
+
+
+def test_teasers_of_other_releases_are_not_the_release():
+    """The Finstad pages of July 22 and later: the text is the start of other releases."""
+    teaser = ("WASHINGTON, D.C. \u2013 Congressman Brad Finstad (MN-01) released a statement following today\u2019s passage of H.R. 9770,...")
+    page = ("Finstad Applauds House Passage of FY27 National Defense Authorization Act\n\nWASHINGTON, D.C. \u2013 Congressman Brad Finstad "
+            "(MN-01), member of the House Armed Services Committee, released a...\n\nFinstad Votes to Keep Government Funded\n\n" + teaser)
+    for text in (page, teaser):
+        assert not bill_mentions.is_central("Finstad Celebrates New Sustainable Aviation Fuel Blending Facility", text, "hr9770")
+
+
+def test_a_bill_in_a_timeline_bullet_does_not_count():
+    """The Don Davis release of June 30, 2025, about a hospital bill."""
+    text = ("WILLIAMSTON, N.C.\u2014Congressman Don Davis (NC-01) announced new legislation to support reopening facilities like Martin "
+            "General Hospital as Rural Emergency Hospitals.\n\nMay 22, 2025: Congressman Davis joins a bipartisan coalition in voting "
+            "against H.R. 1, the One Big Beautiful Bill Act, which would cut Medicaid.")
+    title = "Congressman Don Davis Announces a Bill to Help Reopen Martin General Hospital"
+    assert not bill_mentions.is_central(title, text, "hr1", ["One Big Beautiful Bill Act"])
+
+
+def test_a_release_before_a_change_of_text_never_stands_beside_the_later_vote():
+    """H.R. 1: the Senate changed the text on July 1, 2025, and the House voted on the new text on July 3."""
+    rolls = words_votes.in_order([r for r in roll_calls.load_store(roll_calls.SEED) if r["bill"] == "hr1"])
+    def near(day, chamber="house"):
+        places, why = words_votes.votes_near({"published_at": day, "title": "", "text": "H.R. 1"}, "hr1", rolls, chamber)
+        return why or {rolls[at]["date"] for at in places}
+    assert near("2025-06-30") == "older_text" and near("2025-07-03") == {"2025-07-03"}
+    # No roll call shows the day of the change: the day of the vote on the other chamber's amendment is used.
+    vote = {"chamber": "house", "session": 1, "number": 1, "date": "2025-03-05", "question": "On Motion to Concur in the Senate Amendment"}
+    def alone(day):
+        return words_votes.votes_near({"published_at": day, "title": "", "text": ""}, "hr9", [vote], "house")
+    assert alone("2025-03-04") == ([], "older_text") and alone("2025-03-05") == ([0], None)
 
 
 def test_a_release_stands_only_beside_votes_near_it_in_the_same_chamber():

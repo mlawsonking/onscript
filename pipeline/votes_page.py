@@ -17,7 +17,25 @@ STAGE_VOTE = "Amendment or procedure"
 # about concurring with the other chamber, gets no label: the official wording stands alone.
 _STAGE = ("recommit", "commit", "amendment", "amdt", "cloture", "proceed", "table", "waive", "adjourn", "recess", "consideration",
           "previous question", "point of order", "appeal", "decision of the chair", "discharge", "reconsider", "postpone", "instruct",
-          "germane")
+          "germane", "retaining")
+# What a stage vote was about, in plain words. The first match wins. "before" fits a step that comes ahead of the vote
+# on the bill; the rest only say what the vote was not.
+_BEFORE, _NOT_IT = "a step before the vote on the {noun}", "not a vote on the {noun} itself"
+_STAGE_WORDS = (
+    (r"cloture.*\bproceed", "on ending debate about taking up the {noun}", _BEFORE),
+    (r"cloture.*(?:amdt|amendment)", "on ending debate on an amendment", _NOT_IT),
+    (r"cloture", "on ending debate", _BEFORE),
+    (r"\btable\b", "on setting a proposal aside", _NOT_IT),
+    (r"\bwaive\b", "on setting a budget rule aside", _NOT_IT),
+    (r"point of order|decision of the chair|appeal|germane", "on a point of procedure", _NOT_IT),
+    (r"\bproceed\b|consideration", "on taking up the {noun}", _BEFORE),
+    (r"\bdischarge\b", "on taking the {noun} out of committee", _BEFORE),
+    (r"\brecommit\b|\bcommit\b", "on sending the {noun} to committee", _NOT_IT),
+    (r"\binstruct\b", "on instructions to negotiators", _NOT_IT),
+    (r"adjourn|recess", "on taking a break", _NOT_IT),
+    (r"retaining", "on keeping one part of the {noun}", _NOT_IT),
+    (r"amendment|amdt", "on an amendment", _NOT_IT),
+)
 ABSENT = {
     "not_yet_seated": "Not yet in office on {days}.",
     "no_longer_seated": "No longer in office on {days}.",
@@ -99,11 +117,29 @@ def _adds(vote: dict) -> bool:
     return bool(words(vote.get("described")) - words(vote["question"]))
 
 
-def is_stage_vote(vote: dict) -> bool:
-    """True when the official wording is plainly about an amendment or procedure. Anything else gets no label."""
+def _asked(vote: dict) -> str:
     asked = vote["question"].lower()
     if asked.startswith("on the motion") and not re.match(r"on the motion \(?(?:motion )?to ", asked):
         asked += " " + (vote.get("described") or "").lower()     # the Senate prints the motion itself in the description
+    return asked
+
+
+def stage_words(vote: dict, noun: str = "bill") -> str:
+    """"on ending debate (a step before the vote on the bill)" for a stage vote, "" for any other."""
+    if not is_stage_vote(vote):
+        return ""
+    asked = _asked(vote)
+    if "cloture" in asked:
+        asked += " " + (vote.get("described") or "").lower()     # what debate was to end on
+    for pattern, words, note in _STAGE_WORDS:
+        if re.search(pattern, asked):
+            return f"{words} ({note})".replace("{noun}", noun)
+    return f"on a step in procedure ({_NOT_IT})".replace("{noun}", noun)
+
+
+def is_stage_vote(vote: dict) -> bool:
+    """True when the official wording is plainly about an amendment or procedure. Anything else gets no label."""
+    asked = _asked(vote)
     if "cloture" in asked:
         return True
     return "concur" not in asked and "conference report" not in asked and any(
@@ -139,17 +175,19 @@ def _stage(vote: dict) -> str:
     return f"<div><span class='wv-stage'>{STAGE_VOTE}</span></div>" if is_stage_vote(vote) else ""
 
 
-def _position(vote: dict, position: str) -> str:
-    """One recorded position. It never appears without the question it answered and, where it applies, the stage."""
-    return (f'<li><span class="wv-cast">{esc(position)}</span><div class="wv-sub">{esc(vote["question"])}<br>'
-            f'<a href="#{esc(vote["id"])}">{esc(vote_name(vote))}</a>, {day_words(vote["date"])}</div>{_stage(vote)}</li>')
+def _position(vote: dict, position: str, noun: str) -> str:
+    """One recorded position. It never appears without the question it answered. On a stage vote the words beside the
+    position say what the vote was on, so it cannot be read as a vote on the bill."""
+    stage = stage_words(vote, noun)
+    return (f'<li><span class="wv-cast">{esc(position)}</span>{" " + esc(stage) if stage else ""}<div class="wv-sub">{esc(vote["question"])}<br>'
+            f'<a href="#{esc(vote["id"])}">{esc(vote_name(vote))}</a>, {day_words(vote["date"])}</div></li>')
 
 
-def _positions(group: dict, votes: list[dict]) -> str:
+def _positions(group: dict, votes: list[dict], noun: str = "bill") -> str:
     cast = [(votes[at], position) for at, position in group["positions"]]
     parts = []
     if cast:
-        rows = '<ul class="wv-l">' + "".join(_position(vote, position) for vote, position in cast) + "</ul>"
+        rows = '<ul class="wv-l">' + "".join(_position(vote, position, noun) for vote, position in cast) + "</ul>"
         parts.append(rows if len(cast) <= SHOWN_POSITIONS else
                      f'<details class="wv-more"><summary>{_plural(len(cast), "recorded position")}</summary>{rows}</details>')
     absent = group.get("absent") or {}
@@ -188,11 +226,12 @@ def bill_body(record: dict) -> str:
     titles = list(dict.fromkeys(v["title"] for v in votes if v.get("title")))
     releases = sum(len(g["releases"]) for m in members for g in m["groups"])
     without = record["voted_without_release"]
+    noun = "joint resolution" if "jres" in record["bill"] else "bill"
     lede = f'<p class="wv-lede">{esc(titles[-1])}</p>' if titles else ""
     many = " More than one title was printed over time, so each vote shows its own." if len(titles) > 1 else ""
     rows = "".join(
         f'<tr><td class="c1"><div class="wv-name">{esc(m["name"])}</div><div class="wv-seat">{_seat(m)}</div></td>'
-        f'<td class="c2" data-h="Recorded votes">{_positions(g, votes)}</td>'
+        f'<td class="c2" data-h="Recorded votes">{_positions(g, votes, noun)}</td>'
         f'<td data-h="Own releases that print {esc(record["label"])}">{_releases(g)}</td></tr>' for m in members for g in m["groups"])
     return f"""{STYLE}
 <p class="muted"><a href="index.html">All bills</a></p>
@@ -215,9 +254,25 @@ date when there is no vote. Releases are in date order. The dates are only dates
 vote, or that one led to the other.</p>
 <table class="wv"><thead><tr><th scope="col" class="c1">Member</th><th scope="col" class="c2">Recorded votes</th>
 <th scope="col">Own releases that print the number</th></tr></thead><tbody>{rows}</tbody></table>
-<p>{_plural(without, "other member")} voted on at least one of these questions. We list no release from {"that member" if without == 1 else "them"} here: we
-hold none that prints {esc(record["label"])} and passed the rules below. Our archive cannot say whether an office published nothing or was not captured.</p>
+<p>{_plural(without, "other member")} voted on at least one of these questions and {"is" if without == 1 else "are"} not listed.</p>
+{missing()}
 {limits()}"""
+
+
+def missing() -> str:
+    """Why a release can be missing. Our own rules are most of the reasons, so they are said first."""
+    return """<h2>When a release is missing</h2>
+<p>A release that is missing here means nothing about the member. It can be missing because:</p>
+<ul class="tight">
+<li>one of our own rules left it out: the number is not printed, or neither the number nor the bill's exact official name is in the
+headline or first paragraph; it is dated more than 7 days from a roll call in the member's own chamber; the bill's text changed between
+the release and the vote; it reads as a news article or a column; it ties the number to another act or an earlier Congress; or it is not
+on the member's own official site;</li>
+<li>our rules made a mistake, which they sometimes do;</li>
+<li>our archive did not capture it, or captured only part of the page;</li>
+<li>the office published nothing with the bill's number.</li>
+</ul>
+<p>We cannot tell which reason applies to a member.</p>"""
 
 
 def limits() -> str:
@@ -225,19 +280,19 @@ def limits() -> str:
 <ul class="tight">
 <li>A release counts only when it prints the bill's own type and number. A bill's name alone does not count, so some releases about a
 bill are missing here.</li>
-<li>The number must be in the title or the opening, or in a sentence about voting or passage. A bill named only in a list or in
-background does not count.</li>
-<li>The release must be dated within 7 days of a roll call on the bill in the member's own chamber. When a roll call changed the
-bill's text after a vote, later releases are not shown beside that vote.</li>
+<li>The number, or the bill's exact official name, must be in the release's headline or first paragraph. A bill named only further down
+or in a list of bills does not count.</li>
+<li>The release must be dated within 7 days of a roll call on the bill in the member's own chamber. When the bill's text
+changed between a release and a vote, the two are not shown together, whichever came first.</li>
 <li>Voice votes and unanimous consent leave no record of each member's position, so they are not shown.</li>
 <li>A House bill and its Senate companion have different numbers. They are never treated as one bill.</li>
-<li>Bill numbers start over with each Congress. When the sentences around a number point to an earlier Congress, a year before
-2025 or a state legislature, that number is left out for that release.</li>
+<li>Bill numbers start over with each Congress. When the words around a number say the bill is from an earlier Congress or from a
+state legislature, that number is left out for that release.</li>
 <li>When a release ties the number to the name of an act that is not a name we know for the bill, that release is left out.</li>
 <li>Congress can replace the text of a bill with a different law and keep the number. When we see signs of that, or cannot rule it
 out, the whole bill is left out and listed on the <a href="index.html">index</a>. Our signs can miss a case.</li>
 <li>A release is listed under a member only when it is on that member's own official site. Releases from party leadership sites are left
-out. So are news articles that an office copied onto its site, when the text shows that a reporter wrote it.</li>
+out. So are news articles, op-eds and columns copied onto an office's site, when the headline or text shows it.</li>
 <li>Votes come from the House Clerk and the Senate. Each one was added up again and matched its official totals.</li>
 <li>The archive starts on January 1, 2025. These pages cover the 119th Congress only.</li>
 </ul>"""
@@ -280,4 +335,5 @@ and joint resolutions &middot; {len(bills):,} of them have a page here{left} &mi
 <p class="muted"><small>Votes counts the official roll calls on the bill. Members counts those with at least one release
 near a vote.</small></p>
 {_left_out(index)}
+{missing()}
 {limits()}"""

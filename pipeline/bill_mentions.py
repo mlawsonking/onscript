@@ -4,9 +4,9 @@ A bill is named only when its own type and number are printed: H.R. 1234, S. 5, 
 A bill's popular name, a companion bill's number, or a description never counts. When the text gives any sign
 that a number belongs to an earlier Congress or to a state legislature, the number is refused for the whole
 release, because the same number is used again every two years and a wrong link is worse than a missing one.
-A year before 2025 in the same sentence or the one before or after is such a sign.
+A year alone is not such a sign: it is often the year of a law the bill would change.
 
-A bill that is named only in a list or a background paragraph is not what the release is about: see `is_central`.
+A bill that is not in the headline or the first paragraph is not what the release is about: see `is_central`.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from functools import lru_cache
 
 from . import config, util
 
-RULE_VERSION = "bill-mentions-v2"
+RULE_VERSION = "bill-mentions-v4"
 FIRST_DAY, LAST_DAY = "2025-01-03", "2027-01-02"       # the 119th Congress, both days included
 EARLIER = range(113, 119)                               # Congresses with a committed table of official bill names
 
@@ -46,7 +46,6 @@ _EARLIER = re.compile(
     # a dated event of an earlier Congress: "In November 2023, she voted for ...", "passed on May 17, 2023"
     rf"|(?:^|\b(?:[Ii]n|[Oo]n|[Ss]ince|[Dd]uring|[Ll]ate|[Ee]arly))\s*(?:{_MONTH}\s*)?(?:\d{{1,2}},?\s*)?(?:of\s+)?{_OLD_YEAR}\b(?=\s*[,:.;)]|\s+(?:the|as|by|and|to|with|when|but|he|she|I|we|[A-Z]))"
     rf"|\b{_MONTH}\s+\d{{1,2}},\s+{_OLD_YEAR}\b", re.M)
-_EVENT = re.compile(r"\b(?:re)?(?:introduc|pass|vot|enact|sign|cosponsor|co-sponsor|co-led|report|sponsor|approv|became|led|join|help)\w*\b", re.I)
 _CONGRESS_WORDS = re.compile(r"Congress|Cong\b|11[0-8]th|P(?:ublic|\.)\s*L(?:aw|\.)", re.I)
 # "H.R. 7301, the Emergency Housing Protections and Relief Act of 2020", "... Act of 2019 (H.R. 2157"
 _NAME = r"(?:[A-Z0-9][\w'\u2019\-&.]*|of|and|the|for|to|in|on|a|by|or|with|from|its|our)"
@@ -104,9 +103,8 @@ _LEAD = re.compile(r"^(?:(?:the|a|an|entitled|titled|called|known as|named)\s+)+
 
 def _refusal(bill: str, text: str, start: int, end: int, sentence: tuple[int, int], title: str) -> str | None:
     words = text[sentence[0]:sentence[1]]
-    for cue in _EARLIER.finditer(words):
-        if _CONGRESS_WORDS.search(cue.group(0)) or _EVENT.search(words):
-            return "earlier_congress"
+    if _bill_is_older(words):
+        return "earlier_congress"
     if _OLD_NAME_AFTER.search(text[end:end + 220]) or _OLD_NAME_BEFORE.search(text[max(0, start - 40):start]):
         return "earlier_name"
     if _STATE.search(text[max(sentence[0], start - _STATE_REACH):min(sentence[1], end + _STATE_REACH)]):
@@ -122,9 +120,10 @@ def _refusal(bill: str, text: str, start: int, end: int, sentence: tuple[int, in
     return None
 
 
-_OLD_YEAR_ANYWHERE = re.compile(r"(?<![\d$.,\-])(?:19\d\d|20[01]\d|202[0-4])(?!\d|,\d|\.\d)"
-                                r"|\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten|several|many)\s+years\s+ago\b")
-_LAST_YEAR = re.compile(r"\blast\s+year\b", re.I)
+# A dated step on a bill in an earlier year: "In June 2024, she joined them in introducing", never "the law passed in 1993".
+_BILL_STEP = re.compile(r"\b(?:re-?)?introduc\w*|\b(?:co-?)?sponsor\w*|\bco-?led\b|\bvot(?:e|ed|ing)\b|\bpassed\s+the\s+(?:House|Senate)\b", re.I)
+_LAW_BEFORE = re.compile(r"\b(?:[Ll]aws?|Act|[Ss]tatutes?|[Rr]ules?|[Rr]egulations?|[Pp]rograms?)\b[^.;\n]{0,40}$")
+_NOW = re.compile(r"\b(?:today|tonight|this\s+(?:morning|afternoon|evening|week)|yesterday|last\s+night|119th)\b", re.I)
 
 
 def with_neighbors(text: str, start: int, end: int) -> str:
@@ -136,52 +135,72 @@ def with_neighbors(text: str, start: int, end: int) -> str:
     return text[first:last]
 
 
-def _earlier_time(text: str, start: int, end: int, day: str) -> bool:
+def _bill_is_older(words: str) -> bool:
+    """Does this sentence say that a bill is from an earlier Congress? A year in an act's name, or the year of a law or
+    rule that already exists, says nothing about the bill."""
+    for cue in _EARLIER.finditer(words):
+        if _CONGRESS_WORDS.search(cue.group(0)):
+            return True
+        if _BILL_STEP.search(words) and not _LAW_BEFORE.search(words[:cue.start()]):
+            return True
+    return False
+
+
+def _older_nearby(text: str, start: int, end: int) -> bool:
+    """The same sign in the sentence before or after, unless this sentence says it is about now."""
+    left, right = sentence_span(text, start, end)
+    if _NOW.search(text[left:right]):
+        return False
     near = with_neighbors(text, start, end)
-    near = _BILL.sub(" ", near)                          # "H.R. 2024" is a number, not a year
-    return bool(_OLD_YEAR_ANYWHERE.search(near) or (day < "2026" and _LAST_YEAR.search(near))
-                or any(_CONGRESS_WORDS.search(cue.group(0)) for cue in _EARLIER.finditer(near)))
+    at = near.find(text[left:right])
+    return _bill_is_older(near[:at]) or _bill_is_older(near[at + right - left:])
 
 
 # --- is the bill what the release is about? ------------------------------------------------------------------------
 
-OPENING = 500                                            # characters of the text that count as its opening
 LIST_SIZE = 3                                            # this many bill numbers in one sentence is a list
 _ANY_NUMBER = re.compile(r"\b(?:H\.?\s?R\.?|S\.|[HS]\.?\s?(?:J|Con)\.?\s?Res\.?|[HS]\.?\s?Res\.?)\s*(\d{1,5})\b")
-_VOTE_WORDS = re.compile(r"\b(?:vot(?:e|ed|es|ing)|pass(?:ed|es|ing|age)?|roll\s?call|cloture|motion\s+to\s+proceed"
-                         r"|adopt(?:ed|s|ion)?|approv(?:ed|es|al)|reject(?:ed|s|ion)?|defeat(?:ed|s)?|considers?|consideration|veto(?:ed)?)\b", re.I)
-_VOTE_REACH = 160
+_ENDS_A_SENTENCE = re.compile(r"[.:!?][\"\u201d\u2019')\]]*$")
+_CUT_OFF = re.compile(r"(?:\.\s?\.\s?\.|\u2026)[\"\u201d\u2019')\]]*$")
+_NOT_BODY = re.compile(r"[\[(]|(?:for immediate release|press release|contact|media contact|photo|caption|image|video)\b"
+                       r"|(?:click|watch|read|view|download|listen|find|see)\b.{0,80}\bhere\b", re.I)
 
 
-def _lines_around(text: str, start: int, end: int) -> tuple[str, str, str]:
-    left, right = text.rfind("\n", 0, start) + 1, text.find("\n", end)
-    right = len(text) if right < 0 else right
-    before = text[:left].rstrip()
-    return before[before.rfind("\n") + 1:], text[left:right], text[right:].lstrip().split("\n", 1)[0]
+def headline(title: str) -> str:
+    """The release's own headline: some sites put the whole page in the title field, and only its first part counts."""
+    return " ".join(re.split(r"\n\s*\n", (title or "").strip())[0].split())
 
 
-def _in_a_list(text: str, start: int, end: int) -> bool:
-    left, right = sentence_span(text, start, end)
-    if len(set(_ANY_NUMBER.findall(text[left:right]))) >= LIST_SIZE:
-        return True
-    before, own, after = _lines_around(text, start, end)
-    leads = lambda line: bool((m := _ANY_NUMBER.search(line)) and (m.start() <= 6 or len(line) - m.end() <= 6))  # noqa: E731
-    return leads(own) and (leads(before) or leads(after))
+def first_paragraph(text: str) -> str:
+    """The first line that reads as a sentence, past contact lines, dates, captions and subheadings.
 
-
-def is_central(title: str, text: str, bill: str) -> bool:
-    """Is the bill's number in the title, in the opening, or in one sentence with voting or passage? Never in a list."""
-    title, text = title or "", text or ""
-    if any(_bill_of(m) == bill for m in _BILL.finditer(title)) and len(set(_ANY_NUMBER.findall(title))) < LIST_SIZE:
-        return True
-    for match in _BILL.finditer(text):
-        if _bill_of(match) != bill or _in_a_list(text, match.start(), match.end()):
+    When that line is cut off with dots the page holds teasers for other releases, and there is no body to read."""
+    for line in (text or "").split("\n"):
+        line = " ".join(line.split())
+        if len(line.split()) < 5 or _NOT_BODY.match(line):
             continue
-        if match.start() < OPENING:
-            return True
-        left, right = sentence_span(text, match.start(), match.end())
-        if _VOTE_WORDS.search(text[max(left, match.start() - _VOTE_REACH):min(right, match.end() + _VOTE_REACH)]):
-            return True
+        if _CUT_OFF.search(line):
+            return ""
+        if _ENDS_A_SENTENCE.search(line) or len(line) > 200:
+            return line
+    return ""
+
+
+def is_central(title: str, text: str, bill: str, names=()) -> bool:
+    """Is the number, or an exact official short name in `names`, in the headline or the first paragraph? A sentence
+    that lists several bills does not count, and nothing further down does."""
+    for place in (headline(title), first_paragraph(text)):
+        for match in _BILL.finditer(place):
+            if _bill_of(match) == bill:
+                left, right = sentence_span(place, match.start(), match.end())
+                if len(set(_ANY_NUMBER.findall(place[left:right]))) < LIST_SIZE:
+                    return True
+        for name in names:
+            words = r"\W+".join(map(re.escape, re.findall(r"\w+", re.sub(r",?\s*(?:of\s+)?20\d\d$", "", name))))
+            for match in re.finditer(rf"\b{words}\b", place, re.I) if words else ():
+                left, right = sentence_span(place, match.start(), match.end())
+                if len(set(_ANY_NUMBER.findall(place[left:right]))) < LIST_SIZE:
+                    return True
     return False
 
 
@@ -190,11 +209,19 @@ def _bill_of(match: re.Match) -> str:
     return f"{kind}{int(next(g for g in reversed(match.groups()) if g and g.isdigit()))}"
 
 
+def _plainly_current(title: str, text: str, bill: str) -> bool:
+    """Does the headline or the first paragraph print the number with no sign of an earlier Congress around it? Then a
+    sign further down is about the history of the bill or of another one, not about which bill the release means."""
+    return any(_bill_of(m) == bill and not _bill_is_older(with_neighbors(place, m.start(), m.end()))
+               for place in (headline(title), first_paragraph(text)) for m in _BILL.finditer(place))
+
+
 def named_bills(title: str, text: str, day: str, bills: dict[str, str]) -> tuple[set[str], dict[str, str]]:
     """(bills the release names, {bill id: why a printed number was refused}).
 
     `bills` maps each bill that had a roll call to every official title its roll calls printed; other numbers are
-    not looked at. A number refused anywhere in the release is refused for the whole release."""
+    not looked at. A number refused anywhere in the release is refused for the whole release, unless the only sign is of
+    an earlier Congress and the headline or first paragraph prints the number with no such sign."""
     if not FIRST_DAY <= (day or "") <= LAST_DAY:
         return set(), {}
     found: set[str] = set()
@@ -206,11 +233,14 @@ def named_bills(title: str, text: str, day: str, bills: dict[str, str]) -> tuple
                 continue
             sentence = sentence_span(value, match.start(), match.end())
             why = _refusal(bill, value, match.start(), match.end(), sentence, bills[bill]) or (
-                "earlier_year" if _earlier_time(value, match.start(), match.end(), day) else None)
+                "earlier_congress" if _older_nearby(value, match.start(), match.end()) else None)
             if why:
                 refused.setdefault(bill, why)
             else:
                 found.add(bill)
+    for bill in [b for b, why in refused.items() if why == "earlier_congress" and _plainly_current(title, text, b)]:
+        del refused[bill]
+        found.add(bill)
     return found - set(refused), refused
 
 

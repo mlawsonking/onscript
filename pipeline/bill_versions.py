@@ -149,6 +149,10 @@ class Bill:
         official = [] if self.moved else self.table      # after a change, a short name may belong to the other version
         return any(same_act(name, known) for known in [*self.titles, *official, *self.nicknames])
 
+    def exact_names(self) -> list[str]:
+        """Official short names of the bill as it was voted on, for an exact match in a headline or first paragraph."""
+        return [n for n in [*self.short, *([] if self.moved else self.table)] if re.search(r"\bact\b", n, re.I)]
+
     def official_sign(self) -> str | None:
         """Why the official records alone say, or cannot rule out, that the text became another law."""
         for i, one in enumerate(self.long):
