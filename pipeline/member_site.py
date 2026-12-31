@@ -254,7 +254,7 @@ def _repeated(record: dict, index: dict, slugs: set, safe_url) -> str:
         f'{": " + format(len(rows), ",") + ", in alphabetical order (past an opening a, an or the)" if rows else ""}. Joint releases and reprints are '
         'left out.</p><p class="muted"><small>We look only for phrases that already have a page here, which means at '
         'least three sources in one party used the phrase on the same day. So this is not everything the member '
-        'repeats, and common wording can appear. Phrases that are mostly numbers are left out. When a longer phrase on the list is in exactly the same releases as '
+        'repeats, and common wording can appear. Phrases that are mostly numbers, or part of a signature line, are left out. When a longer phrase on the list is in exactly the same releases as '
         'a shorter one inside it, only the longer is shown. The links go to the first day, one between, and the last '
         f'day where we can link them.</small></p>{body}')
 

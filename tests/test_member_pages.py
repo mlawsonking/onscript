@@ -344,8 +344,8 @@ def test_only_eligible_phrases_that_have_a_page_and_are_still_tracked_are_used()
 def test_number_fragments_are_left_out_and_articles_do_not_set_the_order():
     assert mp.is_number_fragment("1 4 billion") and mp.is_number_fragment("of 9 11")
     assert not mp.is_number_fragment("4 million in federal funding") and not mp.is_number_fragment("cost of living")
-    index, _records = world([], {"000 in federal": entry(), PHRASE: entry()})
-    assert index["phrase_pool"] == {"pages": 2, "number_fragment": 1, "used": 1}
+    index, _records = world([], {"000 in federal": entry(), "morgan mcgarvey ky-03": entry(), PHRASE: entry()})
+    assert index["phrase_pool"] == {"pages": 3, "number_fragment": 1, "signature_line": 1, "used": 1}
     assert sorted(["the zebra", "a yak", "border"], key=mp.alphabetical) == ["border", "a yak", "the zebra"]
 
 

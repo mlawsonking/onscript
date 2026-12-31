@@ -137,6 +137,10 @@ def _fold(phrase: str) -> str:
     return " ".join(boilerplate.fold_token(t) for t in phrase.split())
 
 
+# "ky-03", "d-calif": pieces of a signature line, which name other members and carry no message.
+_SIGNATURE = re.compile(r"\b([a-z]{2}-(\d{1,2}|al)|[dri]-[a-z]+)\b")
+
+
 def is_number_fragment(phrase: str) -> bool:
     """Too few words once numbers are not counted. Phrases are stored without punctuation, so "$1.4 billion"
     is "1 4 billion", which says nothing on a person's page. The site's own content-word floor, applied again."""
@@ -162,6 +166,9 @@ def phrase_pool(ledger: dict, phrases_dir: Path, as_of: str) -> tuple[dict[str, 
         if privacy.is_suppressed(ngram) or boilerplate.is_boilerplate_ngram(ngram) \
                 or boilerplate.is_low_content(ngram) or boilerplate.is_weak_label(ngram):
             counts["not_a_message"] += 1
+            continue
+        if _SIGNATURE.search(ngram):
+            counts["signature_line"] += 1
             continue
         if is_number_fragment(ngram):
             counts["number_fragment"] += 1
