@@ -228,6 +228,29 @@ def test_an_address_held_without_text_is_said_and_not_counted():
     assert says(SUSAN_COLLINS, none)[-1].startswith("We hold no releases with text from this office dated ")
 
 
+def test_a_second_spelling_of_a_release_is_not_another_release():
+    site_of, day = "https://www.collins.senate.gov", "2026-12-02"
+    counted = rel(SUSAN_COLLINS, day)
+    counted.update(url=site_of + "/News/One?b=2&a=1", title="Collins Opens a Clinic")
+
+    def bare(url, title="", date=day):
+        return {"url": url, "text": "", "title": title, "date": date, "member": {"bioguide_id": SUSAN_COLLINS}}
+
+    def number(*records):
+        return by_id(index([counted], records=records))[SUSAN_COLLINS]["without_text"]
+    for same in ("http://collins.senate.gov/news/one/?A=1&B=2", site_of + "/news//one?a=1&b=2&utm_source=x"):
+        assert number(bare(same)) == 0, same
+    assert number(bare(site_of + "/other", "Collins opens a clinic.")) == 0      # same site, date and headline
+    assert number(bare(site_of + "/other", "Collins opens a clinic", "2026-10-01")) == 0       # posted again
+    assert number(bare(site_of + "/other", "Collins opens a clinic", "2026-08-01")) == 1       # used again
+    assert number(bare(site_of + "/other", "Another headline")) == 1
+    assert number(bare(site_of + "/news/one?a=1&b=3")) == 1
+    assert number(bare(site_of + "/x"), bare(site_of + "/y")) == 2               # no headline matches nothing
+    assert number(bare(site_of + "/x"), bare("http://collins.senate.gov/X/")) == 1
+    counted["lane"] = 2                                                          # held with text, not counted
+    assert number(bare("http://collins.senate.gov/news/one?a=1&b=2")) == 0
+
+
 def test_a_site_is_linked_only_when_it_is_the_members_own():
     assert OFFICES["W000823"]["intervals"][-1]["official_url"] == "https://clerk.house.gov"
     sites = {m["name"]: m["site"] for m in INDEX["members"]}
@@ -241,12 +264,12 @@ def test_other_names_come_from_the_named_sources_under_one_rule():
     table = json.loads(ms.NICKNAMES.read_text(encoding="utf-8"))
     assert table["revision"] == ROSTER["provenance"]["revision"], \
         "the roster moved: run scripts/build_member_nicknames.py again"
-    for bio, names in table["names"].items():
-        for n in names:
-            assert n["source"] == "roster source" or any(
-                attribution._host(n["source"]) == attribution._host(iv["official_url"]) for iv in OFFICES[bio]["intervals"])
-    got = find("Bernie Sanders", "Chuck Schumer", "Bernie", "AOC", "Jim Clyburn", "Hal Rogers", "Dave McCormick")
-    assert [g[0][0] for g in got] == ["Bernard Sanders", "Charles E. Schumer", "Bernie Moreno", "Alexandria Ocasio-Cortez",
+    # Initials came from pages read for some members and not for all, so none are used for anyone.
+    assert set(table["names"]) <= set(OFFICES)
+    assert not [n for names in table["names"].values() for n in names if n.isupper() and "." not in n]
+    assert find("AOC", "MGP", "LBR") == [[[], False]] * 3
+    got = find("Bernie Sanders", "Chuck Schumer", "Bernie", "Jim Clyburn", "Hal Rogers", "Dave McCormick")
+    assert [g[0][0] for g in got] == ["Bernard Sanders", "Charles E. Schumer", "Bernie Moreno",
                                       "James E. Clyburn", "Harold Rogers", "David McCormick"]
     assert got[2][0][:2] == ["Bernie Moreno", "Bernard Sanders"] and not any(part for _f, part in got)
 

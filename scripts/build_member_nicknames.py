@@ -4,9 +4,7 @@ One rule for everyone who has held a seat since config.STAGE1_EPOCH. A name is a
 source (unitedstates/congress-legislators) gives it in the person's `nickname` or `first` field, and it is
 not already in the name the site shows. Nobody chooses names here.
 
-INITIALS holds the one other kind: initials that the member's own official site uses for the member. The
-releases held on 2026-12-31 were searched for the initials of all 557 members, which found two. "AOC" is not
-in those releases and is on that member's own about page. Each has its address.
+Initials are left out: that source has none, and no other source was read for every member.
 
 The source files must be the ones the committed roster was built from: the script rebuilds the roster from
 them and stops when it differs. Run it again whenever the roster is refreshed.
@@ -32,12 +30,6 @@ from pipeline import config, denominators, util  # noqa: E402
 
 _YAML = roster_source._yaml_load
 OUT = config.REFERENCE / "member-nicknames.json"
-INITIALS = {
-    "B001303": ("LBR", "https://www.bluntrochester.senate.gov/news/in-the-news/let-me-be-blunt-its-good-to-be-home/"),
-    "G000600": ("MGP", "https://gluesenkampperez.house.gov/posts/"
-                       "gluesenkamp-perez-visits-skamania-fish-hatchery-after-state-decision-to-close-it"),
-    "O000172": ("AOC", "https://ocasio-cortez.house.gov/about"),
-}
 
 
 def words(name: str) -> list[str]:
@@ -79,9 +71,7 @@ def table(sources: dict[str, bytes], roster: dict) -> dict:
         seats = (offices.get(bio) or {}).get("intervals") or []
         if not any((iv["end_exclusive"] or "9999") > config.STAGE1_EPOCH for iv in seats):
             continue
-        found = [{"name": n, "source": "roster source"} for n in other_names(person["name"], offices[bio]["name"])]
-        if bio in INITIALS:
-            found.append({"name": INITIALS[bio][0], "source": INITIALS[bio][1]})
+        found = other_names(person["name"], offices[bio]["name"])
         if found:
             names[bio] = found
     return {"schema_version": 1, "source": provenance["source_url"], "revision": provenance["revision"],

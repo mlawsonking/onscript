@@ -20,6 +20,7 @@ import unicodedata
 from collections import Counter
 from datetime import date
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 from . import attribution, config, denominators, util
 
@@ -110,15 +111,58 @@ def _credited(bio: str, url: str, day: str, sites: dict) -> bool:
     return not on_day or bio in on_day
 
 
-def _addresses_without_text(records, held_urls: set, as_of: str, sites: dict) -> Counter:
-    """Per member, the releases we hold only as an address: collected with no text, so in no count."""
-    bare, seen = Counter(), set()
+def _address(url: str) -> tuple:
+    """One address however it is spelled: no scheme, www, doubled or closing slash, case or query order."""
+    try:
+        parts = urlsplit((url or "").strip())
+    except ValueError:
+        return ("", (url or "").strip().lower(), ())
+    path = re.sub("/+", "/", unquote(parts.path)).rstrip("/").lower()
+    query = sorted(q.lower() for q in parts.query.split("&") if q and not q.lower().startswith("utm_"))
+    return attribution._host(url), path, tuple(query)
+
+
+def _headline(url: str, title: str | None) -> tuple | None:
+    words = re.sub(r"\W+", " ", (title or "").lower()).strip()
+    return (attribution._host(url), words) if words else None
+
+
+class _Known:
+    """The releases already accounted for, by address and by site and headline.
+
+    When a site is rebuilt its releases come round again at new addresses, often under the date of the rebuild
+    and without text. On 2026-12-31, 107 addresses without text repeated the headline of a release held from the
+    same site up to 64 days away, and each pair read as one release. The next nearest was 127 days away, and
+    from there on the pairs were mostly new releases under a headline the office uses again."""
+    REPOSTED_WITHIN = 90
+
+    def __init__(self):
+        self.addresses, self.dates = set(), {}
+
+    def add(self, url: str, day: str, title: str | None) -> None:
+        self.addresses.add(_address(url))
+        if _headline(url, title):
+            self.dates.setdefault(_headline(url, title), set()).add(day)
+
+    def has(self, url: str, day: str, title: str | None, *, within: int) -> bool:
+        return _address(url) in self.addresses or any(
+            abs((date.fromisoformat(day) - date.fromisoformat(other)).days) <= within
+            for other in self.dates.get(_headline(url, title), ()))
+
+
+def _addresses_without_text(records, held: _Known, as_of: str, sites: dict) -> Counter:
+    """Per member, the releases we hold only as an address: collected with no text, so in no count. A second
+    spelling of a release already counted, or already listed here, is not another release."""
+    bare, listed = Counter(), _Known()
     for rec in records:
         url, day = (rec.get("url") or "").strip(), (rec.get("date") or "")[:10]
-        if not url or url in held_urls or url in seen or (rec.get("text") or "").strip() \
-                or len(day) != 10 or day > as_of:
+        if not url or (rec.get("text") or "").strip() or len(day) != 10 or day > as_of:
             continue
-        seen.add(url)
+        title = rec.get("title")
+        known = held.has(url, day, title, within=_Known.REPOSTED_WITHIN) or listed.has(url, day, title, within=0)
+        listed.add(url, day, title)
+        if known:
+            continue
         label = rec.get("member") or {}
         bio = label.get("bioguide_id") or label.get("bioguide") or None
         owner = attribution.correct(bio, url, day)
@@ -139,14 +183,14 @@ def build(statements, records=(), *, as_of: str, roster_table: dict | None = Non
         if any((s["end"] or "9999") > config.STAGE1_EPOCH for s in held):
             members[bio] = held
     nicknames = nicknames if nicknames is not None else (util.read_json(NICKNAMES, None) or {}).get("names") or {}
-    joint, reprints, held_urls = Counter(), Counter(), set()
+    joint, reprints, known = Counter(), Counter(), _Known()
     count, elsewhere, newest, uncredited, begins = Counter(), Counter(), {}, 0, None
     for s in statements:
         day = s["published_at"]
+        known.add(s["url"], day, s.get("title"))      # held with text, counted or not
         if s.get("lane") != 1 or day > as_of:
             continue
         begins = min(begins or day, day)
-        held_urls.add(s["url"])
         bio = (s.get("member") or {}).get("bioguide")
         if bio in members and _credited(bio, s["url"], day, sites):
             count[bio] += 1
@@ -159,7 +203,7 @@ def build(statements, records=(), *, as_of: str, roster_table: dict | None = Non
             # Filed under someone else while the site was this member's: "we hold none" would be false.
             for start, end, owner, _iv in sites.get(attribution._host(s["url"])) or []:
                 elsewhere[owner] += bool(bio and owner != bio and start <= day < end)
-    bare = _addresses_without_text(records, held_urls, as_of, sites)
+    bare = _addresses_without_text(records, known, as_of, sites)
     rows = []
     for bio, held in members.items():
         site = _listed_site(offices[bio], as_of)
@@ -173,7 +217,7 @@ def build(statements, records=(), *, as_of: str, roster_table: dict | None = Non
             # None: no site is listed yet, so no release could be credited. That is not a count of zero.
             "held": count[bio] if site else None, "newest": newest.get(bio),
             "joint": joint[bio], "reprints": reprints[bio], "without_text": bare[bio],
-            "also": [n["name"] for n in nicknames.get(bio) or []],
+            "also": list(nicknames.get(bio) or []),
             **({"elsewhere": elsewhere[bio]} if elsewhere[bio] else {}),
         })
     rows.sort(key=lambda r: (r["family"], r["given"], r["id"]))
