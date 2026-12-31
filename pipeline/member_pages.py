@@ -38,9 +38,12 @@ REFRESH_DAYS = 28
 REPEAT_MIN_DAYS = 3
 LINKS_PER_PHRASE = 3
 
-# Any phrase in ordinary use turns up for the first time soon after an archive opens. Of 1,507 first uses
-# on 2026-12-29, 1,031 fell in the first three months. Those rows are kept, and shown apart.
-OPENING_DAYS = 90
+# The daily store starts here, but 83 percent of the tracked phrases are in older releases we also hold (2001 on,
+# docs/43 row 2), so a first use counts only when none of those has the phrase either. They are too large for
+# the daily run: scripts/member_prior_use.py reads them and writes this file. A phrase not in it is never
+# shown as a first use.
+ARCHIVE_START = "2025-01-01"
+PRIOR_USE_FILE = config.REFERENCE / "phrase-use-before-2025.json"
 
 # Topics left out for everyone. On 2026-12-30, 20 random hits were read for each topic (seed 20261230), and
 # a topic is left out when more than a quarter used the listed word in an unrelated sense: labor 9 of 20,
@@ -213,6 +216,9 @@ def phrases_in(text: str, index: dict[tuple, list[tuple]]) -> set[str]:
     return found
 
 
+_CLOSING = re.compile(r"#\s*#\s*#")
+
+
 class HyphenBlind:
     """Phrases a text carries when a hyphen counts as a space.
 
@@ -229,17 +235,28 @@ class HyphenBlind:
     def _split(tokens) -> list[str]:
         return [part for token in tokens for part in token.split("-")]
 
-    def extra(self, text: str) -> set[str]:
-        """What a plain reading of the same text can miss."""
+    def _in(self, text: str, always: bool) -> set[str]:
         found = set()
         for tokens in boilerplate.sentences(text):
-            index = self.every if any("-" in t for t in tokens) else self.hyphenated
+            index = self.every if always or any("-" in t for t in tokens) else self.hyphenated
             if index:
                 tokens = self._split(boilerplate.fold_token(t) for t in tokens)
                 for i, key in enumerate(zip(tokens, tokens[1:], tokens[2:])):
                     found.update(self.spelled[" ".join(gram)] for gram in index.get(key, ())
                                  if tuple(tokens[i:i + len(gram)]) == gram)
         return found
+
+    def extra(self, release: dict) -> set[str]:
+        """What a plain reading of the release's text can miss: the other spelling, the headline, and what
+        follows a closing ###."""
+        body, *after = _CLOSING.split(release.get("text") or "")
+        return self._in(body, False).union(self._in(release.get("title") or "", True),
+                                           *(self._in(part, True) for part in after))
+
+    def carried(self, release: dict) -> set[str]:
+        """Every phrase the release has anywhere, in either spelling."""
+        body, *_after = _CLOSING.split(release.get("text") or "")
+        return self._in(body, True) | self.extra(release)
 
 
 def fold_contained(uses: dict[str, dict[str, str]]) -> list[str]:
@@ -359,10 +376,12 @@ def month_rows(held: list[dict], own_seats: list[dict], start: str, as_of: str,
 
 # --- the build -------------------------------------------------------------------------------------
 def build_records(statements: list[dict], ledger: dict, *, as_of: str, phrases_dir: Path,
-                  roster_table: dict | None = None, taxonomy: dict | None = None) -> tuple[dict, dict]:
+                  roster_table: dict | None = None, taxonomy: dict | None = None,
+                  prior: dict | None = None) -> tuple[dict, dict]:
     """(index record, {bioguide: member record}). Pure: reads its arguments and the phrase pages."""
     roster_table = roster_table if roster_table is not None else denominators.load_roster()
     taxonomy = taxonomy if taxonomy is not None else util.read_json(config.TAXONOMY_FILE, {})
+    prior = prior if prior is not None else util.read_json(PRIOR_USE_FILE, None) or {}
     privacy.is_suppressed("establish the gate")          # raises unless the privacy gate is armed
     offices = roster_table.get("offices") or {}
     sites = attribution.build_index(roster_table)
@@ -392,7 +411,7 @@ def build_records(statements: list[dict], ledger: dict, *, as_of: str, phrases_d
         else:
             unnamed[attribution._host(s["url"])] += 1
         carried = phrases_in(s.get("text") or "", index)
-        for phrase in carried | either_spelling.extra(s.get("text") or ""):
+        for phrase in carried | either_spelling.extra(s):
             # Every release is evidence against a first use, whoever published it.
             seen = first.get(phrase)
             if seen is None or day < seen[0]:
@@ -406,8 +425,7 @@ def build_records(statements: list[dict], ledger: dict, *, as_of: str, phrases_d
                 for phrase in carried:
                     uses[owner][phrase][s["id"]] = s
 
-    firsts, checked = _first_uses(pool, first, links)
-    opening_end = (date.fromisoformat(archive_start) + timedelta(days=OPENING_DAYS)).isoformat()
+    firsts, checked = _first_uses(pool, first, links, prior)
     records = {}
     for bio, own_seats in members.items():
         mine, row = held[bio], offices[bio]
@@ -438,13 +456,12 @@ def build_records(statements: list[dict], ledger: dict, *, as_of: str, phrases_d
             "months": months,
             "repeated": rows,
             "firsts": firsts.get(bio, []),
-            "opening_end": opening_end,
             "topics": [[t["id"], topic_counts[bio][t["id"]]] for t in topics.topics],
         }
     summary = {
         "schema_version": 1, "revision": PAGE_REVISION, "as_of": as_of, "archive_start": archive_start,
-        "roster_through": horizon, "repeat_min_days": REPEAT_MIN_DAYS, "opening_days": OPENING_DAYS, "refresh_days": REFRESH_DAYS,
-        "phrase_pool": pool_counts, "first_uses": checked,
+        "roster_through": horizon, "repeat_min_days": REPEAT_MIN_DAYS, "refresh_days": REFRESH_DAYS,
+        "phrase_pool": pool_counts, "first_uses": checked, "prior_use": {k: prior.get(k) for k in ("before", "releases", "by_year")},
         "unnamed": {"releases": sum(unnamed.values()), "sites": dict(sorted(unnamed.items()))},
         "topics": [{"id": t["id"], "label": t["label"], "seeds": [x.strip() for x in t["seeds"]]}
                    for t in topics.topics],
@@ -457,15 +474,23 @@ def build_records(statements: list[dict], ledger: dict, *, as_of: str, phrases_d
     return summary, records
 
 
-def _first_uses(pool: dict, first: dict, links: Links) -> tuple[dict[str, list], dict]:
+def _first_uses(pool: dict, first: dict, links: Links, prior: dict) -> tuple[dict[str, list], dict]:
     """First-use rows per member, each checked against the full text of every release held.
 
     A row is dropped when an earlier release carries the phrase than the date its own page prints, or when
     a release on that first day has no confirmed member or is a reprint: then nobody can be named as
-    first. The offices come from the text, not from the ledger, which skips a use beside a possible name."""
+    first. It is dropped too when an older release has it, whoever published that one, or when the phrase was
+    never checked against the older releases (PRIOR_USE_FILE). The offices come from the text, not from the ledger, which skips a use beside a possible name."""
     rows: dict[str, list] = defaultdict(list)
     counts = Counter(phrases=len(pool))
     for phrase, meta in sorted(pool.items()):
+        older = (prior.get("phrases") or {}).get(phrase)
+        if older is None:
+            counts["not_checked_in_older_releases"] += 1
+            continue
+        if older:
+            counts["in_an_older_release"] += 1
+            continue
         if phrase not in first:
             counts["not_found"] += 1
             continue

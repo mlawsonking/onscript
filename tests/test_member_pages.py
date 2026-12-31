@@ -46,15 +46,22 @@ def entry(first="2025-06-02", peak="2025-06-09", party="D"):
     return {"first_seen": {"date": first, "bioguide": None, "tie": []}, "daily": {first: row, peak: row}}
 
 
-def world(statements, phrases=None, *, as_of=AS_OF, roster=None, taxonomy=None):
+def older(phrases, **used) -> dict:
+    """The older-release file, with every phrase checked and none found unless named in `used`."""
+    return {"before": "2025-01-01", "releases": 100, "by_year": {"2001": 5, "2024": 95},
+            "phrases": {**{mp._fold(p): [] for p in phrases}, **used}}
+
+
+def world(statements, phrases=None, *, as_of=AS_OF, roster=None, taxonomy=None, prior=None):
     """(index, records) for these statements, with a phrase page on disk for each phrase."""
     phrases = {PHRASE: entry()} if phrases is None else phrases
+    prior = older(phrases) if prior is None else prior
     with tempfile.TemporaryDirectory() as tmp:
         for ngram in phrases:
             util.write_json(Path(tmp) / f"{build.phrase_slug(ngram)}.json",
                             {"ngram": ngram, "slug": build.phrase_slug(ngram)})
         return mp.build_records(statements, phrases, as_of=as_of, phrases_dir=Path(tmp),
-                                roster_table=roster or ROSTER, taxonomy=taxonomy)
+                                roster_table=roster or ROSTER, taxonomy=taxonomy, prior=prior)
 
 
 def html_of(index, record, slugs=None):
@@ -398,13 +405,49 @@ def test_a_shared_first_day_is_shared_and_a_joint_release_is_labelled():
         assert ("In a joint release" in page) == (bio != R_SENATE)
 
 
-def test_the_opening_days_of_the_archive_are_shown_apart():
-    late = "protect our rural hospitals now"
-    rows = [rel(D_HOUSE, "2025-01-05", PHRASE), rel(D_HOUSE, "2025-06-02", late)]
-    index, records = world(rows, {PHRASE: entry("2025-01-05"), late: entry()})
-    page = html_of(index, records[D_HOUSE])
-    assert records[D_HOUSE]["opening_end"] == "2025-04-05"
-    assert page.index(late) < page.index("opening days") < page.rindex(PHRASE)
+def test_a_phrase_in_any_older_release_is_nobodys_first_use():
+    rows = [rel(D_HOUSE, "2025-06-02", PHRASE)]
+    index, records = world(rows)
+    page = text_of(html_of(index, records[D_HOUSE]))
+    assert len(records[D_HOUSE]["firsts"]) == 1
+    assert "Earliest in the releases we hold, which go back to 2001" in page and "not proof that the phrase began" in page
+    assert "we hold nothing from some offices" in page and "5 are from before 2013" in page
+    index, records = world(rows, prior=older([PHRASE], **{PHRASE: ["2009-03-02", 4]}))
+    assert not records[D_HOUSE]["firsts"] and index["first_uses"] == {"phrases": 1, "in_an_older_release": 1}
+    assert "None. No phrase on our list has its earliest use" in text_of(html_of(index, records[D_HOUSE]))
+
+
+def test_a_phrase_never_checked_against_older_releases_claims_nothing():
+    rows = [rel(D_HOUSE, "2025-06-02", PHRASE)]
+    for prior in (older([]), {"phrases": {}}):
+        index, records = world(rows, prior=prior)
+        assert not records[D_HOUSE]["firsts"] and index["first_uses"]["not_checked_in_older_releases"] == 1
+    assert "We could not check older releases" in text_of(html_of(index, records[D_HOUSE]))
+
+
+def test_the_scan_of_older_releases_reads_every_spelling_the_headline_and_the_end():
+    scan, empty = mp.HyphenBlind([PHRASE, "hell-bent on cuts"]), {"title": "", "text": ""}
+    assert scan.carried({**empty, "text": f"We want {PHRASE}."}) == {PHRASE}
+    assert scan.carried({**empty, "text": "We want lower grocery-prices for families."}) == {PHRASE}
+    assert scan.carried({**empty, "text": "They are hell bent on cuts."}) == {"hell-bent on cuts"}
+    assert scan.carried({**empty, "title": PHRASE.upper()}) == {PHRASE}
+    assert scan.carried({"title": None, "text": f"Short.\n###\nAttached: {PHRASE}"}) == {PHRASE}
+    assert scan.carried({"title": None, "text": None}) == set()
+    # The same reading guards the current releases: a headline from another office shares the first day.
+    rows = [rel(D_HOUSE, "2025-06-02", PHRASE), rel(R_HOUSE, "2025-06-02", title=PHRASE)]
+    assert world(rows)[1][D_HOUSE]["firsts"][0]["offices"] == 2
+
+
+def test_the_committed_older_release_file_holds_keys_dates_and_counts_only():
+    prior = util.read_json(mp.PRIOR_USE_FILE)
+    assert set(prior) == {"schema_version", "before", "releases", "undated", "by_year", "phrases"}
+    assert prior["before"] == mp.ARCHIVE_START and prior["releases"] == sum(prior["by_year"].values()) > 600_000
+    pages = {mp._fold(p) for p in build.existing_phrase_pages(config.DERIVED / "phrases").values()}
+    assert len(pages & set(prior["phrases"])) > 2_000
+    for phrase, use in prior["phrases"].items():
+        assert use == [] or (len(use) == 2 and use[0] < mp.ARCHIVE_START and use[1] >= 1), phrase
+    raw = mp.PRIOR_USE_FILE.read_text(encoding="utf-8")
+    assert "http" not in raw and ":/" not in raw and "onscript-data" not in raw
 
 
 def test_joint_releases_and_reprints_are_counted_and_labelled():

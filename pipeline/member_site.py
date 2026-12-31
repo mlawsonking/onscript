@@ -286,28 +286,34 @@ def _first_rows(rows: list[dict], slugs: set, safe_url) -> tuple[int, list[str]]
     return sum(map(len, groups.values())), out
 
 
-def _firsts(record: dict, slugs: set, safe_url) -> str:
-    split = record["opening_end"]
-    n_later, later = _first_rows([r for r in record["firsts"] if r["link"][0] >= split], slugs, safe_url)
-    n_opening, opening = _first_rows([r for r in record["firsts"] if r["link"][0] < split], slugs, safe_url)
-    start = esc(record["archive_start"])
-    if later:
-        body = f'<p>{_n(n_later, "phrase")}, oldest first, grouped by release.</p>{_folded(later, "release")}'
+def _older(index: dict) -> tuple[str, str]:
+    """(first year held, a sentence on how thin the early years are), from the counts by year."""
+    years = {int(y): n for y, n in (index["prior_use"].get("by_year") or {}).items()}
+    if not years:
+        return "", ""
+    total, early = sum(years.values()), sum(n for y, n in years.items() if y < 2013)
+    return str(min(years)), (f" Of the {total:,} releases we hold from before {index['prior_use']['before'][:4]}, "
+                             f"{early:,} are from before 2013.")
+
+
+def _firsts(record: dict, index: dict, slugs: set, safe_url) -> str:
+    count, rows = _first_rows(record["firsts"], slugs, safe_url)
+    since, thin = _older(index)
+    if not since:
+        window, body = "We could not check older releases, so this list is empty for every member.", ""
     else:
-        body = f'<p>None on or after {esc(split)}.</p>'
-    if opening:
-        body += _details(
-            f"{_n(n_opening, 'phrase')} from the archive's opening days, {record['archive_start']} up to {split}",
-            '<p>In the first weeks of any archive, ordinary phrases turn up for the first time simply because the '
-            'archive has just begun. These rows say little about where a phrase came from.</p>'
-            f'<ul class="mrows">{"".join(opening)}</ul>')
+        window = (f"Earliest in the releases we hold, which go back to {since}. This is not proof that the phrase began "
+                  "here. Someone may have used it earlier elsewhere, or in a release we do not hold.")
+        body = (f'<p>{_n(count, "phrase")}, oldest first, grouped by release.</p>{_folded(rows, "release")}' if rows else
+                "<p>None. No phrase on our list has its earliest use in this member&rsquo;s releases.</p>")
     return (
-        '<h2>Phrases first on record in their releases</h2>'
-        f'<p>First in our archive, which starts {start}. Someone may have said it earlier elsewhere, or in a release we '
-        f'do not hold. {_QUOTED}</p><p class="muted"><small>Only phrases with a page here are checked. Each first date was checked '
-        'against the full text of every release we hold, with or without hyphens, and a phrase is left out when that check disagrees with its '
-        'page or when a release from that first day has no confirmed member. Release dates carry no time of day, so '
-        f'offices that share a first day each have the phrase on their page.</small></p>{body}')
+        f'<h2>Phrases first on record in their releases</h2><p>{window} {_QUOTED}</p>'
+        '<p class="muted"><small>What is missing: we hold nothing from some offices, and the early years are thin.'
+        f'{thin} Only phrases with a page here are checked, and a new page has to wait for the next check of the older '
+        'releases. A phrase is left out when any earlier release has it, from any office, in the text or the headline, '
+        'with or without hyphens. It is also left out when a release from that first day has no confirmed member. '
+        'Release dates carry no time of day, so offices that share a first day each have the phrase on their page.'
+        f'</small></p>{body}')
 
 
 def _topics(record: dict, index: dict) -> str:
@@ -345,7 +351,7 @@ def member_body(record: dict, index: dict, slugs: set, safe_url) -> str:
         f'<div class="mhead">{pill}<span>{CHAMBER.get(seat["chamber"], "")}, {esc(place(seat))}</span>'
         f'<span>{esc(in_office(seat["end"], record["as_of"], record["roster_through"]))}</span>{official}</div>',
         _seats(record), _coverage(record), _months_section(record), _repeated(record, index, slugs, safe_url),
-        _firsts(record, slugs, safe_url), _topics(record, index),
+        _firsts(record, index, slugs, safe_url), _topics(record, index),
         '<h2>How to read this page</h2><ul class="tight">'
         '<li>Everything here is a count of press releases we hold. It is not a count of what the member said in '
         'speeches, interviews or posts.</li>'
