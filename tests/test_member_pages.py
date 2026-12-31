@@ -262,11 +262,11 @@ def _seat(record, month):
 def test_a_party_change_and_a_chamber_change_show_the_roster_dates():
     index, records = world([])
     kiley, hern, banks = (text_of(html_of(index, records[b])) for b in ("K000401", "H001082", "B001299"))
-    assert "2023-01-03 2026-03-09 House California, district 3 Republican" in kiley
-    assert "2026-03-09 2027-01-03 House California, district 3 Independent" in kiley
-    assert "2026-11-30 House Oklahoma, district 1 Republican" in hern
-    assert "2026-11-30 2027-01-03 Senate Oklahoma Republican" in hern
-    assert "2025-01-03 2031-01-03 Senate Indiana Republican" in banks
+    assert "2023-01-03 2026-03-09 House, California, district 3 Republican" in kiley
+    assert "2026-03-09 2027-01-03 House, California, district 3 Independent" in kiley
+    assert "2026-11-30 House, Oklahoma, district 1 Republican" in hern
+    assert "2026-11-30 2027-01-03 Senate, Oklahoma Republican" in hern
+    assert "2025-01-03 2031-01-03 Senate, Indiana Republican" in banks
     assert {_seat(records[b], "2026-03") for b in ("K000401", "H001082", "B001299")} == {"in"}
 
 
@@ -339,6 +339,23 @@ def test_only_eligible_phrases_that_have_a_page_and_are_still_tracked_are_used()
     with tempfile.TemporaryDirectory() as tmp:
         util.write_json(Path(tmp) / "x.json", {"ngram": PHRASE, "slug": "x"})
         assert mp.phrase_pool({}, Path(tmp), AS_OF) == ({}, {"pages": 1, "left_ledger": 1, "used": 0})
+
+
+def test_number_fragments_are_left_out_and_articles_do_not_set_the_order():
+    assert mp.is_number_fragment("1 4 billion") and mp.is_number_fragment("of 9 11")
+    assert not mp.is_number_fragment("4 million in federal funding") and not mp.is_number_fragment("cost of living")
+    index, _records = world([], {"000 in federal": entry(), PHRASE: entry()})
+    assert index["phrase_pool"] == {"pages": 2, "number_fragment": 1, "used": 1}
+    assert sorted(["the zebra", "a yak", "border"], key=mp.alphabetical) == ["border", "a yak", "the zebra"]
+
+
+def test_first_uses_from_one_release_are_one_item_and_every_phrase_is_counted():
+    phrases = {f"lower {word} prices now": entry() for word in ("beef", "drug", "egg", "fuel", "rent")}
+    index, records = world([rel(D_HOUSE, "2025-01-05"), rel(D_HOUSE, "2025-06-02", ". ".join(phrases))], phrases)
+    page = html_of(index, records[D_HOUSE])
+    section = page[page.index("first on record using"):page.index("<h2>Topics")]
+    assert "5 phrases, oldest first" in section and "2 more phrases from this release" in section
+    assert section.count("<li>") == 1 and all(p in section for p in phrases)
 
 
 def test_first_use_is_checked_against_every_release():
@@ -490,6 +507,10 @@ def test_the_list_is_alphabetical_by_family_name_and_carries_no_counts():
     order = {name: i for i, name in enumerate(names)}
     assert [m["sort"] for m in index["members"]] == sorted(m["sort"] for m in index["members"])
     assert order["Chris Van Hollen"] > order["Mark Takano"] and order["Catherine Cortez Masto"] < order["Mark Kelly"]
+    keys = {m["bioguide"]: m["sort"].split(",")[0] for m in index["members"]}
+    for bio, family in (("S000185", "scott"), ("C001103", "carter"), ("J000288", "johnson"), ("G000568", "griffith"),
+                        ("G000586", "garcia"), ("L000273", "leger fernandez")):
+        assert keys[bio] == family, (bio, keys[bio])
     assert set(index["members"][0]) == {"bioguide", "name", "sort", "party", "state", "chamber", "end"}
     listing = re.search(r'(?s)<ul class="mrows" id="mlist">(.*?)</ul>', ms.index_body(index)).group(1)
     assert listing.count("<li") == len(MEMBERS) and "release" not in listing

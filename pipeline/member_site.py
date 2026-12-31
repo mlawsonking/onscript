@@ -42,6 +42,8 @@ ul.mrows{list-style:none; margin:14px 0; padding:0; display:grid; gap:0 28px;
   grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 ul.mrows li{padding:10px 0; border-bottom:1px solid var(--line); min-width:0}
 ul.mrows .mp{font-weight:600; overflow-wrap:anywhere}
+ul.mrows details{margin:4px 0; font-size:13.5px}
+ul.mrows summary{cursor:pointer; color:var(--muted)}
 ul.mrows .mm{font-size:13.5px; color:var(--muted); margin-top:2px}
 ul.mrows .ml{font-size:13.5px; margin-top:2px; font-variant-numeric:tabular-nums}
 .mlist-tools{display:flex; flex-wrap:wrap; gap:10px 16px; margin:16px 0 4px}
@@ -49,6 +51,9 @@ ul.mrows .ml{font-size:13.5px; margin-top:2px; font-variant-numeric:tabular-nums
 .mlist-tools label{font-size:13px; color:var(--muted); display:flex; flex-direction:column; gap:3px}
 .mlist-tools select{font:inherit; font-size:16px; padding:7px 9px; border:1px solid var(--line);
   border-radius:6px; background:var(--panel); color:var(--ink)}
+.mseats{margin-top:16px}
+.mseats .md{white-space:nowrap; font-variant-numeric:tabular-nums}
+@media (max-width:480px){.mseats th,.mseats td{padding-left:0; padding-right:10px; font-size:13.5px}}
 .mchart text{font-family:inherit; font-variant-numeric:tabular-nums}
 .mkey{display:inline-block; width:12px; height:12px; margin:0 5px 0 0; vertical-align:-1px; border:1px solid var(--muted)}
 </style>"""
@@ -221,11 +226,11 @@ def _coverage(record: dict) -> str:
 
 def _seats(record: dict) -> str:
     rows = "".join(
-        f'<tr><td>{esc(s["start"])}</td><td>{esc(s["end"]) if s["end"] else "no end listed"}</td>'
-        f'<td>{CHAMBER.get(s["chamber"], esc(s["chamber"]))}</td><td>{esc(place(s))}</td>'
+        f'<tr><td class="md">{esc(s["start"])}</td><td class="md">{esc(s["end"]) if s["end"] else "no end listed"}</td>'
+        f'<td>{CHAMBER.get(s["chamber"], esc(s["chamber"]))}, {esc(place(s))}</td>'
         f'<td>{esc(PARTY.get(s["party"], "Not listed"))}</td></tr>' for s in record["seats"])
-    return ('<div class="scroll"><table><thead><tr><th scope="col">From</th><th scope="col">Until</th>'
-            '<th scope="col">Chamber</th><th scope="col">Seat</th><th scope="col">Party</th></tr></thead>'
+    return ('<div class="scroll mseats"><table><thead><tr><th scope="col">From</th><th scope="col">Until</th>'
+            '<th scope="col">Seat</th><th scope="col">Party</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div><p class="muted"><small>From our roster file, which covers terms from 2001 '
             'on, so earlier service can be missing. Back-to-back terms in one seat are joined. An end date in the future is the '
             'scheduled end of the term.</small></p>')
@@ -246,39 +251,47 @@ def _repeated(record: dict, index: dict, slugs: set, safe_url) -> str:
     return (
         '<h2>Phrases they repeat</h2>'
         f'<p>Phrases found in this member&rsquo;s own releases on at least {days} different days'
-        f'{": " + format(len(rows), ",") + ", in alphabetical order" if rows else ""}. Joint releases and reprints are '
+        f'{": " + format(len(rows), ",") + ", in alphabetical order (past an opening a, an or the)" if rows else ""}. Joint releases and reprints are '
         'left out.</p><p class="muted"><small>We look only for phrases that already have a page here, which means at '
         'least three sources in one party used the phrase on the same day. So this is not everything the member '
-        'repeats, and common wording can appear. When a longer phrase on the list is in exactly the same releases as '
+        'repeats, and common wording can appear. Phrases that are mostly numbers are left out. When a longer phrase on the list is in exactly the same releases as '
         'a shorter one inside it, only the longer is shown. The links go to the first day, one between, and the last '
         f'day where we can link them.</small></p>{body}')
 
 
-def _first_rows(rows: list[dict], slugs: set, safe_url) -> list[str]:
-    out = []
+def _first_rows(rows: list[dict], slugs: set, safe_url) -> tuple[int, list[str]]:
+    """(phrases, items). One item for the phrases that share a release and a number of offices, because
+    one long sentence in a joint letter is on the list as many overlapping phrases."""
+    groups: dict[tuple, list[dict]] = {}
     for row in rows:
-        if privacy.is_suppressed(row["p"]):
-            continue
-        others = row["offices"] - 1
-        shared = f'Shared first day: {_n(others, "other office")} used it too' if others else "No other office that day"
-        out.append(f'<li><div class="mp">{_phrase(row, slugs)}</div><div class="mm">{shared}'
-                   f'{". In a joint release" if row["joint"] else ""}</div>'
-                   f'<div class="ml">{_link(*row["link"], safe_url)}</div></li>')
-    return out
+        if not privacy.is_suppressed(row["p"]):
+            groups.setdefault((row["link"][0], row["link"][1], row["offices"], row["joint"]), []).append(row)
+    out = []
+    for (day, url, offices, joint), members in groups.items():
+        others = offices - 1
+        shared = f"Shared first day: {_n(others, 'other office')} used " \
+                 f"{'it' if len(members) == 1 else 'each of these'} too" if others else "No other office that day"
+        phrases = "".join(f'<div class="mp">{_phrase(row, slugs)}</div>' for row in members[:3])
+        if len(members) > 3:
+            phrases += (f'<details><summary>{_n(len(members) - 3, "more phrase")} from this release</summary>'
+                        + "".join(f'<div class="mp">{_phrase(row, slugs)}</div>' for row in members[3:]) + "</details>")
+        out.append(f'<li><div class="ml">{_link(day, url, safe_url)}</div>{phrases}<div class="mm">{shared}'
+                   f'{". In a joint release" if joint else ""}</div></li>')
+    return sum(map(len, groups.values())), out
 
 
 def _firsts(record: dict, slugs: set, safe_url) -> str:
     split = record["opening_end"]
-    later = _first_rows([r for r in record["firsts"] if r["link"][0] >= split], slugs, safe_url)
-    opening = _first_rows([r for r in record["firsts"] if r["link"][0] < split], slugs, safe_url)
+    n_later, later = _first_rows([r for r in record["firsts"] if r["link"][0] >= split], slugs, safe_url)
+    n_opening, opening = _first_rows([r for r in record["firsts"] if r["link"][0] < split], slugs, safe_url)
     start = esc(record["archive_start"])
     if later:
-        body = f'<p>{_n(len(later), "phrase")}, oldest first.</p>{_folded(later, "phrase")}'
+        body = f'<p>{_n(n_later, "phrase")}, oldest first, grouped by release.</p>{_folded(later, "release")}'
     else:
         body = f'<p>None on or after {esc(split)}.</p>'
     if opening:
         body += _details(
-            f"{_n(len(opening), 'phrase')} from the archive's opening days, {record['archive_start']} up to {split}",
+            f"{_n(n_opening, 'phrase')} from the archive's opening days, {record['archive_start']} up to {split}",
             '<p>In the first weeks of any archive, ordinary phrases turn up for the first time simply because the '
             'archive has just begun. These rows say little about where a phrase came from.</p>'
             f'<ul class="mrows">{"".join(opening)}</ul>')
@@ -288,7 +301,7 @@ def _firsts(record: dict, slugs: set, safe_url) -> str:
         'do not hold.</p><p class="muted"><small>Only phrases with a page here are checked. Each first date was checked '
         'against the full text of every release we hold, and a phrase is left out when that check disagrees with its '
         'page or when a release from that first day has no confirmed member. Release dates carry no time of day, so '
-        f'offices that share a first day are all listed.</small></p>{body}')
+        f'offices that share a first day each have the phrase on their page.</small></p>{body}')
 
 
 def _topics(record: dict, index: dict) -> str:

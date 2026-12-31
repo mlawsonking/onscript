@@ -97,20 +97,23 @@ def official_site(row: dict, as_of: str) -> str:
 
 
 _SUFFIX = {"jr", "sr", "ii", "iii", "iv"}
+_TWO_WORD_FAMILY = {"leger fernandez"}      # the site name (fernandez.house.gov) does not show the first word
 
 
 def sort_key(name: str, site: str) -> str:
     """Family name first. The roster gives one display name, so the longest run of closing words that is
     also in the member's own site name is the family name ("vanhollen", "cortezmasto"); failing that, the
-    last word. A one-letter word never opens the run and the whole name never counts."""
+    last word. A quoted nickname is not part of it, and neither is the first given name, so after an opening
+    initial ("H. Morgan Griffith") the word that follows is skipped too."""
     import unicodedata
     plain = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode().lower()
+    plain = re.sub(r'"[^"]*"', " ", plain)
     words = [w for w in re.findall(r"[a-z'-]+", plain) if w not in _SUFFIX]
     if not words:
         return ""
     host = re.sub(r"[^a-z]", "", attribution._host(site).split(".")[0])
-    cut = len(words) - 1
-    for i in range(1, len(words) - 1):
+    cut = len(words) - (2 if " ".join(words[-2:]) in _TWO_WORD_FAMILY else 1)
+    for i in range(2 if len(words[0]) == 1 else 1, len(words) - 1):
         if len(words[i]) > 1 and re.sub(r"[^a-z]", "", "".join(words[i:])) in host:
             cut = i
             break
@@ -134,6 +137,17 @@ def _fold(phrase: str) -> str:
     return " ".join(boilerplate.fold_token(t) for t in phrase.split())
 
 
+def is_number_fragment(phrase: str) -> bool:
+    """Too few words once numbers are not counted. Phrases are stored without punctuation, so "$1.4 billion"
+    is "1 4 billion", which says nothing on a person's page. The site's own content-word floor, applied again."""
+    return boilerplate.is_low_content(" ".join(t for t in phrase.split() if re.search("[a-z]", t)))
+
+
+def alphabetical(phrase: str) -> tuple[str, str]:
+    """Sort key that skips one opening article."""
+    return re.sub(r"^(a|an|the) ", "", phrase), phrase
+
+
 def phrase_pool(ledger: dict, phrases_dir: Path, as_of: str) -> tuple[dict[str, dict], dict]:
     """{folded phrase: {p, slug, first}} for every phrase that has a public page, is still in the ledger
     and may be shown as a message today, judged on its own largest day and on `as_of`."""
@@ -148,6 +162,9 @@ def phrase_pool(ledger: dict, phrases_dir: Path, as_of: str) -> tuple[dict[str, 
         if privacy.is_suppressed(ngram) or boilerplate.is_boilerplate_ngram(ngram) \
                 or boilerplate.is_low_content(ngram) or boilerplate.is_weak_label(ngram):
             counts["not_a_message"] += 1
+            continue
+        if is_number_fragment(ngram):
+            counts["number_fragment"] += 1
             continue
         daily = entry["daily"]
         peak = min(daily, key=lambda d: (-max(daily[d].get(p, 0) for p in config.ALL_PARTIES), d))
@@ -190,14 +207,14 @@ def phrases_in(text: str, index: dict[tuple, list[tuple]]) -> set[str]:
 
 def fold_contained(uses: dict[str, dict[str, str]]) -> list[str]:
     """Drop a phrase when a longer listed phrase contains it word for word and the member's releases
-    that carry the two are exactly the same ones. Alphabetical."""
+    that carry the two are exactly the same ones. Alphabetical, past an opening article."""
     by_releases: dict[frozenset, list[str]] = defaultdict(list)
     for phrase, releases in uses.items():
         by_releases[frozenset(releases)].append(phrase)
     kept = []
     for group in by_releases.values():
         kept += [p for p in group if not any(q != p and f" {p} " in f" {q} " for q in group)]
-    return sorted(kept)
+    return sorted(kept, key=alphabetical)
 
 
 # --- topics ----------------------------------------------------------------------------------------
