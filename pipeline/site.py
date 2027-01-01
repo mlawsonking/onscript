@@ -403,6 +403,8 @@ def page(title: str, body: str, depth: int = 0, description: str = "", path: str
         dark_nav += f'<a href="{root}awards.html">Awards</a>'
     if config.feature_on("event_alarm"):
         dark_nav += f'<a href="{root}{alarm_page.PATH}">Alarm</a>'
+    if _MEMBERS_RENDERED and config.feature_on("member_pages"):
+        dark_nav += f'<a href="{root}members/index.html">Members</a>'
     if config.feature_on("words_beside_votes") and (DERIVED / "votes" / "index.json").is_file():
         dark_nav += f'<a href="{root}votes/index.html">Votes</a>'
     if config.feature_on("phrase_search"):
@@ -1966,7 +1968,32 @@ def phrase_search_index() -> list[dict]:
     return rows
 
 
-def phrase_search_body(rows: list[dict]) -> str:
+# Matching only: no page, no state. tests/test_phrase_search.py runs this same text in node.
+PHRASE_MATCH_JS = r"""
+  // Reads what was typed the way the phrases were cut from releases: lower case, one apostrophe, and every
+  // other mark a space. `gap` is what a hyphen becomes.
+  function fold(text, gap) {
+    return text.toLowerCase().replace(/[\u2018\u2019\u02bc\u2032`\u00b4]/g, "'")
+      .replace(/[\u2010-\u2015\u2212]/g, "-").replace(/([a-z0-9])-(?=[a-z0-9])/g, "$1" + gap)
+      .replace(/[^a-z0-9']+/g, " ").replace(/(^|[^a-z0-9])'+|'+(?![a-z0-9])/g, "$1").trim();
+  }
+  function prepare(phrase) {
+    var keys = [phrase.toLowerCase()];
+    ["", " "].forEach(function (gap) { var k = fold(phrase, gap); keys.push(k, k.replace(/'/g, "")); });
+    return keys;
+  }
+  // An apostrophe that was typed has to be there; one that was left out does not matter.
+  function matches(keys, typed) {
+    if (keys[0].indexOf(typed.toLowerCase()) !== -1) return true;
+    return ["", " "].some(function (gap, i) {
+      var t = fold(typed, gap);
+      return t !== "" && keys[1 + 2 * i + (t.indexOf("'") < 0 ? 1 : 0)].indexOf(t) !== -1;
+    });
+  }
+"""
+
+
+def phrase_search_body(rows: list[dict], members: str = "") -> str:
     """Phrase search (1.7b) — dark until FEATURES["phrase_search"].
 
     The site is STATIC (no server, no query endpoint), so search is a prebuilt index filtered in the
@@ -1976,37 +2003,60 @@ def phrase_search_body(rows: list[dict]) -> str:
     Two safety rules, both load-bearing because every phrase is UNTRUSTED text lifted from a press
     release: the JSON is embedded with "<" escaped so no phrase can close the <script> element early,
     and results are built with textContent/createElement — never innerHTML — so a phrase is always
-    rendered as text and never as markup."""
+    rendered as text and never as markup.
+
+    `members` is pipeline/member_search.py's section, or "" while FEATURES["member_search"] is dark."""
     payload = json.dumps(rows, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
-    return f"""<h1>Phrase search</h1>
-<p class="subhead">Search every phrase with a tracked page &mdash; {len(rows)} of them. Each result opens
+    if members:
+        head = f"""<h1>Search</h1>
+<p class="subhead">Find a member of Congress, or a phrase. What you type stays in your browser. We do not send
+it, store it or log it.</p>
+<p>On this page: <a href="#members">Members</a> &middot; <a href="#phrases">Phrases</a></p>
+{members}
+<section aria-labelledby="phrases">
+<h2 id="phrases">Phrases</h2>
+<p>Search every phrase with a tracked page"""
+        stays, tail = "", "\n</section>"
+    else:
+        head = """<h1>Phrase search</h1>
+<p class="subhead">Search every phrase with a tracked page"""
+        stays, tail = " What you type stays in your browser. We do not send it, store it or log it.", ""
+    return f"""{head} &mdash; {len(rows)} of them. Each result opens
 that phrase&rsquo;s adoption curve since January 2025 and says whether older releases we hold used it; where at least three distinct offices
-can be grounded, the page also carries peak-day source receipts.</p>
+can be grounded, the page also carries peak-day source receipts.{stays}</p>
 <p class="muted"><small>This searches phrases we have built pages for, not the full n-gram ledger:
 a page starts when a phrase ranks in a day&rsquo;s table, and at least three members of one party
-must have used it that day. Common wording, titles and private names never get one. So a phrase being absent here does not
-mean that nobody said it, or that few did.</small></p>
-<input id="q" type="search" placeholder="Try: rule of law" autocomplete="off"
-       style="width:100%; padding:10px 12px; font-size:16px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--ink)">
-<p class="muted" id="count" style="margin-top:10px"></p>
-<div id="results"></div>
+must have used it that day. We withhold common wording, titles and private names, and we leave out phrases whose counts came
+from earlier rules. The search gives the same answer for all of these and does not say which one applies. So a
+phrase being absent here does not mean that nobody said it, or that few did.</small></p>
+<noscript><p class="banner">Phrase search needs scripts, and they are off. You can still read the
+<a href="index.html">tracked phrases</a> and the <a href="../day/index.html">table for each day</a>.</p></noscript>
+<label for="q">Phrase, or part of one</label>
+<input id="q" type="search" placeholder="Try: rule of law" autocomplete="off" aria-describedby="count"
+       style="width:100%; padding:10px 12px; font-size:16px; border:1px solid var(--faint); border-radius:6px; background:transparent; color:var(--ink)">
+<p class="muted" id="count" role="status" style="margin-top:10px"></p>
+<div id="results" role="list"></div>
 <script id="phrase-index" type="application/json">{payload}</script>
 <script>
-(function () {{
+(function () {{{PHRASE_MATCH_JS}
   var rows = JSON.parse(document.getElementById("phrase-index").textContent);
+  rows.forEach(function (r) {{ r.k = prepare(r.q); }});
   var q = document.getElementById("q"), out = document.getElementById("results"), cnt = document.getElementById("count");
   var LIMIT = 50;
   function render() {{
-    var term = q.value.trim().toLowerCase();
-    var hits = term ? rows.filter(function (r) {{ return r.q.indexOf(term) !== -1; }}) : rows;
+    var term = q.value.trim();
+    var hits = term ? rows.filter(function (r) {{ return matches(r.k, term); }}) : rows;
     out.textContent = "";
-    cnt.textContent = term
-      ? hits.length + " phrase" + (hits.length === 1 ? "" : "s") + " matching \\u201C" + term + "\\u201D"
-        + (hits.length > LIMIT ? " \\u00B7 showing the first " + LIMIT : "")
-      : rows.length + " tracked phrases \\u00B7 showing the " + Math.min(LIMIT, rows.length) + " most synchronized";
+    cnt.textContent = !term
+      ? rows.length + " tracked phrases \\u00B7 showing the " + Math.min(LIMIT, rows.length) + " most synchronized"
+      : !hits.length
+      ? "\\u201C" + term + "\\u201D is not among the phrases we track. That does not mean that nobody said it."
+      : hits.length + " phrase" + (hits.length === 1 ? "" : "s") + " matching \\u201C" + term + "\\u201D"
+        + (hits.length > LIMIT ? " \\u00B7 showing the first " + LIMIT : "");
     hits.slice(0, LIMIT).forEach(function (r) {{
       var d = document.createElement("div");
       d.className = "receipt";
+      d.setAttribute("role", "listitem");
       var a = document.createElement("a");
       a.href = r.s + ".html";
       a.textContent = r.q;                      // textContent: a phrase is text, never markup
@@ -2020,7 +2070,7 @@ mean that nobody said it, or that few did.</small></p>
   q.addEventListener("input", render);
   render();
 }})();
-</script>"""
+</script>{tail}"""
 
 
 _SPEECH_VERB = re.compile(r"(?i)^(said|says|saying|stated|added|noted)$")
@@ -4446,6 +4496,10 @@ def annotation_packet_pages() -> list[str]:
     return written
 
 
+# Set by build_site once members/ has rendered: the nav never links a section that failed.
+_MEMBERS_RENDERED = False
+
+
 def withdraw_votes() -> None:
     """Remove the published votes pages. The build does not clear its output tree and site/public is served as it
     stands, so turning the flag off has to take the pages down, as the annotation packet does."""
@@ -4507,7 +4561,7 @@ def render_votes() -> list[str]:
 
 
 def build_site():
-    global _CARD_INDEX
+    global _CARD_INDEX, _MEMBERS_RENDERED
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "day").mkdir(parents=True, exist_ok=True)
     (OUT / "phrases").mkdir(parents=True, exist_ok=True)
@@ -4534,6 +4588,22 @@ def build_site():
     # two different corpora, and 625 small JSONs are not opened twice per render.
     records = phrase_records()
     slugs_with_pages = {slug for slug, _ in records} or SLUGS_WITH_PAGES
+
+    # members/ : dark until FEATURES["member_pages"], and absent from the output while dark. First, because every
+    # other page's nav links it, and only when it rendered.
+    _MEMBERS_RENDERED = False
+    if config.feature_on("member_pages"):
+        from pipeline import member_site
+        try:
+            _MEMBERS_RENDERED = True         # the pages themselves carry the link too
+            made = member_site.write_pages(OUT, DERIVED, page=page, safe_url=_safe_http_url, slugs=slugs_with_pages)
+            _MEMBERS_RENDERED = bool(made)
+            written += made
+        except privacy.PrivacyGateError:
+            raise
+        except Exception as e:  # optional pages cannot cost the render
+            _MEMBERS_RENDERED = False
+            print(f"[members] skipped (skip-and-log): {type(e).__name__}")
 
     # The set of days that ACTUALLY get a page. Computed BEFORE index.html so the homepage can link
     # the previously published day — index.html is the only entry point into the day chain, and it
@@ -4690,6 +4760,21 @@ def build_site():
             encoding="utf-8",
         )
         written.append("awards.html")
+
+    # ---- the Members half of phrases/search.html: dark until FEATURES["member_search"] ----
+    # Written after every optional page, so `written` says which member pages this render really made.
+    if config.feature_on("member_search") and config.feature_on("phrase_search"):
+        try:
+            from pipeline import member_search
+            found = member_search.section(_load_json(DERIVED / member_search.FILENAME) or {},
+                                          safe_url=_safe_http_url, written=written)
+            (OUT / "phrases" / "search.html").write_text(
+                page("OnScript · Search", phrase_search_body(idx, found), depth=1,
+                     description="Search members of Congress and tracked political phrases.",
+                     path="phrases/search.html"),
+                encoding="utf-8")
+        except Exception as e:  # optional: the phrase search written above stays as it is
+            print(f"[member-search] skipped (skip-and-log): {type(e).__name__}")
 
     # ---- alarm.html (docs/40): dark until FEATURES["event_alarm"], and absent from the output while dark ----
     if config.feature_on("event_alarm"):

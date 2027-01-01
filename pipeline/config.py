@@ -248,6 +248,9 @@ FEATURES = {
     # THE CONCORDANCE — the per-member on-script index (denominators on every line, no predictive claim,
     # SPAN-gated). The old `the_script` (reconstructed-memo) key was unused; renamed here to match R4.
     "archive": False, "silence_board": False, "authors_vessels": False, "concordance": False,
+    # A page for every member (pipeline/member_pages.py). Off until Michael approves the amendment that a
+    # single-member page needs: Article II asks for three members behind every claim.
+    "member_pages": False,
     "awards": False, "floor": False, "duet": False, "phrase_search": True,
     "owners_brief": True, "credit_claim": False, "memo_cadence_flag": False,
     # Wave 2 (v3)
@@ -277,6 +280,9 @@ FEATURES = {
     # The event alarm (docs/40): the log, the feed entries and the page of its measured record. The private
     # notice has its own switch, alarm_notice_enabled(), so Michael can run it for himself first.
     "event_alarm": False,
+    # Member search on the search page (pipeline/member_search.py). Off until Michael approves the amendment
+    # that single-member statements need: Article II asks for three members behind every claim.
+    "member_search": False,
 }
 
 

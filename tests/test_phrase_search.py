@@ -108,3 +108,42 @@ def test_disclosure_states_what_the_index_does_not_cover():
     # Review of 2026-12-25, finding 16: a page also needs a place in a day's table, so absence never
     # meant that a phrase had failed the three-member test alone.
     assert "never cleared that bar" not in body and "does not" in body and "few did" in body
+
+
+def _matches(phrases, queries):
+    """The published matching script, run in node: [[phrases found]] per query."""
+    import subprocess
+    script = site.PHRASE_MATCH_JS + """
+      var x = JSON.parse(require("fs").readFileSync(0, "utf8")), keys = x.p.map(prepare);
+      console.log(JSON.stringify(x.q.map(function (q) {
+        return x.p.filter(function (p, i) { return matches(keys[i], q.trim()); }); })));"""
+    done = subprocess.run(["node", "-e", script], input=json.dumps({"p": phrases, "q": queries}),
+                          capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+def test_apostrophes_hyphens_case_and_punctuation_do_not_hide_a_phrase():
+    desk, jobs, billion, well = "president\u2019s desk", "good-paying jobs", "1 4 billion", "as well as"
+    phrases = [desk, jobs, billion, well]
+    same = {desk: ["president's desk", "PRESIDENT\u2018S desk", "presidents desk", "\u201cpresident\u2019s desk.\u201d", "ident's d"],
+            jobs: ["good-paying", "good paying", "goodpaying", "good\u2013paying jobs", "Good\u2011Paying"],
+            billion: ["$1.4 billion"], well: ["well"]}
+    for want, queries in same.items():
+        assert _matches(phrases, queries) == [[want]] * len(queries), want
+    # An apostrophe that was typed is meant, and marks alone match nothing they did not match before.
+    assert _matches(phrases, ["we'll", "...", "zebra"]) == [[], [], []]
+
+
+def test_the_wider_match_never_loses_a_result_the_plain_one_gave():
+    phrases = [r["q"] for r in site.phrase_search_index()]
+    pieces = [p[len(p) // 3:][:9].strip() or p for p in phrases[::7]]
+    for piece, found in zip(pieces, _matches(phrases, pieces)):
+        plain = [p for p in phrases if piece in p]
+        assert plain and [p for p in found if piece in p] == plain, piece        # all of them, in the same order
+
+
+def test_nothing_found_is_a_statement_about_our_list():
+    body = site.phrase_search_body(_ROWS)
+    assert "is not among the phrases we track. That does not mean that nobody said it." in body
+    assert "does not say which one applies" in body and "<noscript>" in body
