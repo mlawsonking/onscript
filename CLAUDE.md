@@ -85,7 +85,7 @@ press releases plus Bluesky as the symmetric source; GDELT as the news baseline)
 the Alexandria 2001 corpus and 25-year ledger, the `congress` key, era chapters in v2).
 Phase 4 began 2026-07-10 and is recorded in `docs/04-BUILDLOG.md`; completion is defined
 by §1.4 passing in full, and §13 decisions remain locked. Longer-term bets are in
-`docs/05-HORIZON.md`; governance is `docs/06-CONSTITUTION.md` (17 articles, v1.2) and
+`docs/05-HORIZON.md`; governance is `docs/06-CONSTITUTION.md` (17 articles, v1.3) and
 `docs/07-OPERATIONS.md` (states, health measures, playbooks). Launch history through
 public S3 is in `docs/26-SESSION-HISTORY.md`.
 

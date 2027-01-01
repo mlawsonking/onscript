@@ -1,0 +1,1308 @@
+{
+ "command": "names_and_totals_wrong_member.py --state <S/state> --raw <S/raw/.../congress-press> --raw H:/onscript-data/raw/congress-press",
+ "repo_commit": "a7f55a321",
+ "fix_merge": "6eaa4a0a2",
+ "raw_folders": [
+  "raw/congress-press",
+  "raw/congress-press"
+ ],
+ "raw": {
+  "records": 717164,
+  "label_matches_site": 681706,
+  "unlabelled": 3463,
+  "unlabelled_now_credited": 1208,
+  "relabelled": 1197,
+  "wrong_labels": [
+   {
+    "label": "Mike Collins",
+    "right": "Susan M. Collins",
+    "host": "collins.senate.gov",
+    "releases": 977
+   },
+   {
+    "label": "John Kennedy",
+    "right": "Timothy M. Kennedy",
+    "host": "kennedy.house.gov",
+    "releases": 220
+   }
+  ],
+  "distinct_wrong_addresses": 1197,
+  "still_mismatched_same_surname": [],
+  "still_mismatched_site_of_another_member": [],
+  "still_mismatched_site_of_no_listed_member": [
+   [
+    "web.archive.org",
+    24645
+   ],
+   [
+    "speaker.gov",
+    2724
+   ],
+   [
+    "majorityleader.gov",
+    1698
+   ],
+   [
+    "medium.com",
+    576
+   ],
+   [
+    "republicanleader.senate.gov",
+    456
+   ],
+   [
+    "bit.ly",
+    426
+   ],
+   [
+    "porter.house.govdocumentsingle.aspx",
+    72
+   ],
+   [
+    "feedproxy.google.com",
+    56
+   ],
+   [
+    "farentholdforms.house.gov",
+    36
+   ],
+   [
+    "goo.gl",
+    36
+   ],
+   [
+    "nyti.ms",
+    23
+   ],
+   [
+    "brianfitzpatrick.house.gov",
+    16
+   ],
+   [
+    "house.gov",
+    11
+   ],
+   [
+    "youtube.com",
+    8
+   ],
+   [
+    "johncarter.house.gov",
+    5
+   ],
+   [
+    "ladailypost.com",
+    4
+   ],
+   [
+    "nmpoliticalreport.com",
+    2
+   ],
+   [
+    "republicanleader.gov",
+    1
+   ],
+   [
+    "finance.yahoo.com",
+    1
+   ],
+   [
+    "abq.news",
+    1
+   ],
+   [
+    "cbsnews.com",
+    1
+   ]
+  ],
+  "label_ok_but_site_listed_for_someone_else_that_day": [
+   {
+    "credited": "Gregory F. Murphy",
+    "owner_then": [
+     "Stephanie N. Murphy"
+    ],
+    "host": "murphy.house.gov",
+    "releases": 276
+   },
+   {
+    "credited": "Adelita S. Grijalva",
+    "owner_then": [
+     "Raúl M. Grijalva"
+    ],
+    "host": "grijalva.house.gov",
+    "releases": 1
+   }
+  ]
+ },
+ "store": {
+  "releases": 95992,
+  "credited_to_a_member_the_site_is_listed_for": 95897,
+  "were_wrong_before_fix": 512,
+  "credited_member_not_the_sites_owner_that_day": 1,
+  "uncredited": 95,
+  "were_wrong_by_pair": [
+   [
+    "Mike Collins",
+    "Susan M. Collins",
+    377
+   ],
+   [
+    "John Kennedy",
+    "Timothy M. Kennedy",
+    135
+   ]
+  ],
+  "now_on_the_two_sites": [
+   [
+    "collins.senate.gov",
+    "Susan M. Collins",
+    593
+   ],
+   [
+    "kennedy.house.gov",
+    "Timothy M. Kennedy",
+    206
+   ]
+  ],
+  "credited_against_every_listing": [],
+  "credited_member_not_owner_that_day": [
+   [
+    "Adelita S. Grijalva",
+    "grijalva.house.gov",
+    1
+   ]
+  ]
+ },
+ "day_records": {
+  "rows": [
+   {
+    "day": "2026-07-13",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized"
+    ]
+   },
+   {
+    "day": "2026-07-21",
+    "phrase": "senate appropriations committee",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-07-23",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-08-06",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized"
+    ]
+   },
+   {
+    "day": "2026-08-31",
+    "phrase": "funding to support",
+    "printed_or_stored": "John Kennedy",
+    "right": "Timothy M. Kennedy",
+    "release_date": "2025-01-07",
+    "evidence_host": "kennedy.house.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-09-14",
+    "phrase": "than 4 billion",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-16",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized"
+    ]
+   },
+   {
+    "day": "2026-09-14",
+    "phrase": "these federal resources",
+    "printed_or_stored": "John Kennedy",
+    "right": "Timothy M. Kennedy",
+    "release_date": "2025-01-07",
+    "evidence_host": "kennedy.house.gov",
+    "tables": [
+     "top_synchronized"
+    ]
+   },
+   {
+    "day": "2026-09-15",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-09-16",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-09-17",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized"
+    ]
+   },
+   {
+    "day": "2026-09-29",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-10-01",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-10-09",
+    "phrase": "children and families",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-10-30",
+    "phrase": "proud to secure",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-03-17",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-11-10",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-11-11",
+    "phrase": "receive the care",
+    "printed_or_stored": "John Kennedy",
+    "right": "Timothy M. Kennedy",
+    "release_date": "2025-01-08",
+    "evidence_host": "kennedy.house.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-11-17",
+    "phrase": "to the senate floor",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-05",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-11-17",
+    "phrase": "unable to access",
+    "printed_or_stored": "John Kennedy",
+    "right": "Timothy M. Kennedy",
+    "release_date": "2025-01-07",
+    "evidence_host": "kennedy.house.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-11-19",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-11-20",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-11-24",
+    "phrase": "across the national",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-04-09",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-12-03",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-12-07",
+    "phrase": "1 000 000",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-23",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-12-09",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "duets",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-12-10",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-12-11",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "duets"
+    ]
+   },
+   {
+    "day": "2026-12-14",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-12-15",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "duets",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-12-16",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "duets",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-12-17",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "duets"
+    ]
+   },
+   {
+    "day": "2026-12-22",
+    "phrase": "an important step",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-02",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "top_synchronized",
+     "sync_by_party"
+    ]
+   },
+   {
+    "day": "2026-12-23",
+    "phrase": "expands access to",
+    "printed_or_stored": "Mike Collins",
+    "right": "Susan M. Collins",
+    "release_date": "2025-01-07",
+    "evidence_host": "collins.senate.gov",
+    "tables": [
+     "sync_by_party"
+    ]
+   }
+  ],
+  "distinct_rows": 32,
+  "days": 30,
+  "daily_line_top_phrase_first": [
+   {
+    "day": "2026-07-17",
+    "party": "D",
+    "phrase": "immigration and customs enforcement ice",
+    "stored_first": "Mike Collins",
+    "named_in_line": true,
+    "first_statement_ids": [
+     "sha256:d33c6bfe7d0120b73ce9aac6b0d7c7a1c561faed9ac2534d624f7c58d822fec9"
+    ],
+    "evidence_hosts": [
+     "collins.house.gov"
+    ]
+   },
+   {
+    "day": "2026-09-15",
+    "party": "R",
+    "phrase": "an important step",
+    "stored_first": "Mike Collins",
+    "named_in_line": true,
+    "first_statement_ids": [
+     "sha256:00bab941bd6cd2d9a928ec701f089b626358aba5ae658dd3def8d3aa518fed9a"
+    ],
+    "evidence_hosts": [
+     "collins.senate.gov"
+    ]
+   },
+   {
+    "day": "2026-10-01",
+    "party": "D",
+    "phrase": "an important step",
+    "stored_first": "Mike Collins",
+    "named_in_line": false,
+    "first_statement_ids": [
+     "sha256:00bab941bd6cd2d9a928ec701f089b626358aba5ae658dd3def8d3aa518fed9a"
+    ],
+    "evidence_hosts": [
+     "collins.senate.gov"
+    ]
+   },
+   {
+    "day": "2026-11-10",
+    "party": "D",
+    "phrase": "an important step",
+    "stored_first": "Mike Collins",
+    "named_in_line": true,
+    "first_statement_ids": [
+     "sha256:00bab941bd6cd2d9a928ec701f089b626358aba5ae658dd3def8d3aa518fed9a"
+    ],
+    "evidence_hosts": [
+     "collins.senate.gov"
+    ]
+   }
+  ]
+ },
+ "printed_names": [
+  {
+   "kind": "citation",
+   "page": "day/2026-12-22.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-31T02:06:15Z",
+   "host": "kennedy.senate.gov",
+   "wrong": false,
+   "first_seen": "2026-12-24T01:40:51Z",
+   "last_commit": "a7f55a321"
+  },
+  {
+   "kind": "citation",
+   "page": "index.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-24T12:44:07Z",
+   "host": "kennedy.senate.gov",
+   "wrong": false,
+   "first_seen": "2026-12-24T01:40:51Z",
+   "last_commit": "d186edf5f"
+  },
+  {
+   "kind": "first observed office",
+   "page": "phrases/045f443330462b82.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "phrase": "years of work",
+   "date": "2025-01-05",
+   "wrong": true,
+   "first_seen": "2026-12-25T01:33:00Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "first observed office",
+   "page": "phrases/0498bd4780f21059.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-31T02:06:15Z",
+   "host": "collins.house.gov",
+   "phrase": "with overwhelming bipartisan",
+   "date": "2025-01-03",
+   "wrong": false,
+   "first_seen": "2026-12-19T00:48:24Z",
+   "last_commit": "a7f55a321"
+  },
+  {
+   "kind": "first observed office",
+   "page": "phrases/0668b9fde19875d6.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "phrase": "americans living with diabetes",
+   "date": "2025-06-25",
+   "wrong": true,
+   "first_seen": "2026-09-04T15:16:39Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "first observed office",
+   "page": "phrases/150825bcc15eac07.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-31T02:06:15Z",
+   "host": "collins.house.gov",
+   "phrase": "pass this bill",
+   "date": "2025-01-03",
+   "wrong": false,
+   "first_seen": "2026-08-11T12:11:36Z",
+   "last_commit": "a7f55a321"
+  },
+  {
+   "kind": "first observed office",
+   "page": "phrases/1ea845c09576840c.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "kennedy.house.gov",
+   "phrase": "receive the care",
+   "date": "2025-01-08",
+   "wrong": true,
+   "first_seen": "2026-11-12T19:37:44Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "first observed office",
+   "page": "phrases/33fb4daad235aeac.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "phrase": "the private sector",
+   "date": "2025-01-05",
+   "wrong": true,
+   "first_seen": "2026-12-23T01:34:12Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "first observed office",
+   "page": "phrases/3a7c8bb4e1b082a2.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "phrase": "expands access to",
+   "date": "2025-01-07",
+   "wrong": true,
+   "first_seen": "2026-12-25T01:33:00Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "first observed office",
+   "page": "phrases/3cc4d405ea74d6a5.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "kennedy.house.gov",
+   "phrase": "veterans exposed to",
+   "date": "2025-01-08",
+   "wrong": true,
+   "first_seen": "2026-11-11T17:20:07Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "first observed office",
+   "page": "phrases/42fefc3a2f858650.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "phrase": "than 4 billion",
+   "date": "2025-01-16",
+   "wrong": true,
+   "first_seen": "2026-09-15T15:46:11Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "first observed office",
+   "page": "phrases/4c657a6cb775712c.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "phrase": "across the national",
+   "date": "2025-04-09",
+   "wrong": true,
+   "first_seen": "2026-11-25T20:48:39Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "first observed office",
+   "page": "phrases/557a5c07aee0aa93.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "phrase": "benefits they earned",
+   "date": "2025-01-05",
+   "wrong": true,
+   "first_seen": "2026-11-14T17:49:40Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "first observed office",
+   "page": "phrases/9657c759dc192ec3.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-31T02:06:15Z",
+   "host": "collins.house.gov",
+   "phrase": "state attorneys general",
+   "date": "2025-01-03",
+   "wrong": false,
+   "first_seen": "2026-09-15T15:46:11Z",
+   "last_commit": "a7f55a321"
+  },
+  {
+   "kind": "first observed office",
+   "page": "phrases/9d3e4911b855d73b.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "phrase": "her senate colleagues",
+   "date": "2025-01-17",
+   "wrong": true,
+   "first_seen": "2026-11-11T17:20:07Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "first observed office",
+   "page": "phrases/a4114c1a3949a7b7.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-31T02:06:15Z",
+   "host": "collins.house.gov",
+   "phrase": "overwhelming bipartisan support",
+   "date": "2025-01-03",
+   "wrong": false,
+   "first_seen": "2026-12-19T00:48:24Z",
+   "last_commit": "a7f55a321"
+  },
+  {
+   "kind": "first observed office",
+   "page": "phrases/d9f185f3e91d682f.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-31T02:06:15Z",
+   "host": "collins.house.gov",
+   "phrase": "need to protect",
+   "date": "2025-01-03",
+   "wrong": false,
+   "first_seen": "2026-10-22T16:28:16Z",
+   "last_commit": "a7f55a321"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/08f15573b22921a1.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-24T01:41:38Z",
+   "host": "collins.senate.gov",
+   "wrong": true,
+   "first_seen": "2026-07-23T22:32:22Z",
+   "last_commit": "fda9295ee"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/15e7cac692354ca9.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "wrong": true,
+   "first_seen": "2026-12-16T16:14:56Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/177538a08e253e80.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "wrong": true,
+   "first_seen": "2026-10-10T17:16:52Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/1e9c36d3b1165c0b.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-31T02:06:15Z",
+   "host": "collins.house.gov",
+   "wrong": false,
+   "first_seen": "2026-12-19T00:48:24Z",
+   "last_commit": "a7f55a321"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/2043869ba0d91026.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-27T11:59:01Z",
+   "host": "collins.house.gov",
+   "wrong": false,
+   "first_seen": "2026-12-08T22:52:09Z",
+   "last_commit": "e61710fae"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/26a53c5620251115.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-31T02:06:15Z",
+   "host": "collins.house.gov",
+   "wrong": false,
+   "first_seen": "2026-09-18T15:25:55Z",
+   "last_commit": "a7f55a321"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/35caba15a18aa10e.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "kennedy.house.gov",
+   "wrong": true,
+   "first_seen": "2026-09-03T15:16:53Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/514b77e14046245d.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-23T12:35:46Z",
+   "host": "collins.house.gov",
+   "wrong": false,
+   "first_seen": "2026-09-18T15:25:55Z",
+   "last_commit": "9cfbb0ee1"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/527cc1216f51a236.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-24T01:41:38Z",
+   "host": "kennedy.house.gov",
+   "wrong": true,
+   "first_seen": "2026-08-11T12:11:36Z",
+   "last_commit": "fda9295ee"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/5531f1a759f2b49c.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "kennedy.house.gov",
+   "wrong": true,
+   "first_seen": "2026-12-24T01:40:51Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/5f827e856b8acf6f.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "kennedy.house.gov",
+   "wrong": true,
+   "first_seen": "2026-07-30T13:43:48Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/73c5d9dc90cf1346.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-31T02:06:15Z",
+   "host": "kennedy.senate.gov",
+   "wrong": false,
+   "first_seen": "2026-12-28T01:29:04Z",
+   "last_commit": "a7f55a321"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/791d4a8fd3837c40.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "kennedy.house.gov",
+   "wrong": true,
+   "first_seen": "2026-07-25T22:29:00Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/792534f7292e2d69.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "kennedy.house.gov",
+   "wrong": true,
+   "first_seen": "2026-08-13T12:12:52Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/81865615e8dfaac3.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-31T02:06:15Z",
+   "host": "collins.house.gov",
+   "wrong": false,
+   "first_seen": "2026-11-25T20:48:39Z",
+   "last_commit": "a7f55a321"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/8e3ff31b0c27150a.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "wrong": true,
+   "first_seen": "2026-09-15T15:46:11Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/9afdadf953caad9e.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "wrong": true,
+   "first_seen": "2026-07-30T13:43:48Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/a148869d884645d6.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-31T02:06:15Z",
+   "host": "kennedy.senate.gov",
+   "wrong": false,
+   "first_seen": "2026-12-04T19:51:51Z",
+   "last_commit": "a7f55a321"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/a2151ce3f4b7f0c8.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "kennedy.house.gov",
+   "wrong": true,
+   "first_seen": "2026-10-17T14:50:25Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/ac39b531366ab040.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-31T02:06:15Z",
+   "host": "collins.house.gov",
+   "wrong": false,
+   "first_seen": "2026-12-08T22:52:09Z",
+   "last_commit": "a7f55a321"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/b1d7f2c3c3cfa1f2.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-24T01:41:38Z",
+   "host": "kennedy.house.gov",
+   "wrong": true,
+   "first_seen": "2026-07-25T22:29:00Z",
+   "last_commit": "fda9295ee"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/b31d5d90d2aea07b.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "wrong": true,
+   "first_seen": "2026-07-23T22:32:22Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/b3d8b682ec4fb33d.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "kennedy.house.gov",
+   "wrong": true,
+   "first_seen": "2026-09-22T15:54:16Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/bd17dd407f81c894.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "wrong": true,
+   "first_seen": "2026-08-26T11:58:55Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/ce71ec193f58c7e0.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "kennedy.house.gov",
+   "wrong": true,
+   "first_seen": "2026-07-30T13:43:48Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/d3822c8bab44cf9b.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "wrong": true,
+   "first_seen": "2026-09-18T15:25:55Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/d5926e59ff95c934.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-24T01:41:38Z",
+   "host": "collins.senate.gov",
+   "wrong": true,
+   "first_seen": "2026-07-23T22:32:22Z",
+   "last_commit": "fda9295ee"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/db0799e0e0e75db1.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-18T16:56:15Z",
+   "host": "collins.house.gov",
+   "wrong": false,
+   "first_seen": "2026-09-18T15:25:55Z",
+   "last_commit": "12fad7a64"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/e57915d77cd7e5e6.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "kennedy.house.gov",
+   "wrong": true,
+   "first_seen": "2026-11-13T18:51:01Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "receipt",
+   "page": "phrases/ff0df26e6032c2a7.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-24T01:41:38Z",
+   "host": "collins.senate.gov",
+   "wrong": true,
+   "first_seen": "2026-10-09T17:32:41Z",
+   "last_commit": "fda9295ee"
+  },
+  {
+   "kind": "sentence",
+   "page": "day/2026-07-17.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-07-18T12:29:15Z",
+   "url": "enior member.&quot; The most synchronized phrase in today&#x27;s record is immigration and customs enforcement ice, recorded among 9 of us, first recorded from ",
+   "first_seen": "2026-07-18T12:29:15Z",
+   "last_commit": "b66c05006"
+  },
+  {
+   "kind": "sentence",
+   "page": "day/2026-11-10.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-31T02:06:15Z",
+   "url": "h and AI matters. Across 62 statements, the most synchronized phrase of the day is an important step, recorded among 8 of us, first recorded in our corpus from ",
+   "first_seen": "2026-11-11T19:41:44Z",
+   "last_commit": "a7f55a321"
+  },
+  {
+   "kind": "sentence",
+   "page": "index.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-11-12T03:32:06Z",
+   "url": "h and AI matters. Across 62 statements, the most synchronized phrase of the day is an important step, recorded among 8 of us, first recorded in our corpus from ",
+   "first_seen": "2026-11-11T19:41:44Z",
+   "last_commit": "6072b42c3"
+  },
+  {
+   "kind": "sentence",
+   "page": "index.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-07-18T12:29:15Z",
+   "url": "enior member.&quot; The most synchronized phrase in today&#x27;s record is immigration and customs enforcement ice, recorded among 9 of us, first recorded from ",
+   "first_seen": "2026-07-18T12:29:15Z",
+   "last_commit": "b66c05006"
+  },
+  {
+   "kind": "sentence",
+   "page": "phrases/08f15573b22921a1.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-07-23T13:04:42Z",
+   "url": "other mention",
+   "first_seen": "2026-07-10T21:54:50-05:00",
+   "last_commit": "68714409d"
+  },
+  {
+   "kind": "sentence",
+   "page": "phrases/694363d44a4f28b5.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-07-23T13:04:42Z",
+   "url": "other mention",
+   "first_seen": "2026-07-10T21:54:50-05:00",
+   "last_commit": "68714409d"
+  },
+  {
+   "kind": "sentence",
+   "page": "phrases/7ba23dfc6b8b639e.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-23T01:35:13Z",
+   "url": "other mention",
+   "first_seen": "2026-07-10T21:54:50-05:00",
+   "last_commit": "4c98d7d35"
+  },
+  {
+   "kind": "sentence",
+   "page": "posts.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-31T02:06:15Z",
+   "url": "surement and composite | onscript.news  We note the day&#x27;s most synchronized phrase, an important step, recorded 6 times, first recorded in our corpus from ",
+   "first_seen": "2026-09-16T15:55:22Z",
+   "last_commit": "a7f55a321"
+  },
+  {
+   "kind": "tied observations",
+   "page": "phrases/1318656006f65f52.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "kennedy.house.gov",
+   "phrase": "to help prevent",
+   "date": "2025-01-07",
+   "wrong": true,
+   "first_seen": "2026-09-15T15:46:11Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "tied observations",
+   "page": "phrases/50967017361fd1e7.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "kennedy.house.gov",
+   "phrase": "these federal resources",
+   "date": "2025-01-07",
+   "wrong": true,
+   "first_seen": "2026-09-15T15:46:11Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "tied observations",
+   "page": "phrases/5f827e856b8acf6f.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": null,
+   "phrase": "continue fighting for",
+   "date": "2025-01-03",
+   "wrong": null,
+   "first_seen": "2026-07-30T22:51:58Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "tied observations",
+   "page": "phrases/86b7ab7fd34c6427.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "phrase": "the president signed",
+   "date": "2025-01-05",
+   "wrong": true,
+   "first_seen": "2026-10-16T15:53:52Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "tied observations",
+   "page": "phrases/a148869d884645d6.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-31T02:06:15Z",
+   "host": null,
+   "phrase": "pressed huang on",
+   "date": "2026-12-03",
+   "wrong": null,
+   "first_seen": "2026-12-04T19:51:51Z",
+   "last_commit": "a7f55a321"
+  },
+  {
+   "kind": "tied observations",
+   "page": "phrases/b08e65d22d9dc454.html",
+   "name": "John Kennedy",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "kennedy.house.gov",
+   "phrase": "funding to support",
+   "date": "2025-01-07",
+   "wrong": true,
+   "first_seen": "2026-12-08T22:52:09Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "tied observations",
+   "page": "phrases/cd1cc71962e1b7fd.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": null,
+   "phrase": "specifically the bill",
+   "date": "2025-01-09",
+   "wrong": null,
+   "first_seen": "2026-09-23T16:03:39Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "tied observations",
+   "page": "phrases/e188ea7c3dcb9726.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": null,
+   "phrase": "4 billion in funding",
+   "date": "2025-01-16",
+   "wrong": null,
+   "first_seen": "2026-12-25T01:33:00Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "tied observations",
+   "page": "phrases/e3922bf3be75736d.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": "collins.senate.gov",
+   "phrase": "1 000 000",
+   "date": "2025-01-23",
+   "wrong": true,
+   "first_seen": "2026-12-08T22:52:09Z",
+   "last_commit": "085af4bd3"
+  },
+  {
+   "kind": "tied observations",
+   "page": "phrases/e59f14082305c5d5.html",
+   "name": "Mike Collins",
+   "last_seen": "2026-12-25T01:34:01Z",
+   "host": null,
+   "phrase": "bill will help",
+   "date": "2025-01-09",
+   "wrong": null,
+   "first_seen": "2026-10-03T15:49:41Z",
+   "last_commit": "085af4bd3"
+  }
+ ],
+ "site_versions_read": 616
+}
