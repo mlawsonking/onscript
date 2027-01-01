@@ -1,0 +1,902 @@
+{
+ "estimator": "distinct member offices of the leading party with the phrase in a release dated the peak day",
+ "unit": "member office (bioguide id); units_* count a shared document once",
+ "window": "each peak day; grouping sees 3 days either side",
+ "denominator": "legacy-lane releases of the leading party that day",
+ "source": "raw/congress-press monthly files, records collected by 2026-07-10",
+ "command": "scripts/corrections_2026_12/essays_peak_day.py",
+ "receipts": {
+  "the employer mandate": {
+   "peak_day": "2013-07-17",
+   "party": "R",
+   "printed": 43,
+   "offices": 45,
+   "releases": 50,
+   "distinct_texts": 50,
+   "other_party_offices": 3,
+   "problems": {
+    "party_differs_from_roster": [],
+    "not_serving_on_day": [],
+    "reattributed": [],
+    "site_does_not_carry_surname": []
+   },
+   "shared_surnames": {
+    "brady": {
+     "serving": [
+      "B000755",
+      "B001227"
+     ],
+     "counted": [
+      "B000755"
+     ],
+     "sites": [
+      "kevinbrady.house.gov"
+     ]
+    },
+    "brooks": {
+     "serving": [
+      "B001274",
+      "B001284"
+     ],
+     "counted": [
+      "B001284"
+     ],
+     "sites": [
+      "susanwbrooks.house.gov"
+     ]
+    },
+    "collins": {
+     "serving": [
+      "C001035",
+      "C001092",
+      "C001093"
+     ],
+     "counted": [
+      "C001092",
+      "C001093"
+     ],
+     "sites": [
+      "chriscollins.house.gov",
+      "dougcollins.house.gov"
+     ]
+    },
+    "graves": {
+     "serving": [
+      "G000546",
+      "G000560"
+     ],
+     "counted": [
+      "G000560"
+     ],
+     "sites": [
+      "tomgraves.house.gov"
+     ]
+    },
+    "heck": {
+     "serving": [
+      "H001055",
+      "H001064"
+     ],
+     "counted": [
+      "H001055"
+     ],
+     "sites": [
+      "heck.house.gov"
+     ]
+    },
+    "kelly": {
+     "serving": [
+      "K000376",
+      "K000385"
+     ],
+     "counted": [
+      "K000376"
+     ],
+     "sites": [
+      "kelly.house.gov"
+     ]
+    },
+    "lee": {
+     "serving": [
+      "J000032",
+      "L000551",
+      "L000577"
+     ],
+     "counted": [
+      "L000577"
+     ],
+     "sites": [
+      "lee.senate.gov"
+     ]
+    },
+    "rogers": {
+     "serving": [
+      "R000395",
+      "R000572",
+      "R000575"
+     ],
+     "counted": [
+      "R000575"
+     ],
+     "sites": [
+      "mike-rogers.house.gov"
+     ]
+    },
+    "ryan": {
+     "serving": [
+      "R000570",
+      "R000577"
+     ],
+     "counted": [
+      "R000570"
+     ],
+     "sites": [
+      "paulryan.house.gov"
+     ]
+    },
+    "wilson": {
+     "serving": [
+      "W000795",
+      "W000808"
+     ],
+     "counted": [
+      "W000795"
+     ],
+     "sites": [
+      "joewilson.house.gov"
+     ]
+    },
+    "young": {
+     "serving": [
+      "Y000031",
+      "Y000033",
+      "Y000064"
+     ],
+     "counted": [
+      "Y000033"
+     ],
+     "sites": [
+      "donyoung.house.gov"
+     ]
+    }
+   },
+   "members": [
+    "Andy Barr",
+    "Bill Shuster",
+    "Blaine Luetkemeyer",
+    "Bob Gibbs",
+    "Brad Wenstrup",
+    "Brett Guthrie",
+    "Chris Collins",
+    "Dennis Ross",
+    "Don Young",
+    "Doug Collins",
+    "Frank Lucas",
+    "Fred Upton",
+    "Greg Walden",
+    "Jackie Walorski",
+    "Joe Heck",
+    "Joe Wilson",
+    "John Boozman",
+    "John Cornyn",
+    "John Shimkus",
+    "Kevin Brady",
+    "Larry Bucshon",
+    "Louie Gohmert",
+    "Luke Messer",
+    "Lynn Jenkins",
+    "Markwayne Mullin",
+    "Marlin Stutzman",
+    "Marsha Blackburn",
+    "Martha Roby",
+    "Michael Burgess",
+    "Mike Kelly",
+    "Mike Lee",
+    "Mike Rogers",
+    "Paul Gosar",
+    "Paul Ryan",
+    "Phil Roe",
+    "Randy Weber",
+    "Raúl Labrador",
+    "Rick Crawford",
+    "Robert Goodlatte",
+    "Robert Pittenger",
+    "Susan Brooks",
+    "Ted Yoho",
+    "Tim Walberg",
+    "Tom Graves",
+    "Vicky Hartzler"
+   ],
+   "offices_every_source": 48,
+   "offices_every_source_july_snapshot": 48,
+   "offices_only_in_other_sources": [
+    [
+     "Mark E. Amodei",
+     "scraper",
+     "amodei.house.gov",
+     "R",
+     false
+    ],
+    [
+     "Robert B. Aderholt",
+     "scraper",
+     "aderholt.house.gov",
+     "R",
+     false
+    ],
+    [
+     "Virginia Foxx",
+     "scraper",
+     "foxx.house.gov",
+     "R",
+     false
+    ]
+   ],
+   "offices_engine": 43,
+   "units_current": 43,
+   "grouped_documents_current": [],
+   "units_july": 43,
+   "offices_engine_july": 43,
+   "grouped_documents_july": []
+  },
+  "50th anniversary of the march on": {
+   "peak_day": "2013-08-28",
+   "party": "D",
+   "printed": 32,
+   "offices": 32,
+   "releases": 36,
+   "distinct_texts": 35,
+   "other_party_offices": 2,
+   "problems": {
+    "party_differs_from_roster": [],
+    "not_serving_on_day": [],
+    "reattributed": [],
+    "site_does_not_carry_surname": []
+   },
+   "shared_surnames": {
+    "hastings": {
+     "serving": [
+      "H000324",
+      "H000329"
+     ],
+     "counted": [
+      "H000324"
+     ],
+     "sites": [
+      "alceehastings.house.gov"
+     ]
+    },
+    "maloney": {
+     "serving": [
+      "M000087",
+      "M001185"
+     ],
+     "counted": [
+      "M000087"
+     ],
+     "sites": [
+      "maloney.house.gov"
+     ]
+    },
+    "ryan": {
+     "serving": [
+      "R000570",
+      "R000577"
+     ],
+     "counted": [
+      "R000577"
+     ],
+     "sites": [
+      "timryan.house.gov"
+     ]
+    },
+    "sanchez": {
+     "serving": [
+      "S000030",
+      "S001156"
+     ],
+     "counted": [
+      "S000030"
+     ],
+     "sites": [
+      "lorettasanchez.house.gov"
+     ]
+    },
+    "smith": {
+     "serving": [
+      "S000510",
+      "S000522",
+      "S000583",
+      "S001172",
+      "S001195"
+     ],
+     "counted": [
+      "S000510"
+     ],
+     "sites": [
+      "adamsmith.house.gov"
+     ]
+    },
+    "udall": {
+     "serving": [
+      "U000038",
+      "U000039"
+     ],
+     "counted": [
+      "U000039"
+     ],
+     "sites": [
+      "tomudall.senate.gov"
+     ]
+    }
+   },
+   "members": [
+    "Adam Smith",
+    "Alan Lowenthal",
+    "Albio Sires",
+    "Alcee Hastings",
+    "Amy Klobuchar",
+    "Ann Kuster",
+    "Bill Foster",
+    "Bob Casey",
+    "Carolyn Maloney",
+    "Cedric Richmond",
+    "Chris Van Hollen",
+    "Claire McCaskill",
+    "Ed Perlmutter",
+    "Jeanne Shaheen",
+    "Jim Costa",
+    "José Serrano",
+    "Judy Chu",
+    "Julia Brownley",
+    "Kirsten Gillibrand",
+    "Lois Frankel",
+    "Loretta Sánchez",
+    "Mark Pocan",
+    "Matt Cartwright",
+    "Maxine Waters",
+    "Mazie Hirono",
+    "Michael Bennet",
+    "Patty Murray",
+    "Paul Tonko",
+    "Sheldon Whitehouse",
+    "Tammy Baldwin",
+    "Tim Ryan",
+    "Tom Udall"
+   ],
+   "offices_every_source": 32,
+   "offices_every_source_july_snapshot": 32,
+   "offices_only_in_other_sources": [],
+   "offices_engine": 32,
+   "units_current": 31,
+   "grouped_documents_current": [
+    [
+     "njoint",
+     2
+    ]
+   ],
+   "units_july": 32,
+   "offices_engine_july": 32,
+   "grouped_documents_july": []
+  },
+  "an additional 13 weeks of": {
+   "peak_day": "2020-03-27",
+   "party": "D",
+   "printed": 61,
+   "offices": 61,
+   "releases": 62,
+   "distinct_texts": 62,
+   "other_party_offices": 5,
+   "problems": {
+    "party_differs_from_roster": [],
+    "not_serving_on_day": [],
+    "reattributed": [],
+    "site_does_not_carry_surname": []
+   },
+   "shared_surnames": {
+    "gonzalez": {
+     "serving": [
+      "G000581",
+      "G000588"
+     ],
+     "counted": [
+      "G000581"
+     ],
+     "sites": [
+      "gonzalez.house.gov"
+     ]
+    },
+    "higgins": {
+     "serving": [
+      "H001038",
+      "H001077"
+     ],
+     "counted": [
+      "H001038"
+     ],
+     "sites": [
+      "higgins.house.gov"
+     ]
+    },
+    "johnson": {
+     "serving": [
+      "J000126",
+      "J000288",
+      "J000292",
+      "J000293",
+      "J000299",
+      "J000301"
+     ],
+     "counted": [
+      "J000126",
+      "J000288"
+     ],
+     "sites": [
+      "ebjohnson.house.gov",
+      "hankjohnson.house.gov"
+     ]
+    },
+    "lee": {
+     "serving": [
+      "J000032",
+      "L000551",
+      "L000577",
+      "L000590"
+     ],
+     "counted": [
+      "L000551"
+     ],
+     "sites": [
+      "lee.house.gov"
+     ]
+    },
+    "maloney": {
+     "serving": [
+      "M000087",
+      "M001185"
+     ],
+     "counted": [
+      "M001185"
+     ],
+     "sites": [
+      "seanmaloney.house.gov"
+     ]
+    },
+    "murphy": {
+     "serving": [
+      "M001169",
+      "M001202",
+      "M001210"
+     ],
+     "counted": [
+      "M001202"
+     ],
+     "sites": [
+      "stephaniemurphy.house.gov"
+     ]
+    },
+    "scott": {
+     "serving": [
+      "S000185",
+      "S001157",
+      "S001184",
+      "S001189",
+      "S001217"
+     ],
+     "counted": [
+      "S001157"
+     ],
+     "sites": [
+      "davidscott.house.gov"
+     ]
+    },
+    "smith": {
+     "serving": [
+      "S000510",
+      "S000522",
+      "S001172",
+      "S001195",
+      "S001203"
+     ],
+     "counted": [
+      "S000510"
+     ],
+     "sites": [
+      "adamsmith.house.gov"
+     ]
+    },
+    "wilson": {
+     "serving": [
+      "W000795",
+      "W000808"
+     ],
+     "counted": [
+      "W000808"
+     ],
+     "sites": [
+      "wilson.house.gov"
+     ]
+    }
+   },
+   "members": [
+    "A. McEachin",
+    "Adam Smith",
+    "Al Lawson",
+    "Alan Lowenthal",
+    "Alcee Hastings",
+    "Alma Adams",
+    "Ami Bera",
+    "André Carson",
+    "Ann Kirkpatrick",
+    "Ann Kuster",
+    "Barbara Lee",
+    "Bobby Rush",
+    "Brian Higgins",
+    "C.A. Dutch Ruppersberger",
+    "Cheri Bustos",
+    "Colin Allred",
+    "Conor Lamb",
+    "Dave Loebsack",
+    "David Scott",
+    "Derek Kilmer",
+    "Dianne Feinstein",
+    "Dina Titus",
+    "Donald Norcross",
+    "Donna Shalala",
+    "Doris Matsui",
+    "Ed Perlmutter",
+    "Eddie Johnson",
+    "Emanuel Cleaver",
+    "Frank Pallone",
+    "Frederica Wilson",
+    "Gwen Moore",
+    "Hank Johnson",
+    "Harley Rouda",
+    "Jamie Raskin",
+    "Jimmy Panetta",
+    "John Yarmuth",
+    "José Serrano",
+    "Lizzie Fletcher",
+    "Lucille Roybal-Allard",
+    "Madeleine Dean",
+    "Marcy Kaptur",
+    "Matt Cartwright",
+    "Nita Lowey",
+    "Paul Tonko",
+    "Peter DeFazio",
+    "Raja Krishnamoorthi",
+    "Raúl Grijalva",
+    "Ron Kind",
+    "Salud Carbajal",
+    "Sean Maloney",
+    "Stacey Plaskett",
+    "Stephanie Murphy",
+    "Steven Horsford",
+    "Suzanne Bonamici",
+    "Ted Lieu",
+    "Terri Sewell",
+    "Tim Ryan",
+    "Tony Cárdenas",
+    "Veronica Escobar",
+    "Vicente Gonzalez",
+    "William Clay"
+   ],
+   "offices_every_source": 82,
+   "offices_every_source_july_snapshot": 82,
+   "offices_only_in_other_sources": [
+    [
+     "Bonnie Watson Coleman",
+     "scraper",
+     "watsoncoleman.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Darren Soto",
+     "scraper",
+     "soto.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Debbie Wasserman Schultz",
+     "scraper",
+     "wassermanschultz.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Diana DeGette",
+     "scraper",
+     "degette.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Ed Case",
+     "scraper",
+     "case.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Greg Stanton",
+     "scraper",
+     "stanton.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Jahana Hayes",
+     "scraper",
+     "hayes.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Jared Huffman",
+     "scraper",
+     "huffman.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Joaquin Castro",
+     "scraper",
+     "castro.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Kathy Castor",
+     "scraper",
+     "castor.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Lauren Underwood",
+     "scraper",
+     "underwood.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Linda T. Sánchez",
+     "scraper",
+     "lindasanchez.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Lori Trahan",
+     "scraper",
+     "trahan.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Marc A. Veasey",
+     "scraper",
+     "veasey.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Maxine Waters",
+     "scraper",
+     "waters.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Mike Levin",
+     "scraper",
+     "levin.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Norma J. Torres",
+     "scraper",
+     "torres.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Nydia M. Velázquez",
+     "scraper",
+     "velazquez.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Raul Ruiz",
+     "scraper",
+     "ruiz.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Sean Casten",
+     "scraper",
+     "casten.house.gov",
+     "D",
+     false
+    ],
+    [
+     "Sylvia R. Garcia",
+     "scraper",
+     "sylviagarcia.house.gov",
+     "D",
+     false
+    ]
+   ],
+   "offices_engine": 61,
+   "units_current": 51,
+   "grouped_documents_current": [
+    [
+     "njoint",
+     2
+    ],
+    [
+     "njoint",
+     10
+    ]
+   ],
+   "units_july": 61,
+   "offices_engine_july": 61,
+   "grouped_documents_july": []
+  },
+  "nomination of judge": {
+   "peak_day": "2020-09-26",
+   "party": "R",
+   "printed": 28,
+   "offices": 28,
+   "releases": 28,
+   "distinct_texts": 28,
+   "other_party_offices": 19,
+   "problems": {
+    "party_differs_from_roster": [],
+    "not_serving_on_day": [],
+    "reattributed": [],
+    "site_does_not_carry_surname": []
+   },
+   "shared_surnames": {
+    "brooks": {
+     "serving": [
+      "B001274",
+      "B001284"
+     ],
+     "counted": [
+      "B001274"
+     ],
+     "sites": [
+      "brooks.house.gov"
+     ]
+    },
+    "kelly": {
+     "serving": [
+      "K000376",
+      "K000385",
+      "K000388"
+     ],
+     "counted": [
+      "K000376"
+     ],
+     "sites": [
+      "kelly.house.gov"
+     ]
+    },
+    "young": {
+     "serving": [
+      "Y000033",
+      "Y000064"
+     ],
+     "counted": [
+      "Y000064"
+     ],
+     "sites": [
+      "young.senate.gov"
+     ]
+    }
+   },
+   "members": [
+    "Barry Loudermilk",
+    "Carol Miller",
+    "Charles Grassley",
+    "Cindy Hyde-Smith",
+    "French Hill",
+    "Jackie Walorski",
+    "James Inhofe",
+    "Jerry Moran",
+    "Jodey Arrington",
+    "John Barrasso",
+    "Joshua Hawley",
+    "Lamar Alexander",
+    "Liz Cheney",
+    "Martha McSally",
+    "Mike Kelly",
+    "Mitt Romney",
+    "Mo Brooks",
+    "Patrick Toomey",
+    "Richard Burr",
+    "Richard Shelby",
+    "Rob Portman",
+    "Robert Latta",
+    "Roy Blunt",
+    "Shelley Capito",
+    "Steve Womack",
+    "Ted Cruz",
+    "Todd Young",
+    "Tom Cotton"
+   ],
+   "offices_every_source": 36,
+   "offices_every_source_july_snapshot": 36,
+   "offices_only_in_other_sources": [
+    [
+     "Andy Barr",
+     "scraper",
+     "barr.house.gov",
+     "R",
+     false
+    ],
+    [
+     "Andy Harris",
+     "scraper",
+     "harris.house.gov",
+     "R",
+     false
+    ],
+    [
+     "Charles J. \"Chuck\" Fleischmann",
+     "scraper",
+     "fleischmann.house.gov",
+     "R",
+     false
+    ],
+    [
+     "Daniel Meuser",
+     "scraper",
+     "meuser.house.gov",
+     "R",
+     false
+    ],
+    [
+     "David Kustoff",
+     "scraper",
+     "kustoff.house.gov",
+     "R",
+     false
+    ],
+    [
+     "Gary J. Palmer",
+     "scraper",
+     "palmer.house.gov",
+     "R",
+     false
+    ],
+    [
+     "Mike Rounds",
+     "scraper",
+     "rounds.senate.gov",
+     "R",
+     false
+    ],
+    [
+     "Tim Scott",
+     "scraper",
+     "scott.senate.gov",
+     "R",
+     false
+    ]
+   ],
+   "offices_engine": 28,
+   "units_current": 28,
+   "grouped_documents_current": [],
+   "units_july": 28,
+   "offices_engine_july": 28,
+   "grouped_documents_july": []
+  }
+ }
+}

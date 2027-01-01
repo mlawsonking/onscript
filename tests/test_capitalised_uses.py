@@ -68,9 +68,37 @@ def test_the_line_never_says_nothing_else_was_shared():
     kept = "Today 26 of us released statements."
     for claim in ("Beyond that, across our 26 statements today, no other phrase or message was shared widely enough to report.",
                   "Across 63 statements today, no message rose to the level of a shared message among us.",
-                  "Beyond that, we decline to introduce any topic."):
+                  "Beyond that, we decline to introduce any topic.",
+                  # the wordings the first list missed, one per published line that used it
+                  "Beyond that, our 99 statements today do not converge on additional shared messages.",
+                  "Across our 130 statements, this was the only line shared widely enough to register.",
+                  "Beyond these two threads, we do not report additional shared messages for today.",
+                  "Across 48 statements today, only one phrase reached shared usage among us, and it was narrow.",
+                  "Across 83 statements, this is the one message that rises to the level of a shared focus today.",
+                  "Across 59 statements, this is the extent of our shared message today.",
+                  "Across 40 statements, we do not have a dominant message today.",
+                  "Beyond that, there is nothing further to report."):
         assert distill.drop_absence_sentences(f"{kept} {claim}") == kept
-    for quoted in ('9 of us carried "no one is above the law".', '9 of us carried “no other country”.'):
+    # cutting must not lose a finding, or leave a fragment: the fixed template is printed instead
+    for loses in ("Across 52 statements, no phrase was shared by more than a few of us today, with one exception: the "
+                  "phrase generations to come registered among 5 of us, first recorded in our corpus from Jodey C. "
+                  "Arrington (R-TX).",
+                  "The only measured coordination we can report is the phrase fought so hard, appearing 3 times.",
+                  f"{kept} This is the one message 9 of us carried.",
+                  # 2026-10-13, 09-14, 10-21, 10-29 and 10-06: "the closest to" says nothing else was shared
+                  "The closest approach to a shared message is the phrase need to keep, recorded among 4 of us.",
+                  "The closest to a common thread is the phrase of artificial intelligence, appearing 4 times.",
+                  "The closest alignment is the phrase hundreds of thousands, recorded 4 times.",
+                  "9 of us used the phrase need to keep, though it does not rise to a coordinated message on its own.",
+                  # a sentence split at an initial must never publish half a name
+                  f"{kept} It was first recorded in our corpus from Jodey C. Arrington (R-TX), with no other phrase "
+                  "close to it.",
+                  f"{kept} It was first recorded in our corpus from Gen. Smith (R-NJ), with no other phrase close.",
+                  "The nearest thing to a shared message is the phrase need to keep, recorded among 4 of us.",
+                  "The closest we come to a shared message is the phrase need to keep, recorded among 4 of us."):
+        assert distill.drop_absence_sentences(loses) == ""
+    for quoted in ('9 of us carried "no one is above the law".', "9 of us said the plan does not rise to the moment.",
+                   '9 of us carried “no other country”.'):
         assert distill.drop_absence_sentences(quoted) == quoted
     stats = distill.build_stats("R", DAY, 26, [], None, phrases_listed=8)
     assert "No phrase was shared" not in distill._compose_dry(stats)
