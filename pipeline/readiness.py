@@ -123,7 +123,8 @@ def day_closed(day: str, collect_manifest: dict | None) -> bool | None:
 
     Read from the latest collect manifest. Both instants must fall after the day ends in New
     York: the collect's own `generated_at`, and the upstream push it read
-    (`source_freshness.pushed_at`). A collect that ran after midnight against a push from before
+    (`source_freshness.data_pushed_at`, the last commit of release data; a manifest from before
+    2027-01 or a failed lookup has only `pushed_at`, which any push to that repository moves). A collect that ran after midnight against a push from before
     it has not collected anything the day produced late, so it does not close the day and the answer
     is False: the day is known to be open. Any field missing or unparseable answers None, unknown,
     which leaves the day under the ordinary gate.
@@ -131,7 +132,8 @@ def day_closed(day: str, collect_manifest: dict | None) -> bool | None:
     if not isinstance(collect_manifest, dict):
         return None
     ran = _utc(collect_manifest.get("generated_at"))
-    pushed = _utc((collect_manifest.get("source_freshness") or {}).get("pushed_at"))
+    fresh = collect_manifest.get("source_freshness") or {}
+    pushed = _utc(fresh.get("data_pushed_at")) or _utc(fresh.get("pushed_at"))
     if ran is None or pushed is None:
         return None
     # The push only finishes the day if this collect received it. A month that was absent or refused

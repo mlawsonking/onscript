@@ -82,7 +82,7 @@ def test_only_unfinished_statuses_count_as_a_live_collect():
 def test_past_the_bound_a_live_collect_fails_loud_and_says_what_it_waited_for():
     verdict = W.decide(_ok(_live()), elapsed_s=W.BOUND_SECONDS)
     assert verdict["action"] == "fail"
-    assert "150 minutes" in verdict["reason"]
+    assert f"{W.BOUND_SECONDS // 60} minutes" in verdict["reason"]
     assert "31332869180" in verdict["reason"]
     assert "add/add" in verdict["reason"]
 

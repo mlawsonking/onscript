@@ -136,6 +136,10 @@ committed record stops advancing. See P12 and docs/04-BUILDLOG.md, Session 46.
   silent, self-labeled, never deleted (deletion reads as retraction). The corrections log stays
   open one year post-sunset. Nothing else. The ending is a dated public act, like every release
   before it.
+- **Morning collect looks stuck on "Wait for the source's daily update" (since 2027-01).** That is normal for up to 150
+  minutes. The source updates once a day, usually between 10:30 and 14:00 UTC, and a scheduled collect waits for it
+  (`scripts/wait_for_source.py`). To collect at once, cancel it and start the workflow by hand; a run started by hand
+  does not wait. Cancelling pages, on purpose. If the source moves its hour, change the two times in that script.
 - **P12. A scheduled run never started (added 2026-07-25 after the first `startup_failure`).**
   Symptom: an ntfy page titled "OnScript watchdog", or a run in the Actions tab whose conclusion is
   `startup_failure`, `cancelled`, or `timed_out`. In that state GitHub created no job, so the

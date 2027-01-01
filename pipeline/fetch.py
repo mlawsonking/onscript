@@ -22,15 +22,27 @@ MIRROR = config.RAW / "congress-press"
 MIN_KEPT_SHARE = 0.9
 
 
+def data_pushed_at() -> str | None:
+    """When upstream last committed release data, as ISO UTC; None when that cannot be read.
+
+    `pushed_at` moves for any push, and the maintainer also pushes code: two such pushes landed on 2026-12-23.
+    One just after midnight would say a day is complete when none of its late releases have arrived."""
+    try:
+        rows = json.loads(util.http_get(f"{config.CONGRESS_PRESS_API}/commits?path=data&per_page=1", timeout=30))
+        return rows[0]["commit"]["committer"]["date"]
+    except Exception:  # noqa: BLE001 - the caller falls back to pushed_at, as before
+        return None
+
+
 def upstream_freshness() -> dict:
-    """Return {ok, pushed_at, age_hours} for the congress-press repo (dead-man input)."""
+    """Return {ok, pushed_at, data_pushed_at, age_hours} for the congress-press repo (dead-man input)."""
     try:
         data = json.loads(util.http_get(config.CONGRESS_PRESS_API, timeout=30))
         pushed = data.get("pushed_at")  # e.g. 2026-07-10T09:23:45Z
         from datetime import datetime, timezone
         dt = datetime.strptime(pushed, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
         age_h = (datetime.now(timezone.utc) - dt).total_seconds() / 3600.0
-        return {"ok": True, "pushed_at": pushed, "age_hours": round(age_h, 2)}
+        return {"ok": True, "pushed_at": pushed, "data_pushed_at": data_pushed_at(), "age_hours": round(age_h, 2)}
     except Exception as e:
         return {"ok": False, "error": str(e), "pushed_at": None, "age_hours": None}
 
