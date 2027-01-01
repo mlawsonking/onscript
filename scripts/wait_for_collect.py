@@ -47,12 +47,12 @@ ACTIVE_STATUSES = frozenset({"queued", "in_progress", "waiting", "requested", "p
 
 POLL_SECONDS = 60
 
-# 150 minutes. Collect's own job timeout is 240, but the gap between the crons makes 150 the
-# practical bound: RUN A starts at 09:30 and RUN B at 11:30, so a RUN A that is still going 150
-# minutes after RUN B began has run 4h30m against a slowest-on-record 2h11m49s (2026-08-08) and is
-# stuck, not slow. Waiting past that trades a loud failure for a silent one. assemble.yml's job
+# 210 minutes, was 150. Since 2027-01 RUN A's morning pass first waits up to 150 minutes for the
+# source (scripts/wait_for_source.py) and then collects, slowest on record 2h11m49s (2026-08-08):
+# 282 minutes at worst. From 2026-12-17 to 2027-01-01 RUN B began 78 minutes or more after RUN A, so a RUN A that is still
+# going 210 minutes later is stuck, not slow. Waiting past that trades a loud failure for a silent one. assemble.yml's job
 # budget is sized to hold this bound plus the assemble work; the two move together.
-BOUND_SECONDS = 150 * 60
+BOUND_SECONDS = 210 * 60
 
 # Consecutive failed polls tolerated before the gate gives up. A single API blip inside a
 # two-and-a-half hour window is noise; three in a row is the API, and neither is a licence to run.
