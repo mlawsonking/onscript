@@ -30,7 +30,7 @@ try:
 except Exception:
     pass
 
-from pipeline import (build, config, corrections, distill, eligibility, instrument_fingerprint, ops, privacy,
+from pipeline import (build, config, corrections, distill, earlier_use, eligibility, instrument_fingerprint, ops, privacy,
                       public_strings, status_exports, util)  # noqa: E402
 
 SITE = config.SITE_URL      # one source of truth: a receipts link that disagrees with the site is a 404
@@ -275,14 +275,24 @@ def build_thread(day: str, party: str, day_json: dict, post_date: str | None = N
     ), None)
     receipts = f"Receipts: {SITE}/day/{day}.html"
     if top and top.get("ngram"):
+        # What is said about first use depends on whether the older releases were checked (earlier_use).
         # "in our corpus", always. First-appearance is measured against OUR record, which begins at
         # STAGE1_EPOCH — a phrase already in use before then dates to our first day, not to its own
         # first day. Unqualified "first recorded" reads as a claim about the phrase's origin in
         # American politics, which is not a claim this instrument can make. §S34 follow-up (3).
         fs = top.get("first_seen") or {}
         # No quotation marks: this is the measured key, without the source's punctuation or capitals.
-        receipts += (f'\nMost synchronized: {top.get("ngram")} — {top.get("offices", top.get("day_peak"))} of us'
-                     f' (first recorded in our corpus {fs.get("date")}).')
+        receipts += (f'\nMost synchronized: {top.get("ngram")} — {top.get("offices", top.get("day_peak"))} of us')
+        found = earlier_use.lookup(top["ngram"])
+        if found["state"] == earlier_use.HELD:
+            since = (f' (also used before 2025: at least {found["releases"]:,} '
+                     f'release{"" if found["releases"] == 1 else "s"} we hold, the earliest we found dated '
+                     f'{found["earliest"]}).')
+        elif found["state"] == earlier_use.NONE:
+            since = f' (first recorded in our corpus {fs.get("date")}).'
+        else:
+            since = f' (first recorded since January 2025 on {fs.get("date")}).'
+        receipts += since if len(receipts + since) <= room else "."
     posts.append(receipts)
     if dl.get("generator") == "dry_run":
         posts.append(f"Automated composite — methodology + symmetry audit: {SITE}/methodology.html")

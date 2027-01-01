@@ -68,12 +68,24 @@ COMMAND_TOOLS = {
     "mcp__Windows-MCP__PowerShell",
     _DC + "start_process",
     _DC + "interact_with_process",
+    "Monitor",
+    "mcp__terminal__run_in_terminal",
 }
 
 # Tools whose target always runs on the Windows operator machine.
-WINDOWS_TOOLS = {"mcp__Windows-MCP__PowerShell"}
+WINDOWS_TOOLS = {"mcp__Windows-MCP__PowerShell", "mcp__terminal__run_in_terminal"}
+# These run PowerShell, where a backslash is a path separator.
+PS_TOOLS = {"PowerShell", "mcp__Windows-MCP__PowerShell", "mcp__terminal__run_in_terminal"}
 
-EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit",
+# Vercel's connector can deploy without any command. Its server name differs per installation, so the tools are
+# known by their last part. Reading tools are not here.
+SERVICE_TOOLS = re.compile(
+    r"mcp__.+__(create_deployment|request_promote|request_rollback|assign_alias|update_project|pause_project|unpause_project"
+    r"|create_project_env|edit_project_env|add_project_domain|create_record|update_record|remove_record"
+    r"|replace_domain_dns_records|approve_rolling_release_stage|complete_rolling_release|start_rolling_release)")
+
+_FILESYSTEM = "mcp__Windows-MCP__FileSystem"
+EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit", _FILESYSTEM,
               _DC + "write_file", _DC + "edit_block", _DC + "move_file"}
 PATH_FIELDS = ("file_path", "notebook_path", "path", "source", "destination")
 
@@ -235,7 +247,7 @@ def _read_shell(text, ps=False):
 _KEYWORDS = {"if", "then", "else", "elif", "do", "while", "until", "!", "time", "command",
              "builtin", "exec", "nohup", "noglob"}
 _WRAPPERS = {"env", "sudo", "doas", "nice", "ionice", "timeout", "stdbuf", "setsid", "xargs",
-             "watch", "caffeinate", "busybox", "start-process"}
+             "watch", "caffeinate", "busybox", "start-process", "parallel"}
 _WRAPPER_VALUE_FLAGS = {"-u", "-g", "-n", "-I", "-L", "-P", "-s", "-k", "-C", "-S", "-c",
                         "--signal", "--kill-after", "--user", "--chdir", "--unset"}
 _SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "pwsh", "powershell", "cmd"}
@@ -285,9 +297,61 @@ def _check_command(command, today=None, windows=None, ps=False, cwd="", depth=0)
     commands, nested = _read_shell(command, ps=ps)
     ctx = {"today": today, "windows": windows, "ps": ps, "depth": depth, "cwd": cwd}
     found = [_check_command(text, today, windows, ps, cwd, depth + 1) for text in nested]
+    values, before = {}, None
     for cmd in commands:
+        cmd.words = [_expand(word, values) for word in cmd.words]
+        for word in cmd.words:                # g=git; $g push
+            held = re.fullmatch(r"\$?([A-Za-z_]\w*)=(.*)", word, re.DOTALL)
+            if not held:
+                break
+            values[held.group(1)] = held.group(2)
         found.append(_check_simple(cmd, ctx))
+        if before and "|" in command and _reads_stdin(cmd):
+            if _name(before.words[0]) in ("echo", "printf", "write-output"):     # echo 'git push' | sh
+                found.append(_check_command(" ".join(before.words[1:]), today, windows, ps, cwd, depth + 1))
+            elif _name(before.words[0]) in ("curl", "wget"):
+                found.append(("ask", "This runs a script straight from the internet, unread. Confirm it."))
+        before = cmd if cmd.words else None
+    if ps and re.search(r"\bIO\.File\]::", command):
+        found.append(_check_inline(command, today))
     return _strongest(found)
+
+
+def _expand(word, values):
+    return re.sub(r"\$\{?([A-Za-z_]\w*)\}?", lambda m: values.get(m.group(1), m.group(0)), word) if values else word
+
+
+def _reads_stdin(cmd):
+    words = _unwrap(cmd.words)
+    return bool(words) and _name(words[0]) in _SHELLS and all(w in ("-s", "-", "-e", "-x") for w in words[1:])
+
+
+# Scripts of this repository that post, announce, push to main or replace the public data release.
+_RELEASE_SCRIPTS = re.compile(r"(^|[/.])(post_bluesky|announce|push_main)(\.py)?$")
+
+
+def _runs_release_script(args):
+    for index, arg in enumerate(args):
+        if arg == "-m":
+            arg = (args[index + 1:] or [""])[0]
+        elif arg.startswith("-"):
+            continue
+        arg = arg.replace("\\", "/")
+        return bool(_RELEASE_SCRIPTS.search(arg)) or (
+            re.search(r"(^|[/.])release_state(\.py)?$", arg) is not None and "publish" in args)
+    return False
+
+
+def _patched_paths(names, bodies, cwd):
+    """The files a patch changes, read from the patch. A patch that cannot be opened names none."""
+    for name in names:
+        try:
+            with open(_join(cwd, name), encoding="utf-8", errors="replace") as handle:
+                bodies = [*bodies, handle.read(4_000_000)]
+        except OSError:
+            continue
+    return [m.group(1) for body in bodies for m in re.finditer(r"(?m)^(?:\+\+\+|---) (?:[ab]/)?([^\t\n\r]+)", body)
+            if m.group(1) != "/dev/null"]
 
 
 def _check_simple(cmd, ctx):
@@ -325,6 +389,10 @@ def _check_simple(cmd, ctx):
         found.append(_check_simple(inner, ctx))
     elif name == "git":
         found.append(_check_git(args, ctx))
+        if "apply" in args or "am" in args:
+            found += [_check_write(path, ctx) for path in _patched_paths(plain, cmd.heredocs, ctx["cwd"])]
+    elif name == "patch":
+        found += [_check_write(path, ctx) for path in _patched_paths(plain, cmd.heredocs, ctx["cwd"])]
     elif name == "gh":
         found.append(_check_gh(args, today))
     elif name == "vercel":
@@ -336,6 +404,9 @@ def _check_simple(cmd, ctx):
             found.append(("deny",
                           "Bare python is a 0-byte stub on this machine (CLAUDE.md). "
                           "Use " + MINICONDA + " instead."))
+        if _runs_release_script(args):
+            found.append(("ask", "This script posts, announces, pushes to main or replaces the public data release. "
+                                 "Those are release acts (CLAUDE.md; docs/27). Confirm it was explicitly delegated."))
         for index, arg in enumerate(args):
             if re.fullmatch(r"-[A-Za-z]*[ceE]|--eval|-pe", arg) and index + 1 < len(args):
                 found.append(_check_inline(args[index + 1], today))
@@ -385,6 +456,7 @@ _WRITES_AFTER = re.compile(
     r"\s*,\s*(mode\s*=\s*)?['\"][wax]|[\s)]*\.(write|unlink|rename|touch|open\(\s*['\"][wax])")
 _WRITES_BEFORE = re.compile(
     r"(shutil\.\w+|os\.(replace|rename|remove|unlink|truncate)|writeFile\w*|unlinkSync|rmSync"
+    r"|(Write|Append)All\w+|IO\.File\]::(Delete|Move|Copy|Replace|Create|OpenWrite)"
     r"|(Set|Add|Clear)-Content|Remove-Item)\b[^;\n]*$")
 
 
@@ -468,6 +540,11 @@ def _check_git(args, ctx):
                             "of local validation; confirm the work order requires it "
                             "(CLAUDE.md standing rules).")
         return None
+    if sub in ("filter-repo", "filter-branch", "update-ref", "replace"):
+        return ("ask", "This rewrites history or moves a branch by hand. History rewrites are Michael's act. Confirm it.")
+    if sub == "clean" and (_short(args, "f") or "--force" in args) and not (_short(args, "n") or "--dry-run" in args):
+        return ("ask", "git clean deletes untracked files for good. AGENTS.md and the intake folders are untracked and "
+                       "must stay (CLAUDE.md standing rules). Confirm it.")
     if sub in ("push", "send-pack"):
         if (_short(args, "f") or any(a.startswith(("--forc", "--mirror")) for a in args)
                 or any(a.startswith("+") for a in plain)):
@@ -656,11 +733,16 @@ def decide(tool_name, tool_input, today=None, platform=None, cwd=""):
         if not command:
             return None
         windows = (platform or sys.platform).startswith("win") or tool_name in WINDOWS_TOOLS
-        ps = tool_name.endswith("PowerShell")
+        ps = tool_name in PS_TOOLS
         found = [_check_command(command, today=today, windows=windows, ps=ps, cwd=cwd or "")]
         if tool_name == _DC + "interact_with_process":
             found.append(_check_inline(command, today))      # a line typed into a running REPL
         return _strongest(found)
+    if SERVICE_TOOLS.fullmatch(tool_name):
+        return ("ask", "This changes the live site, its settings or its address, which is a release act and belongs to "
+                       "Michael (CLAUDE.md; docs/27). Confirm it was explicitly delegated.")
+    if tool_name == _FILESYSTEM and str(tool_input.get("mode") or "").lower() in ("read", "list", "search", "info"):
+        return None
     if tool_name in EDIT_TOOLS:
         return _strongest(_check_file(_join(cwd or "", tool_input[field]), today=today)
                           for field in PATH_FIELDS if tool_input.get(field))

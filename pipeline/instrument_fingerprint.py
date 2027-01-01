@@ -60,6 +60,8 @@ METHOD_VERSION_PROVIDERS = (
     ("structured_composite", "distill", "STRUCTURED_COMPOSITE_VERSION"),
     ("shadow_replay", "shadow_replay", "METHOD_VERSION"),
     ("status_exports", "status_exports", "METHOD_VERSION"),
+    ("earlier_use", "earlier_use", "METHOD_VERSION"),
+    ("office_gaps", "office_gaps", "METHOD_VERSION"),
 )
 
 # Modules that declare a method-version symbol but are not part of the daily

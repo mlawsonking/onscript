@@ -8,6 +8,9 @@ import sys
 
 from pipeline import site, surges
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _checked_none import checked_none  # noqa: E402
+
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/w8_rankings.json"
@@ -47,12 +50,13 @@ def test_day_precision_tie_has_no_originator_attribution():
 
 def test_first_observed_surface_discloses_lane_start_precision_and_ties():
     entry = _payload()["ledger"]["true surge phrase"]
-    page = site.phrase_page_body({
-        "ngram": "true surge phrase",
-        "peak_units": 25,
-        "first_seen": entry["first_seen"],
-        "series": [{"day": "2026-07-20", "D": 2}, {"day": "2026-07-24", "D": 25}],
-    })
+    with checked_none("true surge phrase"):
+        page = site.phrase_page_body({
+            "ngram": "true surge phrase",
+            "peak_units": 25,
+            "first_seen": entry["first_seen"],
+            "series": [{"day": "2026-07-20", "D": 2}, {"day": "2026-07-24", "D": 25}],
+        })
     assert "First observed in our corpus" in page
     assert "Lane 1" in page and "corpus begins 2025-01-03" in page and "precision: day" in page
     assert "tied observations:" in page and "first observed office:" not in page

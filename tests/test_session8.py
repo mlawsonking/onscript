@@ -6,7 +6,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from pipeline import build, post_bluesky, site  # noqa: E402
+from pipeline import build, post_bluesky, public_strings, site  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _checked_none import checked_none  # noqa: E402
 
 
 def _env(**kv):
@@ -162,7 +164,8 @@ def test_build_thread_says_first_recorded_IN_OUR_CORPUS():
     day_json = {"daily_lines": {"D": {"composite": "We spoke today."}},
                 "top_synchronized": [{"party": "D", "ngram": "protect voting rights now", "day_peak": 7,
                                       "first_seen": {"date": "2025-01-03"}}]}
-    thread = post_bluesky.build_thread("2026-07-20", "D", day_json)
+    with checked_none("protect voting rights now"):
+        thread = post_bluesky.build_thread("2026-07-20", "D", day_json)
     receipts = [p for p in thread if "Receipts:" in p][0]
     assert "first recorded in our corpus 2025-01-03" in receipts
 
@@ -268,7 +271,7 @@ def test_receipts_denominator_travels_with_count_and_said_is_gone():
     assert "carried" in html and "members</span> said" not in html   # said -> carried
     assert "10 of 263" in html and "3.8%" in html                    # denominator + % in view
     # every source carries a Wayback archival fallback so a rotted .gov link never dead-ends
-    assert ">source</a>" in html and ">archived</a>" in html
+    assert ">source</a>" in html and f">{public_strings.WAYBACK_LINK_LABEL}</a>" in html
     assert "web.archive.org/web/20260713/https://x.house.gov/y" in html
 
 

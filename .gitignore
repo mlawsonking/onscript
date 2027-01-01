@@ -48,8 +48,12 @@ data/reference/*
 # enter the repository, so this manifest is the only checkable claim about them: row counts,
 # id-list content addresses, model identity, and the resume command (docs/34 §3.4).
 !data/reference/alexandria-embeddings-manifest.json
-# ...and the other names member search finds someone by, each with its source (scripts/build_member_nicknames.py).
+# ...and the other names members go by, each with its source (scripts/build_member_nicknames.py).
 !data/reference/member-nicknames.json
+
+# Which tracked phrases are in our releases from before 2025. The jobs read it and cannot rebuild it,
+# because the older month files are not in Actions. (scripts/build_earlier_use.py)
+!data/reference/earlier-use.json
 
 # Session scratch. Canon has assumed since Session 18 that this was already ignored ("scratchpad is
 # gitignored -> gone on re-clone") — it was NOT, and `git add -A` would have staged 21 files including

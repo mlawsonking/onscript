@@ -19,7 +19,7 @@ try:
 except Exception:
     pass
 
-from pipeline import (boilerplate, brief, build, claim_rejections, cluster, config, contracts,
+from pipeline import (boilerplate, brief, build, claim_rejections, cluster, config, contracts, earlier_use,
                       corrections, distill, duet, eligibility, extract, instrument_fingerprint, llm, nomenclature, ops,
                       participation, phrases, privacy, readiness, roster, util, verify)  # noqa: E402
 
@@ -331,7 +331,11 @@ def assemble(day: str, statements=None, *, readiness_info=None, forced=False) ->
             # current roster — in that case omit it entirely, so the voice has nothing to fabricate
             # (the verifier does not ground names/party/state). §Session-7 (#4). Present => the voice
             # tags it "Name (R-SC)"; may be the OTHER party (real cross-party origination).
-            if fsm.get("party") and fsm.get("state") and fsm.get("name"):
+            # Nor when an older release carries the phrase, when nobody has looked (earlier_use), or when
+            # several offices share the first day: then no office was first, or we cannot say so.
+            if (fsm.get("party") and fsm.get("state") and fsm.get("name")
+                    and earlier_use.may_name_first_office(r["ngram"])
+                    and not (r.get("first_seen") or {}).get("tie")):
                 top_phrase.update({"first_sayer": _name(fsb, rmap),
                                    "first_sayer_party": fsm["party"], "first_sayer_state": fsm["state"]})
 

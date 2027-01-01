@@ -1,11 +1,13 @@
-# HANDOFF (2026-12-31)
+# HANDOFF (2027-01-01)
 
 Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md` to `HANDOFF-E`.
 
 ## Corrections and expansion (started 2026-12-30)
 
 Michael's order: publish all corrections, then build out the site with everything we can defend. He merges; nothing
-below is on until he says so. This section describes branches, so check GitHub for what has merged.
+below is on until he says so. This section describes branches, so check GitHub for what has merged. PRs 32 and 33 merged
+2027-01-01. **Merge order for the rest: 34, 37, 35, 36.** PRs 38, 39 and 40 can merge at any time, 40 before January 3 if
+possible. All seven merged together in a trial: whole suite green (1,847 tests), flags off.
 
 - **Corrections**, branch `claude/corrections-2026-12`. Fifteen new entries (18 to 32), from drafts A and E to J and the
   essay drafts, each rerun on the 2026-12-30 data. Entry text: `docs/corrections-2026-12/entries/`. Machine output:
@@ -17,10 +19,12 @@ below is on until he says so. This section describes branches, so check GitHub f
     a line that would lose a finding falls back to the template; the home-page note no longer says "the next morning".
 - **Constitution v1.3**, PR 33. Article II needs three members for every claim, so any page about one member needs this
   amendment first. Michael's merge is the yes. It switches nothing on.
-- **First uses and what the counts leave out**, branch `claude/closing-gaps`, PR 34, draft on purpose. Lines, threads and
-  1,138 phrase pages named a first office although we hold older uses. After PR 32 is merged: merge main in, add
-  `docs/closing-gaps/ENTRY-DRAFT.json` to the log as entry 33 with its times filled in, run the tests, mark it ready.
-  New phrases stay "not checked" until `scripts/build_earlier_use.py` is run on Michael's machine (older releases on H:).
+- **First uses and what the counts leave out**, branch `claude/closing-gaps`, PR 34, ready 2027-01-01. Its correction is
+  entry 33 (`docs/corrections-2026-12/entries/33-first-recorded-office.json`), counted through the December 30 lines. Every
+  night before the merge can add a line that makes the same claim: rerun `scripts/count_first_use_claims.py --rows`, and if
+  the counts moved, change the entry and run `merge_entries.py` before the merge.
+  New phrases stay "not checked" until `scripts/build_earlier_use.py --old H:/onscript-data/raw/congress-press` is run on
+  Michael's machine (2 minutes). Last run 2027-01-01: 3,155 phrases, 0 not checked.
 - **Built, checked by a separate checker, flag off**, each from main: member pages, PR 35 (`member_pages`); words beside
   votes, PR 36 (`words_beside_votes`); search, PR 37 (`member_search`; its phrase-search half is live on merge). Known text
   conflicts: 35 with 36 in `site.py`; 36 with 37 in `.gitignore`; 34 with 37 in both. Whoever merges second gets main
@@ -28,13 +32,45 @@ below is on until he says so. This section describes branches, so check GitHub f
   - Votes: every graded sample, failed ones included, is in `evaluation/votes/`. A rule change that adds matches needs a new
     sample. Do not reuse PR 13's matcher or its rates.
   - Member pages have no first-use section: about 123 entries survived honest rules, 104 of them one news day's shared wording.
-- **Then and now**, branch `claude/then-and-now` (`then_and_now`), not pushed. Michael must review each published pair (docs/05
-  H7); samples were sent to him 2026-12-30. It needs an Actions job for the real build. No such job exists.
+- **Days published sooner**, PR 38. The morning collect waits for the source's daily update (up to 150 minutes, and it runs
+  anyway when the wait fails), and only a push that changes release data closes a day. Replayed on 15 real mornings.
+- **Agent guard**, PR 39. 26 of 119 probes got no decision before, 8 after. The guard loads only when a session starts inside this
+  repository. A session started in the parent folder has no guard; covering that changes Michael's own Claude settings, so
+  it needs his yes.
+- **Why party totals are missing**, PR 40. One plain line on each day page from January 3 until the member list is refreshed.
+- **Then and now**, branch `claude/then-and-now` (`then_and_now`), not pushed. 15 of 90 pairs are left out (6 D, 9 R) on Michael's
+  decision of 2027-01-01, because one release backs a bill and the other only opposes one. 75 are left (45 D, 29 R, 1 I), and every
+  page says so. Review pages and the work folder: `H:/onscript-data/evidence/then-and-now-2026-12-31/`; sent to him
+  2027-01-01. Michael must review each published pair (docs/05 H7). It needs an Actions job for the real build. No such job exists.
 - **One counting fix, recommended after January 3**, with one dated correction showing before and after by party: releases
   counted twice (at least 190 D, 250 R), stored text that is a website box or another item (393 D, 36 R), text after "###"
   (about 650 D and 96 R lose over 50 words, much of it footers), and the apostrophe fault in correction 25. PR 34 discloses
   the first three. Do not match releases to members by surname in a web address: it can name the wrong person.
-- **Next layer study**, branch `claude/next-layer-study`: the life of a phrase, registered before measuring.
+- **Next layer study**, branches `claude/next-layer-study` and `claude/explained-votes-study`. Both stay on Michael's computer:
+  never push them.
+
+## The 16 production checks, scored 2027-01-01
+
+12 pass, 2 fail, 2 in part.
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | Counts are right | Pass | Daily Lines of December 24 to 30 recounted from the release text. Every release total and lead phrase count matches; each extra office comes from a release that arrived after the line was written |
+| 2 | Three offices per claim | Pass | Same recount. The lowest lead count is 3 |
+| 3 | Exact quotes | Pass | November 1 to December 30: 795 quotes and 870 recorded positions match the text. 1 position could not be checked, its release is gone |
+| 4 | Private names stay hidden | Pass | The tests with the real list passed on main (run 53191872102). 0 masks in published files |
+| 5 | Tests block a merge | Pass | Rule 30744832 is on |
+| 6 | The suite passes on a clean computer | Pass | GitHub, main and PRs 34 to 40 |
+| 7 | A restore works | Pass | Drill of 2026-12-27. Not repeated: a rerun needs Michael's yes |
+| 8 | One lost copy is survivable | Pass | Today's set has the same checksums in both places |
+| 9 | A failed upload keeps the good copy | Pass | Tests only (`test_public_archive`, `test_release_transfer`) |
+| 10 | Failures reach Michael | Pass | Issue 23 is open and paged on December 31. What is left in it is the member list |
+| 11 | 40 clean days | **Fail** | Restarted December 23. Earliest pass: about February 1 |
+| 12 | Every day within 24 hours | **Fail** | December: 23 of 30. Since December 14: 15 of 17 (the 25th took 44.5 hours, the 26th 33.7). PR 38 is the fix |
+| 13 | Ready for January | Part | Rehearsed. Needs the member list and real January days |
+| 14 | Limits on agents | Part | PR 39, and the parent-folder gap above |
+| 15 | Hostile text and secrets | Pass | 2,868 published pages hold only the two known scripts and no script links. Escaping tests pass. No key-shaped strings on main |
+| 16 | Cost is known | Pass | $0.16 to $0.38 a month, July to December |
 
 ## State
 
@@ -120,7 +156,8 @@ below is on until he says so. This section describes branches, so check GitHub f
 - One filler page on grijalva.house.gov dated 2025-01-03 is credited to a member whose term began later.
 - Releases before 2025 also carry wrong Kennedy labels in the raw archive (85). Whether any raw-based essay used them is
   unchecked.
-- A thin day can publish once a collect and an upstream push follow its end (`readiness.day_closed`).
+- A thin day can publish once a collect and an upstream push follow its end (`readiness.day_closed`). PR 38 narrows this to
+  pushes that change release data.
 - A one-word opening before a dash is still cut. Text after a mid-release `###` is dropped (4 counts, one low).
 - Masked records keep their original address and an unkeyed id (audit check 4).
 - 116/118: rebuilt from the source archive as of 2026-07-12, both match today's data exactly (159,341 and
@@ -145,4 +182,4 @@ below is on until he says so. This section describes branches, so check GitHub f
 ## Waiting for Michael
 
 Merging the corrections, the amendment and each feature, Bluesky posting, private vulnerability reporting, sharing the case study,
-PR 13 and the guard's gaps. Do not ask for or print the salt.
+PR 13, the then-and-now pairs, and whether the guard should also load for sessions started in the parent folder. Do not ask for or print the salt.

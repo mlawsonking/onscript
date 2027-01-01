@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from . import (build, config, instrument_fingerprint, normalize, privacy, readiness, roster,
+from . import (build, config, instrument_fingerprint, normalize, office_gaps, privacy, readiness, roster,
                scan_cache, util)
 from .phrases import PhraseEngine
 
@@ -170,6 +170,13 @@ def run(records, *, run_id: str, focus_day: str | None = None,
 
     discipline = engine.discipline_index()
     summary = build.build_derived(statements, ledger, discipline, config.DERIVED, focus_day=focus_day)
+
+    # What the counts leave out, for the methodology page. It needs the raw records, because normalize drops a
+    # release that came with no text and nothing downstream can see it.
+    try:
+        util.write_json(config.DERIVED / "office-gaps.json", office_gaps.build(statements, records))
+    except Exception as e:  # pragma: no cover - the methodology page then keeps the last record
+        print(f"[office-gaps] skipped (skip-and-log): {e}")
 
     # 1.4 The Concordance (R4) — the per-member on-script index, written EVERY run (build dark /
     # release by gate, like day_json["sync_by_party"]); rendering is gated on FEATURES["concordance"],
