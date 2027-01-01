@@ -2,19 +2,19 @@
   "schema_version": 1,
   "run_id": "collect-2027-01-01",
   "kind": "deterministic",
-  "generated_at": "2027-01-01T00:54:19Z",
-  "focus_day": "2026-12-30",
+  "generated_at": "2027-01-01T11:42:44Z",
+  "focus_day": "2026-12-31",
   "focus_cursor": {
-    "day": "2026-12-30",
+    "day": "2026-12-31",
     "requested": "2026-12-31",
-    "clamped": true,
+    "clamped": false,
     "future": false,
-    "reason": "the corpus already holds 2026-12-31, a day that is not over yet; measuring the product day 2026-12-30 instead"
+    "reason": "the newest day in the corpus is the product day"
   },
   "day_sweep": {
     "window": [
-      "2026-12-25",
-      "2026-12-29"
+      "2026-12-26",
+      "2026-12-30"
     ],
     "records_written": [],
     "boards_written": [],
@@ -28,7 +28,7 @@
   "source_freshness": {
     "ok": true,
     "pushed_at": "2026-12-31T12:58:02Z",
-    "age_hours": 11.93
+    "age_hours": 22.74
   },
   "normalize": {
     "in": 99991,
@@ -62,12 +62,12 @@
   },
   "derived": {
     "ledger_entries": 117108,
-    "phrase_pages": 36,
+    "phrase_pages": 0,
     "phrase_pages_refreshed": 1945,
     "phrase_pages_absent_from_ledger": 712,
-    "focus_day": "2026-12-30",
+    "focus_day": "2026-12-31",
     "focus_day_write": "written",
-    "focus_day_top_phrases": 20,
+    "focus_day_top_phrases": 0,
     "coverage_years": [
       "2025",
       "2026"
@@ -77,16 +77,16 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 7.0,
-    "mirror_pull": 29.0,
-    "normalize": 1237.2,
-    "ledger_build": 2468.3
+    "restore": 5.8,
+    "mirror_pull": 23.9,
+    "normalize": 856.7,
+    "ledger_build": 1821.9
   },
   "span_scan": {
-    "person_spans_calls": 273749,
-    "person_spans_s": 547.8087613049343,
-    "admitted_form_scans": 273749,
-    "admitted_form_s": 11.132762141180365
+    "person_spans_calls": 273810,
+    "person_spans_s": 373.0256693001579,
+    "admitted_form_scans": 273810,
+    "admitted_form_s": 6.101479901011658
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",
@@ -104,12 +104,12 @@
   },
   "event_alarm": {
     "method_version": "event-alarm-v2",
-    "nonce": "8dd988d6ffcdb565",
+    "nonce": "6b6b87360a1127ba",
     "codes": {
-      "2026-12-27": "8a8401c60be1f1f716e0d554a67cb13e",
-      "2026-12-28": "ba2ee8452f9e6e82d08161e10f8f08c9",
-      "2026-12-29": "641036f68fae87ece378f871c9ff7307",
-      "2026-12-30": "00306831fea8699bbd6cfbda5d7e4a1a"
+      "2026-12-28": "9d1b56491dca823bf43498a760c30798",
+      "2026-12-29": "5d7a050524539410bbde2a9c06b2a594",
+      "2026-12-30": "1a94ca080e0f0a73674610a0dfb215f6",
+      "2026-12-31": "01147adb2d36a4ce7ca6c4fb1a1da661"
     }
   }
 }
