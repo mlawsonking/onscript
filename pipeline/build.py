@@ -907,7 +907,7 @@ def build_derived(statements, ledger, discipline, out_dir, *, focus_day: str, k_
                 from . import words_votes
                 words_votes.build(statements, out_dir)
             except Exception as e:  # noqa: BLE001
-                print(f"[words-votes] skipped (skip-and-log): {e}")
+                print(f"[words-votes] skipped (skip-and-log): {type(e).__name__}")     # the log is public
 
     return {
         "ledger_entries": len(ledger),

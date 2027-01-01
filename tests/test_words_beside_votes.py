@@ -912,3 +912,11 @@ def test_the_daily_run_touches_nothing_while_off():
     finally:
         config.FEATURES["words_beside_votes"] = False
         (words_votes.build, words_votes.collect_new), config.STATE = saved, state
+
+
+def test_a_failure_never_prints_its_text_to_the_public_log():
+    """An error's text can hold a headline or a name. Only its type may be logged."""
+    root = Path(__file__).resolve().parents[1] / "pipeline"
+    lines = [line for name in ("build.py", "site.py") for line in (root / name).read_text(encoding="utf-8").splitlines()
+             if "[words-votes]" in line and "skip-and-log" in line]
+    assert len(lines) == 2 and all("{type(e).__name__}" in line and "{e}" not in line for line in lines), lines
