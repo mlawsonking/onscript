@@ -319,7 +319,10 @@ on the member's own official site;</li>
 <li>our archive did not capture it, or captured only part of the page;</li>
 <li>the office published nothing with the bill's number.</li>
 </ul>
-<p>We cannot tell which reason applies to a member.</p>"""
+<p>We cannot tell which reason applies to a member.</p>
+<p><strong>The gaps are not even between the parties.</strong> When we tested this, releases about a bill that do not print its number were more
+common from one party's offices than from the other's. So do not compare how many members or releases of each party are listed
+here. An AI read the releases in that test, not a person.</p>"""
 
 
 def limits() -> str:
