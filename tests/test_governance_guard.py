@@ -250,7 +250,7 @@ def test_other_tools_that_run_or_write_are_read_too():
         assert guard.decide(tool, {"command": "git push"}, today=SUMMER)[0] == "ask"
         assert guard.decide(tool, {"command": "git status"}, today=SUMMER) is None
     files = "mcp__Windows-MCP__FileSystem"
-    config = "C:/Users/x/onscript/pipeline/config.py"
+    config = "C:/work/onscript/pipeline/config.py"
     assert guard.decide(files, {"mode": "write", "path": config}, today=SUMMER)[0] == "ask"
     assert guard.decide(files, {"mode": "copy", "path": "C:/x.py", "destination": config}, today=SUMMER)[0] == "ask"
     assert guard.decide(files, {"mode": "read", "path": config}, today=SUMMER) is None
