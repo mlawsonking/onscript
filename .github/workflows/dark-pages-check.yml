@@ -1,0 +1,49 @@
+name: Dark pages check
+
+# Three features are finished but switched off: a page for every member, member search, and votes beside
+# members' own releases. Before any of them is switched on, its pages have to be read against the real list of
+# private names. That list opens only inside GitHub Actions, and no other job builds these pages.
+#
+# This job builds them in a temporary folder, reads every one, prints counts and PASS or FAIL, and throws them
+# away. It switches nothing on, publishes nothing, saves nothing and changes nothing in the repository.
+#
+# To start it: Actions tab, "Dark pages check", "Run workflow". It never starts by itself.
+# A PASS means no listed name is in the pages built in that run. It does not mean the pages read fairly.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: dark-pages-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'      # the secret is never given to the code of another branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.10"
+
+      # As collect.yml restores it. A failed download stops the run.
+      - name: Restore the released state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p data/state data/raw data/reference
+          python scripts/release_state.py fetch data/_restore
+          python -m pipeline.archive_restore data/_restore --checkout .
+
+      # The only step that sees the salt. Without it the script refuses to start, so an unset secret is a red run.
+      - name: Build the switched-off pages and read them against the real privacy list
+        env:
+          PRIVACY_SALT: ${{ secrets.PRIVACY_SALT }}
+        run: python scripts/check_dark_pages.py
