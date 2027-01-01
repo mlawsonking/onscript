@@ -85,7 +85,9 @@ jobs:
         run: python scripts/wait_for_source.py
 
       # main can have moved during the wait. Without this the run would collect with the older code.
+      # Scheduled runs only: a run started by hand from a branch keeps that branch's code.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'schedule'
         with:
           ref: main
 

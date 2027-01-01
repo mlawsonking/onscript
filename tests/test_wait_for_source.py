@@ -117,7 +117,9 @@ def test_the_workflow_waits_only_on_schedule_and_then_reads_main():
     text = (ROOT / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
     at = text.index("python scripts/wait_for_source.py")
     assert "if: github.event_name == 'schedule'" in text[at - 200:at]
-    assert at < text.index("ref: main", at) < text.index("release_state.py fetch")
+    again = text.index("ref: main", at)
+    assert at < again < text.index("release_state.py fetch")
+    assert "if: github.event_name == 'schedule'" in text[again - 120:again], "a run by hand keeps its branch"
 
 
 def test_the_budgets_hold_the_wait():
