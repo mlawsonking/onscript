@@ -215,9 +215,10 @@ def test_the_command_refuses_without_the_real_list():
         return done.returncode, done.stdout + done.stderr
     assert command(PRIVACY_SALT="")[0] == 1
     assert command(GITHUB_ACTIONS="true", PRIVACY_SALT="")[0] == 1
-    assert command(GITHUB_ACTIONS="true", PRIVACY_SALT="x", PRIVACY_TEST_SALT=_suite.SUITE_SALT)[0] == 1
-    code, said = command(GITHUB_ACTIONS="true", PRIVACY_SALT=_suite.SUITE_SALT)     # the committed list, a wrong key
-    assert code == 2 and "PrivacyGateError" in said and "nothing was checked" in said
+    # The committed list does not open with another key, whichever variable holds it.
+    for wrong in ({"PRIVACY_SALT": _suite.SUITE_SALT}, {"PRIVACY_SALT": "x", "PRIVACY_TEST_SALT": _suite.SUITE_SALT}):
+        code, said = command(GITHUB_ACTIONS="true", **wrong)
+        assert code == 2 and "PrivacyGateError" in said and "nothing was checked" in said
 
 
 # --- the workflow ---------------------------------------------------------------------------------------------

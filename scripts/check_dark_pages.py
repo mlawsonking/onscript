@@ -222,8 +222,7 @@ def check(load=load_state, *, as_of: str | None = None, arm=privacy.load) -> int
 
 def require_real_gate() -> None:
     """Fail closed. The real list needs GitHub Actions and its secret; any other key fails the gate's own canary."""
-    if (os.environ.get("GITHUB_ACTIONS") != "true" or not os.environ.get("PRIVACY_SALT", "").strip()
-            or os.environ.get("PRIVACY_TEST_SALT")):
+    if os.environ.get("GITHUB_ACTIONS") != "true" or not os.environ.get("PRIVACY_SALT", "").strip():
         raise SystemExit("This runs only in GitHub Actions with PRIVACY_SALT. Nothing was checked.")
 
 
