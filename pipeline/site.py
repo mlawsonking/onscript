@@ -403,6 +403,8 @@ def page(title: str, body: str, depth: int = 0, description: str = "", path: str
         dark_nav += f'<a href="{root}awards.html">Awards</a>'
     if config.feature_on("event_alarm"):
         dark_nav += f'<a href="{root}{alarm_page.PATH}">Alarm</a>'
+    if _MEMBERS_RENDERED and config.feature_on("member_pages"):
+        dark_nav += f'<a href="{root}members/index.html">Members</a>'
     if config.feature_on("phrase_search"):
         dark_nav += f'<a href="{root}phrases/search.html">Search</a>'
     # The signed post log links into the nav only once the accounts have actually posted (§Session-8);
@@ -4492,8 +4494,12 @@ def annotation_packet_pages() -> list[str]:
     return written
 
 
+# Set by build_site once members/ has rendered: the nav never links a section that failed.
+_MEMBERS_RENDERED = False
+
+
 def build_site():
-    global _CARD_INDEX
+    global _CARD_INDEX, _MEMBERS_RENDERED
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "day").mkdir(parents=True, exist_ok=True)
     (OUT / "phrases").mkdir(parents=True, exist_ok=True)
@@ -4520,6 +4526,22 @@ def build_site():
     # two different corpora, and 625 small JSONs are not opened twice per render.
     records = phrase_records()
     slugs_with_pages = {slug for slug, _ in records} or SLUGS_WITH_PAGES
+
+    # members/ : dark until FEATURES["member_pages"], and absent from the output while dark. First, because every
+    # other page's nav links it, and only when it rendered.
+    _MEMBERS_RENDERED = False
+    if config.feature_on("member_pages"):
+        from pipeline import member_site
+        try:
+            _MEMBERS_RENDERED = True         # the pages themselves carry the link too
+            made = member_site.write_pages(OUT, DERIVED, page=page, safe_url=_safe_http_url, slugs=slugs_with_pages)
+            _MEMBERS_RENDERED = bool(made)
+            written += made
+        except privacy.PrivacyGateError:
+            raise
+        except Exception as e:  # optional pages cannot cost the render
+            _MEMBERS_RENDERED = False
+            print(f"[members] skipped (skip-and-log): {type(e).__name__}")
 
     # The set of days that ACTUALLY get a page. Computed BEFORE index.html so the homepage can link
     # the previously published day — index.html is the only entry point into the day chain, and it

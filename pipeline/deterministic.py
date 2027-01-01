@@ -297,6 +297,16 @@ def run(records, *, run_id: str, focus_day: str | None = None,
     util.write_json(config.DERIVED / "manifest" / f"{run_id}.json", manifest)
     util.write_json(config.DERIVED / "manifest" / "latest.json", manifest)
 
+    # A page for every member. After the manifest, so the day is complete whatever happens here; before the scan
+    # cache is saved, because it uses that cache. Nothing runs or is written while the flag is off. The message
+    # names no phrase and no release: this log is public.
+    if config.feature_on("member_pages"):
+        try:
+            from . import member_pages
+            print(f"[members] {member_pages.refresh(statements, ledger, as_of=product_day, out_dir=config.DERIVED)}")
+        except Exception as e:  # pragma: no cover - streak safety belt, exercised only on a real defect
+            print(f"[members] skipped (skip-and-log): {type(e).__name__}")
+
     # Persisted last, so the file records the verdicts of a run that got all the way here. The
     # write is best effort by construction: a run that cannot persist its verdicts is a correct
     # run that rescans tomorrow.
