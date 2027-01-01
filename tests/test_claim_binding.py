@@ -275,11 +275,11 @@ def _historical_day(bound: bool) -> dict:
 def test_historical_correction_note_marks_only_the_pre_fix_mismatch():
     bad = site.daily_line_panel("R", _historical_day(False), caucus=272)
     assert '3 of us carried &quot;the stop insider trading act&quot;' in bad
-    assert "This stored count overstates support for the quoted phrase" in bad
+    assert "do not all belong to the same phrase" in bad
     assert "../methodology.html#corrections" in bad
 
     good = site.daily_line_panel("R", _historical_day(True), caucus=272)
-    assert "This stored count overstates support for the quoted phrase" not in good
+    assert "do not all belong to the same phrase" not in good
     assert "phrase shown 3/3" in good
 
 

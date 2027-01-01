@@ -3295,3 +3295,27 @@ withdrawn metrics leave canonical surfaces; state labels reflect measured state)
 Amendment process per Article XV: this dated commit, this build-log entry, and the
 header version bump. Work orders now cite docs/37 instead of restating lessons; the
 validation pass checks deliveries against it.
+
+## Session (2026-12-30), proposed amendment to Article II: one-member records
+
+**Status: a proposal. It takes effect only if Michael merges it.**
+
+Article II says every claim needs at least three distinct members, with no exception. Michael asked for a
+page for every member, votes shown beside a member's own release, and a member's own dated quotes. Each of
+those rests on one member by design, so none can go public under the current text. The choice was to change
+the text openly or to leave the pages off. Reading "claim" narrowly so the pages fit would have bent the
+rule.
+
+The amendment allows a record of one member's own public releases under eight conditions, and leaves the
+three-member rule as it was for parties, groups, shared language, composites, daily lines and posts.
+
+**What weighs against it.** Article II is one of the four load-bearing articles, and Article XV says
+changing one creates a different project and should be treated as founding one. Today the site describes
+what parties say together. With this it also shows what each named member said, so an attribution mistake
+lands on one person. Two such mistakes have happened (releases of two same-surname pairs). Conditions 1, 5
+and 8 answer that risk and do not remove it.
+
+If it is not merged, the single-member features stay switched off and nothing else changes. Merging it does
+not switch anything on: each feature keeps its own flag.
+
+Amendment process per Article XV: a dated public commit, this entry, and the header version bump (v1.3).

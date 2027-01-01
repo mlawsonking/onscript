@@ -1,0 +1,21 @@
+{
+ "schema_version": 3,
+ "correction_id": "corr-2026-12-30-intensification-essay-office-count",
+ "severity": "minor",
+ "category": "undercount",
+ "status": "resolved",
+ "affected_days": [],
+ "logged": "2026-12-30",
+ "day": "2026-12-01",
+ "detected_at": "2026-12-22",
+ "acknowledged_at": "2026-12-30",
+ "contained_at": "2026-12-30",
+ "corrected_at": "2026-12-30",
+ "closed_at": "2026-12-30",
+ "original_url": "https://www.onscript.news/essays/great-intensification.html",
+ "corrected_url": "https://www.onscript.news/essays/great-intensification.html",
+ "detection_method": "An audit on 2026-12-22 counted offices directly from the archived releases. On 2026-12-30 the count was repeated, and every office was checked against the member roster for that date and against the website that published the release.",
+ "root_cause": "The number came from our phrase counter, which skips parts of a release that look like contact details or closing notes. Two offices used the phrase only in text it skipped.",
+ "description": "The essay The Great Intensification, 2013 to 2020 said 43 Republican offices used \"the employer mandate\" on 2013-07-17. In the source the essay measures, it was 45. All 45 were Republican members serving that day, and each release came from that member's own site or an archived copy of it. The other three office counts in the essay (32, 61 and 28) were checked the same way and are right in that same source. Our archive also holds releases from a second source for those days, which the essay does not measure for this period. With both sources the four counts are 48, 32, 82 and 36. No daily record is affected.",
+ "resolution": "The sentence now says 45, the receipts now say their counts are for the first source alone, and a dated correction was added at the foot of the essay. The start, peak day and length of this example are unchanged. The essay's yearly medians come from the phrase counter and were not recomputed for this correction."
+}
