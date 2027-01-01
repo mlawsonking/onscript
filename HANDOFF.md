@@ -1,11 +1,12 @@
-# HANDOFF (2026-12-31)
+# HANDOFF (2027-01-01)
 
 Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md` to `HANDOFF-E`.
 
 ## Corrections and expansion (started 2026-12-30)
 
 Michael's order: publish all corrections, then build out the site with everything we can defend. He merges; nothing
-below is on until he says so. This section describes branches, so check GitHub for what has merged.
+below is on until he says so. This section describes branches, so check GitHub for what has merged. PRs 32 and 33 merged
+2027-01-01. **Merge order for the rest: 34, 37, 35, 36.**
 
 - **Corrections**, branch `claude/corrections-2026-12`. Fifteen new entries (18 to 32), from drafts A and E to J and the
   essay drafts, each rerun on the 2026-12-30 data. Entry text: `docs/corrections-2026-12/entries/`. Machine output:
@@ -17,10 +18,12 @@ below is on until he says so. This section describes branches, so check GitHub f
     a line that would lose a finding falls back to the template; the home-page note no longer says "the next morning".
 - **Constitution v1.3**, PR 33. Article II needs three members for every claim, so any page about one member needs this
   amendment first. Michael's merge is the yes. It switches nothing on.
-- **First uses and what the counts leave out**, branch `claude/closing-gaps`, PR 34, draft on purpose. Lines, threads and
-  1,138 phrase pages named a first office although we hold older uses. After PR 32 is merged: merge main in, add
-  `docs/closing-gaps/ENTRY-DRAFT.json` to the log as entry 33 with its times filled in, run the tests, mark it ready.
-  New phrases stay "not checked" until `scripts/build_earlier_use.py` is run on Michael's machine (older releases on H:).
+- **First uses and what the counts leave out**, branch `claude/closing-gaps`, PR 34, ready 2027-01-01. Its correction is
+  entry 33 (`docs/corrections-2026-12/entries/33-first-recorded-office.json`), counted through the December 30 lines. Every
+  night before the merge can add a line that makes the same claim: rerun `scripts/count_first_use_claims.py --rows`, and if
+  the counts moved, change the entry and run `merge_entries.py` before the merge.
+  New phrases stay "not checked" until `scripts/build_earlier_use.py --old H:/onscript-data/raw/congress-press` is run on
+  Michael's machine (2 minutes). Last run 2027-01-01: 3,155 phrases, 0 not checked.
 - **Built, checked by a separate checker, flag off**, each from main: member pages, PR 35 (`member_pages`); words beside
   votes, PR 36 (`words_beside_votes`); search, PR 37 (`member_search`; its phrase-search half is live on merge). Known text
   conflicts: 35 with 36 in `site.py`; 36 with 37 in `.gitignore`; 34 with 37 in both. Whoever merges second gets main
