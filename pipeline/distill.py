@@ -85,18 +85,49 @@ def _quote(fragment_text: str, label: str = "") -> str:
 
 
 # A sentence that says nothing else was shared. STATS holds the selected claims and one phrase, never the
-# rest of the party's table, so the model cannot know it, and on 82 of the 111 model-written lines through
+# rest of the party's table, so the model cannot know it, and on 87 of the 111 model-written lines through
 # 2026-12-24 it said so anyway, usually above a full table. Code owns the absence finding (_compose_dry).
 _ABSENCE = re.compile(
     r"\b(?:no (?:other|single|further|additional|dominant|shared|one)\b|no (?:phrase|message)s?\b|nothing else\b"
-    r"|not shared widely|we decline\b|not given further)", re.IGNORECASE)
+    r"|not shared widely|we decline\b|not given further"
+    # The other wordings: the first list left the claim standing in 31 lines (corr-2026-12-30-nothing-else-shared).
+    r"|\b(?:this|it) (?:is|was|remains) the (?:only|one|sole|extent)\b|\bonly (?:one|a single)\b"
+    r"|\b(?:do|does|did) not (?:\w+ ){0,2}(?:converge|additional|broader|further|other|any|common|shared|dominant|unified)\b"
+    r"|\bnothing further\b|\bnot presenting a unified\b|\bno (?:claims|talking points)\b"
+    r"|\bwithout a unifying\b|\bthe only measured coordination\b"
+    r"|\bthe (?:closest|nearest) (?:thing )?(?:to|approach|alignment|match)\b|\b(?:closest|nearest) we (?:come|came|get|got)\b"
+    r"|\b(?:do|does|did) not rise to (?:a|an|the level of)\b)", re.IGNORECASE)
+
+
+# What a cut sentence must not take with it: a count of members or uses, or a phrase named with its first user.
+_FINDING = re.compile(
+    r"\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten) (?:of us|of our|times|members|offices|statements? carried)\b"
+    r"|\bmost synchronized\b|\bfirst recorded\b", re.IGNORECASE)
+
+
+# A split after an initial or a title is inside a name ("Jodey C. | Arrington (R-TX)"), not between sentences.
+_SPLIT_NAME = re.compile(r"\b(?:[A-Z]|[A-Z][a-z]{1,4}|Sens|Reps)\.$")
 
 
 def drop_absence_sentences(text: str) -> str:
     """The composite without the sentences that claim nothing else was shared. Quoted words are a member's,
-    so "no one is above the law" inside a claim is not such a sentence."""
-    return " ".join(s for s in contracts.sentence_parts(text)
-                    if not _ABSENCE.search(re.sub(r"[\"“][^\"”]*[\"”]", " ", s))).strip()
+    so "no one is above the law" inside a claim is not such a sentence.
+
+    Returns nothing when cutting would lose a finding or leave a fragment. The caller then prints the fixed
+    template, which states every finding. On 2026-10-28 the sentence held both ("no phrase was shared ... with
+    one exception: ... 5 of us"), and the cut left "Arrington (R-TX)." as the whole line."""
+    kept, cut = [], []
+    before = None
+    for sentence in contracts.sentence_parts(text):
+        absent = bool(_ABSENCE.search(re.sub(r"[\"“][^\"”]*[\"”]", " ", sentence)))
+        if before and before[1] != absent and _SPLIT_NAME.search(before[0].strip()):
+            return ""
+        before = (sentence, absent)
+        (cut if absent else kept).append(sentence)
+    left = " ".join(kept).strip()
+    if cut and (any(_FINDING.search(s) for s in cut) or len(left.split()) < 5):
+        return ""
+    return left
 
 
 def build_stats(party: str, day: str, party_statement_count: int, talking_points: list[dict],

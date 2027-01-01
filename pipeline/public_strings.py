@@ -54,7 +54,9 @@ CLAIM_NO_LINKS_NOTE = "No source link was stored for this claim. Since December 
 CAPITALISED_USES_NOTE = (
     "Two or more capitalized words in a row may be a private person's name. A phrase is listed for a party "
     "on a day only when at least three independent sources in that party used it where it cannot be part of "
-    "such a name. Once it is listed, every use is counted, capitalized or not. Uses that touch a name we "
+    "such a name. Once it is listed, every use is counted, capitalized or not. On phrase pages a "
+    "phrase typed with a straight apostrophe and the same phrase typed with a curly one are still counted "
+    "apart, so a few peaks are too low. Uses that touch a name we "
     "withhold are never counted. The test for stock wording, a phrase in more than 5% of one party's "
     "releases in a Congress, counts only the uses that cannot be a name."
 )
@@ -408,7 +410,7 @@ def service_status_note(day: str, site: str) -> str:
 # Finding 7 of the 2026-12-25 review; wording approved by Michael 2026-12-27. The page said a day's releases
 # "are complete the next morning"; 274 of 306 party-days grew afterwards.
 LATE_POSTING_NOTE = (
-    "This reading covers the releases we held the next morning. Some offices post late, so later counts for "
+    "This reading covers the releases we held when it was made. Some offices post late, so later counts for "
     "the same day can be higher."
 )
 

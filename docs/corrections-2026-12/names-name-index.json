@@ -1,0 +1,231 @@
+{
+ "command": "names_and_totals_name_index.py",
+ "repo_commit": "a7f55a321",
+ "index_versions_used_by_day": {
+  "2026-07-16": [
+   "2026-11-22",
+   "2026-11-22",
+   1
+  ],
+  "2026-11-23": [
+   "2026-11-23",
+   "2026-12-22",
+   30
+  ],
+  "2026-12-23": [
+   "2026-12-23",
+   "2026-12-24",
+   2
+  ],
+  "2026-12-26": [
+   "2026-12-25",
+   "2026-12-29",
+   5
+  ]
+ },
+ "tables": {
+  "bill_titles": {
+   "old": 15502,
+   "new": 16182,
+   "added": 1213,
+   "removed": 533,
+   "old_fetch_date": "2026-11-23",
+   "new_fetch_date": "2026-12-26",
+   "old_bills_parsed": 20197,
+   "new_bills_parsed": 21053
+  },
+  "committee_names": {
+   "old": 1097,
+   "new": 1094,
+   "added": 16,
+   "removed": 19,
+   "old_fetch_date": "2026-11-23",
+   "new_fetch_date": "2026-12-26",
+   "old_bills_parsed": null,
+   "new_bills_parsed": null
+  },
+  "verdicts": {
+   "old_index_version": "2026-11-23",
+   "new_index_version": "2026-12-26",
+   "old_counts": {
+    "corpus_statements": 91200,
+    "sync_phrases": 446843,
+    "covered_phrases": 14828,
+    "tagged_at_build_threshold": 9646
+   },
+   "new_counts": {
+    "corpus_statements": 95584,
+    "sync_phrases": 457956,
+    "covered_phrases": 15500,
+    "tagged_at_build_threshold": 9994
+   },
+   "ratio_min": 0.8,
+   "rows_old": 14828,
+   "rows_new": 15500,
+   "rows_added": 922,
+   "rows_removed": 250,
+   "tagged_old": 9646,
+   "tagged_new": 9994,
+   "gained": 648,
+   "lost": 300,
+   "lost_no_longer_measured": 225,
+   "lost_below_ratio": 75
+  }
+ },
+ "window": {
+  "since": "2026-07-27",
+  "until": "2026-12-22",
+  "items_by_surface": {
+   "talking_point": 221,
+   "top_phrase": 178,
+   "posted": 276,
+   "top_synchronized": 1954,
+   "party_column": 1744,
+   "duet": 119
+  },
+  "changes": [
+   {
+    "day": "2026-12-11",
+    "party": "R",
+    "surface": "top_synchronized",
+    "phrase": "11270 the farm food",
+    "change": "becomes_official_name",
+    "cite": "hr8467",
+    "ratio": 1.0,
+    "in_daily_line": false,
+    "on_day_page": true,
+    "posted_to_bluesky": false
+   },
+   {
+    "day": "2026-12-11",
+    "party": "D",
+    "surface": "party_column",
+    "phrase": "11270 the farm food",
+    "change": "becomes_official_name",
+    "cite": "hr8467",
+    "ratio": 1.0,
+    "in_daily_line": false,
+    "on_day_page": true,
+    "posted_to_bluesky": false
+   },
+   {
+    "day": "2026-12-11",
+    "party": "R",
+    "surface": "party_column",
+    "phrase": "11270 the farm food",
+    "change": "becomes_official_name",
+    "cite": "hr8467",
+    "ratio": 1.0,
+    "in_daily_line": false,
+    "on_day_page": true,
+    "posted_to_bluesky": false
+   },
+   {
+    "day": "2026-12-15",
+    "party": "D",
+    "surface": "talking_point",
+    "phrase": "health care extenders and improvement",
+    "change": "becomes_official_name",
+    "cite": "hr2290",
+    "ratio": 1.0,
+    "in_daily_line": false,
+    "on_day_page": false,
+    "posted_to_bluesky": false
+   },
+   {
+    "day": "2026-12-15",
+    "party": "R",
+    "surface": "talking_point",
+    "phrase": "access to critical breakthrough products",
+    "change": "becomes_official_name",
+    "cite": "hr5009",
+    "ratio": 0.9474,
+    "in_daily_line": true,
+    "on_day_page": true,
+    "posted_to_bluesky": true
+   },
+   {
+    "day": "2026-12-15",
+    "party": "R",
+    "surface": "posted",
+    "phrase": "access to critical breakthrough products",
+    "change": "becomes_official_name",
+    "cite": "hr5009",
+    "ratio": 0.9474,
+    "in_daily_line": true,
+    "on_day_page": true,
+    "posted_to_bluesky": true
+   },
+   {
+    "day": "2026-12-17",
+    "party": "R",
+    "surface": "talking_point",
+    "phrase": "epstein files transparency act ii",
+    "change": "becomes_official_name",
+    "cite": "hr185",
+    "ratio": 1.0,
+    "in_daily_line": false,
+    "on_day_page": false,
+    "posted_to_bluesky": false
+   },
+   {
+    "day": "2026-12-22",
+    "party": "D",
+    "surface": "talking_point",
+    "phrase": "health care extenders and improvement",
+    "change": "becomes_official_name",
+    "cite": "hr2290",
+    "ratio": 1.0,
+    "in_daily_line": true,
+    "on_day_page": true,
+    "posted_to_bluesky": false
+   }
+  ],
+  "by_surface_change_party": {
+   "party_column | becomes_official_name | D": 1,
+   "party_column | becomes_official_name | R": 1,
+   "posted | becomes_official_name | R": 1,
+   "talking_point | becomes_official_name | D": 2,
+   "talking_point | becomes_official_name | R": 2,
+   "top_synchronized | becomes_official_name | R": 1
+  },
+  "by_surface_change_month": {
+   "party_column | becomes_official_name | 2026-12": 2,
+   "posted | becomes_official_name | 2026-12": 1,
+   "talking_point | becomes_official_name | 2026-12": 4,
+   "top_synchronized | becomes_official_name | 2026-12": 1
+  },
+  "top_phrases": [
+   [
+    "11270 the farm food",
+    3
+   ],
+   [
+    "health care extenders and improvement",
+    2
+   ],
+   [
+    "access to critical breakthrough products",
+    2
+   ],
+   [
+    "epstein files transparency act ii",
+    1
+   ]
+  ],
+  "affected_days_daily_line_or_post": [
+   "2026-12-15",
+   "2026-12-17",
+   "2026-12-22"
+  ]
+ },
+ "items_checked": 4492,
+ "distinct_phrases_changed": [
+  "11270 the farm food",
+  "access to critical breakthrough products",
+  "epstein files transparency act ii",
+  "health care extenders and improvement"
+ ],
+ "after_refresh_changes": 0,
+ "after_refresh_items": 147
+}

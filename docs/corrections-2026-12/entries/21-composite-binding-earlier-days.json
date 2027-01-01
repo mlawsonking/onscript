@@ -1,0 +1,24 @@
+{
+ "schema_version": 3,
+ "correction_id": "corr-2026-12-30-composite-binding-earlier-days",
+ "severity": "major",
+ "category": "mislabeled-measure",
+ "status": "resolved",
+ "affected_days": [
+  "2026-06-30",
+  "2026-07-14"
+ ],
+ "logged": "2026-12-30",
+ "day": "2026-06-30",
+ "detected_at": "2026-12-25",
+ "acknowledged_at": "2026-12-30",
+ "contained_at": "2026-07-23",
+ "corrected_at": "2026-07-23",
+ "closed_at": "2026-12-30",
+ "original_url": "https://www.onscript.news/day/2026-07-14.html",
+ "corrected_url": "https://www.onscript.news/day/2026-07-14.html",
+ "detection_method": "Review of the Daily Lines published before the July 23 fix, looking up each quoted phrase in the full text of that day's releases.",
+ "root_cause": "The number beside a quote was the size of a whole group of related releases. The quote came from one release in the group.",
+ "description": "Our correction of July 23, 2026 (corr-2026-07-23-composite-claim-binding) said that some Daily Lines put the size of a group of related releases beside a quote that only part of the group used. It listed July 15 to July 23. The same fault is on two earlier days, June 30 and July 14, which it left out. On June 30 the Republican line gave 12, 6 and 5 members for three quotes; each quote is in one office's release. The Democratic line in the stored day record gives 53 and 3; those quotes are in releases of 1 and 2 offices. On July 14 the Republican line gave 3 members for each of three quotes; 5, 1 and 1 offices used them. The Democratic line in the stored day record gives 10, 3 and 3; each quote is in one office's release. Those two Democratic lines read differently on their pages today. These figures count the releases we held on December 30, 2026. Counting only releases collected when each day was put together changes one of them: 4 offices, not 5, for the first July 14 Republican quote.",
+ "resolution": "The fault itself was fixed on July 23, 2026: the number and the quote now have to belong to the same phrase. This entry adds the two missing days; the July 23 entry is unchanged. The July 14 page already has a correction note beside its three Republican claims, and it stays. While checking it we found that six claims on July 14, 15, 16 and 23 carried that note by mistake, because the page matched notes to claims by position in the list. All three source quotes of each of the six contain the phrase. The page now matches by claim, and those six notes are removed. One note is added: the July 14 Democratic claim \"attorney general todd blanche\" should have had it, because only one of its three source quotes contains the phrase. The note is also reworded. It said the count was too high; it now says the number, the quote and the sources do not all belong to the same phrase, so the count may be wrong. The June 30 page has no such note, because that check needs stored source links and June 30 has none. The stored day records and posted threads are not rewritten."
+}

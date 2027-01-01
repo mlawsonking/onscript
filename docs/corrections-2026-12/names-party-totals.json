@@ -1,0 +1,1237 @@
+{
+ "command": "names_and_totals_party_totals.py",
+ "repo_commit": "a7f55a321",
+ "old_provenance": {
+  "files": [
+   {
+    "path": "legislators-current.yaml",
+    "sha256": "e805231b79539bf1a0d2ae2fc0698f41a60165ee28ec1f467ba7730884e5e753",
+    "url": "https://raw.githubusercontent.com/unitedstates/congress-legislators/a263880e99a78b8cfaf0a2487e05558be389de3d/legislators-current.yaml"
+   },
+   {
+    "path": "legislators-historical.yaml",
+    "sha256": "ea7a1e35e7854418033b155420b522d3cefffc9763b67d7044cde45b8e49a355",
+    "url": "https://raw.githubusercontent.com/unitedstates/congress-legislators/a263880e99a78b8cfaf0a2487e05558be389de3d/legislators-historical.yaml"
+   }
+  ],
+  "license": "CC0-1.0",
+  "retrieved_at": "2026-11-22T00:20:00Z",
+  "revision": "a263880e99a78b8cfaf0a2487e05558be389de3d",
+  "source": "unitedstates/congress-legislators",
+  "source_url": "https://github.com/unitedstates/congress-legislators",
+  "transformation": "terms from 2001 onward; chamber normalized; voting status derived from delegate jurisdictions",
+  "valid_through": "2027-01-02"
+ },
+ "new_provenance": {
+  "files": [
+   {
+    "path": "legislators-current.yaml",
+    "sha256": "778204960a84cbf08dd394293f20286d89b2e1a46a36dafebb20be1b4317f93b",
+    "url": "https://raw.githubusercontent.com/unitedstates/congress-legislators/822fa5b2f30bf037fa50183970fc2438af710650/legislators-current.yaml"
+   },
+   {
+    "path": "legislators-historical.yaml",
+    "sha256": "c53981d867457bd4bdd2c9c46c7cf92d4165d12353212e15b9147b55134223bf",
+    "url": "https://raw.githubusercontent.com/unitedstates/congress-legislators/822fa5b2f30bf037fa50183970fc2438af710650/legislators-historical.yaml"
+   }
+  ],
+  "license": "CC0-1.0",
+  "retrieved_at": "2026-12-25T05:30:00Z",
+  "revision": "822fa5b2f30bf037fa50183970fc2438af710650",
+  "source": "unitedstates/congress-legislators",
+  "source_url": "https://github.com/unitedstates/congress-legislators",
+  "transformation": "terms from 2001 onward; chamber normalized; voting status derived from delegate jurisdictions",
+  "valid_through": "2027-01-02"
+ },
+ "interval_semantics": "start inclusive, end exclusive",
+ "roster_changes": [
+  {
+   "name": "Alan Armstrong",
+   "bioguide": "A000383",
+   "old_last": {
+    "chamber": "Senate",
+    "district": null,
+    "end_exclusive": "2027-01-03",
+    "official_url": "https://www.armstrong.senate.gov",
+    "party": "Republican",
+    "start": "2026-03-24",
+    "state": "OK",
+    "voting_status": "voting"
+   },
+   "new_last": {
+    "chamber": "Senate",
+    "district": null,
+    "end_exclusive": "2026-11-30",
+    "official_url": "https://www.armstrong.senate.gov",
+    "party": "Republican",
+    "start": "2026-03-24",
+    "state": "OK",
+    "voting_status": "voting"
+   }
+  },
+  {
+   "name": "Lauren Boebert",
+   "bioguide": "B000825",
+   "old_last": {
+    "chamber": "House",
+    "district": 4,
+    "end_exclusive": "2027-01-03",
+    "official_url": "https://boebert.house.gov",
+    "party": "Republican",
+    "start": "2025-01-03",
+    "state": "CO",
+    "voting_status": "voting"
+   },
+   "new_last": {
+    "chamber": "House",
+    "district": 4,
+    "end_exclusive": "2026-12-21",
+    "official_url": "https://boebert.house.gov",
+    "party": "Republican",
+    "start": "2025-01-03",
+    "state": "CO",
+    "voting_status": "voting"
+   }
+  },
+  {
+   "name": "Sherrod Brown",
+   "bioguide": "B000944",
+   "old_last": {
+    "chamber": "Senate",
+    "district": null,
+    "end_exclusive": "2025-01-03",
+    "official_url": "https://www.brown.senate.gov",
+    "party": "Democrat",
+    "start": "2019-01-03",
+    "state": "OH",
+    "voting_status": "voting"
+   },
+   "new_last": {
+    "chamber": "Senate",
+    "district": null,
+    "end_exclusive": "2029-01-03",
+    "official_url": null,
+    "party": "Democrat",
+    "start": "2026-12-15",
+    "state": "OH",
+    "voting_status": "voting"
+   }
+  },
+  {
+   "name": "Jimmy Gomez",
+   "bioguide": "G000585",
+   "old_last": {
+    "chamber": "House",
+    "district": 34,
+    "end_exclusive": "2027-01-03",
+    "official_url": "https://gomez.house.gov",
+    "party": "Democrat",
+    "start": "2025-01-03",
+    "state": "CA",
+    "voting_status": "voting"
+   },
+   "new_last": {
+    "chamber": "House",
+    "district": 34,
+    "end_exclusive": "2026-12-03",
+    "official_url": "https://gomez.house.gov",
+    "party": "Democrat",
+    "start": "2025-01-03",
+    "state": "CA",
+    "voting_status": "voting"
+   }
+  },
+  {
+   "name": "Kevin Hern",
+   "bioguide": "H001082",
+   "old_last": {
+    "chamber": "House",
+    "district": 1,
+    "end_exclusive": "2027-01-03",
+    "official_url": "https://hern.house.gov",
+    "party": "Republican",
+    "start": "2025-01-03",
+    "state": "OK",
+    "voting_status": "voting"
+   },
+   "new_last": {
+    "chamber": "Senate",
+    "district": null,
+    "end_exclusive": "2027-01-03",
+    "official_url": "https://www.hern.senate.gov",
+    "party": "Republican",
+    "start": "2026-11-30",
+    "state": "OK",
+    "voting_status": "voting"
+   }
+  },
+  {
+   "name": "Mark Tedford",
+   "bioguide": "T000493",
+   "old_last": null,
+   "new_last": {
+    "chamber": "House",
+    "district": 1,
+    "end_exclusive": "2027-01-03",
+    "official_url": null,
+    "party": "Republican",
+    "start": "2026-11-30",
+    "state": "OK",
+    "voting_status": "voting"
+   }
+  }
+ ],
+ "other_roster_rows_changed": 4,
+ "days_where_the_two_rosters_differ": 21,
+ "days_with_a_stale_total": [
+  {
+   "day": "2026-12-03",
+   "party": "D",
+   "stored": 262,
+   "old_roster": 262,
+   "new_roster": 261,
+   "page": true,
+   "printed_times": 12,
+   "largest_count": 8,
+   "largest_share_change_points": 0.0117,
+   "printed_shares": 12,
+   "shares_whose_printed_decimal_changes": 0
+  },
+  {
+   "day": "2026-12-04",
+   "party": "D",
+   "stored": 262,
+   "old_roster": 262,
+   "new_roster": 261,
+   "page": true,
+   "printed_times": 10,
+   "largest_count": 6,
+   "largest_share_change_points": 0.0088,
+   "printed_shares": 10,
+   "shares_whose_printed_decimal_changes": 0
+  },
+  {
+   "day": "2026-12-05",
+   "party": "D",
+   "stored": 262,
+   "old_roster": 262,
+   "new_roster": 261,
+   "page": true,
+   "printed_times": 0,
+   "largest_count": null,
+   "printed_shares": 0,
+   "shares_whose_printed_decimal_changes": 0
+  },
+  {
+   "day": "2026-12-06",
+   "party": "D",
+   "stored": 262,
+   "old_roster": 262,
+   "new_roster": 261,
+   "page": true,
+   "printed_times": 2,
+   "largest_count": 3,
+   "largest_share_change_points": 0.0044,
+   "printed_shares": 2,
+   "shares_whose_printed_decimal_changes": 0
+  },
+  {
+   "day": "2026-12-07",
+   "party": "D",
+   "stored": 262,
+   "old_roster": 262,
+   "new_roster": 261,
+   "page": true,
+   "printed_times": 11,
+   "largest_count": 7,
+   "largest_share_change_points": 0.0102,
+   "printed_shares": 11,
+   "shares_whose_printed_decimal_changes": 0
+  },
+  {
+   "day": "2026-12-08",
+   "party": "D",
+   "stored": 262,
+   "old_roster": 262,
+   "new_roster": 261,
+   "page": true,
+   "printed_times": 12,
+   "largest_count": 7,
+   "largest_share_change_points": 0.0102,
+   "printed_shares": 12,
+   "shares_whose_printed_decimal_changes": 0
+  },
+  {
+   "day": "2026-12-09",
+   "party": "D",
+   "stored": 262,
+   "old_roster": 262,
+   "new_roster": 261,
+   "page": true,
+   "printed_times": 12,
+   "largest_count": 12,
+   "largest_share_change_points": 0.0175,
+   "printed_shares": 12,
+   "shares_whose_printed_decimal_changes": 0
+  },
+  {
+   "day": "2026-12-10",
+   "party": "D",
+   "stored": 262,
+   "old_roster": 262,
+   "new_roster": 261,
+   "page": true,
+   "printed_times": 11,
+   "largest_count": 7,
+   "largest_share_change_points": 0.0102,
+   "printed_shares": 11,
+   "shares_whose_printed_decimal_changes": 0
+  },
+  {
+   "day": "2026-12-11",
+   "party": "D",
+   "stored": 262,
+   "old_roster": 262,
+   "new_roster": 261,
+   "page": true,
+   "printed_times": 12,
+   "largest_count": 25,
+   "largest_share_change_points": 0.0366,
+   "printed_shares": 12,
+   "shares_whose_printed_decimal_changes": 3
+  },
+  {
+   "day": "2026-12-12",
+   "party": "D",
+   "stored": 262,
+   "old_roster": 262,
+   "new_roster": 261,
+   "page": true,
+   "printed_times": 0,
+   "largest_count": null,
+   "printed_shares": 0,
+   "shares_whose_printed_decimal_changes": 0
+  },
+  {
+   "day": "2026-12-13",
+   "party": "D",
+   "stored": 262,
+   "old_roster": 262,
+   "new_roster": 261,
+   "page": true,
+   "printed_times": 0,
+   "largest_count": null,
+   "printed_shares": 0,
+   "shares_whose_printed_decimal_changes": 0
+  },
+  {
+   "day": "2026-12-14",
+   "party": "D",
+   "stored": 262,
+   "old_roster": 262,
+   "new_roster": 261,
+   "page": true,
+   "printed_times": 11,
+   "largest_count": 7,
+   "largest_share_change_points": 0.0102,
+   "printed_shares": 11,
+   "shares_whose_printed_decimal_changes": 0
+  },
+  {
+   "day": "2026-12-21",
+   "party": "R",
+   "stored": 273,
+   "old_roster": 273,
+   "new_roster": 272,
+   "page": true,
+   "printed_times": 11,
+   "largest_count": 7,
+   "largest_share_change_points": 0.0094,
+   "printed_shares": 11,
+   "shares_whose_printed_decimal_changes": 0
+  },
+  {
+   "day": "2026-12-22",
+   "party": "R",
+   "stored": 273,
+   "old_roster": 273,
+   "new_roster": 272,
+   "page": true,
+   "printed_times": 12,
+   "largest_count": 5,
+   "largest_share_change_points": 0.0067,
+   "printed_shares": 12,
+   "shares_whose_printed_decimal_changes": 0
+  },
+  {
+   "day": "2026-12-23",
+   "party": "R",
+   "stored": 273,
+   "old_roster": 273,
+   "new_roster": 272,
+   "page": true,
+   "printed_times": 11,
+   "largest_count": 8,
+   "largest_share_change_points": 0.0108,
+   "printed_shares": 11,
+   "shares_whose_printed_decimal_changes": 0
+  },
+  {
+   "day": "2026-12-24",
+   "party": "R",
+   "stored": 273,
+   "old_roster": 273,
+   "new_roster": 272,
+   "page": true,
+   "printed_times": 0,
+   "largest_count": null,
+   "printed_shares": 0,
+   "shares_whose_printed_decimal_changes": 0
+  }
+ ],
+ "phrase_pages_printing_a_stale_total": [
+  {
+   "page": "0562211e478dd4d6.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "0c62bfaabaaed68f.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "1031ea9efd773054.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "11448f12702818f4.html",
+   "peak_day": "2026-12-22",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "11baf743caa18e07.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "122291b58e0bf6e3.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "12bfa496725a7648.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "14780543976d18c8.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "14d2b0e24b5ec69f.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "1e8efd469165c469.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "1eddfaee8c3ed2cc.html",
+   "peak_day": "2026-12-23",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "219d5c1931612157.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "2229f6ed34e21a34.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "2317717cf9da7a58.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "264bfcb136ce5ff2.html",
+   "peak_day": "2026-12-14",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "280eb9e397038945.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "2a21a685a37857c4.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "2d21b55013633a26.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "2e366e3c19173177.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "318cf141ff6a32bd.html",
+   "peak_day": "2026-12-14",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "350419db1d34be54.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "374ca0b704a5dcd7.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "3786634112e14b0e.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "3c7c53a031b29392.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "415667ccc03cb790.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "45a53ec35a89495a.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "486722fe8371fcad.html",
+   "peak_day": "2026-12-04",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "49e708e9a972ac8b.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "4e8d1a7b3eb65670.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "51026f89bc81c54b.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "5259a523c22ff337.html",
+   "peak_day": "2026-12-22",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "545c5db282595fad.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "5475c4d60155f636.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "5527941b4a339267.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "56dd44e26b289de2.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "58aa7d95add7f8c1.html",
+   "peak_day": "2026-12-22",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "5983c1f339c1f96a.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "5d6f91716cf8be55.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "6029b574412e9a5f.html",
+   "peak_day": "2026-12-21",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "6158281d917beb8e.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "6513e0fd8e508ea0.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "65223bf7b2004255.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "66e1632e30b265d5.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "69348abb755e424d.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "6b7de55e942b6a51.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "6d4b0cf561c52821.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "73b898fcd2ebbe86.html",
+   "peak_day": "2026-12-10",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "7476ce19e163bdaf.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "77c10b5835aea552.html",
+   "peak_day": "2026-12-21",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "78dccd4f9ca2f4e2.html",
+   "peak_day": "2026-12-22",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "78e7b1a162260b1e.html",
+   "peak_day": "2026-12-23",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "791eb0dae52f8556.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "797672aafa4ecbd5.html",
+   "peak_day": "2026-12-21",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "7a4e871323c5c6d6.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "7a67cff28eb6cd0d.html",
+   "peak_day": "2026-12-10",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "7b0964712b785214.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "7bc48858fb24b439.html",
+   "peak_day": "2026-12-14",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "7ed1bf244b1a515d.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "80d02489712e6fea.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "82e0882013e48dec.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "860911d88e99d216.html",
+   "peak_day": "2026-12-10",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "8686d1ca4e878bd0.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "86b320fa17c46000.html",
+   "peak_day": "2026-12-21",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "874aef3499896fbd.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "8889e256446c9c9b.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "8da0985d84c699d9.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "8dadf3e6ae3f3750.html",
+   "peak_day": "2026-12-10",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "8e0807e0bbbe25fb.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "8e767e409ffe6285.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "8f08926c169f3f6d.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "8fa0d8cfb4562021.html",
+   "peak_day": "2026-12-22",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "930822ff7f798e6d.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "93bf611a991494a1.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "961a86b6a9800070.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "98b9292448c03ebf.html",
+   "peak_day": "2026-12-21",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "98c5e5958f7a7251.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "99e898c5038c6637.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "9a1b81136bc80a46.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "9b3bca55b9388e32.html",
+   "peak_day": "2026-12-21",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "9ba8f919bbd19f3e.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "9e3925beee69c284.html",
+   "peak_day": "2026-12-04",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "a148869d884645d6.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "a25e2688f6dd4fd0.html",
+   "peak_day": "2026-12-21",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "a5afb481d7887678.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "a7d663672372f1d8.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "a81c4b296c1dc7b8.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "a900881eb608edf9.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "ab49ad6d5c7bc832.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "accba13680d93fa3.html",
+   "peak_day": "2026-12-21",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "adb0e20de4450e89.html",
+   "peak_day": "2026-12-21",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "aec419587a1a6c61.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "afe8b043ad1c4705.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "b09f1955ed62f273.html",
+   "peak_day": "2026-12-21",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "b3133b7fd40afb3a.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "b45b6b9270b35880.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "b6e65daef33fd23f.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "b7069ad13f260b2b.html",
+   "peak_day": "2026-12-10",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "b7635e18e1ddf600.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "b77615664ce81636.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "b787916206fb5b22.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "baf7804d534974e0.html",
+   "peak_day": "2026-12-14",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "be229f8ffc131d25.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "bf1b3ad7186b0282.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "bf377e490b7abd1a.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "c160671950345de5.html",
+   "peak_day": "2026-12-21",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "c28537996d66b87d.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "c60a500b951c931b.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "c794a557d896fd64.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "c805a2e239af8cae.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "c8285251fae3f019.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "c82eb6b117c75e59.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "c8745c98014320b4.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "c91f9ef87b5976b1.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "ce30de77be9102da.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "cf3d3e797354e375.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "cfc813258556ce23.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "d17cb50b547c35c0.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "d2131e58e5b83637.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "d3584fff0f812483.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "d8840fb60a2dfdd4.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "e11beda08f0260eb.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "e134c4db18c42163.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "e5d57c8f20897daf.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "eabf6cff35078d27.html",
+   "peak_day": "2026-12-23",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "ecf1da6c47707b5a.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "ed2c6530d1f2b995.html",
+   "peak_day": "2026-12-21",
+   "party": "R",
+   "total": 273
+  },
+  {
+   "page": "edb6ffff0c5393fb.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "f0288890af43f034.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "f0ef7065fb0c2095.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "f15213f50f2ac9e6.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "f55a958d587b89dc.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "f8dfe94071a6b4ba.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "f8f81afb88f50d87.html",
+   "peak_day": "2026-12-14",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "f9317907926b9ea8.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "f9332ab555136843.html",
+   "peak_day": "2026-12-11",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "f9b7db436006d081.html",
+   "peak_day": "2026-12-09",
+   "party": "D",
+   "total": 262
+  },
+  {
+   "page": "fb9de0e1c7c4166c.html",
+   "peak_day": "2026-12-03",
+   "party": "D",
+   "total": 262
+  }
+ ],
+ "pages_printing_a_stale_total": [
+  "2026-12-03",
+  "2026-12-04",
+  "2026-12-06",
+  "2026-12-07",
+  "2026-12-08",
+  "2026-12-09",
+  "2026-12-10",
+  "2026-12-11",
+  "2026-12-14",
+  "2026-12-21",
+  "2026-12-22",
+  "2026-12-23"
+ ],
+ "phrase_pages": {
+  "distinct": 137,
+  "D": 117,
+  "R": 20
+ },
+ "printed_shares": 127,
+ "shares_changed": 3
+}

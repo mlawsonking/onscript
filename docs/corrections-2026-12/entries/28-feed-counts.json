@@ -1,0 +1,21 @@
+{
+ "schema_version": 3,
+ "correction_id": "corr-2026-12-30-feed-counts",
+ "severity": "minor",
+ "category": "contradicted-by-own-evidence",
+ "status": "resolved",
+ "affected_days": [],
+ "logged": "2026-12-30",
+ "day": "2026-06-30",
+ "detected_at": "2026-12-25",
+ "acknowledged_at": "2026-12-30",
+ "contained_at": "2026-12-27",
+ "corrected_at": "2026-12-27",
+ "closed_at": "2026-12-30",
+ "original_url": "https://www.onscript.news/feed.xml",
+ "corrected_url": "https://www.onscript.news/feed.xml",
+ "detection_method": "Review of 2026-12-25. On 2026-12-30 every earlier version of the feed was read and each day's last entry was compared with the phrase tables on that day's page.",
+ "root_cause": "The feed counted rows in a joint table that files each phrase under one party only. The day page lists each party's own phrases, at most 10 for each.",
+ "description": "The daily readings feed gave wrong phrase counts for 108 of the 119 days that had a phrase table. For 2026-12-23 it said 17 Democratic and 3 Republican phrases, and the page lists 10 and 10. The feed was too high for Democrats on 97 days and too low on 9. It was too low for Republicans on 91 days and too high on 10. The day pages themselves did not have this error.",
+ "resolution": "Since 2026-12-27 the feed counts the rows the page lists and says so. All 30 entries in the feed on 2026-12-30 match their pages. Copies already saved by feed readers may still show the old counts."
+}

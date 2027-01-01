@@ -1485,8 +1485,14 @@ def _testchip(label: str, state) -> str:
 
 def _stored_claim_binding_fails(tp: dict, stat_tp: dict | None, day: str | None) -> bool:
     """Conservatively identify a provable pre-fix quote, support phrase, and receipt mismatch."""
-    if not day or day > CLAIM_BINDING_FIX_DATE or not isinstance(stat_tp, dict):
+    if not day or day > CLAIM_BINDING_FIX_DATE:
         return False
+    if not isinstance(stat_tp, dict):
+        # Shown in the list but never in the Daily Line's own figures: only its receipts can be judged.
+        label = tp.get("label") or ""
+        citations = [c for c in (tp.get("citations") or []) if isinstance(c, dict)][:3]
+        return bool(label) and len(citations) >= 3 and not all(
+            boilerplate.contains_gram(c.get("quote") or "", label) for c in citations)
     label = tp.get("label") or stat_tp.get("label") or ""
     quote = stat_tp.get("quote") or ""
     fragments = [f.get("text") for f in (tp.get("fragments") or [])
@@ -1499,6 +1505,22 @@ def _stored_claim_binding_fails(tp: dict, stat_tp: dict | None, day: str | None)
                            and verify.is_verbatim(quote, fragment) for fragment in fragments))
     receipts_bound = all(boilerplate.contains_gram(c.get("quote") or "", label) for c in citations)
     return not (quote_bound and receipts_bound)
+
+
+def _stat_claim_for(tp: dict, index: int, stat_tps: list[dict]) -> dict | None:
+    """The stored stats row for one displayed claim: same claim id, else same label.
+
+    The displayed list can be shorter than the stored one (a removed claim shifts the rest), so position
+    alone put the July 14 correction note on the wrong Democratic claims. Position is used only for old
+    rows that carry neither field."""
+    for field in ("claim_id", "label"):
+        if tp.get(field):
+            for row in stat_tps:
+                if row.get(field) == tp[field]:
+                    return row
+    if any(row.get("claim_id") or row.get("label") for row in stat_tps):
+        return None
+    return stat_tps[index] if index < len(stat_tps) else None
 
 
 def claim_shortfall(tp: dict) -> str | None:
@@ -1628,12 +1650,13 @@ def receipts_strip(party: str, talking_points: list, caucus: int | None = None, 
             chips.append(_testchip(f"sourced {urls_present}/{shown}", sourced_ok))
         tests_html = f'<div class="rtests">{"".join(chips)}</div>'
         correction_html = ""
-        stat_tp = stat_tps[tp_index] if tp_index < len(stat_tps) else None
+        stat_tp = _stat_claim_for(tp, tp_index, stat_tps)
         if _stored_claim_binding_fails(tp, stat_tp, day):
             correction_html = (
-                '<p class="claim-correction"><strong>Correction:</strong> This stored count '
-                'overstates support for the quoted phrase because an earlier clustering defect joined '
-                f'unrelated statements. The defect was corrected on {esc(CLAIM_BINDING_FIX_DATE)}. '
+                '<p class="claim-correction"><strong>Correction:</strong> The number, the quote and the '
+                'sources stored for this claim do not all belong to the same phrase, because an earlier '
+                'fault joined unrelated statements, so the count may be wrong. '
+                f'The fault was corrected on {esc(CLAIM_BINDING_FIX_DATE)}. '
                 f'<a href="{esc(corrections_href)}">See the corrections log.</a></p>'
             )
         shortfall = claim_shortfall(tp)
@@ -2496,7 +2519,7 @@ def day_view_body(day, day_data, slugs_with_pages, depth, prev_day=None, next_da
 
     # Time is stated, never implied (R-36.4). The homepage names its measured state so a stale
     # or degraded reading is never labeled current. The freshest reading is the prior day's, on the
-    # releases held the next morning; some offices post later than that, and the banner says so.
+    # releases held when it was made; some offices post later than that, and the banner says so.
     if temporal_state is not None:
         parts.append(temporal_state_banner(temporal_state, day, lag_days))
     elif is_today:
