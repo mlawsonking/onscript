@@ -26,6 +26,11 @@ def sha256_hex(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def phrase_slug(ngram: str) -> str:
+    """A phrase's key in every file and page address. Here because verify and build both reach it."""
+    return sha256_hex(ngram)[:16]
+
+
 def statement_id(url: str, text: str) -> str:
     """Stable id for a statement = sha256 of (url + '\\n' + text). (§3)"""
     return "sha256:" + sha256_hex((url or "") + "\n" + (text or ""))

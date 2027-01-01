@@ -91,7 +91,8 @@ def test_chapter_page_renders_essay_phrase_table_and_verifier_note():
                "first_date": "2007-08-03", "first_sayer": "Sen. X"}]}}
     body = site.chapter_page_body(ch)
     assert "We spoke of energy." in body and "And of war." in body        # essay paragraphs
-    assert "energy independence" in body and "Sen. X" in body             # phrase table + receipts
+    assert "energy independence" in body and "2007-08-03" in body         # phrase table
+    assert "Sen. X" not in body            # one Congress's first user is not the first, so nobody is named
     assert "verifier: passed" in body                                     # the gate is disclosed
 
 

@@ -71,6 +71,23 @@ def test_quorum_requires_three_exactly_grounded_distinct_units():
         holder.cleanup()
 
 
+def test_a_text_shared_under_three_headlines_is_no_receipt():
+    """2026-02-12 "to protect americans": the stored text of one listed release belonged to another item."""
+    def box(n, day):
+        row = {**_statement(4), "id": f"box{n}", "published_at": day, "title": f"Headline {n}", "url": f"https://member4.house.gov/{n}"}
+        return row
+    boxes = [box(1, DAY), box(2, "2026-01-05"), box(3, "2026-01-06")]
+    for own, listed in ((3, 3), (2, None)):               # with two real sources left the block is omitted
+        holder, _, _, artifact, _ = _build([_statement(i) for i in range(1, own + 1)] + boxes)
+        holder.cleanup()
+        record = artifact["phrases"].get(SLUG)
+        assert (record and record["grounded_units"]) == listed
+        assert not record or all("member4" not in r["url"] for r in record["receipts"])
+    holder, _, _, artifact, _ = _build([_statement(i) for i in range(1, 4)] + boxes[:2])      # two headlines only
+    holder.cleanup()
+    assert artifact["phrases"][SLUG]["grounded_units"] == 4
+
+
 def test_three_releases_of_one_office_are_not_three_offices():
     """Audit D, 2026-12-16 "d-calif reintroduced the": one senator's own release and two of her joint
     releases were three units, and the page printed three receipts with one name."""

@@ -11,7 +11,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-from . import boilerplate, config, document_families, privacy, roster, util
+from . import boilerplate, config, document_families, office_gaps, privacy, roster, util
 from .phrase_window import public_phrase_window
 from .phrases import _unit_key
 
@@ -60,7 +60,9 @@ UNIT_IDENTITY_METHOD = "document_families.METHOD_VERSION"
 # @4 (2026-12-25) dropped releases that name a masked person, counts included. @5 (2026-12-26) keeps them
 # in every count and in the three-office test, and withholds only the address: the receipt has an empty
 # `url` and `link_withheld`, and the record says how many.
-EVIDENCE_REVISION = "phrase_evidence@5"
+# @6 (2026-12-31): a release whose stored text its office has under three or more headlines is not a receipt.
+# The text is a website box or another item, so it does not show that the release says the phrase.
+EVIDENCE_REVISION = "phrase_evidence@6"
 
 
 def ledger_counted(statement: dict, row: dict | None, party: str) -> bool:
@@ -247,9 +249,10 @@ def build_phrase_evidence(statements: list[dict], out_dir: Path, *, cache_path: 
 
     peak_days = {day for _, _, day in targets}
     by_day: dict[str, list[dict]] = defaultdict(list)
+    shared = office_gaps.shared_text_ids(statements)
     for statement in statements:
         day = statement.get("published_at")
-        if day in peak_days and statement.get("lane") == 1:
+        if day in peak_days and statement.get("lane") == 1 and statement.get("id") not in shared:
             by_day[day].append(statement)
     fingerprints = {day: _source_fingerprint(by_day.get(day, []), rmap) for day in peak_days}
 
