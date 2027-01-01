@@ -11,8 +11,7 @@ from collections import defaultdict
 from . import boilerplate, config, eligibility, nomenclature, phrases, privacy, util
 
 
-def phrase_slug(ngram: str) -> str:
-    return util.sha256_hex(ngram)[:16]
+phrase_slug = util.phrase_slug
 
 
 def _velocity(daily: dict, day: str) -> float:
@@ -329,8 +328,9 @@ def build_concordance(statements, ledger, *, out_dir=None, roster_map=None,
     ledger is exact. Pure function of (statements, ledger): rebuild reproduces it byte-for-byte.
     """
     from .phrases import _doc_ngrams  # exact engine tokenization — the intersection must align
-    from . import nomenclature
+    from . import nomenclature, office_gaps
 
+    shared = office_gaps.shared_text_ids(statements)      # counted as before, never shown as a receipt
     min_statements = config.CONCORDANCE_MIN_STATEMENTS if min_statements is None else min_statements
     receipts_max = config.CONCORDANCE_RECEIPTS_MAX if receipts_max is None else receipts_max
     peak_floor = config.CONCORDANCE_PEAK_FLOOR if peak_floor is None else peak_floor
@@ -403,7 +403,7 @@ def build_concordance(statements, ledger, *, out_dir=None, roster_map=None,
                 # S74-15 P4b: a receipt is a DISTINCT phrase or nothing; the old fallback to
                 # matches[0] repeated one phrase as three receipts (Josh Riley, "around the world").
                 ng = next((g for g in matches if g not in seen_phrase[bio]), None)
-                if ng is not None and not privacy.source_is_masked(s):
+                if ng is not None and s.get("id") not in shared and not privacy.source_is_masked(s):
                     seen_phrase[bio].add(ng)
                     receipts[bio].append({"phrase": ng, "date": day, "url": s.get("url")})
 

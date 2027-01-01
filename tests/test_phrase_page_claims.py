@@ -9,8 +9,13 @@ from __future__ import annotations
 
 import json
 import re
+import sys
+from pathlib import Path
 
 from pipeline import config, privacy, site
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _checked_none import checked_none  # noqa: E402
 
 # "the trump administration's": the daily record says 12 on its best day, the receipts ground 40.
 UNDERCOUNTED = {
@@ -69,8 +74,12 @@ def test_a_record_that_names_no_corpus_start_makes_no_first_use_claim():
         assert claim not in page
     anchored = {**UNANCHORED, "first_seen": {**UNANCHORED["first_seen"], "lane": 1,
                                              "corpus_start": "2025-01-01"}}
-    assert "First observed in our corpus</dt><dd>2026-06-02" in site.phrase_page_body(
-        anchored, evidence={"phrases": {}})
+    with checked_none("to deliver for"):
+        assert "First observed in our corpus</dt><dd>2026-06-02" in site.phrase_page_body(
+            anchored, evidence={"phrases": {}})
+    # Its real state: older releases carry it, so the anchored record names a date and no first office.
+    held = site.phrase_page_body(anchored, evidence={"phrases": {}})
+    assert "Also used before 2025:" in held and "First observed" not in held
 
 
 def test_no_live_page_index_row_or_chart_prints_a_contradicted_peak():

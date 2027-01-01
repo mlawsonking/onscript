@@ -42,7 +42,8 @@ jobs:
     # timeout killed the 07-28 and 07-29 evening runs at exactly 2h00m. This raise is the bridge;
     # the durable fix (persistent span-scan cache over the append-only corpus) has its own work
     # order. Activates on push to main.
-    timeout-minutes: 240
+    # 300 since 2027-01: the wait for the source below may use 150 of them, and the slowest collect took 132.
+    timeout-minutes: 300
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # absent -> dry-run, $0
       NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
@@ -76,6 +77,19 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12.10"
+
+      # The source updates once a day, and the morning pass used to start just before it. A scheduled run
+      # waits for it, up to 150 minutes; a run started by hand does not. It never fails the job.
+      - name: Wait for the source's daily update
+        if: github.event_name == 'schedule'
+        run: python scripts/wait_for_source.py
+
+      # main can have moved during the wait. Without this the run would collect with the older code.
+      # Scheduled runs only: a run started by hand from a branch keeps that branch's code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'schedule'
+        with:
+          ref: main
 
       - name: Restore prior state (ledger + extraction cache + raw mirror)
         run: |

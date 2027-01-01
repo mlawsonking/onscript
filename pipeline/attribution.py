@@ -28,6 +28,15 @@ from . import config, denominators
 _SHARED_HOSTS = {"house.gov", "senate.gov"}
 _OPEN_END = "9999-12-31"
 
+# A new member's term can sit in the term data for weeks with no address, and upstream left their releases
+# unlabelled, so they went to nobody. Each address here is typed in from an official directory and is used only
+# for a term of that member that lists none. Never infer one from a surname: a site can belong to a
+# predecessor, a namesake or a committee.
+ADDED_SITES = {
+    "T000493": {"official_url": "https://tedford.house.gov", "source": "https://www.house.gov/representatives",
+                "checked": "2026-12-31"},
+}
+
 
 def _host(url: str | None) -> str:
     try:
@@ -53,7 +62,8 @@ def build_index(roster_table: dict) -> dict:
         for interval in row.get("intervals") or []:
             start, end = interval.get("start") or "", interval.get("end_exclusive") or _OPEN_END
             terms.setdefault(bio, []).append((start, end, (interval.get("chamber") or "").lower()))
-            host = _host(interval.get("official_url"))
+            host = _host(interval.get("official_url") or (ADDED_SITES.get(bio) or {}).get("official_url")
+                         if start >= config.STAGE1_EPOCH else interval.get("official_url"))
             if host and host not in _SHARED_HOSTS:
                 sites.setdefault(host, []).append((start, end, bio, interval))
     return {"sites": sites, "terms": terms, "names": names}
