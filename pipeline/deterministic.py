@@ -236,6 +236,14 @@ def run(records, *, run_id: str, focus_day: str | None = None,
         sweep = {"error": str(e)}
         print(f"[sweep] skipped (skip-and-log): {e}")
 
+    # The member search index. Nothing runs or is written while the flag is off.
+    if config.feature_on("member_search"):
+        try:
+            from . import member_search
+            print(f"[member-search] {member_search.refresh(statements, records, as_of=product_day, out_dir=config.DERIVED)}")
+        except Exception as e:  # pragma: no cover - streak safety belt, exercised only on a real defect
+            print(f"[member-search] skipped (skip-and-log): {type(e).__name__}")
+
     # The event alarm (docs/40). Same streak safety belt, and the message names no word: this log is public, and
     # the alarm may be private. The scan statistics are read first, so the public manifest cannot hint at one.
     span_scan, alarm_state = privacy.span_stats(), None

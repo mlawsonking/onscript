@@ -48,7 +48,7 @@ data/reference/*
 # enter the repository, so this manifest is the only checkable claim about them: row counts,
 # id-list content addresses, model identity, and the resume command (docs/34 §3.4).
 !data/reference/alexandria-embeddings-manifest.json
-# ...and the other given names members go by, from unitedstates/congress-legislators at the revision it names.
+# ...and the other names members go by, each with its source (scripts/build_member_nicknames.py).
 !data/reference/member-nicknames.json
 
 # Which tracked phrases are in our releases from before 2025. The jobs read it and cannot rebuild it,
