@@ -1,0 +1,16 @@
+{
+ "written_on": "2026-12-31",
+ "written_before": "Any count of what these changes add or remove. The code was written after this file.",
+ "changes": "rules-v4.json, as graded in sample-660127.json (R 200 of 200, D 200 of 200). Everything not named here is frozen.",
+ "same_for_everyone": "No rule reads a party, a member, a site address or how anyone voted. No rule reads support or opposition.",
+ "rules": [
+  "1. Inside another bill: a release is left out for a bill when it says that this bill, by its number or exact official name, is inside another measure, or passed as part of one, and the release prints another bill's number. Signs: 'includes', 'contains', 'incorporates', 'carries' or 'delivers' right before the name; or 'as part of', 'included in', 'incorporated into', 'folded into', 'attached to' or 'added to' right after it. The release is then about the same subject in another bill, and a vote on this bill alone is not what it describes. The release still counts for the other bill.",
+  "2. Changes of text: an amendment adopted by roll call in either chamber is now a change of text on that day, as passage by the second chamber as amended already was. An amendment to an amendment does not count: it changes the bill only when the first amendment is adopted. An amendment adopted by voice vote leaves no roll call, so it cannot be seen, and the page says so.",
+  "3. Reposted articles: photo captions and credits are no longer a sign. In the opening, the words article, op-ed, column or story are no longer a sign alone, because offices write releases about articles. The opening counts only when it says the text itself is the piece: the member 'penned', 'wrote', 'authored' or 'published' an op-ed or column, 'the following op-ed', or 'first appeared in' an outlet. Headline and byline signs stay.",
+  "4. Copies: when one member has two releases that name the same bill and share nearly all their words (at least 90% of the five-word runs of the shorter text, and 70% of all runs in the two), dated within 7 days, one is kept: the earlier, then the longer, then the one with the shorter address. This is done before the time rule, so a later copy never stands in for its original.",
+  "5. The page shows a release's date, headline and link, never words from its captured text. Nothing changes; a test now holds it for a page whose captured text is teasers of news stories."
+ ],
+ "amended_after_counting": [
+  "Rule 1: the first count also dropped the Higgins release for H.R. 9237, the bill that holds the other one, against the rule as written ('the release still counts for the other bill'). The sign after the name no longer counts when 'includes', 'delivers' or a like word stands between."
+ ]
+}

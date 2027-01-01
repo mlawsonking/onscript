@@ -48,6 +48,10 @@ data/reference/*
 # enter the repository, so this manifest is the only checkable claim about them: row counts,
 # id-list content addresses, model identity, and the resume command (docs/34 §3.4).
 !data/reference/alexandria-embeddings-manifest.json
+# ...and the official roll calls of the 119th Congress (words beside votes): public records, read once from the
+# House Clerk and the Senate, each with the sha256 of the file it came from. The pages need them to rebuild.
+!data/reference/roll-calls/
+!data/reference/roll-calls/**
 # ...and the other names members go by, each with its source (scripts/build_member_nicknames.py).
 !data/reference/member-nicknames.json
 

@@ -1,0 +1,11 @@
+{
+ "chosen_on": "2026-12-31",
+ "days_before": 7,
+ "days_after": 7,
+ "measured_from": "the release date to a listed roll call on the same bill in the member's own chamber",
+ "written_before": "Any count of what the new rules keep or remove, in total or by party. The builder had seen only the distances below.",
+ "data": "3,628 matches of the earlier rules (commit 9e709c5e2) with a roll call in the member's own chamber, by days from release to nearest such roll call. Negative means the release came first.",
+ "releases_per_day_of_distance": {"-30 to -15": 2.3, "-14 to -8": 2.4, "-7 to -1": 13.7, "0": 1633, "1 to 7": 88.7, "8 to 14": 10.9, "15 to 30": 6.5, "31 to 60": 3.6},
+ "reason": "Releases about a vote crowd around it. On each side the count per day falls to a low, nearly flat level after about one week, which is the level of releases that mention a bill for some other reason. One week is also one congressional work week, so a weekly summary of votes still falls inside. The same number of days is used on both sides, for every bill, chamber, party and member.",
+ "will_not_change": "The window is not to be adjusted after matches are counted or graded."
+}

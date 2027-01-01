@@ -256,6 +256,9 @@ FEATURES = {
     # Wave 2 (v3)
     "memory_hole": False, "off_script_alerts": False, "upstream_graph": False,
     "bill_brand": False, "public_api": False, "eval_table": False,
+    # Official roll calls beside each member's own releases that print the bill's number. Two records, no verdict.
+    # Off means no fetch, no build and no page. Needs a decision on single-member pages (Article II) first.
+    "words_beside_votes": False,
     # Cross-cutting instrument fix (docs/16, wired per docs/19) — prerequisite for
     # authors_vessels/awards/concordance and for ANY coordination headline claim. Tags only; wiring
     # tag->suppress is forbidden (§7). Name is `nomenclature_tags` (plural) per the docs/19 wiring

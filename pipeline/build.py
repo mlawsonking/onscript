@@ -901,6 +901,13 @@ def build_derived(statements, ledger, discipline, out_dir, *, focus_day: str, k_
             phrase_evidence.build_phrase_evidence(statements, out_dir, ledger=ledger)
         except Exception as e:  # pragma: no cover - streak safety belt, exercised only on a real defect
             print(f"[phrase-evidence] skipped (skip-and-log): {e}")
+        # Dark: each member's own releases beside the official roll calls. Optional, same rule as above.
+        if config.feature_on("words_beside_votes"):
+            try:
+                from . import words_votes
+                words_votes.build(statements, out_dir)
+            except Exception as e:  # noqa: BLE001
+                print(f"[words-votes] skipped (skip-and-log): {e}")
 
     return {
         "ledger_entries": len(ledger),

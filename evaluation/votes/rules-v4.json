@@ -1,0 +1,20 @@
+{
+ "written_on": "2026-12-31",
+ "written_before": "Any count of what these rules keep or remove. The code was written after this file.",
+ "replaces": "The rules graded in sample-418263.json (commit 748ca12a5). The 7 day window in window.json is unchanged.",
+ "same_for_everyone": "No rule reads a party, a member or a site address.",
+ "rules_in_order": [
+  "1. Number: the release prints the bill's own type and number.",
+  "2. Earlier Congress: the number is dropped when a sign says the bill itself is from an earlier Congress: the words 118th Congress or last Congress, an act name with an earlier year tied to the number, or a dated step on a bill (introduced, voted, passed) in an earlier year. The sign may be in the same sentence, or in the one before or after unless the sentence with the number says today, tonight, this week or 119th Congress. The year in an act's name, or of a law or rule that already exists, does not count.",
+  "3. Own site: the release is on the member's own official site.",
+  "4. Reposted articles: dropped when the headline or the opening says article, op-ed, column, editorial or story, or says where it was published; when it opens with a byline, whoever wrote it; when a photo credit is in the opening; or by the earlier signs of a reporter's text.",
+  "5. Same law: another act's name on the number drops the release; a bill whose text was replaced is left out whole.",
+  "6. Central: the number, or the exact official short name of the bill, is in the release's own headline or in the first paragraph of its body text. The first paragraph is the first line that reads as a sentence, after contact lines, dates, captions and subheadings. A first paragraph that is cut off with dots is a teaser for another release and counts as no body. A paragraph that lists three or more bill numbers in one sentence does not count.",
+  "7. Time: within 7 days of a roll call on the bill in the member's own chamber.",
+  "8. Text: a release and a vote on different sides of a change of text never stand together, whichever came first. When a vote is on the other chamber's amendment and no roll call shows the day of the change, the day of that vote is used."
+ ],
+ "amended_after_counting": [
+  "Rule 2: the first count dropped 35 releases on this rule. In about half, the headline or first paragraph printed the number as a current bill and the sign was in a history paragraph further down. The sign now counts only when the headline and first paragraph do not already print the number without one. This only applies the rule as written, that the sign must be about the bill itself.",
+  "Rule 4: 'published in November' and 'first ran for office' were read as places of publication. Fixed."
+ ]
+}
