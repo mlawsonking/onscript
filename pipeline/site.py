@@ -2546,6 +2546,10 @@ def day_view_body(day, day_data, slugs_with_pages, depth, prev_day=None, next_da
         parts.append(party_columns_table(day_data, slugs_with_pages, depth, caucus))
     else:
         parts.append(sync_table(day_data, slugs_with_pages, depth))
+    audited = (symmetry or {}).get("parties", {}) or {}
+    if any(denominators.party_denominator(audited.get(p))[1] == denominators.STATE_HORIZON
+           for p in config.COMPOSITE_PARTIES):
+        parts.append(f'<p class="muted"><small>{esc(public_strings.NO_PARTY_TOTALS_YET)}</small></p>')
 
     # 1.7a The Duet — dark until FEATURES["duet"]; returns "" both when the flag is off and on the
     # (common) days where no phrase clears the bar on both sides.

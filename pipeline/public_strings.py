@@ -258,6 +258,13 @@ ROSTER_HORIZON_NOTE = (
     "count is published for it. Counts on this day are shown without a denominator."
 )
 
+# The same state, on the day page, in plain words. The stored audit gives the reason, so the line stays on a day that
+# was published without totals after the member list is refreshed.
+NO_PARTY_TOTALS_YET = (
+    "Why there are no party totals: when this day was measured, the public list of members we use did not cover it "
+    "yet. This happens at the start of a new Congress. Both parties are shown the same way."
+)
+
 # TR-120. The day page's party columns, when either party's caucus total is not available.
 NO_DENOMINATOR_CLAUSE = "counts on this day are shown without a caucus denominator"
 
