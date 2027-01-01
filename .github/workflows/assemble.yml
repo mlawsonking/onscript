@@ -47,14 +47,14 @@ permissions:
 jobs:
   assemble:
     runs-on: ubuntu-24.04
-    # 210, was 60: the serializer below may spend up to its 150-minute bound waiting out RUN A, and
+    # 270, was 60: the serializer below may spend up to its 210-minute bound waiting out RUN A, and
     # the assemble work keeps the 60 it always had. A JOB timeout cancels rather than fails, and a
     # cancelled job skips the `if: failure()` dead-man, so the budget has to cover the wait or the
-    # gate would trade a loud failure for a silent one. The wait step carries its own 155-minute
+    # gate would trade a loud failure for a silent one. The wait step carries its own 215-minute
     # timeout, which fails the step and does reach the dead-man. §S68.
     # Since 2026-12-23 the dead-man also runs for a cancelled job (`failure() || cancelled()`), so a
     # job timeout is meant to page as well. That path is not yet proven live; the budget stays.
-    timeout-minutes: 210
+    timeout-minutes: 270
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # absent -> dry-run composites, $0
       NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
@@ -87,13 +87,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Fail-closed, before anything is read or spent: no live RUN A -> proceed (the ordinary case,
-      # about a second); a live RUN A -> poll every 60s; the 150-minute bound or the API error
+      # about a second); a live RUN A -> poll every 60s; the 210-minute bound or the API error
       # budget exhausted -> exit 1 and let the dead-man fire. It never proceeds on an unknown state.
       # Runs on the runner's preinstalled python3 because setup-python has not happened yet; the
       # script is stdlib only. Rationale and the run ids it was written from: the header of
       # scripts/wait_for_collect.py. §S68.
       - name: Serialize behind RUN A (collect) before reading the tree
-        timeout-minutes: 155
+        timeout-minutes: 215
         env:
           REPO: ${{ github.repository }}
         run: python3 scripts/wait_for_collect.py

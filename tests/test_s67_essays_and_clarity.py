@@ -211,8 +211,8 @@ def test_a_gov_release_receipt_gets_the_archive_fallback_and_a_record_receipt_do
     ])
     gov, record = html.split('<div class="receipt">')[1:]
     assert "https://web.archive.org/web/20140305/http://gone.house.gov/news/x" in gov
-    assert ">archived</a>" in gov
-    assert "archived" not in record and "web.archive.org" not in record
+    assert f">{public_strings.WAYBACK_LINK_LABEL}</a>" in gov
+    assert "archived" not in record and public_strings.WAYBACK_LINK_LABEL not in record and "web.archive.org" not in record
 
 
 def test_the_essay_shell_is_the_same_head_nav_and_footer_as_every_other_page():

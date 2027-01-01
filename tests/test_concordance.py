@@ -63,6 +63,16 @@ def test_solo_on_script_share_has_raw_counts_and_span_flag():
     assert res["span_gated"] is True
 
 
+def test_a_text_shared_under_three_headlines_counts_as_before_and_is_no_receipt():
+    led = _led("protect social security benefits")
+    text = "we must protect social security benefits"
+    boxes = [{**_stmt("A", "D", text, day=f"2026-06-1{i}"), "title": f"Headline {i}"} for i in range(3)]
+    own = {**_stmt("A", "D", text + " now", day="2026-06-20"), "title": "Its own"}
+    a = _member(_bc(boxes + [own], led, min_statements=1), "A")
+    assert (a["statements"], a["on_script"]) == (4, 4)
+    assert [r["date"] for r in a["receipts"]] == ["2026-06-20"]
+
+
 # --- the coordination floor: generic co-used language is not "the party script" (#143 / saturation) -
 def test_a_phrase_below_the_coordination_floor_is_not_party_script():
     # peak_units 5 < the default floor (15): coordinated too narrowly to count. Without this control the

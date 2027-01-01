@@ -14,7 +14,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from pipeline import build, config, denominators, ops, site, util
+from pipeline import build, config, denominators, public_strings, ops, site, util
 
 ROOT = Path(__file__).resolve().parents[1]
 FRACTION = re.compile(r"\d+ of \d+ \(\d+(?:\.\d+)?%\)|of \d+ \(\d+(?:\.\d+)?%\)")
@@ -128,6 +128,9 @@ def test_the_real_day_page_past_the_horizon_prints_no_fraction():
             config.FEATURES.update(old_flags)
     assert "repeated phrases" in html  # the party columns rendered
     assert not FRACTION.search(html), FRACTION.search(html).group(0)
+    # The reader is told why, in plain words, and only on a day it is true of.
+    assert html.count(site.esc(public_strings.NO_PARTY_TOTALS_YET)) == 1
+    assert site.esc(public_strings.NO_PARTY_TOTALS_YET) not in control
     # The same page inside the horizon does carry fractions, so the assertion above is not vacuous.
     assert FRACTION.search(control)
     # S74-13: read from the committed roster, not pinned (D 260 / R 272 on the July snapshot,
