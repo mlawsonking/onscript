@@ -1,0 +1,30 @@
+{
+ "schema_version": 3,
+ "correction_id": "corr-2026-12-30-claims-below-three-offices",
+ "severity": "major",
+ "category": "insufficient-citation-quorum",
+ "status": "resolved",
+ "affected_days": [
+  "2026-06-30",
+  "2026-07-11",
+  "2026-07-27",
+  "2026-09-15",
+  "2026-09-16",
+  "2026-09-17",
+  "2026-10-15",
+  "2026-11-20"
+ ],
+ "logged": "2026-12-30",
+ "day": "2026-06-30",
+ "detected_at": "2026-12-22",
+ "acknowledged_at": "2026-12-30",
+ "contained_at": "2026-12-24",
+ "corrected_at": "2026-12-27",
+ "closed_at": "2026-12-30",
+ "original_url": "https://www.onscript.news/day/2026-10-15.html",
+ "corrected_url": "https://www.onscript.news/day/2026-10-15.html",
+ "detection_method": "Review of every stored claim against the rule that a claim needs three different members, using the offices and source links stored with it.",
+ "root_cause": "The check counted separate sources, and an office's own release and a joint release it signed were two sources. It did not require three different offices. Records from the first days did not store source links.",
+ "description": "We say every claim rests on at least three members and links to its sources. Thirteen published claims fell short. Three Democratic claims said 3 but were counted from releases of 2 offices: July 27 (\"ron wyden and jeff merkley\"), October 15 (\"we write to express\") and November 20 (\"in the house of representatives\"). On October 15 and November 20 the Daily Line said \"3 of us\". The July 27 line was withheld, so that claim appeared only in the list under it. When we searched the full text of the releases on December 30, 2026, the July 27 and November 20 phrases were still in only 2 offices' releases. The October 15 phrase was in releases of 4 offices when that day was put together and is in 5 now, so its count was too low, but the evidence we showed came from 2. Three more claims, on September 15 and 16 for Republicans and September 17 for Democrats, were used by at least 4 offices, but their three source links lead to only 2. Seven claims, five on June 30 and two on July 11, were stored with no source link at all. Nine further claims from July 14 to 17 name a phrase that only 2 offices had used when the day was put together. They come from an earlier grouping fault and belong to two other corrections, corr-2026-07-23-composite-claim-binding and corr-2026-12-30-composite-binding-earlier-days.",
+ "resolution": "Since December 24, 2026, a claim is published only if at least three different offices used the phrase and its three source links come from three different offices. Since December 27, a note beside the July 27, October 15 and November 20 claims says they come from 2 offices, and a note beside each claim with no stored link that a page still shows says so. The three September claims have no such note; this entry is their record. The stored day records and posted threads are not rewritten."
+}

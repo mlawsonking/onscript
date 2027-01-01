@@ -1,6 +1,40 @@
-# HANDOFF (2026-12-28)
+# HANDOFF (2026-12-31)
 
 Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md` to `HANDOFF-E`.
+
+## Corrections and expansion (started 2026-12-30)
+
+Michael's order: publish all corrections, then build out the site with everything we can defend. He merges; nothing
+below is on until he says so. This section describes branches, so check GitHub for what has merged.
+
+- **Corrections**, branch `claude/corrections-2026-12`. Fifteen new entries (18 to 32), from drafts A and E to J and the
+  essay drafts, each rerun on the 2026-12-30 data. Entry text: `docs/corrections-2026-12/entries/`. Machine output:
+  `docs/corrections-2026-12/*.json`. Scripts: `scripts/corrections_2026_12/`. After editing an entry, run
+  `merge_entries.py` there, then the tests. Never edit `data/reference/corrections.json` by hand for these.
+  - Two essays carry dated corrections. `scripts/audit_b/essay_source.py` reads the essays as audited (commit e2f6dd9ea),
+    so the December 22 audit still reruns.
+  - Code: correction notes match claims by id, not position; "nothing else was shared" sentences are cut more widely, and
+    a line that would lose a finding falls back to the template; the home-page note no longer says "the next morning".
+- **Constitution v1.3**, PR 33. Article II needs three members for every claim, so any page about one member needs this
+  amendment first. Michael's merge is the yes. It switches nothing on.
+- **First uses and what the counts leave out**, branch `claude/closing-gaps`, PR 34, draft on purpose. Lines, threads and
+  1,138 phrase pages named a first office although we hold older uses. After PR 32 is merged: merge main in, add
+  `docs/closing-gaps/ENTRY-DRAFT.json` to the log as entry 33 with its times filled in, run the tests, mark it ready.
+  New phrases stay "not checked" until `scripts/build_earlier_use.py` is run on Michael's machine (older releases on H:).
+- **Built, checked by a separate checker, flag off**, each from main: member pages, PR 35 (`member_pages`); words beside
+  votes, PR 36 (`words_beside_votes`); search, PR 37 (`member_search`; its phrase-search half is live on merge). Known text
+  conflicts: 35 with 36 in `site.py`; 36 with 37 in `.gitignore`; 34 with 37 in both. Whoever merges second gets main
+  merged in, never a rebase. Before a flag goes on: PR 33, and a run against the real privacy list, which only Actions holds.
+  - Votes: every graded sample, failed ones included, is in `evaluation/votes/`. A rule change that adds matches needs a new
+    sample. Do not reuse PR 13's matcher or its rates.
+  - Member pages have no first-use section: about 123 entries survived honest rules, 104 of them one news day's shared wording.
+- **Then and now**, branch `claude/then-and-now` (`then_and_now`), not pushed. Michael must review each published pair (docs/05
+  H7); samples were sent to him 2026-12-30. It needs an Actions job for the real build. No such job exists.
+- **One counting fix, recommended after January 3**, with one dated correction showing before and after by party: releases
+  counted twice (at least 190 D, 250 R), stored text that is a website box or another item (393 D, 36 R), text after "###"
+  (about 650 D and 96 R lose over 50 words, much of it footers), and the apostrophe fault in correction 25. PR 34 discloses
+  the first three. Do not match releases to members by surname in a web address: it can name the wrong person.
+- **Next layer study**, branch `claude/next-layer-study`: the life of a phrase, registered before measuring.
 
 ## State
 
@@ -81,6 +115,11 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 
 ## Known and not fixed
 
+- Phrase pages treat straight and curly apostrophes as different: 16 of 1,882 tracked pages show a peak that is too low
+  ("i'm proud to" 6, would be 29). Entry 25 discloses it. The fix is a new phrase-ledger version.
+- One filler page on grijalva.house.gov dated 2025-01-03 is credited to a member whose term began later.
+- Releases before 2025 also carry wrong Kennedy labels in the raw archive (85). Whether any raw-based essay used them is
+  unchecked.
 - A thin day can publish once a collect and an upstream push follow its end (`readiness.day_closed`).
 - A one-word opening before a dash is still cut. Text after a mid-release `###` is dropped (4 counts, one low).
 - Masked records keep their original address and an unkeyed id (audit check 4).
@@ -105,5 +144,5 @@ Start here, then CLAUDE.md. Per-topic notes: `docs/audit-2026-12-22/HANDOFF-A.md
 
 ## Waiting for Michael
 
-Publishing corrections (drafts A and E to J), Bluesky posting, private vulnerability reporting, sharing the case study,
+Merging the corrections, the amendment and each feature, Bluesky posting, private vulnerability reporting, sharing the case study,
 PR 13 and the guard's gaps. Do not ask for or print the salt.

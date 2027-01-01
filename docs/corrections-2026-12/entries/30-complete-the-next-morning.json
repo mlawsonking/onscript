@@ -1,0 +1,21 @@
+{
+ "schema_version": 3,
+ "correction_id": "corr-2026-12-30-complete-the-next-morning",
+ "severity": "major",
+ "category": "mislabeled-measure",
+ "status": "resolved",
+ "affected_days": [],
+ "logged": "2026-12-30",
+ "day": "2026-07-11",
+ "detected_at": "2026-12-25",
+ "acknowledged_at": "2026-12-30",
+ "contained_at": "2026-12-27",
+ "corrected_at": "2026-12-30",
+ "closed_at": "2026-12-30",
+ "original_url": "https://www.onscript.news/index.html",
+ "corrected_url": "https://www.onscript.news/index.html",
+ "detection_method": "Review of 2026-12-25. On 2026-12-30 the number of releases behind each published reading was compared with the number we now hold for the same party and day.",
+ "root_cause": "We assumed that offices post their releases by the next morning. Many post later, or reach our source later.",
+ "description": "The home page said press releases for a given day \"are complete the next morning.\" They were not. From 2026-07-11 to 2026-12-24 our readings used 15,679 releases. On 2026-12-30 we held 19,292 for the same days. Counting each party's day separately, 302 of 334 grew after the reading, and 25 readings used fewer than half of the releases we now hold. For 2026-12-10 the Democratic reading used 71 releases and we now hold 171. The Republican reading used 37 and we now hold 87.",
+ "resolution": "On 2026-12-27 the sentence was replaced with one saying that a reading covers the releases we held \"the next morning,\" and that some offices post late. The time in that wording was itself often wrong. Of 172 readings from 2026-07-11 to 2026-12-29, 125 were made after noon the next day, Washington time, or later. On 2026-12-30 it was changed again. It now says: \"This reading covers the releases we held when it was made. Some offices post late, so later counts for the same day can be higher.\" Published readings are not rewritten, so their counts stay as they were when each reading was made."
+}

@@ -1,4 +1,4 @@
-# 06: Constitution and project invariants (v1.2, 2026-07-28)
+# 06: Constitution and project invariants (v1.3, 2026-12-30)
 
 This document consolidates the rules that apply across every phase, session, model, and operator.
 Every future decision is checked against these numbered articles. A proposed action that conflicts
@@ -16,6 +16,29 @@ a verbatim substring. Every claim needs ≥3 distinct members, and every digit m
 code. A claim that fails verification is dropped and logged. It is never patched or hand-edited.
 Published errors receive a public correction post and an entry in the public corrections log.
 Silent edits are prohibited.
+
+*One-member records.* A page may show one member's own public record without three members, because
+it states what is on file and claims nothing about the member. It is allowed only when all of the
+following hold:
+
+1. Every quoted word is a verbatim substring of a release that member's office published. It carries
+   its date and a link to the release.
+2. Every count is computed by code from releases we hold. It shows its unit, its window and the gaps
+   in our coverage of that member.
+3. Every member gets the same page, fields, order, thresholds and wording, whatever the party.
+4. The page carries no score, rank, comparison with another member or with a party, label, motive or
+   verdict. It may say that this office's release is the earliest in our archive to use a phrase,
+   with the date, the link and the date our archive starts.
+5. Each release is tied to the member by the official site it came from. A release that cannot be
+   tied to any member is left out, and the site says how many were.
+6. Something missing is described as missing from our archive. It is never described as silence.
+7. An official record, such as a roll call, may stand beside a release with its own link. The page
+   draws no conclusion from the two.
+8. Two dated quotes from one member on one subject appear together only after the operator has
+   reviewed that pair.
+
+The three-member rule is unchanged for every claim about a party, a group or shared language, and
+for every composite, daily line and post. One-member records are never used in posts.
 
 **III. The two lanes.** Lane 1, the symmetric press-release corpus, is the only input to cross-party
 numbers. Lane 2 includes Bluesky, floor speech, and any future asymmetric source. It may enrich and
@@ -102,5 +125,6 @@ docs/37-ENGINEERING-DISCIPLINE.md, which binds every implementation session.
 
 *Ratified 2026-07-11. Amended 2026-07-17 to add Article XVI after the salt outage and provenance-seam
 findings. Amended 2026-07-28 to add Article XVII after three external review rounds each found the
-published self-description trailing the live instrument. Check decisions against this document
+published self-description trailing the live instrument. Amended 2026-12-30 to add one-member records
+to Article II, effective when the operator merges it. Check decisions against this document
 instead of deriving the rules again.*
