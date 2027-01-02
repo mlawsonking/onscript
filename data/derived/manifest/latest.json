@@ -2,19 +2,19 @@
   "schema_version": 1,
   "run_id": "collect-2027-01-02",
   "kind": "deterministic",
-  "generated_at": "2027-01-02T00:54:15Z",
-  "focus_day": "2026-12-31",
+  "generated_at": "2027-01-02T12:04:23Z",
+  "focus_day": "2027-01-01",
   "focus_cursor": {
-    "day": "2026-12-31",
-    "requested": "2027-01-01",
+    "day": "2027-01-01",
+    "requested": "2027-01-02",
     "clamped": true,
     "future": false,
-    "reason": "the corpus already holds 2027-01-01, a day that is not over yet; measuring the product day 2026-12-31 instead"
+    "reason": "the corpus already holds 2027-01-02, a day that is not over yet; measuring the product day 2027-01-01 instead"
   },
   "day_sweep": {
     "window": [
-      "2026-12-26",
-      "2026-12-30"
+      "2026-12-27",
+      "2026-12-31"
     ],
     "records_written": [],
     "boards_written": [],
@@ -23,17 +23,17 @@
   },
   "days_present": [
     "2025-01-01",
-    "2027-01-01"
+    "2027-01-02"
   ],
   "source_freshness": {
     "ok": true,
-    "pushed_at": "2027-01-01T13:28:10Z",
-    "data_pushed_at": "2027-01-01T13:28:06Z",
-    "age_hours": 11.43
+    "pushed_at": "2027-01-02T11:59:42Z",
+    "data_pushed_at": "2027-01-02T11:59:40Z",
+    "age_hours": 0.07
   },
   "normalize": {
-    "in": 100032,
-    "kept": 96126,
+    "in": 100058,
+    "kept": 96152,
     "rejects": 3906,
     "reattributed": 705,
     "joint_groups": 195,
@@ -43,17 +43,17 @@
     "syndicated": 63
   },
   "phrase_engine": {
-    "candidates": 117196,
+    "candidates": 117198,
     "df_boilerplate": 78,
-    "ledger_entries": 117118
+    "ledger_entries": 117120
   },
   "per_party": {
     "D": {
-      "statements_in": 56976,
+      "statements_in": 56993,
       "members_covered": 263
     },
     "R": {
-      "statements_in": 38590,
+      "statements_in": 38596,
       "members_covered": 277
     },
     "I": {
@@ -62,13 +62,13 @@
     }
   },
   "derived": {
-    "ledger_entries": 117118,
-    "phrase_pages": 20,
-    "phrase_pages_refreshed": 1949,
+    "ledger_entries": 117120,
+    "phrase_pages": 6,
+    "phrase_pages_refreshed": 1952,
     "phrase_pages_absent_from_ledger": 713,
-    "focus_day": "2026-12-31",
+    "focus_day": "2027-01-01",
     "focus_day_write": "written",
-    "focus_day_top_phrases": 20,
+    "focus_day_top_phrases": 6,
     "coverage_years": [
       "2025",
       "2026",
@@ -79,21 +79,21 @@
   "governor_state": "nominal",
   "alerts": [],
   "stage_timings_s": {
-    "restore": 7.6,
-    "mirror_pull": 27.2,
-    "normalize": 1209.7,
-    "ledger_build": 2753.2
+    "restore": 6.2,
+    "mirror_pull": 22.2,
+    "normalize": 984.8,
+    "ledger_build": 1950.8
   },
   "span_scan": {
-    "person_spans_calls": 273906,
-    "person_spans_s": 589.073635977948,
-    "admitted_form_scans": 273906,
-    "admitted_form_s": 8.496723222935998
+    "person_spans_calls": 273984,
+    "person_spans_s": 407.3227859229919,
+    "admitted_form_scans": 273984,
+    "admitted_form_s": 7.214033654257037
   },
   "instrument_fingerprint": {
     "fingerprint_version": "instrument-v1",
     "component_hashes": {
-      "code_tree": "3a285f1ba98f3c02b1c20666cd4ec5157406d183dc0c7cd559881d31ff4c8827",
+      "code_tree": "9668d220083137d54635e24d41e47654e4109e8c8a760fd1de4395d9fc9c8ebc",
       "schema_versions": "fbcb0521ab39fdd697817c023f8cff8edfdfc071086190e43622d943fe365af8",
       "method_versions": "26817ba5901e3139d7438662d41dee13ca9e925c3fc7128acc2cdabb2723a81f",
       "live_thresholds": "2b13228220a6400e1268ecd65dfa2cc823c2a361175a7a506af1f7e87b9b147f",
@@ -101,17 +101,17 @@
       "privacy_forms": "18224ec8f9bdffa5af76e58cfd2b1a7a975b940247e13ea33525ecb9033697fc",
       "nomenclature_index": "2b35316104d6d369f4e2558736e93bcab4a08a302548e43117232ef676f77737"
     },
-    "sha256": "600f8d0334a6916e23617bc933a3fb02cabfb9ea9c2d4123d2fe8e95226abb7e",
+    "sha256": "5a437e61c08d3e49d779da7b96a97b1fc22f32ce543aa8f0f30290964fe3dc1f",
     "thresholds_sha": "0291ebf51640f3935241a50dd1066c7221b17caea87cae6cf49085cedf57d376"
   },
   "event_alarm": {
     "method_version": "event-alarm-v2",
-    "nonce": "5f70e7f7848d62e0",
+    "nonce": "95ea052f21f35d48",
     "codes": {
-      "2026-12-28": "a99c2f13dcf4ba3d4c9341cbbc329d9a",
-      "2026-12-29": "654cbf943d421450c698de1fea5c480a",
-      "2026-12-30": "1c4129e68e86c20af78ff48714a789bf",
-      "2026-12-31": "f15c038322924bf59a0e7f2b753687be"
+      "2026-12-29": "71941bf49bb4674d968fb5c3a1bb2141",
+      "2026-12-30": "be0f50e5c5cd44a6be2b0698701bc5f8",
+      "2026-12-31": "a92ce3528b924b7f856eba390c29977d",
+      "2027-01-01": "999bbf27647421850d1365d014c29d5a"
     }
   }
 }

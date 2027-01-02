@@ -3606,6 +3606,11 @@
       "index": 1.0
     },
     "2027-01-01": {
+      "statements": 17,
+      "on_message_units": 17,
+      "index": 1.0
+    },
+    "2027-01-02": {
       "statements": 1,
       "on_message_units": 1,
       "index": 1.0
@@ -8798,6 +8803,11 @@
       "statements": 14,
       "on_message_units": 14,
       "index": 1.0
+    },
+    "2027-01-01": {
+      "statements": 6,
+      "on_message_units": 4,
+      "index": 0.6667
     }
   },
   "schema_version": 1,
@@ -8808,11 +8818,11 @@
   "days_below_min_statements": {
     "D": 161,
     "I": 324,
-    "R": 192
+    "R": 193
   },
   "window": {
     "start": "2025-01-03",
-    "end": "2027-01-01",
+    "end": "2027-01-02",
     "epoch_authority": "config.STAGE1_EPOCH"
   }
 }
