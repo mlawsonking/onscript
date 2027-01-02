@@ -3556,9 +3556,9 @@
       "index": 0.68
     },
     "2026-12-21": {
-      "statements": 101,
-      "on_message_units": 71,
-      "index": 0.703
+      "statements": 102,
+      "on_message_units": 72,
+      "index": 0.7059
     },
     "2026-12-22": {
       "statements": 93,
@@ -3586,21 +3586,26 @@
       "index": 1.0
     },
     "2026-12-28": {
-      "statements": 85,
-      "on_message_units": 77,
-      "index": 0.9059
+      "statements": 86,
+      "on_message_units": 78,
+      "index": 0.907
     },
     "2026-12-29": {
-      "statements": 36,
-      "on_message_units": 27,
-      "index": 0.75
+      "statements": 37,
+      "on_message_units": 28,
+      "index": 0.7568
     },
     "2026-12-30": {
-      "statements": 31,
-      "on_message_units": 23,
-      "index": 0.7419
+      "statements": 33,
+      "on_message_units": 24,
+      "index": 0.7273
     },
     "2026-12-31": {
+      "statements": 18,
+      "on_message_units": 18,
+      "index": 1.0
+    },
+    "2027-01-01": {
       "statements": 1,
       "on_message_units": 1,
       "index": 1.0
@@ -5218,6 +5223,11 @@
       "index": 1.0
     },
     "2026-12-29": {
+      "statements": 1,
+      "on_message_units": 1,
+      "index": 1.0
+    },
+    "2026-12-31": {
       "statements": 1,
       "on_message_units": 1,
       "index": 1.0
@@ -8635,14 +8645,14 @@
       "index": 1.0
     },
     "2026-11-30": {
-      "statements": 45,
-      "on_message_units": 34,
-      "index": 0.7556
+      "statements": 47,
+      "on_message_units": 35,
+      "index": 0.7447
     },
     "2026-12-01": {
-      "statements": 92,
-      "on_message_units": 76,
-      "index": 0.8261
+      "statements": 93,
+      "on_message_units": 77,
+      "index": 0.828
     },
     "2026-12-02": {
       "statements": 72,
@@ -8750,9 +8760,9 @@
       "index": 0.9167
     },
     "2026-12-23": {
-      "statements": 26,
-      "on_message_units": 19,
-      "index": 0.7308
+      "statements": 27,
+      "on_message_units": 20,
+      "index": 0.7407
     },
     "2026-12-24": {
       "statements": 3,
@@ -8770,9 +8780,9 @@
       "index": 1.0
     },
     "2026-12-28": {
-      "statements": 30,
-      "on_message_units": 25,
-      "index": 0.8333
+      "statements": 31,
+      "on_message_units": 26,
+      "index": 0.8387
     },
     "2026-12-29": {
       "statements": 17,
@@ -8783,6 +8793,11 @@
       "statements": 32,
       "on_message_units": 25,
       "index": 0.7812
+    },
+    "2026-12-31": {
+      "statements": 14,
+      "on_message_units": 14,
+      "index": 1.0
     }
   },
   "schema_version": 1,
@@ -8792,12 +8807,12 @@
   "min_statements_note": "A party-day with fewer statements than this cannot carry an interpretable share: the ratio saturates at 1.0 on thin days, and most of the 1.0 readings below come from days in single digits. The floor is stamped, not applied: the values below are the raw per-day measurements and are not rewritten. The authority is config.CONCORDANCE_MIN_STATEMENTS.",
   "days_below_min_statements": {
     "D": 161,
-    "I": 323,
+    "I": 324,
     "R": 192
   },
   "window": {
     "start": "2025-01-03",
-    "end": "2026-12-31",
+    "end": "2027-01-01",
     "epoch_authority": "config.STAGE1_EPOCH"
   }
 }
