@@ -17,26 +17,29 @@ possible. All seven merged together in a trial: whole suite green (1,847 tests),
     so the December 22 audit still reruns.
   - Code: correction notes match claims by id, not position; "nothing else was shared" sentences are cut more widely, and
     a line that would lose a finding falls back to the template; the home-page note no longer says "the next morning".
+**PRs 32 to 40 are all merged (2027-01-01).** The three new features below are still off.
+
 - **Constitution v1.3**, PR 33. Article II needs three members for every claim, so any page about one member needs this
-  amendment first. Michael's merge is the yes. It switches nothing on.
-- **First uses and what the counts leave out**, branch `claude/closing-gaps`, PR 34, ready 2027-01-01. Its correction is
-  entry 33 (`docs/corrections-2026-12/entries/33-first-recorded-office.json`), counted through the December 30 lines. Every
-  night before the merge can add a line that makes the same claim: rerun `scripts/count_first_use_claims.py --rows`, and if
-  the counts moved, change the entry and run `merge_entries.py` before the merge.
+  amendment first. Merged, so the amendment is in force. It switches nothing on.
+- **First uses and what the counts leave out**, PR 34. Its correction is
+  entry 33 (`docs/corrections-2026-12/entries/33-first-recorded-office.json`), counted through the December 30 lines. Lines
+  published before the merge reached the nightly job can add to it: rerun `scripts/count_first_use_claims.py --rows` after the
+  first assemble on the merged code, and if the counts moved, change the entry, run `merge_entries.py` and open a new PR.
   New phrases stay "not checked" until `scripts/build_earlier_use.py --old H:/onscript-data/raw/congress-press` is run on
   Michael's machine (2 minutes). Last run 2027-01-01: 3,155 phrases, 0 not checked.
-- **Built, checked by a separate checker, flag off**, each from main: member pages, PR 35 (`member_pages`); words beside
-  votes, PR 36 (`words_beside_votes`); search, PR 37 (`member_search`; its phrase-search half is live on merge). Known text
-  conflicts: 35 with 36 in `site.py`; 36 with 37 in `.gitignore`; 34 with 37 in both. Whoever merges second gets main
-  merged in, never a rebase. Before a flag goes on: PR 33, and a run against the real privacy list, which only Actions holds.
+- **Built, checked by a separate checker, merged, flag off**: member pages, PR 35 (`member_pages`); words beside
+  votes, PR 36 (`words_beside_votes`); search, PR 37 (`member_search`; its phrase-search half is live on merge).
+  Before a flag goes on, its built pages must pass the real privacy list, which only Actions holds. The tests on main do not
+  build these pages. PR 41 adds a job that does ("Dark pages check", started by hand after the merge). Member pages also wait
+  for Michael's word that they read fairly. PR 42 makes the votes pages say that the gaps are uneven between the parties.
   - Votes: every graded sample, failed ones included, is in `evaluation/votes/`. A rule change that adds matches needs a new
     sample. Do not reuse PR 13's matcher or its rates.
   - Member pages have no first-use section: about 123 entries survived honest rules, 104 of them one news day's shared wording.
 - **Days published sooner**, PR 38. The morning collect waits for the source's daily update (up to 150 minutes, and it runs
   anyway when the wait fails), and only a push that changes release data closes a day. Replayed on 15 real mornings.
 - **Agent guard**, PR 39. 26 of 119 probes got no decision before, 8 after. The guard loads only when a session starts inside this
-  repository. A session started in the parent folder has no guard; covering that changes Michael's own Claude settings, so
-  it needs his yes.
+  repository. Sessions started elsewhere on Michael's computer run it through a hook in Michael's own Claude settings (`~/.claude/hooks/onscript-guard.sh`,
+  2027-01-01), for calls that mention polispeak or onscript. Other computers do not have that hook.
 - **Why party totals are missing**, PR 40. One plain line on each day page from January 3 until the member list is refreshed.
 - **Then and now**, branch `claude/then-and-now` (`then_and_now`), not pushed. 15 of 90 pairs are left out (6 D, 9 R) on Michael's
   decision of 2027-01-01, because one release backs a bill and the other only opposes one. 75 are left (45 D, 29 R, 1 I), and every
@@ -68,7 +71,7 @@ possible. All seven merged together in a trial: whole suite green (1,847 tests),
 | 11 | 40 clean days | **Fail** | Restarted December 23. Earliest pass: about February 1 |
 | 12 | Every day within 24 hours | **Fail** | December: 23 of 30. Since December 14: 15 of 17 (the 25th took 44.5 hours, the 26th 33.7). PR 38 is the fix |
 | 13 | Ready for January | Part | Rehearsed. Needs the member list and real January days |
-| 14 | Limits on agents | Part | PR 39, and the parent-folder gap above |
+| 14 | Limits on agents | Part | PR 39; the parent-folder gap is covered on Michael's computer only |
 | 15 | Hostile text and secrets | Pass | 2,868 published pages hold only the two known scripts and no script links. Escaping tests pass. No key-shaped strings on main |
 | 16 | Cost is known | Pass | $0.16 to $0.38 a month, July to December |
 
@@ -181,5 +184,5 @@ possible. All seven merged together in a trial: whole suite green (1,847 tests),
 
 ## Waiting for Michael
 
-Merging the corrections, the amendment and each feature, Bluesky posting, private vulnerability reporting, sharing the case study,
-PR 13, the then-and-now pairs, and whether the guard should also load for sessions started in the parent folder. Do not ask for or print the salt.
+PRs 41 and 42, each feature flag, Bluesky posting, private vulnerability reporting, sharing the case study,
+PR 13, and the then-and-now pairs. Do not ask for or print the salt.

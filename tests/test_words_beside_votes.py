@@ -263,7 +263,7 @@ def test_two_records_side_by_side_and_the_gaps_said_plainly():
     assert index["bills"][0]["members"] == 3 and rows[0]["votes"][0]["position"] == "Aye"
     html = votes_page.bill_body(records["hr1234"])
     for words in ("Holds a nonvoting seat.", "1 other member voted", "On Passage", "January 8, 2026", "January 9, 2026",
-                  "Only roll call votes are shown.", "means nothing about the member", "one of our own rules left it out", "voice vote or unanimous consent", "Only releases dated within 7 days"):
+                  "Only roll call votes are shown.", "means nothing about the member", "The gaps are not even between the parties.", "An AI read the releases in that test", "one of our own rules left it out", "voice vote or unanimous consent", "Only releases dated within 7 days"):
         assert words in html, words
     assert "Only roll call votes are shown, not votes taken without one" in votes_page.index_body(index)
 
