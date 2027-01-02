@@ -248,6 +248,19 @@ committed record stops advancing. See P12 and docs/04-BUILDLOG.md, Session 46.
      to `disabled` and rerun it.
   Afterwards nobody can push to main directly, the owner included: every change goes through a pull request.
 
+- **P16. Check the switched-off pages before switching them on (added 2027-01-01).** Member pages, member search
+  and votes beside releases are finished but off, so no daily run builds their pages and the privacy tests never
+  read them. `Dark pages check` builds them in a temporary folder from the released data, reads every page and data
+  file against the real list of private names, prints counts, and throws the pages away. It switches nothing on and
+  publishes nothing.
+  1. In the GitHub app or on the site, open the repository, then Actions, then "Dark pages check".
+  2. Choose "Run workflow", keep the branch on `main`, and confirm.
+  3. Open the run and read the last lines: one line for each feature, then PASS or FAIL.
+  PASS means that no listed name is in the pages built in that run. It does not mean that the pages read fairly,
+  that the numbers are right, or that tomorrow's pages are clean: run it again just before a feature is switched on.
+  FAIL means a listed name was found, or a page could not be built and so was not read. Keep the feature off. The
+  log gives only counts and the type of an error, because it is public, so the cause has to be found in the code.
+
 ## §5 Doc map, who's who (so nothing gets lost)
 
 | Doc | Role | Changes |

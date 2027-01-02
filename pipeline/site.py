@@ -4791,7 +4791,7 @@ def build_site():
         try:
             written.extend(render_votes())
         except Exception as e:  # noqa: BLE001  an optional section never costs the render
-            print(f"[words-votes] pages skipped (skip-and-log): {e}")
+            print(f"[words-votes] pages skipped (skip-and-log): {type(e).__name__}")     # the log is public
     else:
         withdraw_votes()
 
