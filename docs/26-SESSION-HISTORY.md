@@ -5029,3 +5029,11 @@ alarms in 47.6 months, 4 judged false by AI readers. `docs/40-EVENT-ALARM.md` ha
 
 Three reviewers who did not build it found faults, since fixed: a notice could be lost when an earlier run already held the releases or when ntfy failed; a name could show through a link, a hashtag, an accent or a
 lower-case twin; words that were not new were listed as new; an alarm cited no releases. The real privacy list, held only in Actions, has not been run against it.
+
+### S5.1 Vote No, Take the Dough (2026-12-24, Opus): run, matcher failed, parked
+
+Paired No votes on 50 laws (102 official roll calls) with the same member's later money releases. The reading check
+found 23 of 26 Democratic and 33 of 50 Republican counted pairs wrong, against a line of 30 percent, so no party
+rate is reported. 21 pairs survived hand reading (D 3, R 18). Result and limits: `docs/41-S5.1-VOTE-NO-PROTOCOL.md`; verdict: docs/13. Named pairs
+are in `DATA_ROOT/evidence/S5.1`, not here. Open: 977 releases misfiled between two members named Collins
+(`C001129`), the same fault as `K000393`; not fixed.

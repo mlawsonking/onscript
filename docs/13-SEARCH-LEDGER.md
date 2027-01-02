@@ -1499,3 +1499,21 @@ spring is as low or lower in a third of years.
 **S1.6a (seasonal tightening, R-74.5): DRAFT, not frozen.** Staged at
 X:/onscript-data/drafts/staged/P6/s1_6a-registration.json. It would test the 2027 odd-year window
 with the S1.6 rule unchanged and run no earlier than 2027-12-01. S1.6 stays REFUTED with erratum E-1.
+
+## S5.1, Vote No, Take the Dough: REGISTERED, run, MATCHER FAILED (2026-12-24). Append-only.
+
+Protocol and result: `docs/41-S5.1-VOTE-NO-PROTOCOL.md`. Rules frozen at `5f5d4301` before any No voter's
+release was matched; one Fable review before that. Official roll calls: 102, on 50 laws.
+
+| Scope | Script count | Read | Wrong | Verdict |
+|---|---|---|---|---|
+| D, laws since 2021 | 26 of 1,274 pairs | 26 | 23 (88 percent) | **MATCHER FAILED** (line: 30 percent) |
+| R, laws since 2021 | 51 of 1,851 pairs | 50 | 33 (66 percent) | **MATCHER FAILED** |
+
+Valid after hand reading, including the one unsampled pair: D 3, R 18. A floor, not a rate, and not a party
+comparison: the parties voted No on different laws. Placebo not evaluable for No voters. The allowed amendment
+was not used. No pair, rate or name is cleared for publication.
+
+**Corpus defect, wider than `K000393`:** 977 `collins.senate.gov` releases are filed under House member
+`C001129`. Any party-keyed or chamber-keyed count touching either member is affected. Party is the
+same, so party totals are not. The `K000393` cases do cross party.
