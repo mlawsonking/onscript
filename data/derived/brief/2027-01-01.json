@@ -5,16 +5,16 @@
   "numbers": [
     {
       "name": "streak",
-      "value": 173,
+      "value": 174,
       "status": "green",
       "last_missed": "2026-07-10",
-      "temporal_state": "latest_complete",
-      "measured_day": "2026-12-30",
-      "lag_days": 1,
-      "published_record_days": 173,
-      "unattended_streak": 50,
+      "temporal_state": "today",
+      "measured_day": "2026-12-31",
+      "lag_days": 0,
+      "published_record_days": 174,
+      "unattended_streak": 51,
       "unattended_since": "2026-11-11",
-      "note": "site latest_complete: newest published day 2026-12-30 for product day 2026-12-31 (lag 1); 173 consecutive days with a published record; 50 consecutive clean unattended runs (ops.unattended_streak)"
+      "note": "site today: newest published day 2026-12-31 for product day 2026-12-31 (lag 0); 174 consecutive days with a published record; 51 consecutive clean unattended runs (ops.unattended_streak)"
     },
     {
       "name": "spend",
@@ -26,13 +26,14 @@
       "name": "coverage",
       "value": null,
       "status": "unknown",
-      "day": "2026-12-30",
+      "day": "2026-12-31",
       "freshness": {
         "age_hours": 22.74,
         "day": "2027-01-01",
         "status": "green"
       },
       "skipped_days": [
+        "2026-12-31",
         "2026-12-30",
         "2026-12-29",
         "2026-12-28"
@@ -87,13 +88,16 @@
       "eval_table",
       "event_alarm",
       "floor",
+      "member_pages",
+      "member_search",
       "memo_cadence_flag",
       "memory_hole",
       "nomenclature_tags",
       "off_script_alerts",
       "public_api",
       "silence_board",
-      "upstream_graph"
+      "upstream_graph",
+      "words_beside_votes"
     ],
     "released": [
       "owners_brief",
